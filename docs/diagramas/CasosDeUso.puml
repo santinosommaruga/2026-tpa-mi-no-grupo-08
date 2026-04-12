@@ -1,0 +1,40 @@
+@startuml
+left to right direction
+actor Donante
+actor "Entidad Beneficiaria"
+actor Administrador
+
+rectangle "DonaTrack" {
+  usecase "Registrar Donante"
+  usecase "Registrar Necesidad"
+  usecase "Registrar Donación"
+  usecase "Registrar Entidad Beneficiaria"
+  usecase "Importar CSV de Donantes"
+  usecase "Actualizar estado de Donaciones"
+  usecase "Seguir entrega en tiempo real"
+  usecase "Confirmar recepción de Donación"
+  usecase "Iniciar Sesión"
+}
+
+'Donante
+Donante --> "Registrar Donante"
+Donante --> "Seguir entrega en tiempo real"
+
+'Entidad Beneficiaria
+"Entidad Beneficiaria" --> "Registrar Necesidad"
+"Entidad Beneficiaria" --> "Registrar Entidad Beneficiaria"
+"Entidad Beneficiaria" --> "Seguir entrega en tiempo real"
+"Entidad Beneficiaria" --> "Confirmar recepción de Donación"
+
+'Administrador
+Administrador --> "Registrar Donante"
+Administrador --> "Registrar Donación"
+Administrador --> "Importar CSV de Donantes"
+Administrador --> "Actualizar estado de Donaciones"
+
+'Relaciones
+"Registrar Necesidad" ..> "Iniciar Sesión" : <<include>>
+"Seguir entrega en tiempo real" ..> "Iniciar Sesión" : <<include>>
+"Confirmar recepción de Donación" ..> "Iniciar Sesión" : <<include>>
+
+@enduml

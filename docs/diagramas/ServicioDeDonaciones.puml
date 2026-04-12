@@ -1,0 +1,101 @@
+@startuml
+
+'Clases
+class PersonaHumana implements Donante{
+    - id: long
+    - nombre: String
+    - apellido: String
+    - edad: int
+    - númeroDocumento: double
+    - género: Género
+    - dirección: String
+    - mediosDeContacto: List<MedioDeContacto>
+
+    - donar(donación)
+}
+
+class PersonaJurídica implements Donante{
+    - id: long
+    - razónSocial: String
+    - tipo: TipoJurídico
+    - rubro: String
+    - mediosDeContacto: List<MedioDeContacto>
+    - representantes: List<Representante>
+
+    - donar(donación)
+}
+
+class EntidadBeneficiaria {
+    - id: long
+    - razónSocial: String
+    - dirección: String
+    - teléfono: String
+    - representantes: List<Representante>
+}
+
+class Representante {
+    - id: long
+    - nombre: String
+    - apellido: String
+    - númeroDocumento: double
+    - mediosDeContacto: List<MedioDeContacto>
+}
+
+abstract Donante {
+    - donar(donación)
+}
+
+class Bien {
+    - subcategoría: Subcategoría
+}
+
+class Subcategoría {
+    - categoria : Categoria
+}
+
+class Categoria {
+    - tipo: TipoDeCategoria
+}
+
+class Perecedero implements TipoDeCategoria{}
+
+class Normal implements TipoDeCategoria{}
+
+class Usado implements TipoDeCategoria{}
+
+'Interfaces
+interface MedioDeContacto {
+}
+
+interface TipoDeCategoria {
+}
+
+
+'Enumeraciones
+enum Género{
+    MÁSCULINO
+    FEMENINO
+    OTRO
+}
+
+enum TipoJurídico{
+    GUBERNAMENTAL
+    ONG
+    EMPRESA
+    INSTITUCIÓN
+}
+
+'Relaciones
+PersonaHumana --> "*" MedioDeContacto
+PersonaJurídica --> "*" MedioDeContacto
+Representante --> "*" MedioDeContacto
+PersonaJurídica --> "*" Representante
+EntidadBeneficiaria --> "*" Representante
+
+
+Bien --> Subcategoría
+Subcategoría --> Categoria
+Categoria --> TipoDeCategoria
+
+
+@enduml

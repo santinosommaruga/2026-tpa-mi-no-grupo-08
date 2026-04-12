@@ -1,0 +1,19 @@
+@startuml
+' Estilos globales para los Componentes
+skinparam component {
+    BackgroundColor #D5F5E3
+    BorderColor #27AE60
+}
+
+' Estilos globales para los nodos
+skinparam node {
+    BackgroundColor #F8F9F9
+    BorderColor #AEB6BF
+}
+
+node "localhost" {
+  [Servicio de Donaciones] as SD
+  [Servicio de Notificaciones] as SN
+}
+
+@enduml

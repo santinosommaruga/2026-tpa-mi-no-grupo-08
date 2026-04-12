@@ -1,0 +1,11 @@
+@startuml
+
+class Notificación{
+    - destinatario: Donante
+    - mensaje: String
+    - medioDeNotificación: MedioDeContacto
+
+    + notificar()
+}
+
+@enduml
