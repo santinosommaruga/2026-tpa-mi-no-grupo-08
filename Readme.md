@@ -1,3 +1,5 @@
+<center><a href="https://trello.com/b/Bgrl9Gqy/diseno-de-sistemas" target="_blank" style="font-size:36px;"><b>Trello del proyecto</b></a></center>
+
 # java-base-project
 
 Esta es una plantilla de proyecto diseñada para:

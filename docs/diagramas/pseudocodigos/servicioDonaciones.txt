@@ -1,9 +1,10 @@
 class ServicioDonaciones {
     ServicioNotificaciones servicioNotificaciones;
 
-    IRepositorioBienes repositorioBienes;
-    IRepositorioDonaciones repositorioDonaciones;
-    IRepositorioSolicitudes repositorioSolicitudes;
+    // cada repositorio es una instancia de la clase que implementa la interfaz
+    IRepositorio<Bien> repositorioBienes;
+    IRepositorio<Donacion> repositorioDonaciones;
+    IRepositorio<Solicitud> repositorioSolicitudes;
 
     ArchivoDonantesUtil archivoDonantes;
 
@@ -54,7 +55,6 @@ class ServicioDonaciones {
         }
     }
 }
-
 class Donacion
 {
     long id;
