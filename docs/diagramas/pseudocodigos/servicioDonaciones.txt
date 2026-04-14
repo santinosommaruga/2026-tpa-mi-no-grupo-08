@@ -1,0 +1,81 @@
+class ServicioDonaciones {
+    ServicioNotificaciones servicioNotificaciones;
+
+    IRepositorioBienes repositorioBienes;
+    IRepositorioDonaciones repositorioDonaciones;
+    IRepositorioSolicitudes repositorioSolicitudes;
+
+    ArchivoDonantesUtil archivoDonantes;
+
+    public ServicioDonaciones(ServicioNotificaciones servicioNotificaciones)
+    {
+        this.servicioNotificaciones = servicioNotificaciones;
+    }
+
+    public void registrarEntidadBeneficiaria(EntidadBeneficiaria entidadBeneficiaria)
+    {
+        repositoryEntidadBeneficiaria.registrar(entidadBeneficiaria);
+        this.registrarSolicitud(entidadBeneficiaria.solicitud);
+    }
+
+    // que onda cuando se registra una solicitud.. intento cumplirla?
+
+    public void registrarSolicitud(Solicitud solicitud)
+    {
+        // una solicitud es un conjunto de necesidades pendientes
+        repositorySolicitud.registrar(solicitud);
+        repositoryNecesidades.registrar(solicitud.necesidades);
+        // TODO: mmmm
+        repositoryBienes.registrar(solicitud.necesidades.bienes);
+
+    }
+    public void registrarDonacion(Donacion donacion)
+    {
+        this.registrarDonante(donacion.donante);
+        repositoryDonaciones.registrar(donacion);
+        repositoryBienes.registrar(donacion.bienes);
+        servicioNotificaciones.notificar(donacion.donante, donacion.bienes);
+    }
+    public void registrarDonante(Donante donante)
+    {
+        repositoryDonantes.registrar(donante);
+    }
+    public void registrarDonantes(string pathArchivo)
+    {
+        int cantidadDonantes = archivoDonantes.contarDonantes(pathArchivo);
+        int cantidadMaximaRegistros = 100;
+        int cantidadDonantesCargados = 0;
+        cantidadMaximaRegistros = Math.min(cantidadMaximaRegistros, cantidadDonantes);
+        while(cantidadDonantesCargados < cantidadDonantes){
+            List<Donante> donantes = archivoDonantes.obtenerDonantes(cantidadMaximaRegistros, cantidadDonantesCargados,pathArchivo);            
+            repositoryDonantes.registrar(donantes);
+            cantidadDonantesCargados+=cantidadMaximaRegistros;
+            cantidadMaximaRegistros = Math.min(cantidadMaximaRegistros, cantidadDonantes - cantidadDonantesCargados);
+        }
+    }
+}
+
+class Donacion
+{
+    long id;
+    DateOnly fecha;
+    string descripcion;
+    Donante donante;
+}
+
+class Donante
+{
+    
+}
+
+class ArchivoDonacionesUtil
+{
+    public int contarDonantes()
+    {
+        return 0;
+    }
+    public List<Donante> obtenerDonantes(int cantidadMaximaRegistros, string pathArchivo)
+    {
+        return null;
+    }
+}
