@@ -1,0 +1,11 @@
+@startuml
+actor Administrador #Green
+Administrador -> ServicioDonaciones: registrar(Donacion donacion)
+ServicioDonaciones -> RepositorioDonaciones : registrar(Donacion donacion)
+RepositorioDonaciones --> ServicioDonaciones: idDonacion
+loop #LightYellow para cada bien en donacion.bienes
+    ServicioDonaciones -> RepositorioBienes: registrar(bien)
+    RepositorioBienes --> ServicioDonaciones
+
+end
+@enduml

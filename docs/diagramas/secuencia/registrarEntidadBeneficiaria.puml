@@ -1,0 +1,14 @@
+@startuml
+actor EntidadBeneficiaria #Purple
+EntidadBeneficiaria -> ServicioDonaciones: registrar(EntidadBeneficiaria entidadBeneficiaria)
+ServicioDonaciones -> RepositorioEntidadesBeneficiarias: existe(EntidadBeneficiaria entidadBeneficiaria)
+RepositorioEntidadesBeneficiarias --> ServicioDonaciones: bool existe
+alt #LightBlue existe, actualizar
+    ServicioDonaciones -> RepositorioEntidadesBeneficiarias: actualizar(EntidadBeneficiaria entidadBeneficiaria)
+else #Pink no existe, registrar
+    ServicioDonaciones -> RepositorioEntidadesBeneficiarias: registrar(EntidadBeneficiaria entidadBeneficiaria)
+    RepositorioEntidadesBeneficiarias --> ServicioDonaciones: idEntidadBeneficiaria
+    ServicioDonaciones -> ServicioNotificaciones: darBienvenida(idEntidadBeneficiaria)
+    ServicioNotificaciones --> ServicioDonaciones
+end
+@enduml

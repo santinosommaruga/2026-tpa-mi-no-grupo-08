@@ -1,0 +1,16 @@
+@startuml
+actor Donante #Red
+actor Administrador #Green
+Administrador -> ServicioDonaciones: registrar(Donante donante)
+Donante  -> ServicioDonaciones : registrar(Donante donante)
+ServicioDonaciones -> RepositorioDonantes : existe(Donante donante)
+RepositorioDonantes --> ServicioDonaciones: bool existe
+alt #LightBlue existe, actualizar
+    ServicioDonaciones -> RepositorioDonantes: actualizar(Donante donante)
+else #Pink no existe, registrar
+    ServicioDonaciones -> RepositorioDonantes: registrar(Donante donante)
+    RepositorioDonantes --> ServicioDonaciones: idDonante
+    ServicioDonaciones -> ServicioNotificaciones: darBienvenida(idDonante)
+    ServicioNotificaciones --> ServicioDonaciones
+end
+@enduml
