@@ -1,0 +1,12 @@
+@startuml
+actor EntidadBeneficiaria #Purple
+EntidadBeneficiaria -> ServicioDonaciones : registrarDonantes(string pathArchivo)
+ServicioDonaciones -> ImportadorDonantesUtil : obtenerCantidadDonantes(string pathArchivo)
+ImportadorDonantesUtil --> ServicioDonaciones : cantidadDonantesTotal
+loop #Yellow cantidadDonantesCargados < cantidadDonantesTotal
+ServicioDonaciones -> ImportadorDonantesUtil : importarDonantes(cantidadMaximaRegistros,\ncantidadDonantesCargados,\npathArchivo)
+ImportadorDonantesUtil --> ServicioDonaciones : List<Donante> donantes
+ServicioDonaciones -> RepositorioDonantes : almacenar(donantes)
+RepositorioDonantes --> ServicioDonaciones
+end
+@enduml
