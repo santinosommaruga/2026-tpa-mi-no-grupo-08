@@ -1,42 +1,32 @@
 @startuml
-class ServicioDonaciones
-{
-    - donaciones: Dictionary<IdDonacion, Donacion>
-    - entidadesBeneficiarias: Dictionary<IdEntidadBeneficiaria, EntidadBeneficiaria>
-    - donantes: Dictionary<IdDonante, Donante>
-    - necesidades: Dictionary<IdNecesidad, Necesidad>
-    + procesarArchivoDonantes(string path) : void
-    + registrarDonante(DonanteDTO donante);
-    + registrarDonacion(DonacionDTO donacion);
-    + registrarEntidadBeneficiaria(EntidadBeneficiariaDTO entidadBeneficiaria);
-    + registrarNecesidad(NecesidadDTO, necesidad);
-    + registrarBien(BienDTO, bien);
-}
 class EntidadBeneficiaria
 {
     - id: long
     - razonSocial: long
     - direccion: string
-    - contactos: List<Contacto>
-    - necesidades : List<Necesidad>
+    - representantes: List<IPersona>
+    - necesidades : List<SolicitudNecesidad>
 }
-class Necesidad
+class SolicitudNecesidad
 {
-    - id: long
-    - idEntidadBeneficiaria: long
-    - idBien: long
-    - cantidad: int
+    - entidadBeneficiaria: EntidadBeneficiaria
+    - necesidades: List<ItemNecesidad>
     - urgente: bool
+}
+class ItemNecesidad {
+    - bien: Bien
+    - cantidad: int
+    - unidad: UnidadEnum
 }
 class Donacion
 {
     - id: long
     - fecha: dateTime
     - descripcion: string
-    - bienes: List<Bien>
+    - bienes: List<ItemDonacion>
     - donante: Donante
-    + agregarBien(Bien ... bienes)
-    + removerBien(Bien bien)
+    + agregarItemDonacion(ItemDoancion ... items)
+    + removerItemDonacion(ItemDonacion item)
 }
 class Bien
 {
@@ -44,65 +34,53 @@ class Bien
     - descripcion: string
     - foto_path: string
     - subcategoria: Subcategoria
-    - unidad: string
-    + obtenerDisponibles(): Dictionary<IdDonante, cantidad>
-    + agregarBienes(List<BienDTO> bien) : void
-    + quitarBienes(List<BienDonado> bienes) : void
-}
-class Subcategoria
-{
-    - id: long
-    - nombre: string
-    - tipo: TipoSubcategoria
-    - categorias: List<Categoria>
-    + obtenerDisponibles(): Dictionary<IdDonante, cantidad>
-    + agregarBienes(List<BienDTO> bien) : void
-    + quitarBienes(Dictionary<IdDonante, cantidad> bienes) : void
+    + estaDisponible(): bool
 }
 class Categoria
 {
     - id: long
     - nombre: string
+    - tipo: TipoCategoria
 }
 
-interface TipoSubcategoria
+interface TipoCategoria
 {
-    + obtenerDisponibles(): Dictionary<IdDonante, cantidad>
-    + agregarBienes(List<BienDTO> bien) : void
-    + quitarBienes(Dictionary<IdDonante, cantidad> bienes) : void
+    + estaDisponible(): bool
 }
-class Perecedero extends TipoSubcategoria
+class Perecedero extends TipoCategoria
 {
-    - bienes: Dictionary<FechaVencimiento, Dictionary<IdDonante, cantidad>>
-    + obtenerDisponibles(): Dictionary<IdDonante, cantidad>
-    + agregarBienes(List<BienDTO> bien) : void
-    + quitarBienes(Dictionary<IdDonante, cantidad> bienes) : void
+    + estaDisponible(): bool
 }
-class Normal extends TipoSubcategoria
+class Normal extends TipoCategoria
 {
-    - bienes: Dictionary<IdDonante, cantidad>
-    + obtenerDisponibles(): Dictionary<IdDonante, cantidad>
-    + agregarBienes(List<BienDTO> bien) : void
-    + quitarBienes(Dictionary<IdDonante, cantidad> bienes) : void
+    + estaDisponible(): bool
 }
-class EstadoUso extends TipoSubcategoria
+class EstadoUso extends TipoCategoria
 {
-    - bienesNuevos: Dictionary<IdDonante, cantidad>
-    - bienesUsados: Dictionary<IdDonante, cantidad>
-    + obtenerDisponibles(): Dictionary<IdDonante, cantidad>
-    + agregarBienes(List<BienDTO> bien) : void
-    + quitarBienes(Dictionary<IdDonante, cantidad> bienes) : void
+    + estaDisponible(Bien bien)
 }
-
-abstract Donante
+class Subcategoria
 {
     - id: long
-    - contactos: List<Contacto>
-    + getID(): long
-    + agregarContacto(Contacto ... contactos)
-    + removerContacto(Contacto contacto)
+    - nombre: string
+    - categoria: Categoria
+    + estaDisponible(): bool
 }
-class Humano extends Donante
+class ItemDonacion {
+    - bien: Bien
+    - donacion: Donacion
+    - cantidad: int
+    - unidad: UnidadEnum
+}
+class Donante {
+    tipoPersona : IPersona
+}
+
+interface IPersona {
+    contactar()
+}
+
+class Humano implements IPersona
 {
     - nombre: string
     - apellido: string
@@ -110,13 +88,17 @@ class Humano extends Donante
     - numeroDocumento: long
     - genero: char
     - direccion: string
+    - contactos: List<Contacto>
+    + contactar()
 }
-class Juridico extends Donante
+class Juridico implements IPersona
 {
     - razonSocial: string
     - cuil: long
     - tipo: TipoJuridicoEnum
     - rubro: string
+    - List<Humano>
+    + contactar()
 }
 enum TipoJuridicoEnum
 {
@@ -137,30 +119,40 @@ enum TipoContactoEnum
     Telefono
     Whatsapp
 }
+enum UnidadEnum {
+    Kilogramo
+    Gramo
+    Unidad
+    Litro
+}
 
-ServicioDonaciones --> "*" Donacion
-ServicioDonaciones --> "*" Donante
-ServicioDonaciones --> "*" EntidadBeneficiaria
-ServicioDonaciones --> "*" Necesidad
+Donante --> IPersona
 
-Donante -->"*" Contacto
-
-Donacion --> "tiene" Donante
 Donacion -->"*" Bien
+Donacion -> Donante
 
-EntidadBeneficiaria --> "*" Contacto
-EntidadBeneficiaria --> "*" Necesidad
+EntidadBeneficiaria -> "*" SolicitudNecesidad
+EntidadBeneficiaria -> "*" IPersona
 
-Bien -->"una" Subcategoria
+Bien -->"tiene una" Subcategoria
 
-Subcategoria --> "*" Categoria
-Subcategoria -->"una" TipoSubcategoria
+Subcategoria --> "tiene una" Categoria
+
+Categoria -> "tiene un" TipoCategoria
+
+SolicitudNecesidad -> "*" ItemNecesidad
+
+Humano -> "*" Contacto
+
+ItemDonacion <-* "compone" Donacion
+ItemDonacion -> "tiene" Bien
+ItemDonacion -> "tiene" UnidadEnum
+
+ItemNecesidad -> "tiene" UnidadEnum
+
+Juridico -> "*" Humano
 
 Juridico ..> "usa" TipoJuridicoEnum
 Contacto ..> "usa" TipoContactoEnum
-
-note top of ServicioDonaciones : ServicioDonaciones parece un repositorio pero es solo por esta entrega,\nporque necesito de alguna manera poder vincular a los componentes\n del sistema entre si
-note top of EntidadBeneficiaria : EntidadBeneficiaria tiene una lista de contactos, \nno modelo el representante porque no me parece nesesario.
-note top of Donante: Es una clase abstracta porque no veo la necesidad\n de implementar un patrón o alguna estrategia demasiado completa.\n¿Cuántos tipos de persona puede haber?\nEn ese caso, ahí habría que ver de implementar un Strategy
 
 @enduml
