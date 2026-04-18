@@ -8,5 +8,9 @@ public class Contacto {
   private Boolean esPreferido;
   private TipoContacto tipoContacto;
 
-  // Generar construsctor
+  public Contacto(String contacto, Boolean esPreferido, TipoContacto tipoContacto) {
+    this.contacto = contacto;
+    this.esPreferido = esPreferido;
+    this.tipoContacto = tipoContacto;
+  }
 }

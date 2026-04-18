@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -12,7 +13,16 @@ public class Humano implements Persona{
   private String direccion;
   private Set<Contacto> contactos;
 
-  // Generar Constructor
+  public Humano(String nombre, String apellido, Integer edad, Long numeroDocumento, Character genero, String direccion) {
+    this.nombre = nombre;
+    this.apellido = apellido;
+    this.edad = edad;
+    this.numeroDocumento = numeroDocumento;
+    this.genero = genero;
+    this.direccion = direccion;
+
+    Set<Contacto> contactos = new HashSet<>();
+  }
 
   @Override
   public Contacto contactar(){
