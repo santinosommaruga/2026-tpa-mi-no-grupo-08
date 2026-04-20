@@ -48,4 +48,9 @@ public class PersonaHumana implements Persona {
     }
     return contactos.iterator().next();
   }
+
+  public Set<Contacto> agregarContactos(Contacto... nuevosContactos){
+    this.contactos.addAll(java.util.Arrays.asList(nuevosContactos));
+    return this.contactos;
+  }
 }

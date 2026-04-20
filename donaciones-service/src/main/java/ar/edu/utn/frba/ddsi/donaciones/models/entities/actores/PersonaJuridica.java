@@ -32,6 +32,16 @@ public class PersonaJuridica implements Persona{
             .collect(Collectors.toSet());
   }
 
+  public Set<Contacto> agregarContactos(Contacto... nuevosContactos){
+    this.contactos.addAll(java.util.Arrays.asList(nuevosContactos));
+    return this.contactos;
+  }
+
+  public Set<PersonaHumana> agregarRepresentantes(PersonaHumana... nuevosRepresentantes){
+    this.representantes.addAll(java.util.Arrays.asList(nuevosRepresentantes));
+    return this.representantes;
+  }
+
 
 
 }
