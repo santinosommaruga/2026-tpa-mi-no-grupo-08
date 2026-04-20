@@ -1,12 +1,12 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.actores;
 
-import lombok.Getter;
+import lombok.Data;
 
-@Getter
+@Data
 public class Contacto {
   private String contacto;
-  private Boolean esPreferido;
   private TipoContacto tipoContacto;
+  private Boolean esPreferido;
 
   public Contacto(String contacto, Boolean esPreferido, TipoContacto tipoContacto) {
     this.contacto = contacto;

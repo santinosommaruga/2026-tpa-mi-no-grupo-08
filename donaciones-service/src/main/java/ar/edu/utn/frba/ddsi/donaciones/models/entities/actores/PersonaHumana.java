@@ -1,9 +1,12 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.actores;
 
+import lombok.Data;
+
 import java.util.HashSet;
 import java.util.Set;
 
-public class Humano implements Persona {
+@Data
+public class PersonaHumana implements Persona {
   private String nombre;
   private String apellido;
   private Integer edad;
@@ -12,7 +15,7 @@ public class Humano implements Persona {
   private String direccion;
   private Set<Contacto> contactos;
 
-  public Humano(String nombre, String apellido, Integer edad, Long numeroDocumento, Character genero, String direccion) {
+  public PersonaHumana(String nombre, String apellido, Integer edad, Long numeroDocumento, Character genero, String direccion) {
     this.nombre = nombre;
     this.apellido = apellido;
     this.edad = edad;
@@ -20,17 +23,23 @@ public class Humano implements Persona {
     this.genero = genero;
     this.direccion = direccion;
 
-    Set<Contacto> contactos = new HashSet<>();
+    this.contactos = new HashSet<>();
   }
 
   @Override
-  public Contacto contactar(){
+  public Set<Contacto> contactar(){
     for(Contacto contacto : contactos){
       if(contacto.getEsPreferido()){
-        return contacto;
+        return Set.of(contacto);
       }
     }
-    return obtenerCualquieraSet();
+    Contacto cualquiera = obtenerCualquieraSet();
+    if (cualquiera != null) {
+      return Set.of(cualquiera);
+    }
+
+    // Si la persona no tiene ningún contacto cargado, devolvemos un Set vacío
+    return new HashSet<>();
   }
 
   private Contacto obtenerCualquieraSet(){
