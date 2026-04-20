@@ -1,8 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones;
 
 import ar.edu.utn.frba.ddsi.donaciones.controllers.TestController;
-import ar.edu.utn.frba.ddsi.donaciones.services.TestService;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.client.RestTestClient;
@@ -18,7 +16,7 @@ public class DonacionesServiceApplicationTests {
     }
     @Test
     void endpointFunciona() {
-        cliente = RestTestClient.bindToController(new TestController(new TestService())).build();
+        cliente = RestTestClient.bindToController(new TestController()).build();
         assertThat(cliente.get().uri("/test")
                 .exchange()
                 .expectStatus().isOk());
