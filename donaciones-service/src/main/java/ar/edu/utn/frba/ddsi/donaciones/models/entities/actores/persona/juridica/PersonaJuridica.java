@@ -50,5 +50,4 @@ public class PersonaJuridica implements Persona {
     this.representantes.addAll(java.util.Arrays.asList(nuevosRepresentantes));
     return this.representantes;
   }
-
 }

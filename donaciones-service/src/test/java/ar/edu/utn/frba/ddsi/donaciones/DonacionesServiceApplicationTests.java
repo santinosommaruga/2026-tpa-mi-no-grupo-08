@@ -2,6 +2,8 @@ package ar.edu.utn.frba.ddsi.donaciones;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana.PersonaHumana;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica.PersonaJuridica;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica.TipoJuridico;
 import ar.edu.utn.frba.ddsi.donaciones.utils.ImportadorDonantesUtil;
 import org.junit.jupiter.api.BeforeEach;
 import ar.edu.utn.frba.ddsi.donaciones.controllers.TestController;
@@ -105,27 +107,56 @@ public class DonacionesServiceApplicationTests {
     @Test
     public void pudeImportarUnHumano() {
         int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 3, cantidadEsperada = 1;
-        List<Donante> listaLeida = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados,cantidadMaximaRegistros,pathArchivoDonantes);
+        List<Donante> listaLeida = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados,cantidadMaximaRegistros,pathArchivoDonantesReducido);
         int cantidadLeidaHumanos = listaLeida.stream()
                 .filter( donante -> donante.getTipoPersona() instanceof PersonaHumana)
                 .toList()
                 .size();
-        assertThat(cantidadEsperada).isNotEqualTo(cantidadLeidaHumanos);
+        assertThat(cantidadEsperada).isEqualTo(cantidadLeidaHumanos);
     }
     @Test
     public void pudeImportarUnJuridico() {
         int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 3, cantidadEsperada = 2;
-        // TODO testear con el set reducido
+        List<Donante> listaLeida = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados,cantidadMaximaRegistros,pathArchivoDonantesReducido);
+        int cantidadLeidaJuridico = listaLeida.stream()
+                .filter( donante -> donante.getTipoPersona() instanceof PersonaJuridica)
+                .toList()
+                .size();
+        assertThat(cantidadEsperada).isEqualTo(cantidadLeidaJuridico);
     }
+
     @Test
     public void importeUnJuridicoDeTipoONG() {
         int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 3, cantidadEsperada = 1;
-        // TODO testear con el set reducido
+        List<Donante> listaLeida = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados, cantidadMaximaRegistros, pathArchivoDonantesReducido);
+        List<Donante> cantidadLeidaJuridico = listaLeida.stream()
+                .filter(donante -> donante.getTipoPersona() instanceof PersonaJuridica)
+                .toList();
+        int cantidadPersonaJuridicaONG = cantidadLeidaJuridico.stream()
+                .map(donante -> (PersonaJuridica) donante.getTipoPersona())
+                .filter(juridico -> juridico.getTipo() == TipoJuridico.ONG)
+                .toList()
+                .size();
+
+        assertThat(cantidadEsperada).isEqualTo(cantidadPersonaJuridicaONG);
     }
+
+    @Test
     public void importeUnJuridicoDeTipoEmpresa() {
         int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 3, cantidadEsperada = 1;
-        // TODO testear con el set reducido
+        List<Donante> listaLeida = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados, cantidadMaximaRegistros, pathArchivoDonantesReducido);
+        List<Donante> cantidadLeidaJuridico = listaLeida.stream()
+                .filter(donante -> donante.getTipoPersona() instanceof PersonaJuridica)
+                .toList();
+        int cantidadPersonaJuridicaEmpresa = cantidadLeidaJuridico.stream()
+                .map(donante -> (PersonaJuridica) donante.getTipoPersona())
+                .filter(juridico -> juridico.getTipo() == TipoJuridico.EMPRESA)
+                .toList()
+                .size();
+
+        assertThat(cantidadEsperada).isEqualTo(cantidadPersonaJuridicaEmpresa);
     }
+
     @Test
     void endpointFunciona() {
         cliente = RestTestClient.bindToController(new TestController()).build();
