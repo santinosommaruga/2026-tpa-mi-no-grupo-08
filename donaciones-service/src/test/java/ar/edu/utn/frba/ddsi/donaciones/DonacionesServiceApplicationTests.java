@@ -6,11 +6,17 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 import java.time.LocalDate;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 
 @SpringBootTest
 public class DonacionesServiceApplicationTests {
@@ -22,6 +28,15 @@ public class DonacionesServiceApplicationTests {
     private Bien bienVencido;
     private Bien bienNoVencido;
 
+    @Autowired
+    private WebApplicationContext context;
+
+    private MockMvc mockMvc;
+
+    @BeforeEach
+    void setUp() {
+        this.mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
+    }
 
     @BeforeEach
     void inicializacion(){
@@ -58,12 +73,12 @@ public class DonacionesServiceApplicationTests {
     void contextLoads(){
     }
     @Test
-    void endpointFunciona() {
-        cliente = RestTestClient.bindToController(new TestController()).build();
-        assertThat(cliente.get().uri("/test")
-                .exchange()
-                .expectStatus().isOk());
+    void endpointFunciona() throws Exception {
+        mockMvc.perform(get("/test"))
+            .andExpect(status().isOk())
+            .andExpect(content().string("Hola desde el Servicio de Donaciones!"));
     }
+
     @Test
     void bienNormalSiempreDisponible(){
         assertThat(bienNormal.estaDisponible()).isTrue();
