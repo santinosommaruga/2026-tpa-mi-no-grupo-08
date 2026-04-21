@@ -4,9 +4,13 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.Contacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.utils.ImportadorDonantesUtil;
 import org.junit.jupiter.api.BeforeEach;
+import ar.edu.utn.frba.ddsi.donaciones.controllers.TestController;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.web.servlet.client.RestTestClient;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,6 +31,8 @@ public class DonacionesServiceApplicationTests {
         donantes = new ArrayList<>();
     }
 
+
+    private RestTestClient cliente;
     @Test
     void contextLoads(){
 
@@ -55,5 +61,12 @@ public class DonacionesServiceApplicationTests {
         int cantidadEsperada = 10, cantidadDonantesCargados = 0, cantidadMaximaRegistros = 10;
         donantes = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados, cantidadMaximaRegistros, pathArchivoDonantes);
         assertThat(donantes.size()).isEqualTo(cantidadEsperada);
+    }
+    @Test
+    void endpointFunciona() {
+        cliente = RestTestClient.bindToController(new TestController()).build();
+        assertThat(cliente.get().uri("/test")
+                .exchange()
+                .expectStatus().isOk());
     }
 }

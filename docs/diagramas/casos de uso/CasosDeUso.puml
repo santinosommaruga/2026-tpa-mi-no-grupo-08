@@ -1,40 +1,51 @@
 @startuml
 left to right direction
+
 actor Donante
 actor "Entidad Beneficiaria"
 actor Administrador
 
-rectangle "DonaTrack" {
+rectangle "Servicio de Donaciones" {
   usecase "Registrar Donante"
-  usecase "Registrar Necesidad"
-  usecase "Registrar Donación"
   usecase "Registrar Entidad Beneficiaria"
+  usecase "Registrar Donación"
+  usecase "Registrar Necesidad"
   usecase "Importar CSV de Donantes"
-  usecase "Actualizar estado de Donaciones"
-  usecase "Seguir entrega en tiempo real"
-  usecase "Confirmar recepción de Donación"
-  usecase "Iniciar Sesión"
+
 }
 
-'Donante
-Donante --> "Registrar Donante"
-Donante --> "Seguir entrega en tiempo real"
+rectangle "Servicio de Logística" {
+  usecase "Seguir entrega en tiempo real"
+  usecase "Confirmar recepción de Donación"
+  usecase "Actualizar estado de Donaciones"
+  usecase "Consultar trazabilidad de la Donación"
+}
 
-'Entidad Beneficiaria
-"Entidad Beneficiaria" --> "Registrar Necesidad"
-"Entidad Beneficiaria" --> "Registrar Entidad Beneficiaria"
-"Entidad Beneficiaria" --> "Seguir entrega en tiempo real"
-"Entidad Beneficiaria" --> "Confirmar recepción de Donación"
+rectangle "Servicio de Incentivos" {
+  usecase "Consultar Recompensas e Insignias"
+}
 
-'Administrador
-Administrador --> "Registrar Donante"
-Administrador --> "Registrar Donación"
-Administrador --> "Importar CSV de Donantes"
-Administrador --> "Actualizar estado de Donaciones"
 
-'Relaciones
-"Registrar Necesidad" ..> "Iniciar Sesión" : <<include>>
-"Seguir entrega en tiempo real" ..> "Iniciar Sesión" : <<include>>
-"Confirmar recepción de Donación" ..> "Iniciar Sesión" : <<include>>
+' --- Relaciones Donante ---
+Donante ---> "Registrar Donante"
+Donante ---> "Consultar trazabilidad de la Donación"
+Donante ---> "Seguir entrega en tiempo real"
+Donante ---> "Consultar Recompensas e Insignias"
+
+' --- Relaciones Entidad Beneficiaria ---
+"Entidad Beneficiaria" ---> "Registrar Entidad Beneficiaria"
+"Entidad Beneficiaria" ---> "Registrar Necesidad"
+"Entidad Beneficiaria" ---> "Confirmar recepción de Donación"
+"Entidad Beneficiaria" ---> "Seguir entrega en tiempo real"
+"Entidad Beneficiaria" ---> "Consultar trazabilidad de la Donación"
+
+' --- Relaciones Administrador ---
+Administrador ---> "Importar CSV de Donantes"
+Administrador ---> "Registrar Donante"
+Administrador ---> "Registrar Donación"
+Administrador ---> "Actualizar estado de Donaciones"
+Administrador ---> "Consultar trazabilidad de la Donación"
+
+note "precondición: el usuario debe esta logeado" as n1
 
 @enduml

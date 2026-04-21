@@ -1,101 +1,177 @@
 @startuml
-
-'Clases
-class PersonaHumana implements Donante{
+class EntidadBeneficiaria
+{
     - id: long
-    - nombre: String
-    - apellido: String
+    - razonSocial: String
+    - direccion: String
+    - representantes: List<Humano>
+    - necesidades : List<SolicitudNecesidad>
+}
+class SolicitudNecesidad
+{
+    - entidadBeneficiaria: EntidadBeneficiaria
+    - necesidades: List<ItemNecesidad>
+    - urgente: bool
+}
+class ItemNecesidad {
+    - bien: Bien
+    - cantidad: int
+    - unidad: Unidad
+}
+class Donacion
+{
+    - id: long
+    - fecha: dateTime
+    - descripcion: string
+    - bienes: List<ItemDonacion>
+    - donante: Donante
+    - estado: EstadoDonacion
+
+    + agregarItemDonacion(ItemDoancion ... items)
+    + removerItemDonacion(ItemDonacion item)
+}
+class Bien
+{
+    - id: long
+    - descripcion: string
+    - foto_path: string
+    - subcategoria: Subcategoria
+    + estaDisponible(): bool
+}
+class Categoria
+{
+    - id: long
+    - nombre: string
+    - tipo: TipoCategoria
+}
+
+class Perecedero extends TipoCategoria
+{
+    + estaDisponible(): bool
+}
+class Normal extends TipoCategoria
+{
+    + estaDisponible(): bool
+}
+class EstadoUso extends TipoCategoria
+{
+    + estaDisponible(Bien bien)
+}
+class Subcategoria
+{
+    - id: long
+    - nombre: string
+    - categoria: Categoria
+    + estaDisponible(): bool
+}
+class ItemDonacion {
+    - bien: Bien
+    - donacion: Donacion
+    - cantidad: int
+    - unidad: Unidad
+}
+class Donante {
+    tipoPersona : Persona
+}
+
+class Humano implements Persona
+{
+    - nombre: string
+    - apellido: string
     - edad: int
-    - númeroDocumento: double
-    - género: Género
-    - dirección: String
-    - mediosDeContacto: List<MedioDeContacto>
+    - numeroDocumento: long
+    - genero: char
+    - direccion: string
+    - contactos: Set<Contacto>
+    + contactar()
+}
+class Juridico implements Persona
+{
+    - razonSocial: string
+    - cuil: long
+    - tipo: TipoJuridico
+    - rubro: string
+    - representantes: Set<Humano>
+    - contacto: Contacto
 
-    - donar(donación)
+    + contactar()
 }
 
-class PersonaJurídica implements Donante{
-    - id: long
-    - razónSocial: String
-    - tipo: TipoJurídico
-    - rubro: String
-    - mediosDeContacto: List<MedioDeContacto>
-    - representantes: List<Representante>
-
-    - donar(donación)
+class Contacto
+{
+    - contacto: string
+    - tipoContacto : TipoContacto
+    - esPreferido : bool
 }
-
-class EntidadBeneficiaria {
-    - id: long
-    - razónSocial: String
-    - dirección: String
-    - teléfono: String
-    - representantes: List<Representante>
-}
-
-class Representante {
-    - id: long
-    - nombre: String
-    - apellido: String
-    - númeroDocumento: double
-    - mediosDeContacto: List<MedioDeContacto>
-}
-
-abstract Donante {
-    - donar(donación)
-}
-
-class Bien {
-    - subcategoría: Subcategoría
-}
-
-class Subcategoría {
-    - categoria : Categoria
-}
-
-class Categoria {
-    - tipo: TipoDeCategoria
-}
-
-class Perecedero implements TipoDeCategoria{}
-
-class Normal implements TipoDeCategoria{}
-
-class Usado implements TipoDeCategoria{}
 
 'Interfaces
-interface MedioDeContacto {
+interface TipoCategoria
+{
+    + estaDisponible(): bool
 }
 
-interface TipoDeCategoria {
+interface Persona {
+    contactar()
 }
 
-
-'Enumeraciones
-enum Género{
-    MÁSCULINO
-    FEMENINO
-    OTRO
+'--- Enums ---
+enum TipoContacto
+{
+    Mail
+    Telefono
+    Whatsapp
+}
+enum Unidad {
+    Kilogramo
+    Gramo
+    Unidad
+    Litro
 }
 
-enum TipoJurídico{
-    GUBERNAMENTAL
+enum TipoJuridico {
+    Gubernamental
     ONG
-    EMPRESA
-    INSTITUCIÓN
+    Empresa
+    Institucion
 }
 
-'Relaciones
-PersonaHumana --> "*" MedioDeContacto
-PersonaJurídica --> "*" MedioDeContacto
-Representante --> "*" MedioDeContacto
-PersonaJurídica --> "*" Representante
-EntidadBeneficiaria --> "*" Representante
+enum EstadoDonacion {
+    NO_ASIGNADA
+    ASIGNADA
+    EN_CAMINO
+    ENTREGADA
+}
 
+' --- Relaciones ---
+Donante --> Persona
 
-Bien --> Subcategoría
-Subcategoría --> Categoria
-Categoria --> TipoDeCategoria
+Donacion -->"*" Bien
+Donacion -> Donante
+Donacion ..> EstadoDonacion
 
+EntidadBeneficiaria -> "*" SolicitudNecesidad
+EntidadBeneficiaria -> "*" Humano
+
+Bien --> Subcategoria
+
+Subcategoria --> Categoria
+
+Categoria -> TipoCategoria
+
+SolicitudNecesidad -> "*" ItemNecesidad
+
+Humano -> "*" Contacto
+
+ItemDonacion <-* Donacion
+ItemDonacion -> Bien
+ItemDonacion -> Unidad
+
+ItemNecesidad -> Unidad
+
+Juridico -> "*" Humano
+Juridico ..> TipoJuridico
+Juridico -> Contacto
+
+Contacto ..> TipoContacto
 
 @enduml
