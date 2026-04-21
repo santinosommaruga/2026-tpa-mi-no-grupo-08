@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo;
 
 import lombok.Data;
+import org.springframework.stereotype.Component;
 
 @Data
 public class Bien {
@@ -17,7 +18,7 @@ public class Bien {
     }
 
     public boolean estaDisponible(){
-        //TODO
-        return false;
+
+        return subcategoria.estaDisponible();
     }
 }

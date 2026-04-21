@@ -15,7 +15,6 @@ public class Subcategoria {
     }
 
     public boolean estaDisponible(){
-        //TODO
-        return false;
+        return categoria.getTipoCategoria().estaDisponible();
     }
 }

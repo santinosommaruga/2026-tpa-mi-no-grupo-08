@@ -47,6 +47,7 @@ class Categoria
 
 class Perecedero extends TipoCategoria
 {
+    -fechaDeExpiracion: LocalDate
     + estaDisponible(): bool
 }
 class Normal extends TipoCategoria
@@ -55,7 +56,8 @@ class Normal extends TipoCategoria
 }
 class EstadoUso extends TipoCategoria
 {
-    + estaDisponible(Bien bien)
+    -estaUsado: bool
+    + estaDisponible()
 }
 class Subcategoria
 {
