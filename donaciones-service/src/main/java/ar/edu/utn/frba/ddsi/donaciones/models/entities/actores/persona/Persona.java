@@ -5,4 +5,8 @@ import java.util.Set;
 
 public interface Persona {
   public Set<Contacto> contactar();
+
+  // // Metodos que faltarian para que funcione Repositorio Donante
+  //  public Long getIdentificador();
+  //  public String getNombre();
 }

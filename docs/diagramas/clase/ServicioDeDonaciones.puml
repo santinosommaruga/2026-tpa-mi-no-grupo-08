@@ -76,7 +76,7 @@ class Donante {
     tipoPersona : Persona
 }
 
-class Humano implements Persona
+class PersonaHumana implements Persona
 {
     - nombre: string
     - apellido: string
@@ -87,14 +87,14 @@ class Humano implements Persona
     - contactos: Set<Contacto>
     + contactar()
 }
-class Juridico implements Persona
+class PersonaJuridica implements Persona
 {
     - razonSocial: string
     - cuil: long
     - tipo: TipoJuridico
     - rubro: string
     - representantes: Set<Humano>
-    - contacto: Contacto
+    - contacto: Set<Contacto>
 
     + contactar()
 }

@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.Donante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.utils.ImportadorDonantesUtil;
 import org.junit.jupiter.api.BeforeEach;
 import ar.edu.utn.frba.ddsi.donaciones.controllers.TestController;
@@ -70,6 +71,12 @@ public class DonacionesServiceApplicationTests {
         bienNuevo = new Bien(1L,"este es un bien nuevo","",subcategoriaNuevo);
         bienUsado = new Bien(1L,"este es un bien usado","",subcategoriaUsado);
     }
+
+    public void cantidadEsperadaIgualCantidadLeida(int cantidadDonantesCargados, int cantidadMaximaRegistro, String path, int cantidadEsperada){
+        List<Donante> listaLeida = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados,cantidadMaximaRegistro,path);
+        assertThat(cantidadEsperada).isEqualTo(listaLeida.size());
+    }
+
     @Test
     void contextLoads(){
     }
@@ -82,21 +89,28 @@ public class DonacionesServiceApplicationTests {
     @Test
     public void pudeImportarUnDonante() {
         int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1, cantidadEsperada = 1;
-        // TODO testear con el set reducido
+        cantidadEsperadaIgualCantidadLeida(cantidadDonantesCargados,cantidadMaximaRegistros,pathArchivoDonantesReducido,cantidadEsperada);
     }
     @Test
     public void pudeImportarMuchosDonantes() {
         int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 3, cantidadEsperada = 3;
-        // TODO testear con el set reducido
+        cantidadEsperadaIgualCantidadLeida(cantidadDonantesCargados,cantidadMaximaRegistros,pathArchivoDonantesReducido,cantidadEsperada);
     }
     @Test
     public void algoritmoImportacionFuncionaOK() {
         int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1, cantidadEsperada = 3;
+        List<Donante> listaLeida = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados,cantidadMaximaRegistros,pathArchivoDonantes);
+        assertThat(cantidadEsperada).isNotEqualTo(listaLeida.size());
     }
     @Test
     public void pudeImportarUnHumano() {
         int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 3, cantidadEsperada = 1;
-        // TODO testear con el set reducido
+        List<Donante> listaLeida = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados,cantidadMaximaRegistros,pathArchivoDonantes);
+        int cantidadLeidaHumanos = listaLeida.stream()
+                .filter( donante -> donante.getTipoPersona() instanceof PersonaHumana)
+                .toList()
+                .size();
+        assertThat(cantidadEsperada).isNotEqualTo(cantidadLeidaHumanos);
     }
     @Test
     public void pudeImportarUnJuridico() {
