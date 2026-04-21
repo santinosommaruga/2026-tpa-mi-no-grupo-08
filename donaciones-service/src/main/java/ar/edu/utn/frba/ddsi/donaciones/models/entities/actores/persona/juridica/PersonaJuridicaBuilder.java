@@ -18,7 +18,7 @@ public class PersonaJuridicaBuilder {
     // regex para identificar el tipo
     private static final Map<Pattern, TipoJuridico> tiposJuridicos = new LinkedHashMap<>() {{
         put(Pattern.compile("\\b(S\\.?A\\.?|S\\.?R\\.?L\\.?|S\\.?A\\.?S\\.?|(COOP(ERATIVA)?\\.?))\\b", Pattern.CASE_INSENSITIVE), TipoJuridico.EMPRESA);
-        put(Pattern.compile("\\b(FUNDACION|A(SOCIACION)?\\.?\\s?CIVIL)\\b", Pattern.CASE_INSENSITIVE), TipoJuridico.ONG);
+        put(Pattern.compile("\\b(FUNDACI[ÓO]N|ASOCIACI[ÓO]N\\.?\\s?CIVIL|A\\.?\\s?CIVIL)\\b", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE), TipoJuridico.ONG);
     }};
 
     public PersonaJuridicaBuilder conRazonSocial(String razonSocial) {
