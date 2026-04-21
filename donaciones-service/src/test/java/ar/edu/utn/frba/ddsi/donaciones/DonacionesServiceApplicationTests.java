@@ -35,7 +35,6 @@ public class DonacionesServiceApplicationTests {
     private RestTestClient cliente;
     @Test
     void contextLoads(){
-
     }
     @Test
     public void laCantidadDeDonantesSeCalculaBien() {
