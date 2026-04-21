@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.utils;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.TipoContactoEnum;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.DonanteBuilder;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.Donante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.factory.PersonaFactory;
 import lombok.NoArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -26,17 +25,12 @@ public class ImportadorDonantesUtil {
     }
     public List<Donante> importarDonantes(int cantidadDonantesCargados, int cantidadMaximaRegistros, String pathArchivo) {
         List<Donante> donantes = new ArrayList<Donante>();
-        DonanteBuilder donanteBuilder = new DonanteBuilder();
+        PersonaFactory personaFactory = new PersonaFactory();
         int cantidadASaltear = (cantidadDonantesCargados == 0)? 1 : cantidadDonantesCargados;
         try (Stream<String> lineas = Files.lines(Paths.get(pathArchivo)).skip(cantidadASaltear).limit(cantidadMaximaRegistros)) {
             lineas.forEach(linea -> {
                 String[] datos = linea.split(",");
-                Donante donante =
-                        donanteBuilder.conNombre(datos[EstructuraArchivoDonantesEnum.NOMBRE_RAZON_SOCIAL.ordinal()])
-                                .conIdentificador(datos[EstructuraArchivoDonantesEnum.DOCUMENTO.ordinal()])
-                                .conContactos(TipoContactoEnum.MAIL, datos[EstructuraArchivoDonantesEnum.MAIL.ordinal()])
-                                .conContactos(TipoContactoEnum.TELEFONO, datos[EstructuraArchivoDonantesEnum.TELEFONO.ordinal()])
-                                .build();
+                Donante donante = new Donante(personaFactory.importarPersonaCSV(datos));
                 donantes.add(donante);
             });
         } catch (IOException exception) {

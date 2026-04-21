@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.Contacto;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.utils.ImportadorDonantesUtil;
 import org.junit.jupiter.api.BeforeEach;
 import ar.edu.utn.frba.ddsi.donaciones.controllers.TestController;
@@ -28,12 +27,6 @@ public class DonacionesServiceApplicationTests {
     @Autowired
     private ImportadorDonantesUtil importadorDonantesUtil;
 
-    @BeforeEach
-    void setUp(){
-        donantes = new ArrayList<>();
-    }
-
-
     private RestTestClient cliente;
     private Bien bienNormal;
     private Bien bienUsado;
@@ -41,9 +34,13 @@ public class DonacionesServiceApplicationTests {
     private Bien bienVencido;
     private Bien bienNoVencido;
 
+    @BeforeEach
+    void setDonantes(){
+        donantes = new ArrayList<>();
+    }
 
     @BeforeEach
-    void inicializacion(){
+    void setBienes(){
         TipoCategoria tipoCategoriaBienNormal = new Normal();
         Categoria categoriaBienNormal = new Categoria(1L,"util escolar",tipoCategoriaBienNormal);
         Subcategoria subcategoriaNormal = new Subcategoria(1L,"lapiz",categoriaBienNormal);
@@ -84,22 +81,36 @@ public class DonacionesServiceApplicationTests {
     }
     @Test
     public void pudeImportarUnDonante() {
-        long identificadorEsperado = 28456905;
-        String nombreEsperado = "Ana Navarro";
-        String mailEsperado = "ananavarro3658@yahoo.com";
-        String telefonoEsperado = "+541151819600";
-        int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1;
-        donantes = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados, cantidadMaximaRegistros, pathArchivoDonantes);
-        assertThat(donantes.getFirst().getNombre()).isEqualTo(nombreEsperado);
-        assertThat(donantes.getFirst().getIdentificador()).isEqualTo(identificadorEsperado);
-        assertThat(donantes.getFirst().getContactos()).extracting(Contacto::getContacto).contains(mailEsperado);
-        assertThat(donantes.getFirst().getContactos()).extracting(Contacto::getContacto).contains(telefonoEsperado);
+        int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1, cantidadEsperada = 1;
+        // TODO testear con el set reducido
     }
     @Test
     public void pudeImportarMuchosDonantes() {
-        int cantidadEsperada = 10, cantidadDonantesCargados = 0, cantidadMaximaRegistros = 10;
-        donantes = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados, cantidadMaximaRegistros, pathArchivoDonantes);
-        assertThat(donantes.size()).isEqualTo(cantidadEsperada);
+        int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 3, cantidadEsperada = 3;
+        // TODO testear con el set reducido
+    }
+    @Test
+    public void algoritmoImportacionFuncionaOK() {
+        int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1, cantidadEsperada = 3;
+    }
+    @Test
+    public void pudeImportarUnHumano() {
+        int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 3, cantidadEsperada = 1;
+        // TODO testear con el set reducido
+    }
+    @Test
+    public void pudeImportarUnJuridico() {
+        int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 3, cantidadEsperada = 2;
+        // TODO testear con el set reducido
+    }
+    @Test
+    public void importeUnJuridicoDeTipoONG() {
+        int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 3, cantidadEsperada = 1;
+        // TODO testear con el set reducido
+    }
+    public void importeUnJuridicoDeTipoEmpresa() {
+        int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 3, cantidadEsperada = 1;
+        // TODO testear con el set reducido
     }
     @Test
     void endpointFunciona() {

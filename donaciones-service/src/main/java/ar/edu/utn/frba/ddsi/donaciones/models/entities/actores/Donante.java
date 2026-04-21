@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.actores;
 
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.Persona;
 import lombok.Data;
 
 @Data

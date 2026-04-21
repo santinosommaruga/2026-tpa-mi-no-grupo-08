@@ -1,13 +1,17 @@
-package ar.edu.utn.frba.ddsi.donaciones.models.entities.actores;
+package ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica;
 
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.Persona;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana.PersonaHumana;
 import lombok.Data;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 @Data
-public class PersonaJuridica implements Persona{
+public class PersonaJuridica implements Persona {
   private String razonSocial;
   private long cuil;
   private TipoJuridico tipo;
@@ -15,6 +19,12 @@ public class PersonaJuridica implements Persona{
   private Set<PersonaHumana> representantes;
   private Set<Contacto> contactos;
 
+  public PersonaJuridica(String razonSocial, long cuil, TipoJuridico tipo, List<Contacto> contactos) {
+    this.razonSocial = razonSocial;
+    this.cuil = cuil;
+    this.tipo = tipo;
+    this.contactos = new HashSet<>(contactos);
+  }
   public PersonaJuridica(String razonSocial, long cuil, TipoJuridico tipo, String rubro) {
     this.razonSocial = razonSocial;
     this.cuil = cuil;
@@ -24,7 +34,6 @@ public class PersonaJuridica implements Persona{
     this.representantes = new HashSet<>();
     this.contactos = new HashSet<>();
   }
-
   @Override
   public Set<Contacto> contactar() {
     return representantes.stream()
@@ -41,7 +50,5 @@ public class PersonaJuridica implements Persona{
     this.representantes.addAll(java.util.Arrays.asList(nuevosRepresentantes));
     return this.representantes;
   }
-
-
 
 }
