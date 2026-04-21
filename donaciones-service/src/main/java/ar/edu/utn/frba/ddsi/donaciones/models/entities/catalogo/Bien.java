@@ -17,7 +17,7 @@ public class Bien {
     }
 
     public boolean estaDisponible(){
-        //TODO
-        return false;
+
+        return subcategoria.estaDisponible();
     }
 }
