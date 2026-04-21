@@ -12,6 +12,6 @@ public class EstadoUso implements TipoCategoria{
     @Override
     public boolean estaDisponible(){
 
-        return this.estaUsado;
+        return !this.estaUsado;
     }
 }

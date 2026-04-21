@@ -51,8 +51,8 @@ public class DonacionesServiceApplicationTests {
         Categoria categoriaBienNuevo = new Categoria(1L,"juguetes",tipoCategoriaBienNuevo);
         Subcategoria subcategoriaNuevo = new Subcategoria(1L,"peluche",categoriaBienNuevo);
 
-        bienNuevo = new Bien(1L,"este es un bien usado","",subcategoriaNuevo);
-        bienUsado = new Bien(1L,"este es un bien nuevo","",subcategoriaUsado);
+        bienNuevo = new Bien(1L,"este es un bien nuevo","",subcategoriaNuevo);
+        bienUsado = new Bien(1L,"este es un bien usado","",subcategoriaUsado);
     }
     @Test
     void contextLoads(){
@@ -68,4 +68,24 @@ public class DonacionesServiceApplicationTests {
     void bienNormalSiempreDisponible(){
         assertThat(bienNormal.estaDisponible()).isTrue();
     }
+
+    @Test
+    void bienNoVencidoEstaDisponible(){
+        assertThat(bienNoVencido.estaDisponible()).isTrue();
+    }
+
+    @Test
+    void bienVencidoNoTieneQueEstarDisponible(){
+        assertThat(bienVencido.estaDisponible()).isFalse();
+    }
+    @Test
+    void bienNoUsadoEstaDisponible(){
+        assertThat(bienNuevo.estaDisponible()).isTrue();
+    }
+
+    @Test
+    void bienUsadoTieneQueNoEstarDisponible(){
+        assertThat(bienUsado.estaDisponible()).isFalse();
+    }
 }
+

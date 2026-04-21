@@ -13,6 +13,6 @@ public class Perecedero implements TipoCategoria{
     @Override
     public boolean estaDisponible(){
 
-        return this.fechaDeExpiracion.isBefore(LocalDate.now());
+        return this.fechaDeExpiracion.isAfter(LocalDate.now());
     }
 }
