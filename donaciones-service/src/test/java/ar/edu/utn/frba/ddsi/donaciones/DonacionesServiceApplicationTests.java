@@ -11,11 +11,17 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 import java.time.LocalDate;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,6 +46,16 @@ public class DonacionesServiceApplicationTests {
     @BeforeEach
     void setDonantes(){
         donantes = new ArrayList<>();
+
+    @Autowired
+    private WebApplicationContext context;
+
+    private MockMvc mockMvc;
+
+    @BeforeEach
+    void setUp() {
+        this.mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
+
     }
 
     @BeforeEach
@@ -82,28 +98,33 @@ public class DonacionesServiceApplicationTests {
     @Test
     void contextLoads(){
     }
+      
     @Test
     public void laCantidadDeDonantesSeCalculaBien() {
         int cantidadEsperada = 20000;
         int cantidadLeida = importadorDonantesUtil.obtenerCantidadDonantes(pathArchivoDonantes);
         assertThat(cantidadLeida).isEqualTo(cantidadEsperada);
     }
+      
     @Test
     public void pudeImportarUnDonante() {
         int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1, cantidadEsperada = 1;
         cantidadEsperadaIgualCantidadLeida(cantidadDonantesCargados,cantidadMaximaRegistros,pathArchivoDonantesReducido,cantidadEsperada);
     }
+      
     @Test
     public void pudeImportarMuchosDonantes() {
         int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 3, cantidadEsperada = 3;
         cantidadEsperadaIgualCantidadLeida(cantidadDonantesCargados,cantidadMaximaRegistros,pathArchivoDonantesReducido,cantidadEsperada);
     }
+      
     @Test
     public void algoritmoImportacionFuncionaOK() {
         int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1, cantidadEsperada = 3;
         List<Donante> listaLeida = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados,cantidadMaximaRegistros,pathArchivoDonantes);
         assertThat(cantidadEsperada).isNotEqualTo(listaLeida.size());
     }
+      
     @Test
     public void pudeImportarUnHumano() {
         int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 3, cantidadEsperada = 1;
@@ -114,6 +135,7 @@ public class DonacionesServiceApplicationTests {
                 .size();
         assertThat(cantidadEsperada).isEqualTo(cantidadLeidaHumanos);
     }
+      
     @Test
     public void pudeImportarUnJuridico() {
         int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 3, cantidadEsperada = 2;
@@ -158,12 +180,12 @@ public class DonacionesServiceApplicationTests {
     }
 
     @Test
-    void endpointFunciona() {
-        cliente = RestTestClient.bindToController(new TestController()).build();
-        assertThat(cliente.get().uri("/test")
-                .exchange()
-                .expectStatus().isOk());
+        void endpointFunciona() throws Exception {
+        mockMvc.perform(get("/test"))
+            .andExpect(status().isOk())
+            .andExpect(content().string("Hola desde el Servicio de Donaciones!"));
     }
+
     @Test
     void bienNormalSiempreDisponible(){
         assertThat(bienNormal.estaDisponible()).isTrue();
