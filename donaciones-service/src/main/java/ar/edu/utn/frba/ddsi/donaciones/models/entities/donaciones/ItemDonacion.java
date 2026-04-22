@@ -10,6 +10,7 @@ public class ItemDonacion {
     private Bien bien;
     private int cantidad;
     private Unidad unidad;
+    private Donacion donacion;
 
     public ItemDonacion(Long id, Bien bien, int cantidad, Unidad unidad) {
         this.id = id;

@@ -1,0 +1,111 @@
+@startuml
+set namespaceSeparator ::
+package donaciones {
+    package services #Cyan {
+        class ServicioDonaciones {
+            - importadorDonantes : ImportadorDonantesUtil
+            - repositorioDonantes : RepositorioDonante
+            + importarDonantes(String pathArchivo) : void
+        }
+    }
+    package models #C3A995 {
+        package entities #FFE6E8 {
+            package donante #88D498 {
+                class Donante {
+                    - tipo : String
+                    - nombre : String
+                    - identificador : long
+                    - contactos : List<Contacto>
+                    + getContactosPreferidos() : List<Contacto>;
+                }
+                class DonanteBuilder {
+                    + conNombre(String nombre) : DonanteBuilder
+                    + conIdentificador(String nombre) : DonanteBuilder
+                    + conContactos(TipoContactoEnum tipoContacto, String contacto) : DonanteBuilder
+                    + build(): Donante
+                }
+            }
+            package contacto #AB947E {
+                class Contacto{
+                    - contacto: String;
+                    - tipoContactoEnum: TipoContactoEnum;
+                    - preferido: boolean
+                }
+                enum TipoContactoEnum {
+                    MAIL
+                    TELEFONO
+                    WHATSAPP
+                }
+            }
+        }
+        package utils #9D96B8 {
+            class ImportadorDonantesUtil {
+                + obtenerCantidadDonantes(String pathArchivo) : int
+                + importarDonantes(int cantidadDonantesCargados, int cantidadMaximaRegistros, String pathArchivo) : List<Donante>
+            }
+            enum EstructuraArchivoDonantesEnum {
+                TIPO_PERSONA
+                TIPO_DOC
+                DOCUMENTO
+                NOMBRE_RAZON_SOCIAL
+                MAIL
+                TELEFONO
+            }
+        }
+        package repositories #F3E9D2 {
+            package types #LightGray {
+                interface IRepositorio<T> {
+                    + almacenar(T elemento) : void;
+                    + remover(Long id) : void;
+                    + remover(Predicate<T> condicion): void;
+                    + obtenerElementos(): Map<Long, T>;
+                    + buscar(Predicate<T> condicion): T;
+                    + buscar(Long id): T
+                }
+                class RepositorioEnMemoria<T> implements IRepositorio {
+                    - repositorio : Map<Long, T>
+                    - id : long
+                    + almacenar(T elemento) : void;
+                    + remover(Long id) : void;
+                    + remover(Predicate<T> condicion): void;
+                    + obtenerElementos(): Map<Long, T>;
+                    + buscar(Predicate<T> condicion): T;
+                    + buscar(Long id): T
+                }
+            }
+
+            package instances #6CACE4 {
+                class RepositorioDonante {
+                    - repositorio : IRepositorio<Donante>
+                    + almacenar(Donante ... donantes)
+                    + buscar(Predicate<Donante> condicion): Donante
+                    + buscar(Long id) : Donante
+                    + remover(Predicate<Donante> condicion): void
+                    + obtenerElementos(): Map<Long, Donante>
+                    - actualizarDatos(Donante donanteAlmacenado, Donante donanteActual): void
+                    - actualizarNombre(Donante donanteAlmacenado, Donante donanteActual): void
+                    - actualizarContactos(Donante donanteAlmacenado, Donante donanteActual): void
+                }
+            }
+        }
+    }
+}
+
+
+DonanteBuilder *-left-> "instancia" Donante
+DonanteBuilder ..> "conoce" TipoContactoEnum
+DonanteBuilder ..> "conoce" Contacto
+
+Donante -> "*" Contacto
+
+Contacto -> TipoContactoEnum
+
+ImportadorDonantesUtil ..> "conoce" EstructuraArchivoDonantesEnum
+ImportadorDonantesUtil ..> "conoce" DonanteBuilder
+
+ServicioDonaciones -down-> "tiene" ImportadorDonantesUtil
+ServicioDonaciones -down-> "tiene" RepositorioDonante
+
+RepositorioDonante -down-> "tiene" IRepositorio
+
+@enduml

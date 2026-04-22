@@ -24,6 +24,7 @@ public class Donacion {
         this.itemsDonacion = itemsDonacion;
         this.donante = donante;
         this.estadoDonacion = estadoDonacion;
+        itemsDonacion.forEach(item -> item.setDonacion(this));
     }
 
     public List<ItemDonacion> agregarItemDonacion(ItemDonacion... items){

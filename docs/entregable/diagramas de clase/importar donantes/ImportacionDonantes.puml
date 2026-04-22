@@ -1,0 +1,55 @@
+@startuml
+
+class ImportadorDonantesUtil {
+    + obtenerCantidadDonantes(pathArchivo: String): int
+    + importarDonantes(cantidadDonantesCargados: int, cantidadMaximaRegistros: int, pathArchivo: String): List<Donante>
+}
+
+class PersonaFactory {
+    + importarPersonaCSV(datos: String[]): Persona
+    + importarJuridico(datos: String[]): Persona
+    + importarHumano(datos: String[]): Persona
+}
+
+class PersonaHumanaBuilder {
+    - nombreCompleto: String
+    - documento: long
+    - contactos: Contacto[]
+    + conDocumento(documento: String): PersonaHumanaBuilder
+    + conNombre(nombreCompleto: String): PersonaHumanaBuilder
+    + conContactos(tipoContacto: TipoContactoEnum, contacto: String): PersonaHumanaBuilder
+    + build(): PersonaHumana
+}
+
+class PersonaJuridicaBuilder {
+    - razonSocial: String
+    - cuil: long
+    - contactos: Contacto[]
+    - tipoJuridico: TipoJuridico
+    + conRazonSocial(razonSocial: String): PersonaJuridicaBuilder
+    + conCUIL(cuil: String): PersonaJuridicaBuilder
+    + conTipo(razonSocial: String): PersonaJuridicaBuilder
+    + conContactos(tipoContacto: TipoContactoEnum, contacto: String): PersonaJuridicaBuilder
+    + build(): PersonaJuridica
+}
+
+enum EstructuraArchivoDonantesEnum {
+    TIPO_PERSONA
+    TIPO_DOC
+    DOCUMENTO
+    NOMBRE_RAZON_SOCIAL
+    MAIL
+    TELEFONO
+}
+
+ImportadorDonantesUtil ..> PersonaFactory
+ImportadorDonantesUtil ..> Donante
+
+PersonaFactory ..> PersonaHumanaBuilder
+PersonaFactory ..> PersonaJuridicaBuilder
+PersonaFactory ..> EstructuraArchivoDonantesEnum
+
+PersonaHumanaBuilder ..> PersonaHumana
+PersonaJuridicaBuilder ..> PersonaJuridica
+
+@enduml

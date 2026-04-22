@@ -16,6 +16,6 @@ public class Subcategoria {
     }
 
     public boolean estaDisponible(){
-        return categoria.getTipoCategoria().estaDisponible();
+        return categoria.estaDisponible();
     }
 }

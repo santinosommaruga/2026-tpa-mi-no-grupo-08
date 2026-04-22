@@ -21,4 +21,7 @@ public class Categoria {
     public void agregarSubcategoria(Subcategoria subcategoria) {
         this.subcategorias.add(subcategoria);
     }
+    public boolean estaDisponible() {
+        return this.tipoCategoria.estaDisponible();
+    }
 }
