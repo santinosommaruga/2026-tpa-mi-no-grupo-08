@@ -1,12 +1,13 @@
 package ar.edu.utn.frba.ddsi.donaciones;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.Donante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.TipoContactoEnum;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica.PersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica.TipoJuridico;
 import ar.edu.utn.frba.ddsi.donaciones.utils.ImportadorDonantesUtil;
 import org.junit.jupiter.api.BeforeEach;
-import ar.edu.utn.frba.ddsi.donaciones.controllers.TestController;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 
 @SpringBootTest
@@ -37,28 +39,18 @@ public class DonacionesServiceApplicationTests {
     private ImportadorDonantesUtil importadorDonantesUtil;
 
     private RestTestClient cliente;
+
+    private PersonaHumana elDiego;
+    private Contacto[] contactosDelDiego;
+
     private Bien bienNormal;
     private Bien bienUsado;
     private Bien bienNuevo;
     private Bien bienVencido;
     private Bien bienNoVencido;
-
-    @BeforeEach
-    void setDonantes() {
-        donantes = new ArrayList<>();
-    }
     @Autowired
     private WebApplicationContext context;
-
     private MockMvc mockMvc;
-
-    @BeforeEach
-    void setUp() {
-        this.mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
-
-    }
-
-    @BeforeEach
     void setBienes(){
         TipoCategoria tipoCategoriaBienNormal = new Normal();
         Categoria categoriaBienNormal = new Categoria(1L,"util escolar",tipoCategoriaBienNormal);
@@ -89,42 +81,64 @@ public class DonacionesServiceApplicationTests {
         bienNuevo = new Bien(1L,"este es un bien nuevo","",subcategoriaNuevo);
         bienUsado = new Bien(1L,"este es un bien usado","",subcategoriaUsado);
     }
+    void setDonantes() {
+        donantes = new ArrayList<>();
+    }
+    void setContactos() {
+        Contacto mailDelDiego = new Contacto(TipoContactoEnum.MAIL, "eldiego@barriletecosmico.com");
+        Contacto whatsappDelDiego = new Contacto(TipoContactoEnum.WHATSAPP, "+54 10 1010-1010");
+        Contacto telefonoDelDiego = new Contacto(TipoContactoEnum.TELEFONO, "+54 10 1010-1010");
+        contactosDelDiego = new Contacto[TipoContactoEnum.values().length];
+        contactosDelDiego[TipoContactoEnum.MAIL.ordinal()] = mailDelDiego;
+        contactosDelDiego[TipoContactoEnum.TELEFONO.ordinal()] = telefonoDelDiego;
+        contactosDelDiego[TipoContactoEnum.WHATSAPP.ordinal()] = whatsappDelDiego;
+    }
+    void setPersonas() {
+        elDiego = new PersonaHumana("Diego Armando", "Maradona", 60, (long) 123456789, 'M', "Segurola y Havana 4310 7mo piso", contactosDelDiego);
+    }
+    void setMockMvc() {
+        this.mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 
+    }
+
+    @BeforeEach
+    void setupEnvironment() {
+        this.setMockMvc();
+        this.setDonantes();
+        this.setBienes();
+    }
+
+    /*
+    ---------------------------------------------------
+    ------------> Importación de Donantes <------------
+    ---------------------------------------------------
+     */
     public void cantidadEsperadaIgualCantidadLeida(int cantidadDonantesCargados, int cantidadMaximaRegistro, String path, int cantidadEsperada){
         List<Donante> listaLeida = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados,cantidadMaximaRegistro,path);
         assertThat(cantidadEsperada).isEqualTo(listaLeida.size());
     }
-
-    @Test
-    void contextLoads(){
-    }
-      
     @Test
     public void laCantidadDeDonantesSeCalculaBien() {
         int cantidadEsperada = 20000;
         int cantidadLeida = importadorDonantesUtil.obtenerCantidadDonantes(pathArchivoDonantes);
         assertThat(cantidadLeida).isEqualTo(cantidadEsperada);
     }
-      
     @Test
     public void pudeImportarUnDonante() {
         int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1, cantidadEsperada = 1;
         cantidadEsperadaIgualCantidadLeida(cantidadDonantesCargados,cantidadMaximaRegistros,pathArchivoDonantesReducido,cantidadEsperada);
     }
-      
     @Test
     public void pudeImportarMuchosDonantes() {
         int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 3, cantidadEsperada = 3;
         cantidadEsperadaIgualCantidadLeida(cantidadDonantesCargados,cantidadMaximaRegistros,pathArchivoDonantesReducido,cantidadEsperada);
     }
-      
     @Test
     public void algoritmoImportacionFuncionaOK() {
         int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1, cantidadEsperada = 3;
         List<Donante> listaLeida = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados,cantidadMaximaRegistros,pathArchivoDonantes);
         assertThat(cantidadEsperada).isNotEqualTo(listaLeida.size());
     }
-      
     @Test
     public void pudeImportarUnHumano() {
         int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 3, cantidadEsperada = 1;
@@ -135,7 +149,6 @@ public class DonacionesServiceApplicationTests {
                 .size();
         assertThat(cantidadEsperada).isEqualTo(cantidadLeidaHumanos);
     }
-      
     @Test
     public void pudeImportarUnJuridico() {
         int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 3, cantidadEsperada = 2;
@@ -146,7 +159,6 @@ public class DonacionesServiceApplicationTests {
                 .size();
         assertThat(cantidadEsperada).isEqualTo(cantidadLeidaJuridico);
     }
-
     @Test
     public void importeUnJuridicoDeTipoONG() {
         int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 3, cantidadEsperada = 1;
@@ -162,7 +174,6 @@ public class DonacionesServiceApplicationTests {
 
         assertThat(cantidadEsperada).isEqualTo(cantidadPersonaJuridicaONG);
     }
-
     @Test
     public void importeUnJuridicoDeTipoEmpresa() {
         int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 3, cantidadEsperada = 1;
@@ -178,9 +189,32 @@ public class DonacionesServiceApplicationTests {
 
         assertThat(cantidadEsperada).isEqualTo(cantidadPersonaJuridicaEmpresa);
     }
-
     @Test
-        void endpointFunciona() throws Exception {
+    public void datosImportadosOk() {
+        int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1;
+        String nombre = "Ana Navarro", mail = "ananavarro3658@yahoo.com", telefono ="+541151819600";
+        long dni = 28456905;
+        Donante primerDonante = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados,cantidadMaximaRegistros, pathArchivoDonantesReducido).getFirst();
+        PersonaHumana humana = (PersonaHumana) primerDonante.getTipoPersona();
+        assertThat(Objects.equals(humana.getNombreCompleto(), nombre));
+        assertThat(Objects.equals(humana.getNumeroDocumento(), dni));
+        assertThat(Objects.equals(humana.getMediosDeContacto().getContactos()[TipoContactoEnum.TELEFONO.ordinal()].getContacto(), telefono));
+        assertThat(Objects.equals(humana.getMediosDeContacto().getContactos()[TipoContactoEnum.MAIL.ordinal()].getContacto(), mail));
+    }
+    @Test
+    public void elMailImportadoEsPreferido() {
+        int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1, cantidadEsperadaContactosPreferidos = 1;
+        Donante primerDonante = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados,cantidadMaximaRegistros, pathArchivoDonantesReducido).getFirst();
+        PersonaHumana humana = (PersonaHumana) primerDonante.getTipoPersona();
+        assertThat(Objects.equals(humana.contactar().size(),cantidadEsperadaContactosPreferidos));
+    }
+    /*
+    ---------------------------------------------------
+    ------------------> Endpoint Web <-----------------
+    ---------------------------------------------------
+    */
+    @Test
+    void endpointFunciona() throws Exception {
         mockMvc.perform(get("/test"))
             .andExpect(status().isOk())
             .andExpect(content().string("Hola desde el Servicio de Donaciones!"));

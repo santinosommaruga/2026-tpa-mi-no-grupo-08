@@ -9,7 +9,7 @@ import java.util.List;
 public class PersonaHumanaBuilder {
     private String nombreCompleto;
     private long documento;
-    private List<Contacto> contactos = new ArrayList<>();
+    private Contacto[] contactos = new Contacto[TipoContactoEnum.values().length];
 
     public PersonaHumanaBuilder conDocumento(String documento) {
         if(documento != null) this.documento = Long.parseLong(documento.trim());
@@ -24,7 +24,7 @@ public class PersonaHumanaBuilder {
     public PersonaHumanaBuilder conContactos(TipoContactoEnum tipoContacto, String contacto) {
         if(contacto != null) {
             contacto = contacto.replace("-", "").replace(" ", "");
-            this.contactos.add(new Contacto(tipoContacto, contacto));
+            this.contactos[tipoContacto.ordinal()] = new Contacto(tipoContacto, contacto);
         }
         return this;
     }

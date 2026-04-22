@@ -1,14 +1,12 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.MediosDeContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.Persona;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana.PersonaHumana;
 import lombok.Data;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.*;
 
 @Data
 public class PersonaJuridica implements Persona {
@@ -17,37 +15,33 @@ public class PersonaJuridica implements Persona {
   private TipoJuridico tipo;
   private String rubro;
   private Set<PersonaHumana> representantes;
-  private Set<Contacto> contactos;
+  private MediosDeContacto mediosDeContacto;
 
-  public PersonaJuridica(String razonSocial, long cuil, TipoJuridico tipo, List<Contacto> contactos) {
+  public PersonaJuridica(String razonSocial, long cuil, TipoJuridico tipo, Contacto[] mediosDeContacto) {
     this.razonSocial = razonSocial;
     this.cuil = cuil;
     this.tipo = tipo;
-    this.contactos = new HashSet<>(contactos);
+    this.mediosDeContacto = new MediosDeContacto(mediosDeContacto);
   }
-  public PersonaJuridica(String razonSocial, long cuil, TipoJuridico tipo, String rubro) {
+  public PersonaJuridica(String razonSocial, long cuil, TipoJuridico tipo, String rubro, Contacto[] mediosDeContacto) {
     this.razonSocial = razonSocial;
     this.cuil = cuil;
     this.tipo = tipo;
     this.rubro = rubro;
-
     this.representantes = new HashSet<>();
-    this.contactos = new HashSet<>();
+    this.mediosDeContacto = new MediosDeContacto(mediosDeContacto);
   }
   @Override
-  public Set<Contacto> contactar() {
-    return representantes.stream()
-            .flatMap(rep -> rep.contactar().stream())
-            .collect(Collectors.toSet());
+  public List<Contacto> contactar() {
+    List<Contacto> contactosPersonaJuridica = new ArrayList<>(this.mediosDeContacto.contactar());
+    this.representantes.forEach(representante -> contactosPersonaJuridica.addAll(representante.contactar()));
+    return contactosPersonaJuridica;
   }
-
-  public Set<Contacto> agregarContactos(Contacto... nuevosContactos){
-    this.contactos.addAll(java.util.Arrays.asList(nuevosContactos));
-    return this.contactos;
-  }
-
   public Set<PersonaHumana> agregarRepresentantes(PersonaHumana... nuevosRepresentantes){
     this.representantes.addAll(java.util.Arrays.asList(nuevosRepresentantes));
     return this.representantes;
+  }
+  public void removerRepresentantes(PersonaHumana... representantes) {
+    Arrays.stream(representantes).forEach(representante -> this.representantes.remove(representante));
   }
 }

@@ -22,6 +22,7 @@ public class PersonaFactory {
         builder.conCUIL(datos[EstructuraArchivoDonantesEnum.DOCUMENTO.ordinal()]);
         builder.conTipo(datos[EstructuraArchivoDonantesEnum.NOMBRE_RAZON_SOCIAL.ordinal()]);
         builder.conContactos(TipoContactoEnum.TELEFONO, datos[EstructuraArchivoDonantesEnum.TELEFONO.ordinal()]);
+        builder.conContactos(TipoContactoEnum.MAIL, datos[EstructuraArchivoDonantesEnum.MAIL.ordinal()]);
 
         return builder.build();
     }
@@ -31,6 +32,7 @@ public class PersonaFactory {
         builder.conNombre(datos[EstructuraArchivoDonantesEnum.NOMBRE_RAZON_SOCIAL.ordinal()]);
         builder.conDocumento(datos[EstructuraArchivoDonantesEnum.DOCUMENTO.ordinal()]);
         builder.conContactos(TipoContactoEnum.TELEFONO, datos[EstructuraArchivoDonantesEnum.TELEFONO.ordinal()]);
+        builder.conContactos(TipoContactoEnum.MAIL, datos[EstructuraArchivoDonantesEnum.MAIL.ordinal()]);
 
         return builder.build();
     }

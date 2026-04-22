@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
 public class PersonaJuridicaBuilder {
     private String razonSocial;
     private long cuil;
-    private List<Contacto> contactos = new ArrayList<>();
+    private Contacto[] contactos = new Contacto[TipoContactoEnum.values().length];
     private TipoJuridico tipoJuridico;
 
     // regex para identificar el tipo
@@ -43,7 +43,7 @@ public class PersonaJuridicaBuilder {
     public PersonaJuridicaBuilder conContactos(TipoContactoEnum tipoContacto, String contacto) {
         if(contacto != null) {
             contacto = contacto.replace("-", "").replace(" ", "");
-            this.contactos.add(new Contacto(tipoContacto, contacto));
+            this.contactos[tipoContacto.ordinal()] = new Contacto(tipoContacto, contacto);
         }
         return this;
     }
