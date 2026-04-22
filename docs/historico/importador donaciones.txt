@@ -1,0 +1,134 @@
+    RIP ServicioDonaciones.java
+
+    /*public List<Donante> importarDonantes(String pathArchivo) {
+        int topeRegistros = 1000;
+        int cantidadDonantesCargados = 0;
+        int cantidadDonantesTotal = importadorUtil.obtenerCantidadDonantes(pathArchivo);
+        int cantidadMaximaRegistros = Math.min(topeRegistros, cantidadDonantesTotal);
+        List<Donante> donantes = new ArrayList<>();
+        while(cantidadDonantesCargados < cantidadDonantesTotal){
+            donantes.addAll(importadorUtil.importarDonantes(cantidadDonantesCargados, cantidadMaximaRegistros, pathArchivo));
+            cantidadDonantesCargados+=cantidadMaximaRegistros;
+            cantidadMaximaRegistros = Math.min(cantidadMaximaRegistros, cantidadDonantesTotal - cantidadDonantesCargados);
+        }
+        return donantes;
+    }*/
+
+    /*@Test
+        public void pudeAlmacenarUnDonante() {
+            int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1, donantesEsperados = 1;
+            donantes = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados, cantidadMaximaRegistros, pathArchivoDonantes);
+            repositorioDonante.almacenar(donantes.getFirst());
+            assertThat(repositorioDonante.obtenerElementos().size()).isEqualTo(donantesEsperados);
+        }
+        @Test
+        public void pudeRemoverUnDonanteIdRepositorio() {
+            long idARemover = 0;
+            int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1, donantesEsperados = 0;
+            donantes = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados, cantidadMaximaRegistros, pathArchivoDonantes);
+            Donante donanteARemover = donantes.getFirst();
+            repositorioDonante.almacenar(donanteARemover);
+            repositorioDonante.remover(idARemover);
+            assertThat(repositorioDonante.obtenerElementos().size()).isEqualTo(donantesEsperados);
+        }
+        @Test
+        public void pudeRemoverUnDonantePorAtributo() {
+            long documentoARemover = 28456905;
+            int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1, donantesEsperados = 0;
+            donantes = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados, cantidadMaximaRegistros, pathArchivoDonantes);
+            Donante donanteARemover = donantes.getFirst();
+            repositorioDonante.almacenar(donanteARemover);
+            repositorioDonante.remover(donante -> donante.getIdentificador() == documentoARemover);
+            assertThat(repositorioDonante.obtenerElementos().size()).isEqualTo(donantesEsperados);
+        }
+        @Test
+        public void pudeBuscarUnDonantePorIdRepositorio() {
+            long idBuscado = 0;
+            int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1;
+            donantes = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados, cantidadMaximaRegistros, pathArchivoDonantes);
+            repositorioDonante.almacenar(donantes.getFirst());
+            assertThat(repositorioDonante.buscar(idBuscado)).isNotNull();
+        }
+        @Test
+        public void pudeBuscarUnDonantePorAtributo() {
+            long documentoEsperado = 28456905;
+            int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1;
+            donantes = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados, cantidadMaximaRegistros, pathArchivoDonantes);
+            repositorioDonante.almacenar(donantes.getFirst());
+            assertThat(repositorioDonante.buscar(donante -> donante.getIdentificador() == documentoEsperado)).isNotNull();
+        }
+        @Test
+        public void actualizarUnDonanteNoAgregaAlRepositorio() {
+            String nombreNuevo = "Diego Maradona";
+            long identificadorEsperado = 28456905;
+            Donante donanteCambiado = new DonanteBuilder().conNombre(nombreNuevo).conIdentificador(String.valueOf(identificadorEsperado)).build();
+            int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1, donantesEsperados = 1;
+            donantes = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados, cantidadMaximaRegistros, pathArchivoDonantes);
+            repositorioDonante.almacenar(donantes.getFirst());
+            repositorioDonante.almacenar(donanteCambiado);
+            assertThat(repositorioDonante.obtenerElementos().size()).isEqualTo(donantesEsperados);
+        }
+        @Test
+        public void actualizarUnDonanteActualizaElValor() {
+            String nombreNuevo = "Diego Maradona";
+            long identificadorEsperado = 28456905;
+            Donante donanteCambiado = new DonanteBuilder().conNombre(nombreNuevo).conIdentificador(String.valueOf(identificadorEsperado)).build();
+            int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1;
+            donantes = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados, cantidadMaximaRegistros, pathArchivoDonantes);
+            repositorioDonante.almacenar(donantes.getFirst());
+            repositorioDonante.almacenar(donanteCambiado);
+            assertThat(repositorioDonante.obtenerElementos().values().stream().findFirst().get().getNombre()).isEqualTo(nombreNuevo);
+        }
+        @Test
+        public void elDonanteImportadoMasDeUnContacto() {
+            int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1, cantidadEsperada = 2;
+            donantes = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados, cantidadMaximaRegistros, pathArchivoDonantes);
+            repositorioDonante.almacenar(donantes.getFirst());
+            assertThat(repositorioDonante.obtenerElementos().values().stream().findFirst().get().getContactos().size()).isEqualTo(cantidadEsperada);
+        }
+        @Test
+        public void elDonanteImportadoTieneUnContactoPreferido() {
+            int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1, cantidadEsperada = 1;
+            donantes = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados, cantidadMaximaRegistros, pathArchivoDonantes);
+            repositorioDonante.almacenar(donantes.getFirst());
+            assertThat(repositorioDonante.obtenerElementos().values().stream().findFirst().get().getContactosPreferidos().size()).isEqualTo(cantidadEsperada);
+        }
+        @Test
+        public void elDonanteImportadoTieneContactoPreferidoMail() {
+            int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1;
+            donantes = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados, cantidadMaximaRegistros, pathArchivoDonantes);
+            repositorioDonante.almacenar(donantes.getFirst());
+            assertThat(repositorioDonante.obtenerElementos().values().stream().findFirst().get().getContactosPreferidos().getFirst().getTipoContactoEnum()).isEqualTo(TipoContactoEnum.MAIL);
+        }
+        @Test
+        public void elServicioAlmacenaMuchosDonantes() {
+            int donantesEsperados = 4;
+            servicioDonaciones.importarDonantes(pathArchivoDonantesReducido);
+            assertThat(repositorioDonante.obtenerElementos().size()).isEqualTo(donantesEsperados);
+        }
+        @Test
+        public void elServicioAlmacenaMuchosDonantesDosVecesNoPasaNada() {
+            int donantesEsperados = 4;
+            servicioDonaciones.importarDonantes(pathArchivoDonantesReducido);
+            servicioDonaciones.importarDonantes(pathArchivoDonantesReducido);
+            assertThat(repositorioDonante.obtenerElementos().size()).isEqualTo(donantesEsperados);
+        }
+        */
+        /*
+        --> Stress tests <--
+        Las pruebas las pasó, las comento para no estar tanto tiempo esperando
+
+        @Test
+        public void elServicioAlmacenaLosDonantesStress() {
+            int donantesEsperados = 19999; // porque 1 es el header
+            servicioDonaciones.importarDonantes(pathArchivoDonantes);
+            assertThat(repositorioDonantes.obtenerElementos().size()).isEqualTo(donantesEsperados);
+        }
+
+        @Test
+        public void elServicioImportaDosVecesNoPasaNadaStress() {
+            int donantesEsperados = 19999; // porque 1 es el header
+            servicioDonaciones.importarDonantes(pathArchivoDonantes);
+            servicioDonaciones.importarDonantes(pathArchivoDonantes);
+            assertThat(repositorioDonantes.obtenerElementos().size()).isEqualTo(donantesEsperados);
+        }*/
