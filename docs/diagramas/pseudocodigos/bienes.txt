@@ -1,0 +1,43 @@
+// asumimos que la necesidad y la donacion de bienes se hacen con la misma unidad
+
+// lata de tomate
+// silla nueva
+// peluche
+
+Bien lataDeTomate = new Bien(new Perecedero("10/05/2026"), 1, "unidad");
+Bien silla = new Bien(new Estado(false), 1, "unidad");
+Bien peluche = new Bien(new Normal(), 1, "unidad");
+
+class Bien {
+    Categoria categoria
+
+    public Bien(TipoCategoria tipoCategoria) {
+        this.categoria = new Categoria(tipoCategoria);
+    }
+
+    bool estaDisponible() {
+        return subcategoria.getCategoria().getTipo().estaDisponible();
+    }
+}
+class Categoria {
+    TipoCategoria tipoCategoria
+}
+
+----------------------------
+
+class Subcategoria {
+    Categoria categoria
+
+    public Subcategoria(Categoria categoria) {
+        this.categoria = categoria;
+    }
+}
+
+class Categoria {
+    TipoCategoria tipoCategoria
+}
+
+categoria = new Categoria(Alimentos, new Perecedero("10/05/26"))
+
+new Subcategoria(Fideos secos, categoria)
+new Subcategoria(Arroz, categoria)
