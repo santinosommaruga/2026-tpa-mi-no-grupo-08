@@ -16,6 +16,7 @@ public class SolicitudNecesidad {
         this.entidadBeneficiaria = entidadBeneficiaria;
         this.necesidades = necesidades;
         this.urgente = urgente;
+        this.entidadBeneficiaria.agregarSolicitudNecesidad(this);
     }
 
     public List<ItemNecesidad> agregarNecesidades(ItemNecesidad... items){

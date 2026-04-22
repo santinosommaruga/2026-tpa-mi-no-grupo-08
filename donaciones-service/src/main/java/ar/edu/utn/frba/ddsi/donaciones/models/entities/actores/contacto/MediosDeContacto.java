@@ -14,7 +14,14 @@ public class MediosDeContacto {
     private Contacto[] contactos;
 
     public List<Contacto> contactar() {
-        return Arrays.stream(contactos).filter(Objects::nonNull).filter(Contacto::isPreferido).toList();
+        List<Contacto> todos = Arrays.stream(contactos)
+                .filter(Objects::nonNull)
+                .toList();
+
+        List<Contacto> preferidos = todos.stream()
+                .filter(Contacto::isPreferido)
+                .toList();
+        return preferidos.isEmpty() ? todos : preferidos;
     }
     public void agregarContactos(Contacto ... contactos) {
         Arrays.stream(contactos).forEach(this::agregarContacto);
