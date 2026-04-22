@@ -1,0 +1,28 @@
+@startuml
+
+class Notificacion {
+    - destinatario: String
+    - mensaje: String
+    - completada: boolean
+    + marcarComoCompletada(): void
+}
+
+interface Notificador {
+    + enviar(notificacion: Notificacion): void
+}
+
+class NotificadorEmail implements Notificador {
+    + enviar(notificacion: Notificacion): void
+}
+
+class NotificadorSMS implements Notificador {
+    + enviar(notificacion: Notificacion): void
+}
+
+class NotificadorWhatsApp implements Notificador {
+    + enviar(notificacion: Notificacion): void
+}
+
+Notificador ..> Notificacion : <<usa>>
+
+@enduml

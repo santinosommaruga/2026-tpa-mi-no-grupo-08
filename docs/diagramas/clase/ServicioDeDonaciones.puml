@@ -24,6 +24,7 @@ class ItemNecesidad {
     - bien: Bien
     - cantidad: int
     - unidad: Unidad
+    - solicitudNecesidad: SolicitudNecesidad
 }
 
 class Donacion
@@ -55,6 +56,7 @@ class Categoria
     - tipo: TipoCategoria
     - subcategorias: List<Subcategoria>
     + agregarSubcategoria(Subcategoria subcategoria):void
+    + estaDisponible(): bool
 }
 
 class Perecedero extends TipoCategoria
@@ -200,15 +202,17 @@ Categoria -> TipoCategoria
 Categoria -> "*" Subcategoria
 
 SolicitudNecesidad -> "*" ItemNecesidad
-SolicitudNecesidad -> EntidadBeneficiaria
+SolicitudNecesidad *-> EntidadBeneficiaria
 
 PersonaHumana -> MediosDeContacto
 
 ItemDonacion -> Bien
 ItemDonacion -> Unidad
+ItemDonacion *-> Donacion
 
 ItemNecesidad -> Unidad
 ItemNecesidad -> Bien
+ItemNecesidad *-> SolicitudNecesidad
 
 PersonaJuridica -> "*" PersonaHumana
 PersonaJuridica ..> TipoJuridico
