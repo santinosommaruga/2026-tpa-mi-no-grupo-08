@@ -8,14 +8,12 @@ import lombok.Data;
 public class ItemDonacion {
     private Long id;
     private Bien bien;
-    private Donacion donacion;
     private int cantidad;
     private Unidad unidad;
 
-    public ItemDonacion(Long id, Bien bien, Donacion donacion, int cantidad, Unidad unidad) {
+    public ItemDonacion(Long id, Bien bien, int cantidad, Unidad unidad) {
         this.id = id;
         this.bien = bien;
-        this.donacion = donacion;
         this.cantidad = cantidad;
         this.unidad = unidad;
     }

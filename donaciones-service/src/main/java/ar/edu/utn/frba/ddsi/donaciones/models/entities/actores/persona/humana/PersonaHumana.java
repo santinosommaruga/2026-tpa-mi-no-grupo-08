@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.MediosDeContacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.TipoContactoEnum;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.Persona;
 import lombok.Data;
 
@@ -35,17 +36,13 @@ public class PersonaHumana implements Persona {
   public List<Contacto> contactar(){
     return this.mediosDeContacto.contactar();
   }
-
-  /*private Contacto obtenerCualquieraSet(){
-    if(contactos.isEmpty()){
-      return null;
-    }
-    return contactos.iterator().next();
+  @Override
+  public void agregarContactos(Contacto ... contactos) {
+    this.mediosDeContacto.agregarContactos(contactos);
   }
-
-  public Set<Contacto> agregarContactos(Contacto... nuevosContactos){
-    this.contactos.addAll(java.util.Arrays.asList(nuevosContactos));
-    return this.contactos;
-  }*/
+  @Override
+  public void removerContactos(TipoContactoEnum ... tiposContactos) {
+    this.mediosDeContacto.removerContactos(tiposContactos);
+  }
 
 }
