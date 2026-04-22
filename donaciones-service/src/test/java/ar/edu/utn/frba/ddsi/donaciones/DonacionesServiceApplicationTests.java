@@ -44,9 +44,9 @@ public class DonacionesServiceApplicationTests {
     private Bien bienNoVencido;
 
     @BeforeEach
-    void setDonantes(){
+    void setDonantes() {
         donantes = new ArrayList<>();
-
+    }
     @Autowired
     private WebApplicationContext context;
 
