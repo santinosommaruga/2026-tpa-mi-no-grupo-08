@@ -7,15 +7,17 @@ class EntidadBeneficiaria
     - direccion: String
     - representantes: List<Representante>
     - necesidades : List<SolicitudNecesidad>
-    + agregarRepresentantes(PersonaHumana... representantes):List<PersonaHumana>
-    + removerRepresentantes(PersonaHumana... representantes): void
+    + agregarRepresentantes(Representante... representantes):List<Representante>
+    + removerRepresentantes(Representante... representantes): void
     + agregarSolicitudNecesidad(SolicitudNecesidad... solicitudes):List<SolicitudNecesidad>
 }
 
 class SolicitudNecesidad
 {
+    - fechaRegistro: LocalDate
+    - tipoSolicitud: TipoSolicitud
+    - plazo: Plazo
     - necesidades: List<ItemNecesidad>
-    - urgente: bool
     + agregarNecesidades(ItemNecesidad... items):List<ItemNecesidad>
 }
 
@@ -97,6 +99,7 @@ class PersonaHumana extends Donante
     - numeroDocumento: long
     - genero: char
     - direccion: string
+    - mediosDeContacto: List<Contacto>
     + agregarContactos(Contacto... contactos): void
     + removerContactos(TipoContactoEnum... tipos): void
 }
@@ -109,8 +112,8 @@ class PersonaJuridica extends Donante
     - rubro: string
     - representantes: Set<Representante>
 
-    + agregarRepresentantes(PersonaHumana... nuevosRepresentantes):Set<PersonaHumana>
-    + removerRepresentantes(PersonaHumana... representantes):void
+    + agregarRepresentantes(Representante... nuevosRepresentantes):Set<Representante>
+    + removerRepresentantes(Representante... representantes):void
     + agregarContactos(Contacto... contactos): void
     + removerContactos(TipoContactoEnum... tipos): void
 }
@@ -123,7 +126,7 @@ class Contacto
 }
 
 class Representante{
-    - contactos: List<Contacto>
+    - contactos: Contacto
 
 }
 
@@ -157,6 +160,22 @@ enum EstadoDonacion {
     ENTREGADA
 }
 
+enum TipoSolicitud {
+    RECURRENTE,
+    EXTRAORDINARIO
+}
+
+enum Plazo {
+    SEMANAL,
+    QUINCENAL,
+    MENSUAL,
+    BIMESTRAL,
+    TRIMESTRAL,
+    SEMESTRAL,
+    ANUAL,
+
+}
+
 ' --- Relaciones ---
 
 Donacion -> Donante
@@ -173,6 +192,7 @@ Subcategoria --> Categoria
 Representante -> "*" Contacto
 
 SolicitudNecesidad -> "*" ItemNecesidad
+SolicitudNecesidad -> Plazo
 
 PersonaHumana -> Contacto
 

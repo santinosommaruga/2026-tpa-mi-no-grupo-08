@@ -1,9 +1,11 @@
 @startuml
 
 class Notificacion {
+    - tipoNotificacion: MedioNotificacion
     - destinatario: String
     - mensaje: String
     - completada: boolean
+    - fechaEnviado: LocalDateTime
     + marcarComoCompletada(): void
 }
 
@@ -23,6 +25,12 @@ class NotificadorWhatsApp implements Notificador {
     + enviar(notificacion: Notificacion): void
 }
 
+enum MedioNotificacion {
+    EMAIL,
+    SMS,
+    WHATSAPP
+}
 Notificador ..> Notificacion : <<usa>>
+Notificador -> MedioNotificacion
 
 @enduml
