@@ -1,13 +1,13 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.factory;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.TipoContactoEnum;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.Persona;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana.PersonaHumanaBuilder;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica.PersonaJuridicaBuilder;
 import ar.edu.utn.frba.ddsi.donaciones.utils.EstructuraArchivoDonantesEnum;
 
 public class PersonaFactory {
-    public Persona importarPersonaCSV(String[] datos) {
+    public Donante importarPersonaCSV(String[] datos) {
         String tipoPersonaACrear = datos[EstructuraArchivoDonantesEnum.TIPO_DOC.ordinal()];
         switch(tipoPersonaACrear) {
             case "CUIT": return importarJuridico(datos);
@@ -15,7 +15,7 @@ public class PersonaFactory {
             default: throw new RuntimeException("No se pudo identificar el tipo de persona. Esperaba DNI o CUIT y obtuve: " + tipoPersonaACrear);
         }
     }
-    public Persona importarJuridico(String[] datos) {
+    public Donante importarJuridico(String[] datos) {
         PersonaJuridicaBuilder builder = new PersonaJuridicaBuilder();
 
         builder.conRazonSocial(datos[EstructuraArchivoDonantesEnum.NOMBRE_RAZON_SOCIAL.ordinal()]);
@@ -26,7 +26,7 @@ public class PersonaFactory {
 
         return builder.build();
     }
-    public Persona importarHumano(String[] datos) {
+    public Donante importarHumano(String[] datos) {
         PersonaHumanaBuilder builder = new PersonaHumanaBuilder();
 
         builder.conNombre(datos[EstructuraArchivoDonantesEnum.NOMBRE_RAZON_SOCIAL.ordinal()]);

@@ -1,15 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.repositories.instances;
 
 // import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.Donante;
-import ar.edu.utn.frba.ddsi.donaciones.models.repositories.types.IRepositorio;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import org.springframework.stereotype.Component;
-
-import java.util.Map;
-import java.util.Objects;
-import java.util.function.Predicate;
 
 //@NoArgsConstructor
 //@Component

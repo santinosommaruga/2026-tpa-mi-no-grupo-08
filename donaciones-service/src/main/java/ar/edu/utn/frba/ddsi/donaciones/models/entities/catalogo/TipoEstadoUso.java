@@ -5,13 +5,11 @@ import lombok.NoArgsConstructor;
 
 @NoArgsConstructor
 @AllArgsConstructor
-public class EstadoUso implements TipoCategoria{
-
+public class TipoEstadoUso implements TipoBien {
     private boolean estaUsado;
 
     @Override
-    public boolean estaDisponible(){
-
+    public boolean estaDisponible() {
         return !this.estaUsado;
     }
 }

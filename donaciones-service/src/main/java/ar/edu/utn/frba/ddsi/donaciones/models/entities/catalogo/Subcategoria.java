@@ -14,8 +14,4 @@ public class Subcategoria {
         this.categoria = categoria;
         this.categoria.agregarSubcategoria(this);
     }
-
-    public boolean estaDisponible(){
-        return categoria.estaDisponible();
-    }
 }
