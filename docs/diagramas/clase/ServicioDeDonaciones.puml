@@ -51,16 +51,26 @@ class Donacion {
     - fecha: LocalDateTime
     - descripcion: String
     - itemsDonacion: List<ItemDonacion>
-    - estado: EstadoDonacion
     + agregarItemDonacion(ItemDonacion... items): List<ItemDonacion>
     + removerItemDonacion(Long... ids): List<ItemDonacion>
 }
 
 class ItemDonacion {
     - id: long
+    - idDonacion: long
     - bien: Bien
-    - cantidad: int
+    - cantidadTotal: int
     - unidad: Unidad
+    - items: List<ItemDonacionEnProceso>
+}
+
+class ItemDonacionEnProceso {
+    - id: long
+    - idItemDonacion: long
+    - cantidad: int
+    - estadoItemDonacion: EstadoItemDonacion
+    - descripcion: string
+    - ultimaActualizacion: DateTime
 }
 
 ' ════════════════════════════════
@@ -158,11 +168,14 @@ enum TipoJuridico {
     Institucion
 }
 
-enum EstadoDonacion {
-    NO_ASIGNADA
+enum EstadoItemDonacion {
+    EN_DEPOSITO
     ASIGNADA
+    LISTA
     EN_CAMINO
     ENTREGADA
+    ENTREGA_FALLIDA
+    VENCIDA
 }
 
 enum TipoSolicitud {
@@ -196,11 +209,13 @@ Representante --> "*" Contacto
 
 Contacto ..> TipoContacto
 
-Donacion ..> EstadoDonacion
 Donacion --> "*" ItemDonacion
 
 ItemDonacion --> Bien
 ItemDonacion --> Unidad
+ItemDonacion --> "*" ItemDonacionEnProceso
+
+ItemDonacionEnProceso ..> EstadoDonacion
 
 Bien --> Subcategoria
 Bien --> TipoBien
