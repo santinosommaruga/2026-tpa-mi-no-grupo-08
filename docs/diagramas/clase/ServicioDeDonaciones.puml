@@ -215,7 +215,7 @@ ItemDonacion --> Bien
 ItemDonacion --> Unidad
 ItemDonacion --> "*" ItemDonacionEnProceso
 
-ItemDonacionEnProceso ..> EstadoDonacion
+ItemDonacionEnProceso ..> EstadoItemDonacion
 
 Bien --> Subcategoria
 Bien --> TipoBien
