@@ -9,7 +9,6 @@ public class ItemNecesidad {
     private Bien bien;
     private int cantidad;
     private Unidad unidad;
-    private SolicitudNecesidad solicitudNecesidad;
 
     public ItemNecesidad(Bien bien, int cantidad, Unidad unidad) {
         this.bien = bien;

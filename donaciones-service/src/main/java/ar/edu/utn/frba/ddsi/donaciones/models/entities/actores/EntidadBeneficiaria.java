@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.actores;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.SolicitudNecesidad;
 import lombok.Data;
 
@@ -13,10 +12,10 @@ public class EntidadBeneficiaria {
     private Long id;
     private String razonSocial;
     private String direccion;
-    private List<PersonaHumana> representantes;
+    private List<Representante> representantes;
     private List<SolicitudNecesidad> necesidades;
 
-    public EntidadBeneficiaria(Long id, String razonSocial, String direccion, List<PersonaHumana> representantes) {
+    public EntidadBeneficiaria(Long id, String razonSocial, String direccion, List<Representante> representantes) {
         this.id = id;
         this.razonSocial = razonSocial;
         this.direccion = direccion;
@@ -24,7 +23,7 @@ public class EntidadBeneficiaria {
         this.necesidades = new ArrayList<>();
     }
 
-    public List<PersonaHumana> agregarRepresentantes(PersonaHumana... representantes){
+    public List<Representante> agregarRepresentantes(Representante... representantes){
         this.representantes.addAll(Arrays.asList(representantes));
         return this.representantes;
     }
@@ -33,5 +32,4 @@ public class EntidadBeneficiaria {
         this.necesidades.addAll(Arrays.asList(solicitudes));
         return this.necesidades;
     }
-
 }

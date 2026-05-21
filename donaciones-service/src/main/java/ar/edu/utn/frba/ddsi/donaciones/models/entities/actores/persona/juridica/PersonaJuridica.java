@@ -1,56 +1,63 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica;
 
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.MediosDeContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.TipoContactoEnum;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.Persona;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana.PersonaHumana;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.Donante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 import lombok.Data;
 
 import java.util.*;
 
 @Data
-public class PersonaJuridica implements Persona {
+public class PersonaJuridica implements Donante {
   private String razonSocial;
   private long cuil;
   private TipoJuridico tipo;
   private String rubro;
-  private Set<PersonaHumana> representantes;
-  private MediosDeContacto mediosDeContacto;
+  private Set<Representante> representantes = new HashSet<>();
+  private List<Contacto> mediosDeContacto = new ArrayList<>();
+  private List<Donacion> donaciones = new ArrayList<>();
 
-  public PersonaJuridica(String razonSocial, long cuil, TipoJuridico tipo, Contacto[] mediosDeContacto) {
+  public PersonaJuridica(String razonSocial, long cuil, TipoJuridico tipo, List<Contacto> contactos) {
     this.razonSocial = razonSocial;
     this.cuil = cuil;
     this.tipo = tipo;
-    this.mediosDeContacto = new MediosDeContacto(mediosDeContacto);
+    this.mediosDeContacto = contactos;
   }
-  public PersonaJuridica(String razonSocial, long cuil, TipoJuridico tipo, String rubro, Contacto[] mediosDeContacto) {
+
+  public PersonaJuridica(String razonSocial, long cuil, TipoJuridico tipo, String rubro, List<Contacto> contactos) {
     this.razonSocial = razonSocial;
     this.cuil = cuil;
     this.tipo = tipo;
     this.rubro = rubro;
-    this.representantes = new HashSet<>();
-    this.mediosDeContacto = new MediosDeContacto(mediosDeContacto);
+    this.mediosDeContacto = contactos;
   }
-  @Override
+
   public List<Contacto> contactar() {
-    List<Contacto> contactosPersonaJuridica = new ArrayList<>(this.mediosDeContacto.contactar());
-    this.representantes.forEach(representante -> contactosPersonaJuridica.addAll(representante.contactar()));
-    return contactosPersonaJuridica;
+    List<Contacto> contactosTotal = new ArrayList<>();
+    List<Contacto> preferidos = this.mediosDeContacto.stream()
+        .filter(Contacto::isPreferido)
+        .toList();
+    contactosTotal.addAll(preferidos.isEmpty() ? this.mediosDeContacto : preferidos);
+    this.representantes.forEach(r -> contactosTotal.add(r.getContacto()));
+    return contactosTotal;
   }
-  @Override
-  public void agregarContactos(Contacto ... contactos) {
-    this.mediosDeContacto.agregarContactos(contactos);
+
+  public void agregarContactos(Contacto... contactos) {
+    this.mediosDeContacto.addAll(Arrays.asList(contactos));
   }
-  @Override
-  public void removerContactos(TipoContactoEnum... tiposContactos) {
-    this.mediosDeContacto.removerContactos(tiposContactos);
+
+  public void removerContactos(TipoContactoEnum... tipos) {
+    this.mediosDeContacto.removeIf(c -> Arrays.asList(tipos).contains(c.getTipoContactoEnum()));
   }
-  public Set<PersonaHumana> agregarRepresentantes(PersonaHumana... nuevosRepresentantes){
-    this.representantes.addAll(java.util.Arrays.asList(nuevosRepresentantes));
+
+  public Set<Representante> agregarRepresentantes(Representante... nuevosRepresentantes) {
+    this.representantes.addAll(Arrays.asList(nuevosRepresentantes));
     return this.representantes;
   }
-  public void removerRepresentantes(PersonaHumana... representantes) {
-    Arrays.stream(representantes).forEach(representante -> this.representantes.remove(representante));
+
+  public void removerRepresentantes(Representante... representantes) {
+    Arrays.stream(representantes).forEach(this.representantes::remove);
   }
 }

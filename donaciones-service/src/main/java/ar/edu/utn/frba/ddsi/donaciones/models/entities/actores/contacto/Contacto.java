@@ -4,9 +4,10 @@ import lombok.Getter;
 
 @Getter
 public class Contacto {
-    String contacto;
-    TipoContactoEnum tipoContactoEnum;
-    boolean preferido;
+    private String contacto;
+    private TipoContactoEnum tipoContactoEnum;
+    private boolean preferido;
+
     public Contacto(TipoContactoEnum tipoContactoEnum, String contacto) {
         this(tipoContactoEnum, contacto, tipoContactoEnum == TipoContactoEnum.MAIL);
     }
