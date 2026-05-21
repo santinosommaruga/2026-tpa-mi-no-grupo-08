@@ -1,22 +1,24 @@
 @startuml
+top to bottom direction
 
 class EntidadBeneficiaria
 {
     - id: long
     - razonSocial: String
     - direccion: String
-    - representantes: List<PersonaHumana>
+    - representantes: List<Representante>
     - necesidades : List<SolicitudNecesidad>
-    + agregarRepresentantes(PersonaHumana... representantes):List<PersonaHumana>
-    + removerRepresentantes(PersonaHumana... representantes): void
+    + agregarRepresentantes(Representante... representantes):List<Representante>
+    + removerRepresentantes(Representante... representantes): void
     + agregarSolicitudNecesidad(SolicitudNecesidad... solicitudes):List<SolicitudNecesidad>
 }
 
 class SolicitudNecesidad
 {
-    - entidadBeneficiaria: EntidadBeneficiaria
+    - fechaRegistro: LocalDate
+    - tipoSolicitud: TipoSolicitud
+    - plazo: Plazo
     - necesidades: List<ItemNecesidad>
-    - urgente: bool
     + agregarNecesidades(ItemNecesidad... items):List<ItemNecesidad>
 }
 
@@ -24,7 +26,6 @@ class ItemNecesidad {
     - bien: Bien
     - cantidad: int
     - unidad: Unidad
-    - solicitudNecesidad: SolicitudNecesidad
 }
 
 class Donacion
@@ -37,7 +38,7 @@ class Donacion
     - estado: EstadoDonacion
 
     + agregarItemDonacion(ItemDonacion... items):List<ItemDonacion>
-    + removerItemDonacion(Long... ids):List<ItemDonacion>
+    +
 }
 
 class Bien
@@ -46,6 +47,7 @@ class Bien
     - descripcion: string
     - path_foto: string
     - subcategoria: Subcategoria
+    - tipoBien: TipoBien
     + estaDisponible(): bool
 }
 
@@ -53,24 +55,20 @@ class Categoria
 {
     - id: long
     - nombre: string
-    - tipo: TipoCategoria
-    - subcategorias: List<Subcategoria>
-    + agregarSubcategoria(Subcategoria subcategoria):void
-    + estaDisponible(): bool
 }
 
-class Perecedero extends TipoCategoria
+class TipoPerecedero implements TipoBien
 {
     - fechaDeExpiracion: LocalDate
     + estaDisponible(): bool
 }
 
-class Normal extends TipoCategoria
+class TipoNormal implements TipoBien
 {
     + estaDisponible(): bool
 }
 
-class EstadoUso extends TipoCategoria
+class TipoEstadoUso implements TipoBien
 {
     - estaUsado: bool
     + estaDisponible(): bool
@@ -81,56 +79,39 @@ class Subcategoria
     - id: long
     - nombre: string
     - categoria: Categoria
-    + estaDisponible(): bool
 }
 
 class ItemDonacion {
     - id: long
     - bien: Bien
-    - donacion: Donacion
     - cantidad: int
     - unidad: Unidad
 }
 
-class Donante {
-    tipoPersona : Persona
-}
-
-class PersonaHumana implements Persona
+class PersonaHumana
 {
     - nombreCompleto: string
-    - edad: int
+    - fechaDeNacimiento: LocalDate
     - numeroDocumento: long
     - genero: char
     - direccion: string
-    - mediosDeContacto: MediosDeContacto
-    + contactar():List<Contacto>
+    - mediosDeContacto: List<Contacto>
     + agregarContactos(Contacto... contactos): void
     + removerContactos(TipoContactoEnum... tipos): void
 }
 
-class PersonaJuridica implements Persona
+class PersonaJuridica
 {
     - razonSocial: string
     - cuil: long
     - tipo: TipoJuridico
     - rubro: string
-    - representantes: Set<PersonaHumana>
-    - mediosDeContacto: MediosDeContacto
+    - representantes: Set<Representante>
 
-    + contactar():List<Contacto>
-    + agregarRepresentantes(PersonaHumana... nuevosRepresentantes):Set<PersonaHumana>
-    + removerRepresentantes(PersonaHumana... representantes):void
+    + agregarRepresentantes(Representante... nuevosRepresentantes):Set<Representante>
+    + removerRepresentantes(Representante... representantes):void
     + agregarContactos(Contacto... contactos): void
     + removerContactos(TipoContactoEnum... tipos): void
-}
-
-class MediosDeContacto
-{
-    - contactos: Contacto[]
-    + contactar(): List<Contacto>
-    + agregarContacto(contacto: Contacto): void
-    + removerContacto(tipo: TipoContactoEnum): void
 }
 
 class Contacto
@@ -140,18 +121,40 @@ class Contacto
     - esPreferido : bool
 }
 
-'Interfaces
+class Representante {
+    - id: long
+    - nombre: String
+    - apellido: String
+    - númeroDocumento: double
+    - contactos: List<Contacto>
 
-interface TipoCategoria
-{
+}
+
+class SegmentadorDonaciones {
+    + segmentarDonacion(Donacion): List<DonacionSegmentada>
+}
+
+class DonacionSegmentada {
+    - subcategoria: Subcategoria
+    - itemsDonacion: List<ItemDonacion>
+    - unidad: Unidad
+    - cantidad: float
+}
+
+class AlgoritmoCompatibilidadSemántica implements AlgoritmoMatchmaking {
+}
+
+class AlgoritmoPrioridadSubAtendidos implements AlgoritmoMatchmaking {
+}
+
+
+'--- Interfaces ---
+interface TipoBien {
     + estaDisponible(): bool
 }
 
-interface Persona {
-    + contactar():List<Contacto>
-    + agregarContactos(Contacto... contactos): void
-    + removerContactos(TipoContactoEnum... tipos): void
-
+interface AlgoritmoMatchmaking {
+    + rankearEntidadesBeneficiarias(List<SolicitudNecesidad>, DonacionSegmentada): List<EntidadBeneficiaria>
 }
 
 '--- Enums ---
@@ -178,47 +181,55 @@ enum TipoJuridico {
 }
 
 enum EstadoDonacion {
-    NO_ASIGNADA
+    EN_DEPOSITO
     ASIGNADA
     EN_CAMINO
     ENTREGADA
 }
 
-' --- Relaciones ---
-Donante --> Persona
+enum TipoSolicitud {
+    RECURRENTE,
+    EXTRAORDINARIO
+}
 
-Donacion -> Donante
-Donacion ..> EstadoDonacion
-Donacion -> "*" ItemDonacion
+enum Plazo {
+    SEMANAL,
+    QUINCENAL,
+    MENSUAL,
+    BIMESTRAL,
+    TRIMESTRAL,
+    SEMESTRAL,
+    ANUAL,
+}
 
-EntidadBeneficiaria -> "*" SolicitudNecesidad
-EntidadBeneficiaria -> "*" PersonaHumana
+'Relaciones
+
+Donacion --> "*" ItemDonacion
+
+EntidadBeneficiaria --> "*" SolicitudNecesidad
+EntidadBeneficiaria --> "*" Representante
 
 Bien --> Subcategoria
+Bien --> TipoBien
 
 Subcategoria --> Categoria
 
-Categoria -> TipoCategoria
-Categoria -> "*" Subcategoria
+Representante --> "*" Contacto
 
-SolicitudNecesidad -> "*" ItemNecesidad
-SolicitudNecesidad *-> EntidadBeneficiaria
+SolicitudNecesidad --> "*" ItemNecesidad
 
-PersonaHumana -> MediosDeContacto
+PersonaHumana --> Contacto
+PersonaHumana --> Donacion
 
-ItemDonacion -> Bien
-ItemDonacion -> Unidad
-ItemDonacion *-> Donacion
+ItemDonacion --> Bien
+ItemNecesidad --> Bien
 
-ItemNecesidad -> Unidad
-ItemNecesidad -> Bien
-ItemNecesidad *-> SolicitudNecesidad
+PersonaJuridica --> "*" Representante
+PersonaJuridica --> Contacto
+PersonaJuridica --> Donacion
 
-PersonaJuridica -> "*" PersonaHumana
-PersonaJuridica ..> TipoJuridico
-PersonaJuridica -> MediosDeContacto
+SegmentadorDonaciones ..> DonacionSegmentada
 
-MediosDeContacto -> "*" Contacto
-Contacto ..> TipoContacto
+DonacionSegmentada --> Subcategoria
 
 @enduml
