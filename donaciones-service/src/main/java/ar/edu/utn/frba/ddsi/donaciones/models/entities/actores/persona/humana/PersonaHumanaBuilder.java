@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.TipoContactoEnum;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class PersonaHumanaBuilder {
@@ -29,7 +30,7 @@ public class PersonaHumanaBuilder {
         return this;
     }
     public PersonaHumana build() {
-        return new PersonaHumana(this.nombreCompleto, this.documento, this.contactos);
+        return new PersonaHumana(this.nombreCompleto, this.documento, Arrays.stream(this.contactos).toList());
     }
 
 }

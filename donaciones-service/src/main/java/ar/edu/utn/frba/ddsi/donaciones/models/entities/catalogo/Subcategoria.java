@@ -12,6 +12,5 @@ public class Subcategoria {
         this.id = id;
         this.nombre = nombre;
         this.categoria = categoria;
-        this.categoria.agregarSubcategoria(this);
     }
 }

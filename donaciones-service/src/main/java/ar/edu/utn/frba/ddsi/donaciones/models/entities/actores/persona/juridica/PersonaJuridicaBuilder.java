@@ -3,10 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.TipoContactoEnum;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.regex.Pattern;
 
 public class PersonaJuridicaBuilder {
@@ -48,6 +45,6 @@ public class PersonaJuridicaBuilder {
         return this;
     }
     public PersonaJuridica build() {
-        return new PersonaJuridica(razonSocial, cuil, tipoJuridico, contactos);
+        return new PersonaJuridica(razonSocial, cuil, tipoJuridico, Arrays.stream(contactos).toList());
     }
 }
