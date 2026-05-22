@@ -48,8 +48,8 @@ class Transformador implements Categoria{
 
 ' --- RAMA INSIGNIAS Y MISIONES (Patrón Strategy) ---
 class Insignia{
-    - misiones: List<Mision>
-    - obtenida: Bool
+    - imagen: String
+    - textoDescriptivo: String
 }
 abstract Mision <<Strategy>>{
     - insignia: Insignia
