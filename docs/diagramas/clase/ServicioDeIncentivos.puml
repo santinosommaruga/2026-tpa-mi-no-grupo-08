@@ -1,0 +1,99 @@
+@startuml
+
+' --- CONFIGURACIÓN DE ESTILO ---
+skinparam roundcorner 10
+skinparam shadowing false
+skinparam nodesep 150  ' <-- Esto fuerza a que los nodos horizontales se separen mucho más
+skinparam ranksep 50   ' <-- Espacio vertical
+skinparam class {
+    BackgroundColor #FDFDFD
+    ArrowColor #2C3E50
+    BorderColor #2C3E50
+}
+skinparam interface {
+    BackgroundColor #F0F8FF
+    BorderColor #0056B3
+}
+
+' --- ENTIDADES PRINCIPALES ---
+class Donante{
+    - id: long
+    - categoria: Categoria
+    - insigniasVisibles: Bool
+    - donaciones: List<Donacion>
+
+    + agregarInsignia(Insignia ins): List<Insignia>
+    + cambiarCategoria(Categoria cat): void
+    + chequearCategoria(): void
+}
+
+class Donacion{
+    -???
+}
+
+' --- RAMA CATEGORÍA (Patrón State) ---
+interface Categoria <<State>>{
+    + chequearCategoria(Donante): void
+}
+
+class Colaborador implements Categoria{
+    + chequearCategoria(Donante): void
+}
+class Sostenedor implements Categoria{
+    + chequearCategoria(Donante): void
+}
+class Transformador implements Categoria{
+    + chequearCategoria(Donante): void
+}
+
+' --- RAMA INSIGNIAS Y MISIONES (Patrón Strategy) ---
+class Insignia{
+    - misiones: List<Mision>
+    - obtenida: Bool
+}
+abstract Mision <<Strategy>>{
+    - insignia: Insignia
+    - completada: Bool
+
+    + chequearProgreso(Donante): void
+    + progreso(Donante): Int
+    + distanciaAObjetivo(Donante): Int
+}
+
+class Racha extends Mision{
+    + chequearProgreso(Donante): void
+    + progreso(Donante): Int
+    + distanciaAObjetivo(Donante): Int
+}
+class Completitud extends Mision{
+    + chequearProgreso(Donante): void
+    + progreso(Donante): Int
+    + distanciaAObjetivo(Donante): Int
+}
+class HabilDonador extends Mision{
+    + chequearProgreso(Donante): void
+    + progreso(Donante): Int
+    + distanciaAObjetivo(Donante): Int
+}
+class DonacionesExitosas extends Mision{
+    + chequearProgreso(Donante): void
+    + progreso(Donante): Int
+    + distanciaAObjetivo(Donante): Int
+}
+
+' --- RELACIONES ESTRUCTURALES ---
+Donante -down-> Categoria
+Donante -down-> Mision
+Donante -right-> Donacion
+Categoria .up.> Donante
+Mision -down-> Insignia
+
+' --- TRANSICIONES DE ESTADO ---
+' Separar ida y vuelta crea una curva que hace el punteado 100% visible
+Colaborador .right.> Sostenedor
+Sostenedor .left.> Colaborador
+
+Sostenedor .right.> Transformador
+Transformador .left.> Sostenedor
+
+@enduml
