@@ -1,4 +1,15 @@
 package ar.edu.utn.frba.ddsi.models.entities.Donacion;
 
+import ar.edu.utn.frba.ddsi.models.entities.Donacion.ItemDonacion.ItemDonacion;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
 public class Donacion {
+    private UUID uuid;
+    private LocalDate fecha;
+    private List<ItemDonacion> itemsDonacion;
+    private EstadoDonacion estado;
+
 }

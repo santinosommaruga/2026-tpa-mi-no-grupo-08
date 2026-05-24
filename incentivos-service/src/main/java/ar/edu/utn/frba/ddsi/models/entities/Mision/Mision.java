@@ -5,7 +5,7 @@ import ar.edu.utn.frba.ddsi.models.entities.Insignia.Insignia;
 
 public abstract class Mision {
     private Insignia insignia;
-    private Boolean completada;
+    private EstadoMision estado;
 
     public void chequearProgreso(Donante donante){}
     public Integer progreso(Donante donante){return null;}
