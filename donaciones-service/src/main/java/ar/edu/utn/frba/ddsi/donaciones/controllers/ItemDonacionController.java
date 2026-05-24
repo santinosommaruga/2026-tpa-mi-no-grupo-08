@@ -2,10 +2,6 @@ package ar.edu.utn.frba.ddsi.donaciones.controllers;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.ItemDonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.disable.DisableItemDonacionRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.itemDonacionEnProceso.ItemDonacionEnProcesoResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.itemDonacionEnProceso.create.CreateItemDonacionEnProcesoRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.itemDonacionEnProceso.disable.DisableItemDonacionEnProcesoRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.itemDonacionEnProceso.update.UpdateEstadoItemDonacionEnProcesoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.update.UpdateItemDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.services.ItemDonacionService;
 import lombok.AllArgsConstructor;
@@ -20,11 +16,11 @@ import java.util.List;
 public class ItemDonacionController {
     private final ItemDonacionService itemDonacionService;
 
-    @PostMapping("/{idsItemDonacion}/crear-proceso")
+    /*@PostMapping("/{idsItemDonacion}/crear-proceso")
     @ResponseStatus(HttpStatus.CREATED)
     public ItemDonacionResponse crearItemDonacionEnProceso(@PathVariable Long idItemDonacion, @RequestParam(defaultValue = "1") int cantidadUnidades, @RequestBody CreateItemDonacionEnProcesoRequest request) {
         return null;
-    }
+    }*/
     @PutMapping("/{idsItemDonacion}")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public ItemDonacionResponse actualizarItemDonacion(@PathVariable Long idItemDonacion, @RequestBody UpdateItemDonacionRequest request) {
@@ -39,7 +35,7 @@ public class ItemDonacionController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void borrarItemDonacion(@PathVariable Long idItemDonacion) {
     }
-    @GetMapping("/{idsItemDonacion}/itemsEnProceso")
+    /*@GetMapping("/{idsItemDonacion}/itemsEnProceso")
     @ResponseStatus(HttpStatus.FOUND)
     public List<ItemDonacionEnProcesoResponse> obtenerItemsDonacionesEnProceso(@PathVariable Long idItemDonacion) {
         return null;
@@ -62,5 +58,5 @@ public class ItemDonacionController {
     @DeleteMapping("/{idsItemDonacion}/{idItemDonacionEnProceso}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void borrarItemDonacionEnProceso(@PathVariable Long idItemDonacion, @PathVariable Long itemDonacionEnProceso) {
-    }
+    }*/
 }

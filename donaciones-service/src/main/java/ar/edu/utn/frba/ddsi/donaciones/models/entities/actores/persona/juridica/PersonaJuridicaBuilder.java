@@ -45,6 +45,6 @@ public class PersonaJuridicaBuilder {
         return this;
     }
     public PersonaJuridica build() {
-        return new PersonaJuridica(razonSocial, cuil, tipoJuridico, Arrays.stream(contactos).toList());
+        return new PersonaJuridica(razonSocial, cuil, tipoJuridico, contactos);
     }
 }

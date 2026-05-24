@@ -59,18 +59,7 @@ class ItemDonacion {
     - bien: Bien
     - cantidadTotal: int
     - unidad: Unidad
-    - items: List<ItemDonacionEnProceso>
 }
-
-class ItemDonacionEnProceso {
-    - id: long
-    - idItemDonacion: long
-    - cantidad: int
-    - estadoItemDonacion: EstadoItemDonacion
-    - descripcion: string
-    - ultimaActualizacion: DateTime
-}
-
 ' ════════════════════════════════
 ' BIENES
 ' ════════════════════════════════
@@ -210,9 +199,7 @@ Donacion --> "*" ItemDonacion
 
 ItemDonacion --> Bien
 ItemDonacion --> Unidad
-ItemDonacion --> "*" ItemDonacionEnProceso
 
-ItemDonacionEnProceso ..> EstadoItemDonacion
 
 Bien --> Subcategoria
 Bien --> TipoBien

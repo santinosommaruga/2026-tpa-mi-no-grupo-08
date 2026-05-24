@@ -5,7 +5,6 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.update.UpdateDonacionRequest
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.create.CreateDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.ItemDonacionResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.itemDonacionEnProceso.*;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonacionService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -46,7 +45,7 @@ public class DonacionController {
     public ItemDonacionResponse obtenerItemDonacion(@PathVariable Long idDonacion, @PathVariable Long idItemDonacion) {
         return null;
     }
-    @GetMapping("/{idDonacion}/{idsItemDonacion}/itemsEnProceso")
+    /*@GetMapping("/{idDonacion}/{idsItemDonacion}/itemsEnProceso")
     @ResponseStatus(HttpStatus.FOUND)
     public List<ItemDonacionEnProcesoResponse> obtenerItemsDonacionesEnProceso(@PathVariable Long idDonacion, @PathVariable Long idItemDonacion) {
         return null;
@@ -55,7 +54,7 @@ public class DonacionController {
     @ResponseStatus(HttpStatus.FOUND)
     public ItemDonacionEnProcesoResponse obtenerItemDonacionEnProceso(@PathVariable Long idDonacion, @PathVariable Long idItemDonacion, @PathVariable Long idDonacionEnProceso) {
         return null;
-    }
+    }*/
     @PutMapping("/{idDonacion}")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public DonacionResponse actualizarDonacion(@PathVariable Long idDonacion, @RequestBody UpdateDonacionRequest request) {
