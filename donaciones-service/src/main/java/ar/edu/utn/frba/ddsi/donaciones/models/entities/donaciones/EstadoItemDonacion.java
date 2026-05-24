@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones;
 
-public enum EstadoDonacion {
+public enum EstadoItemDonacion {
     NO_ASIGNADA,
     ASIGNADA,
     EN_CAMINO,

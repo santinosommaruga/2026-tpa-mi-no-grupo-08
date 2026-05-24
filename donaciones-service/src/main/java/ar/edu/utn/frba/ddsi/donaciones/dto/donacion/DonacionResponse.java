@@ -4,9 +4,13 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public record DonacionResponse(
-    String id,
+    Long id,
+    Long idDonante,
     LocalDateTime fecha,
     String descripcion,
-    Long idDonante,
-    List<Long> idItemDonacion
-){}
+    List<Long> idsItemDonacion
+){
+    public DonacionResponse {
+        if(fecha == null) fecha = LocalDateTime.now();
+    }
+}

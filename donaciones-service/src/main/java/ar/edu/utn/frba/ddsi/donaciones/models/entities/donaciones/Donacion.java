@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones;
 
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.Donante;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -9,17 +10,17 @@ import java.util.List;
 @Data
 public class Donacion {
     private Long id;
+    private Donante donante;
     private LocalDateTime fecha;
     private String descripcion;
     private List<ItemDonacion> itemsDonacion;
-    private EstadoDonacion estadoDonacion;
 
-    public Donacion(Long id, LocalDateTime fecha, String descripcion, List<ItemDonacion> itemsDonacion, EstadoDonacion estadoDonacion) {
+    public Donacion(Long id, Donante donante, LocalDateTime fecha, String descripcion, List<ItemDonacion> itemsDonacion) {
         this.id = id;
+        this.donante = donante;
         this.fecha = fecha;
         this.descripcion = descripcion;
         this.itemsDonacion = itemsDonacion;
-        this.estadoDonacion = estadoDonacion;
     }
 
     public List<ItemDonacion> agregarItemDonacion(ItemDonacion... items) {

@@ -30,7 +30,7 @@ public class PersonaHumanaBuilder {
         return this;
     }
     public PersonaHumana build() {
-        return new PersonaHumana(this.nombreCompleto, this.documento, Arrays.stream(this.contactos).toList());
+        return new PersonaHumana(this.nombreCompleto, this.documento, this.contactos);
     }
 
 }

@@ -23,13 +23,13 @@ public class DonacionController {
     @PostMapping("/crear")
     @ResponseStatus(HttpStatus.CREATED)
     public DonacionResponse crearDonacion(@RequestBody CreateDonacionRequest request) {
-        return null;
+        return donacionService.create(request);
     }
 
     @GetMapping
     @ResponseStatus(HttpStatus.FOUND)
     public List<DonacionResponse> obtenerTodasLasDonaciones() {
-        return null;
+        return donacionService.findAll();
     }
     @GetMapping("/{idDonacion}")
     @ResponseStatus(HttpStatus.FOUND)
@@ -41,17 +41,17 @@ public class DonacionController {
     public List<ItemDonacionResponse> obtenerItemsDonacion(@PathVariable Long idDonacion) {
         return null;
     }
-    @GetMapping("/{idDonacion}/{idItemDonacion}")
+    @GetMapping("/{idDonacion}/{idsItemDonacion}")
     @ResponseStatus(HttpStatus.FOUND)
     public ItemDonacionResponse obtenerItemDonacion(@PathVariable Long idDonacion, @PathVariable Long idItemDonacion) {
         return null;
     }
-    @GetMapping("/{idDonacion}/{idItemDonacion}/itemsEnProceso")
+    @GetMapping("/{idDonacion}/{idsItemDonacion}/itemsEnProceso")
     @ResponseStatus(HttpStatus.FOUND)
     public List<ItemDonacionEnProcesoResponse> obtenerItemsDonacionesEnProceso(@PathVariable Long idDonacion, @PathVariable Long idItemDonacion) {
         return null;
     }
-    @GetMapping("/{idDonacion}/{idItemDonacion}/{idItemDonacionEnProceso}")
+    @GetMapping("/{idDonacion}/{idsItemDonacion}/{idItemDonacionEnProceso}")
     @ResponseStatus(HttpStatus.FOUND)
     public ItemDonacionEnProcesoResponse obtenerItemDonacionEnProceso(@PathVariable Long idDonacion, @PathVariable Long idItemDonacion, @PathVariable Long idDonacionEnProceso) {
         return null;

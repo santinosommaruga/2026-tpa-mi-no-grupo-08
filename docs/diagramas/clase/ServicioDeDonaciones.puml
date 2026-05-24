@@ -4,32 +4,29 @@
 ' ════════════════════════════════
 
 'Agregamos funciones en el futuro
-interface Donante
-
-class PersonaHumana implements Donante {
-    - nombreCompleto: String
-    - fechaDeNacimiento: LocalDate
-    - numeroDocumento: long
-    - genero: char
-    - direccion: String
+abstract class Donante {
+    - id: long
+    - nombre: String
     - mediosDeContacto: List<Contacto>
-    - donaciones: List<Donacion>
     + agregarContactos(Contacto... contactos): void
     + removerContactos(TipoContactoEnum... tipos): void
 }
 
+class PersonaHumana implements Donante {
+    - fechaDeNacimiento: LocalDate
+    - numeroDocumento: long
+    - genero: char
+    - direccion: String
+}
+
 class PersonaJuridica implements Donante {
-    - razonSocial: String
     - cuil: long
     - tipo: TipoJuridico
     - rubro: String
     - representantes: Set<Representante>
-    - mediosDeContacto: List<Contacto>
-    - donaciones: List<Donacion>
     + agregarRepresentantes(Representante... nuevos): Set<Representante>
     + removerRepresentantes(Representante... reps): void
-    + agregarContactos(Contacto... contactos): void
-    + removerContactos(TipoContactoEnum... tipos): void
+
 }
 
 class Contacto {
@@ -48,6 +45,7 @@ class Representante {
 
 class Donacion {
     - id: long
+    - donante: Donante
     - fecha: LocalDateTime
     - descripcion: String
     - itemsDonacion: List<ItemDonacion>
@@ -197,10 +195,8 @@ enum Plazo {
 ' RELACIONES
 ' ════════════════════════════════
 
-PersonaHumana --> "*" Donacion
 PersonaHumana --> Contacto
 
-PersonaJuridica --> "*" Donacion
 PersonaJuridica --> Contacto
 PersonaJuridica ..> TipoJuridico
 PersonaJuridica --> "*" Representante
@@ -209,6 +205,7 @@ Representante --> "*" Contacto
 
 Contacto ..> TipoContacto
 
+Donacion --> Donante
 Donacion --> "*" ItemDonacion
 
 ItemDonacion --> Bien

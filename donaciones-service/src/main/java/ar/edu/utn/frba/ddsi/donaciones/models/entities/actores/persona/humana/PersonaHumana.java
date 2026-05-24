@@ -12,42 +12,29 @@ import java.util.Arrays;
 import java.util.List;
 
 @Data
-public class PersonaHumana implements Donante {
-  private String nombreCompleto;
+public class PersonaHumana extends Donante {
   private LocalDate fechaDeNacimiento;
   private Long numeroDocumento;
   private Character genero;
   private String direccion;
-  private List<Contacto> mediosDeContacto = new ArrayList<>();
-  private List<Donacion> donaciones = new ArrayList<>();
 
-  public PersonaHumana(String nombreCompleto, Long numeroDocumento, List<Contacto> contactos) {
-    this.nombreCompleto = nombreCompleto;
+  public PersonaHumana(String nombre, Long numeroDocumento, Contacto[] contactos) {
+    this.nombre = nombre;
     this.numeroDocumento = numeroDocumento;
     this.mediosDeContacto = contactos;
   }
 
-  public PersonaHumana(String nombre, String apellido, LocalDate fechaDeNacimiento, Long numeroDocumento, Character genero, String direccion, List<Contacto> contactos) {
-    this.nombreCompleto = (nombre + " " + apellido).trim();
+  public PersonaHumana(String nombre, String apellido, LocalDate fechaDeNacimiento, Long numeroDocumento, Character genero, String direccion, Contacto[] contactos) {
+    this.nombre = (nombre + " " + apellido).trim();
     this.fechaDeNacimiento = fechaDeNacimiento;
     this.numeroDocumento = numeroDocumento;
     this.genero = genero;
     this.direccion = direccion;
     this.mediosDeContacto = contactos;
   }
-
+  @Override
   public List<Contacto> contactar() {
-    List<Contacto> preferidos = this.mediosDeContacto.stream()
-        .filter(Contacto::isPreferido)
-        .toList();
-    return preferidos.isEmpty() ? this.mediosDeContacto : preferidos;
-  }
-
-  public void agregarContactos(Contacto... contactos) {
-    this.mediosDeContacto.addAll(Arrays.asList(contactos));
-  }
-
-  public void removerContactos(TipoContactoEnum... tipos) {
-    this.mediosDeContacto.removeIf(c -> Arrays.asList(tipos).contains(c.getTipoContactoEnum()));
+    List<Contacto> preferidos = Arrays.stream(this.mediosDeContacto).filter(Contacto::isPreferido).toList();
+    return preferidos.isEmpty() ? Arrays.stream(this.mediosDeContacto).toList() : preferidos;
   }
 }
