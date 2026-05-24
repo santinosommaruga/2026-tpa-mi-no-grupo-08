@@ -1,23 +1,29 @@
 @startuml
 
-' --- CONFIGURACIÓN DE ESTILO ---
-skinparam roundcorner 10
+' --- CONFIGURACIÓN DE ESTILO REFINADO ---
+skinparam roundcorner 8
 skinparam shadowing false
-skinparam nodesep 150  ' <-- Esto fuerza a que los nodos horizontales se separen mucho más
-skinparam ranksep 50   ' <-- Espacio vertical
+skinparam handicap 0
+skinparam ranksep 50
+skinparam nodesep 50
+
 skinparam class {
     BackgroundColor #FDFDFD
-    ArrowColor #2C3E50
+    ArrowColor #34495E
     BorderColor #2C3E50
+    FontColor #2C3E50
+    FontSize 12
 }
-skinparam interface {
-    BackgroundColor #F0F8FF
-    BorderColor #0056B3
+
+skinparam enum {
+    BackgroundColor #FDFDFD
+    BorderColor #2C3E50
 }
 
 ' --- ENTIDADES PRINCIPALES ---
 class Donante{
     - id: long
+    - nombreUsuario: String
     - categoria: Categoria
     - insigniasVisibles: Bool
     - donaciones: List<Donacion>
@@ -28,11 +34,53 @@ class Donante{
 }
 
 class Donacion{
-    -???
+    - id: long
+    - fecha: LocalDateTime
+    - itemsDonacion: List<ItemDonacion>
+    - estado: EstadoDonacion
+}
+
+class ItemDonacion {
+    - id: long
+    - bien: Bien
+    - cantidad: int
+    - unidad: Unidad
+}
+
+class Bien {
+    - id: long
+    - subcategoria: SubcategoriaBien
+}
+
+class SubcategoriaBien {
+    - id: long
+    - nombre: String
+    - categoria: CategoriaBien
+}
+
+class CategoriaBien {
+    - id: long
+    - nombre: String
+}
+
+enum EstadoDonacion {
+    NO_ASIGNADA
+    ASIGNADA
+    EN_CAMINO
+    ENTREGADA
+}
+
+enum Unidad {
+    Kilogramo
+    Gramo
+    Unidad
+    Litro
 }
 
 ' --- RAMA CATEGORÍA (Patrón State) ---
-interface Categoria <<State>>{
+abstract Categoria <<State>>{
+    - Misiones: List<Mision>
+
     + chequearCategoria(Donante): void
 }
 
@@ -51,13 +99,20 @@ class Insignia{
     - imagen: String
     - textoDescriptivo: String
 }
+
 abstract Mision <<Strategy>>{
     - insignia: Insignia
-    - completada: Bool
+    - estado: EstadoMision
 
     + chequearProgreso(Donante): void
     + progreso(Donante): Int
     + distanciaAObjetivo(Donante): Int
+}
+
+enum EstadoMision{
+    SIN EMPEZAR
+    EN CURSO
+    COMPLETADA
 }
 
 class Racha extends Mision{
@@ -81,19 +136,40 @@ class DonacionesExitosas extends Mision{
     + distanciaAObjetivo(Donante): Int
 }
 
-' --- RELACIONES ESTRUCTURALES ---
-Donante -down-> Categoria
-Donante -down-> Mision
-Donante -right-> Donacion
-Categoria .up.> Donante
-Mision -down-> Insignia
 
-' --- TRANSICIONES DE ESTADO ---
-' Separar ida y vuelta crea una curva que hace el punteado 100% visible
+' ==========================================
+'  MAQUETACIÓN Y RELACIONES (ORDEN VISUAL)
+' ==========================================
+
+' --- Nivel Superior: Tronco Central e Izquierdo ---
+Donante -down-> Categoria
+Categoria .up.> Donante
+Donante -right-> Donacion
+
+' --- Nivel Medio Derecho: Flujo de Donación ---
+Donacion -down-> "*" ItemDonacion
+Donacion .right.> EstadoDonacion
+ItemDonacion -down-> Bien
+ItemDonacion .right.> Unidad
+Bien -down-> SubcategoriaBien
+SubcategoriaBien -down-> CategoriaBien
+
+' --- Nivel Medio Izquierdo: Subclases de Categoría (State) ---
 Colaborador .right.> Sostenedor
 Sostenedor .left.> Colaborador
-
 Sostenedor .right.> Transformador
 Transformador .left.> Sostenedor
+
+' --- Nivel Central: Relación con Misiones ---
+Categoria -down-> Mision
+
+' Ubicación de Insignia a la izquierda y EstadoMision a la derecha de manera simétrica
+Mision -left-> Insignia
+Mision .right.> EstadoMision
+
+' --- Nivel Inferior: Estrategias de Misión alineadas en el fondo ---
+Racha -[hidden]right-> Completitud
+Completitud -[hidden]right-> HabilDonador
+HabilDonador -[hidden]right-> DonacionesExitosas
 
 @enduml
