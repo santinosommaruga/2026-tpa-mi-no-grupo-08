@@ -36,28 +36,13 @@ public class Completitud extends Mision {
             return 0;
         }
 
-        List<ItemDonacion> itemsDonaciones = null;
+        long cantidadCategorias = donacionesDonante.stream()
+                .flatMap(donacion -> donacion.getItemsDonacion().stream())
+                .map(item -> item.getBien().getSubcategoria().getCategoria())
+                .distinct()
+                .count();
 
-        for (int i = 0; i < donacionesDonante.size(); i++){
-            List<ItemDonacion> items = donacionesDonante.get(i).getItemsDonacion();
-
-            if(itemsDonaciones == null){
-                itemsDonaciones = items;
-            }
-            else{
-                itemsDonaciones.addAll(items);
-            }
-        }
-
-        List<CategoriaBien> categoriasDistintas = itemsDonaciones.stream()
-                                                                 .map(item -> item.getBien()
-                                                                 .getSubcategoria()
-                                                                 .getCategoria())
-                                                                 .distinct().toList();
-
-        int cantidadCategorias = categoriasDistintas.size();
-
-        return Math.min(((cantidadCategorias*100)/cantidadCategoriasNecesarias), 100);
+        return Math.min(((int)(cantidadCategorias * 100) / cantidadCategoriasNecesarias), 100);
 
     }
 
