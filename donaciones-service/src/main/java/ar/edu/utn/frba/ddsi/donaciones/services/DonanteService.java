@@ -16,11 +16,8 @@ public interface DonanteService {
     void validateCreateRequest(CreateDonanteHumanoRequest request);
     DonanteResponse crearJuridico(CreateDonanteJuridicoRequest request);
     void validateCreateRequest(CreateDonanteJuridicoRequest request);
-    RepresentanteResponse crearRepresentante(CreateRepresentanteRequest request);
-    void validateCreateRequest(CreateRepresentanteRequest request);
     List<DonanteResponse> findAll();
     DonanteResponse findByID(Long id);
     DonanteResponse toResponse(PersonaHumana humano);
     DonanteResponse toResponse(PersonaJuridica juridico);
-    RepresentanteResponse toResponse(Representante representante);
 }

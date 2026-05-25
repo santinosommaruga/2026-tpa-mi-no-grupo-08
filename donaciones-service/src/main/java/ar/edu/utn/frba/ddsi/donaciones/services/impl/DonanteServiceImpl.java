@@ -20,6 +20,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica.
 import ar.edu.utn.frba.ddsi.donaciones.repositories.DonanteRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.RepresentanteRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonanteService;
+import ar.edu.utn.frba.ddsi.donaciones.utils.ContactoHandler;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -32,13 +33,14 @@ import java.util.Set;
 @Service
 @AllArgsConstructor
 public class DonanteServiceImpl implements DonanteService {
+    private final ContactoHandler contactoHandler;
     private final DonanteRepository donanteRepository;
     private final RepresentanteRepository representanteRepository;
 
     @Override
     public void validateCreateRequest(CreateDonanteHumanoRequest request) {
         if(request == null) throw new BusinessException("El body del Donante no debe ser nulo");
-        validateCommonFields(request.nombre(), request.telefono(), request.mail(), request.whatsapp(), "Donante");
+        validateCommonFields(request.nombre(), request.telefono(), request.mail(), request.whatsapp());
         if(request.numeroDocumento() == null) throw new BusinessException("El Documento del Donante no debe ser nulo");
         if(request.genero() == null) throw new BusinessException("El Genero del Donante no debe ser nulo");
         if(request.direccion() == null) throw new BusinessException("La Direccion del Donante no debe ser nula");
@@ -48,26 +50,20 @@ public class DonanteServiceImpl implements DonanteService {
     @Override
     public void validateCreateRequest(CreateDonanteJuridicoRequest request) {
         if(request == null) throw new BusinessException("El body del Donante no debe ser nulo");
-        validateCommonFields(request.nombre(), request.telefono(), request.mail(), request.whatsapp(), "Donante");
+        validateCommonFields(request.nombre(), request.telefono(), request.mail(), request.whatsapp());
         if(request.cuil() == null) throw new BusinessException("El CUIL del Donante no debe ser nulo");
         if(request.tipoJuridico() == null) throw new BusinessException("El Tipo Juridico del Donante no debe ser nulo");
         if(request.rubro() == null) throw new BusinessException("El Rubro del Donante no debe ser nulo");
     }
-    @Override
-    public void validateCreateRequest(CreateRepresentanteRequest request) {
-        if(request == null) throw new BusinessException("El body del Representante no debe ser nulo");
-        validateCommonFields(request.nombre(), request.telefono(), request.mail(), request.whatsapp(), "Representante");
-    }
-
-    private void validateCommonFields(String nombre, String telefono, String mail, String whatsapp, String referente) {
-        if(nombre == null) throw new BusinessException("El nombre del " + referente + " no debe ser nulo");
-        if(telefono == null && mail == null && whatsapp == null) throw new BusinessException("El " + referente + " debe proveer al menos un medio de contacto");
+    private void validateCommonFields(String nombre, String telefono, String mail, String whatsapp) {
+        if(nombre == null) throw new BusinessException("El nombre del Donante no debe ser nulo");
+        if(telefono == null && mail == null && whatsapp == null) throw new BusinessException("El Donante debe proveer al menos un medio de contacto");
     }
 
     @Override
     public DonanteResponse crearHumano(CreateDonanteHumanoRequest request) {
         this.validateCreateRequest(request);
-        Contacto[] contactos = getContactosOrThrow(request.tipoContactoPreferido(), request.mail(), request.telefono(), request.whatsapp());
+        Contacto[] contactos = contactoHandler.getContactosOrThrow(request.tipoContactoPreferido(), request.mail(), request.telefono(), request.whatsapp());
         PersonaHumana humano = new PersonaHumana(request.nombre(), request.fechaDeNacimiento(), request.numeroDocumento(), request.genero(), request.direccion(), contactos);
         this.donanteRepository.save(humano);
         return toResponse(humano);
@@ -88,7 +84,7 @@ public class DonanteServiceImpl implements DonanteService {
     @Override
     public DonanteResponse crearJuridico(CreateDonanteJuridicoRequest request) {
         validateCreateRequest(request);
-        Contacto[] contactos = getContactosOrThrow(request.tipoContactoPreferido(), request.mail(), request.telefono(), request.whatsapp());
+        Contacto[] contactos = contactoHandler.getContactosOrThrow(request.tipoContactoPreferido(), request.mail(), request.telefono(), request.whatsapp());
         //Set<Representante> representantes = getRepresentantesOrThrow(request.idsRepresentantes());
         TipoJuridico tipoJuridico = parseTipoJuridico(request.tipoJuridico());
         PersonaJuridica juridico = new PersonaJuridica(request.nombre(), request.cuil(), tipoJuridico, request.rubro(), contactos);
@@ -110,22 +106,6 @@ public class DonanteServiceImpl implements DonanteService {
                 juridico.getMediosDeContacto()[TipoContactoEnum.WHATSAPP.ordinal()].getContacto());
     }
     @Override
-    public RepresentanteResponse crearRepresentante(CreateRepresentanteRequest request) {
-        validateCreateRequest(request);
-        Contacto[] contactos = getContactosOrThrow(request.tipoContactoPreferido(), request.mail(), request.telefono(), request.whatsapp());
-        Representante representante = new Representante(request.nombre(), contactos);
-        representanteRepository.save(representante);
-        return toResponse(representante);
-    }
-    @Override
-    public RepresentanteResponse toResponse(Representante representante) {
-        return new RepresentanteResponse(representante.getId(),
-                representante.getNombre(),
-                representante.getContactos()[TipoContactoEnum.TELEFONO.ordinal()].getContacto(),
-                representante.getContactos()[TipoContactoEnum.MAIL.ordinal()].getContacto(),
-                representante.getContactos()[TipoContactoEnum.WHATSAPP.ordinal()].getContacto());
-    }
-    @Override
     public List<DonanteResponse> findAll() {
         return List.of();
     }
@@ -138,24 +118,6 @@ public class DonanteServiceImpl implements DonanteService {
             default: throw new ConflictException("El Donante encontrado no es Juridico ni Humano");
         }
     }
-    private void setContatoPreferido(Contacto[] contactos, String tipoContactoPreferido) {
-        if (tipoContactoPreferido == null || tipoContactoPreferido.trim().isEmpty()) {
-            if (contactos[TipoContactoEnum.MAIL.ordinal()] != null) {
-                contactos[TipoContactoEnum.MAIL.ordinal()].setPreferido(true);
-            }
-            return;
-        }
-        TipoContactoEnum contactoPreferido = this.parseContactoPreferido(tipoContactoPreferido);
-        if(contactos[contactoPreferido.ordinal()] == null) throw new ConflictException("Se listó el TipoContactoPreferido como " + tipoContactoPreferido + " pero el contacto es nulo");
-        contactos[contactoPreferido.ordinal()].setPreferido(true);
-    }
-    private TipoContactoEnum parseContactoPreferido(String tipoContactoPreferido) {
-        try {
-            return TipoContactoEnum.valueOf(tipoContactoPreferido.toUpperCase().trim());
-        } catch (IllegalArgumentException e){
-            throw new ConflictException("El contacto Preferido debe ser o MAIL, o TELEFONO, o WHATSAPP");
-        }
-    }
     private TipoJuridico parseTipoJuridico(String tipoJuridico) {
         try {
             return TipoJuridico.valueOf(tipoJuridico.toUpperCase().trim());
@@ -165,14 +127,6 @@ public class DonanteServiceImpl implements DonanteService {
     }
     private Donante getDonanteOrThrow(Long id) {
         return donanteRepository.findByID(id).orElseThrow(() -> new ResourceNotFoundException("No se encontró el donante con ID " + id));
-    }
-    private Contacto[] getContactosOrThrow(String tipoContactoPreferido, String mail, String telefono, String whatsapp) {
-        Contacto[] contactos = new Contacto[TipoContactoEnum.values().length];
-        if(mail != null) contactos[TipoContactoEnum.MAIL.ordinal()] = new Contacto(TipoContactoEnum.MAIL, mail);
-        if(telefono != null) contactos[TipoContactoEnum.TELEFONO.ordinal()] = new Contacto(TipoContactoEnum.TELEFONO, telefono);
-        if(whatsapp != null) contactos[TipoContactoEnum.WHATSAPP.ordinal()] = new Contacto(TipoContactoEnum.WHATSAPP, whatsapp);
-        this.setContatoPreferido(contactos, tipoContactoPreferido);
-        return contactos;
     }
     private Set<Representante> getRepresentantesOrThrow(List<Long> idsRepresentantes) {
         Set<Representante> representantes = new HashSet<>();

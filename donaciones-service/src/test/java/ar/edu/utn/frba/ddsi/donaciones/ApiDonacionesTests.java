@@ -86,7 +86,7 @@ public class ApiDonacionesTests {
                 "whatsapp": "1010101010"
             }
             """;
-        MvcResult altaRepresentante = mockMvc.perform(post("/donantes/crear/representante")
+        MvcResult altaRepresentante = mockMvc.perform(post("/representantes")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andDo(print())

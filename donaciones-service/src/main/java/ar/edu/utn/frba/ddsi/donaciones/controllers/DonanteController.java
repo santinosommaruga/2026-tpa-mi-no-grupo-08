@@ -23,11 +23,6 @@ public class DonanteController {
     public DonanteResponse crearHumano(@RequestBody CreateDonanteHumanoRequest request) {
         return donanteService.crearHumano(request);
     }
-    @PostMapping("/crear/representante")
-    @ResponseStatus(HttpStatus.CREATED)
-    public RepresentanteResponse crearRepresentante(@RequestBody CreateRepresentanteRequest request) {
-        return donanteService.crearRepresentante(request);
-    }
     @PostMapping("/crear/juridico")
     @ResponseStatus(HttpStatus.CREATED)
     public DonanteResponse crearJuridico(@RequestBody CreateDonanteJuridicoRequest request) {
