@@ -10,7 +10,7 @@ package controllers #C4E0F9 {
         - donanteService : DonanteService
         + <<POST>> crearHumano(CreateDonanteHumanoRequest request): DonanteResponse
         + <<POST>> crearHumano(CreateDonanteJuridicoRequest request): DonanteResponse
-        + <<GET>> findAll(): List<DonanteResponse>
+        + <<GET>> findAll(String tipo?): List<DonanteResponse>
         + <<GET>> findByID(@PathVariable Long id): DonanteResponse
     }
     class EntidadBeneficiariaController {
@@ -46,7 +46,7 @@ package services #C0C781{
         + crearJuridico(CreateDonanteJuridicoRequest request): DonanteResponse
         + validateCreateRequest(CreateDonanteHumanoRequest request): void
         + validateCreateRequest(CreateDonanteJuridicoRequest request): void
-        + findAll(): List<DonanteResponse>
+        + findAll(String tipo?): List<DonanteResponse>
         + findByID(Long id): DonanteResponse
         + toResponse(PersonaHumana): DonanteResponse
         + toResponse(PersonaJuridica): DonanteResponse
@@ -64,7 +64,7 @@ package services #C0C781{
         + crearJuridico(CreateDonanteJuridicoRequest request): DonanteResponse
         + validateCreateRequest(CreateDonanteHumanoRequest request): void
         + validateCreateRequest(CreateDonanteJuridicoRequest request): void
-        + findAll(): List<DonanteResponse>
+        + findAll(String tipo?): List<DonanteResponse>
         + findByID(Long id): DonanteResponse
         + toResponse(PersonaHumana): DonanteResponse
         + toResponse(PersonaJuridica): DonanteResponse
@@ -102,6 +102,7 @@ package repositories #92828D {
     interface BienRepository {
     }
     interface DonanteRepository {
+        + findAll(String tipo?): List<Donante>
         + findByID(Long id): Optional<Donante>
         + save(Donante donante): Donante
         + delete(Donante donante): void
@@ -131,6 +132,7 @@ package repositories #92828D {
             - generadorId: GeneradorIDSecuencial
             - donantes: List<Donante>
 
+            + findAll(String tipo?): List<Donante>
             + findByID(Long id): Optional<Representante>
             + save(Representante representante): Representante
             + delete(Representante representante): void

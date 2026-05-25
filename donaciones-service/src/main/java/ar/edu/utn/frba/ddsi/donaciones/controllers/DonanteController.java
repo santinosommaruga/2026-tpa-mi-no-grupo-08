@@ -30,8 +30,8 @@ public class DonanteController {
     }
     @GetMapping
     @ResponseStatus(HttpStatus.FOUND)
-    public List<DonanteResponse> findAll() {
-        return donanteService.findAll();
+    public List<DonanteResponse> findAll(@RequestParam(name = "tipo", required = false) String tipo) {
+        return donanteService.findAll(tipo);
     }
     @GetMapping("/{idDonante}")
     @ResponseStatus(HttpStatus.FOUND)

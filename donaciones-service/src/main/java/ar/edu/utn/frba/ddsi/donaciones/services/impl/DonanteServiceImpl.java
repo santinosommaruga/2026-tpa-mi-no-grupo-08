@@ -68,6 +68,22 @@ public class DonanteServiceImpl implements DonanteService {
         return toResponse(humano);
     }
     @Override
+    public DonanteResponse crearJuridico(CreateDonanteJuridicoRequest request) {
+        validateCreateRequest(request);
+        Contacto[] contactos = contactoHandler.getContactosOrThrow(request.tipoContactoPreferido(), request.mail(), request.telefono(), request.whatsapp());
+        //Set<Representante> representantes = getRepresentantesOrThrow(request.idsRepresentantes());
+        TipoJuridico tipoJuridico = parseTipoJuridico(request.tipoJuridico());
+        PersonaJuridica juridico = new PersonaJuridica(request.nombre(), request.cuil(), tipoJuridico, request.rubro(), contactos);
+        donanteRepository.save(juridico);
+        return toResponse(juridico);
+    }
+    @Override
+    public DonanteResponse toResponse(Donante donante) {
+        if(donante instanceof PersonaHumana personaHumana) return toResponse(personaHumana);
+        if(donante instanceof PersonaJuridica personaJuridica) return toResponse(personaJuridica);
+        throw new BusinessException("El Donante no es ni humano ni juridico");
+    }
+    @Override
     public DonanteResponse toResponse(PersonaHumana humano) {
         return new DonanteHumanoResponse(
                 humano.getId(),
@@ -79,16 +95,6 @@ public class DonanteServiceImpl implements DonanteService {
                 humano.getMediosDeContacto()[TipoContactoEnum.TELEFONO.ordinal()].getContacto(),
                 humano.getMediosDeContacto()[TipoContactoEnum.MAIL.ordinal()].getContacto(),
                 humano.getMediosDeContacto()[TipoContactoEnum.WHATSAPP.ordinal()].getContacto());
-    }
-    @Override
-    public DonanteResponse crearJuridico(CreateDonanteJuridicoRequest request) {
-        validateCreateRequest(request);
-        Contacto[] contactos = contactoHandler.getContactosOrThrow(request.tipoContactoPreferido(), request.mail(), request.telefono(), request.whatsapp());
-        //Set<Representante> representantes = getRepresentantesOrThrow(request.idsRepresentantes());
-        TipoJuridico tipoJuridico = parseTipoJuridico(request.tipoJuridico());
-        PersonaJuridica juridico = new PersonaJuridica(request.nombre(), request.cuil(), tipoJuridico, request.rubro(), contactos);
-        donanteRepository.save(juridico);
-        return toResponse(juridico);
     }
     @Override
     public DonanteResponse toResponse(PersonaJuridica juridico) {
@@ -105,8 +111,9 @@ public class DonanteServiceImpl implements DonanteService {
                 juridico.getMediosDeContacto()[TipoContactoEnum.WHATSAPP.ordinal()].getContacto());
     }
     @Override
-    public List<DonanteResponse> findAll() {
-        return List.of();
+    public List<DonanteResponse> findAll(String tipo)
+    {
+        return donanteRepository.findAll(tipo).stream().map(this::toResponse).toList();
     }
     @Override
     public DonanteResponse findByID(Long id) {

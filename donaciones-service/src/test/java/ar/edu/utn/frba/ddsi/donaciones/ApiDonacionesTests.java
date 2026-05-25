@@ -26,11 +26,9 @@ public class ApiDonacionesTests {
     void setUp() {
         this.mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
     }
-    @Test
-    void altaDonanteHumano_ok() throws Exception {
-        String requestBody = """
+
+    private String requestBodyHumano1 = """
             {
-                "id": 1,
                 "nombre": "El Diego",
                 "fechaDeNacimiento": "1960-10-30",
                 "numeroDocumento": 1010101010,
@@ -42,9 +40,27 @@ public class ApiDonacionesTests {
                 "whatsapp": "1010101010"
             }
             """;
+    private String requestBodyHumano2 = """
+            {
+                "nombre": "Lionel Scaloni",
+                "fechaDeNacimiento": "1978-05-16",
+                "numeroDocumento": 543625212,
+                "genero": "M",
+                "direccion": "Pujato",
+                "tipoContactoPreferido": "MAIL",
+                "telefono": "543625212",
+                "mail": "lioscaloni@scaloneta.com",
+                "whatsapp": "543625212"
+            }
+            """;
+
+
+
+    @Test
+    void altaDonanteHumano_ok() throws Exception {
         MvcResult altaDonanteHumano = mockMvc.perform(post("/donantes/humano")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(requestBody))
+                .content(requestBodyHumano1))
                 .andDo(print())
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").isNumber())
@@ -160,5 +176,85 @@ public class ApiDonacionesTests {
                 .andExpect(jsonPath("$.telefono").value("1010101010"))
                 .andExpect(jsonPath("$.mail").value("eldiego@goldelsiglo.com"))
                 .andExpect(jsonPath("$.whatsapp").value("1010101010"));
+    }
+    @Test
+    void findAllDonantes_SinFiltroSoloHumanos_ok() throws Exception {
+        MvcResult altaDonanteHumano1 = mockMvc.perform(post("/donantes/humano")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBodyHumano1))
+                .andDo(print())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.nombre").value("El Diego"))
+                .andExpect(jsonPath("$.fechaDeNacimiento").value("1960-10-30"))
+                .andExpect(jsonPath("$.numeroDocumento").value(1010101010))
+                .andExpect(jsonPath("$.genero").value("M"))
+                .andExpect(jsonPath("$.direccion").value("Segurola y La Habana 4310 7mo piso"))
+                .andExpect(jsonPath("$.telefono").value("1010101010"))
+                .andExpect(jsonPath("$.mail").value("eldiego@goldelsiglo.com"))
+                .andExpect(jsonPath("$.whatsapp").value("1010101010"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        MvcResult altaDonanteHumano2 = mockMvc.perform(post("/donantes/humano")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBodyHumano2))
+                .andDo(print())
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.nombre").value("Lionel Scaloni"))
+                .andExpect(jsonPath("$.fechaDeNacimiento").value("1978-05-16"))
+                .andExpect(jsonPath("$.numeroDocumento").value(543625212))
+                .andExpect(jsonPath("$.genero").value("M"))
+                .andExpect(jsonPath("$.direccion").value("Pujato"))
+                .andExpect(jsonPath("$.telefono").value("543625212"))
+                .andExpect(jsonPath("$.mail").value("lioscaloni@scaloneta.com"))
+                .andExpect(jsonPath("$.whatsapp").value("543625212"))
+                .andReturn();
+
+        mockMvc.perform(get("/donantes"))
+                .andExpect(status().isFound())
+                .andDo(print())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].nombre").value("El Diego"))
+                .andExpect(jsonPath("$[1].nombre").value("Lionel Scaloni"));
+    }
+    @Test
+    void findAllDonantes_ConFiltroHumanos_ok() throws Exception {
+        MvcResult altaDonanteHumano1 = mockMvc.perform(post("/donantes/humano")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBodyHumano1))
+                .andDo(print())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.nombre").value("El Diego"))
+                .andExpect(jsonPath("$.fechaDeNacimiento").value("1960-10-30"))
+                .andExpect(jsonPath("$.numeroDocumento").value(1010101010))
+                .andExpect(jsonPath("$.genero").value("M"))
+                .andExpect(jsonPath("$.direccion").value("Segurola y La Habana 4310 7mo piso"))
+                .andExpect(jsonPath("$.telefono").value("1010101010"))
+                .andExpect(jsonPath("$.mail").value("eldiego@goldelsiglo.com"))
+                .andExpect(jsonPath("$.whatsapp").value("1010101010"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        MvcResult altaDonanteHumano2 = mockMvc.perform(post("/donantes/humano")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBodyHumano2))
+                .andDo(print())
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.nombre").value("Lionel Scaloni"))
+                .andExpect(jsonPath("$.fechaDeNacimiento").value("1978-05-16"))
+                .andExpect(jsonPath("$.numeroDocumento").value(543625212))
+                .andExpect(jsonPath("$.genero").value("M"))
+                .andExpect(jsonPath("$.direccion").value("Pujato"))
+                .andExpect(jsonPath("$.telefono").value("543625212"))
+                .andExpect(jsonPath("$.mail").value("lioscaloni@scaloneta.com"))
+                .andExpect(jsonPath("$.whatsapp").value("543625212"))
+                .andReturn();
+
+        mockMvc.perform(get("/donantes?tipo=humano"))
+                .andExpect(status().isFound())
+                .andDo(print())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].nombre").value("El Diego"))
+                .andExpect(jsonPath("$[1].nombre").value("Lionel Scaloni"));
     }
 }

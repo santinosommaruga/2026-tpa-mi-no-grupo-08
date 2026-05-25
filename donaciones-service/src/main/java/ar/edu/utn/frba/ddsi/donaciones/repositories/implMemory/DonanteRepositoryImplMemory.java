@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.implMemory;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.Donante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana.PersonaHumana;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica.PersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.DonanteRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
@@ -14,6 +16,15 @@ import java.util.Optional;
 public class DonanteRepositoryImplMemory implements DonanteRepository {
     List<Donante> donantes = new ArrayList<>();
     private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
+    @Override
+    public List<Donante> findAll(String tipo) {
+        if(tipo == null || tipo.isEmpty()) return new ArrayList<>(donantes);
+        return donantes.stream().filter(donante -> {
+            if("humano".equalsIgnoreCase(tipo.trim())) return donante instanceof PersonaHumana;
+            if("juridico".equalsIgnoreCase(tipo.trim())) return donante instanceof PersonaJuridica;
+            return false;
+        }).toList();
+    }
     @Override
     public Optional<Donante> findByID(Long id) {
         return donantes.stream().filter(donante -> donante.getId().equals(id)).findFirst();
