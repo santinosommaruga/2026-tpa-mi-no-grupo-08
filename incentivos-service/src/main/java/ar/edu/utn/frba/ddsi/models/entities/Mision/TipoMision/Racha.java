@@ -38,27 +38,33 @@ public class Racha extends Mision {
 
         List<YearMonth> mesesDonacionesHechas = fechaDonaciones.stream().map(YearMonth::from).distinct().sorted().collect(Collectors.toList());
 
+        if(mesesDonacionesHechas.getLast() == YearMonth.now().minusMonths(1)){
+            int maxRacha = 0;
+            int rachaActual = 0;
+            YearMonth mesAnterior = null;
 
-        int maxRacha = 0;
-        int rachaActual = 0;
-        YearMonth mesAnterior = null;
+            for (YearMonth mesActual : mesesDonacionesHechas) {
+                if (mesAnterior == null) {
+                    rachaActual = 1;
+                } else if (mesAnterior.plusMonths(1).equals(mesActual)) {
+                    rachaActual++;
+                } else {
+                    rachaActual = 1;
+                }
 
-        for (YearMonth mesActual : mesesDonacionesHechas) {
-            if (mesAnterior == null) {
-                rachaActual = 1;
-            } else if (mesAnterior.plusMonths(1).equals(mesActual)) {
-                rachaActual++;
-            } else {
-                rachaActual = 1;
+                if (rachaActual > maxRacha) {
+                    maxRacha = rachaActual;
+                }
+                mesAnterior = mesActual;
             }
 
-            if (rachaActual > maxRacha) {
-                maxRacha = rachaActual;
-            }
-            mesAnterior = mesActual;
+            return Math.min(100, (maxRacha*100)/this.cantidadMesesParaRacha);
+        }
+        else{
+            return 0;
         }
 
-        return Math.min(100, (maxRacha*100)/this.cantidadMesesParaRacha);
+
     }
 
 }

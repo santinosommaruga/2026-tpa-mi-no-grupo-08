@@ -2,7 +2,9 @@ package ar.edu.utn.frba.ddsi.models.entities.Mision;
 
 import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
 import ar.edu.utn.frba.ddsi.models.entities.Insignia.Insignia;
+import lombok.Data;
 
+@Data
 public abstract class Mision {
     private Insignia insignia;
     private EstadoMision estado;

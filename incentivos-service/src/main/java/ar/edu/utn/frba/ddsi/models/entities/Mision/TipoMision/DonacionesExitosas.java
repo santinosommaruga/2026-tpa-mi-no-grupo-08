@@ -5,9 +5,11 @@ import ar.edu.utn.frba.ddsi.models.entities.Donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.EstadoMision;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.Mision;
+import lombok.Data;
 
 import java.util.List;
 
+@Data
 public class DonacionesExitosas extends Mision {
 
     private Integer cantidadDonacionesExitosasNecesarias;
