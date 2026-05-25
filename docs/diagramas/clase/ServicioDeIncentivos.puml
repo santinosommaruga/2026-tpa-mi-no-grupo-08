@@ -82,16 +82,18 @@ abstract Categoria <<State>>{
     - Misiones: List<Mision>
 
     + chequearCategoria(Donante): void
+    + misionesDeCategoriaCompletadas(Donante): void
+    + misionActual(): Mision
 }
 
 class Colaborador implements Categoria{
-    + chequearCategoria(Donante): void
+    + misionesDeCategoriaCompletadas(Donante): void
 }
 class Sostenedor implements Categoria{
-    + chequearCategoria(Donante): void
+    + misionesDeCategoriaCompletadas(Donante): void
 }
 class Transformador implements Categoria{
-    + chequearCategoria(Donante): void
+    + misionesDeCategoriaCompletadas(Donante): void
 }
 
 ' --- RAMA INSIGNIAS Y MISIONES (Patrón Strategy) ---
@@ -116,21 +118,29 @@ enum EstadoMision{
 }
 
 class Racha extends Mision{
+    - cantidadMesesParaRacha: Int
+
     + chequearProgreso(Donante): void
     + progreso(Donante): Int
     + distanciaAObjetivo(Donante): Int
 }
 class Completitud extends Mision{
+    - cantidadCategoriasNecesarias: Int
+
     + chequearProgreso(Donante): void
     + progreso(Donante): Int
     + distanciaAObjetivo(Donante): Int
 }
 class HabilDonador extends Mision{
+    - cantidadBienesNecesaria: Int
+
     + chequearProgreso(Donante): void
     + progreso(Donante): Int
     + distanciaAObjetivo(Donante): Int
 }
 class DonacionesExitosas extends Mision{
+    - cantidadDonacionesExitosasNecesarias: Int
+
     + chequearProgreso(Donante): void
     + progreso(Donante): Int
     + distanciaAObjetivo(Donante): Int
@@ -156,9 +166,7 @@ SubcategoriaBien -down-> CategoriaBien
 
 ' --- Nivel Medio Izquierdo: Subclases de Categoría (State) ---
 Colaborador .right.> Sostenedor
-Sostenedor .left.> Colaborador
 Sostenedor .right.> Transformador
-Transformador .left.> Sostenedor
 
 ' --- Nivel Central: Relación con Misiones ---
 Categoria -down-> Mision
