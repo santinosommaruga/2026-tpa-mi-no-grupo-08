@@ -7,8 +7,21 @@ public abstract class Mision {
     private Insignia insignia;
     private EstadoMision estado;
 
-    public void chequearProgreso(Donante donante){}
+    public void chequearProgreso(Donante donante){
+        if (this.progreso(donante) == 100){
+            this.cambiarEstado(EstadoMision.COMPLETADA);
+            //TODO: Hacer algo con la insignia, o sea llamar a la funcion para que active el flujo de publicacion y demas
+        }
+    }
+
     public Integer progreso(Donante donante){return null;}
-    public Integer distanciaAObjetivo(Donante donante){return null;}
+
+    public Integer distanciaAObjetivo(Donante donante){
+        return 100 - progreso(donante);
+    }
+
+    public void cambiarEstado(EstadoMision estado){
+        this.estado = estado;
+    }
 
 }

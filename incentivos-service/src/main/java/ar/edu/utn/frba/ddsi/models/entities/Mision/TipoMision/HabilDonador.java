@@ -1,6 +1,7 @@
-package ar.edu.utn.frba.ddsi.models.entities.Mision;
+package ar.edu.utn.frba.ddsi.models.entities.Mision.TipoMision;
 
 import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
+import ar.edu.utn.frba.ddsi.models.entities.Mision.Mision;
 
 public class HabilDonador extends Mision {
 
