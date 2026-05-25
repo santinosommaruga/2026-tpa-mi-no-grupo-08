@@ -30,7 +30,7 @@ public class Racha extends Mision {
     @Override
     public Integer progreso(Donante donante){
 
-        if(donante.getDonaciones() == null){
+        if(donante.getDonaciones() == null || donante.getDonaciones().isEmpty()){
             return 0;
         }
 

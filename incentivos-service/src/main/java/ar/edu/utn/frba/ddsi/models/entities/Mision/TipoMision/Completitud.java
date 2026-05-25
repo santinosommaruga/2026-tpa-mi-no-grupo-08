@@ -32,7 +32,7 @@ public class Completitud extends Mision {
 
         List<Donacion> donacionesDonante = donante.getDonaciones();
 
-        if(donacionesDonante == null){
+        if(donacionesDonante == null || donacionesDonante.isEmpty()){
             return 0;
         }
 
