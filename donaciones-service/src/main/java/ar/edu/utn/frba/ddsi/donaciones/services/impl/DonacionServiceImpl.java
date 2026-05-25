@@ -23,7 +23,6 @@ public class DonacionServiceImpl implements DonacionService {
     private final DonacionRepository donacionRepository;
     private final DonanteRepository donanteRepository;
     private final ItemDonacionRepository itemDonacionRepository;
-    private final ItemDonacionEnProcesoRepository itemDonacionEnProcesoRepository;
     private final BienRepository bienRepository;
     @Override
     public List<DonacionResponse> findAll() {

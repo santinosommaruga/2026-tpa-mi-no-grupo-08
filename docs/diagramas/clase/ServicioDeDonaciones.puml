@@ -7,9 +7,7 @@
 abstract class Donante {
     - id: long
     - nombre: String
-    - mediosDeContacto: List<Contacto>
-    + agregarContactos(Contacto... contactos): void
-    + removerContactos(TipoContactoEnum... tipos): void
+    - mediosDeContacto: Contacto[]
 }
 
 class PersonaHumana implements Donante {
@@ -36,7 +34,9 @@ class Contacto {
 }
 
 class Representante {
-    - contactos: Contacto
+    - id: Long
+    - nombre: String
+    - contactos: Contacto[]
 }
 
 ' ════════════════════════════════

@@ -6,4 +6,6 @@ import java.util.Optional;
 
 public interface RepresentanteRepository {
     Optional<Representante> findByID(Long id);
+    Representante save(Representante representante);
+    void delete(Representante representante);
 }

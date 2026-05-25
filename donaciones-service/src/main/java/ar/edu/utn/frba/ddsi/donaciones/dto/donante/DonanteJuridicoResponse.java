@@ -9,6 +9,9 @@ public record DonanteJuridicoResponse
     Long cuil,
     String tipoJuridico,
     String rubro,
-    List<Long> idsRepresentantes
+    List<Long> idsRepresentantes,
+    String telefono,
+    String mail,
+    String whatsapp
 )
 implements DonanteResponse{}

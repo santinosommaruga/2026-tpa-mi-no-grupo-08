@@ -6,8 +6,10 @@ import lombok.Data;
 @Data
 public class Representante {
   private Long id;
-  private Contacto contacto;
-  public Representante(Contacto contacto) {
-    this.contacto = contacto;
+  private String nombre;
+  private Contacto[] contactos;
+  public Representante(String nombre, Contacto[] contactos) {
+    this.nombre = nombre;
+    this.contactos = contactos;
   }
 }

@@ -3,6 +3,8 @@ package ar.edu.utn.frba.ddsi.donaciones.controllers;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.create.CreateDonanteHumanoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.create.CreateDonanteJuridicoRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.representante.CreateRepresentanteRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.representante.RepresentanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonanteService;
 import lombok.AllArgsConstructor;
@@ -20,6 +22,11 @@ public class DonanteController {
     @ResponseStatus(HttpStatus.CREATED)
     public DonanteResponse crearHumano(@RequestBody CreateDonanteHumanoRequest request) {
         return donanteService.crearHumano(request);
+    }
+    @PostMapping("/crear/representante")
+    @ResponseStatus(HttpStatus.CREATED)
+    public RepresentanteResponse crearRepresentante(@RequestBody CreateRepresentanteRequest request) {
+        return donanteService.crearRepresentante(request);
     }
     @PostMapping("/crear/juridico")
     @ResponseStatus(HttpStatus.CREATED)

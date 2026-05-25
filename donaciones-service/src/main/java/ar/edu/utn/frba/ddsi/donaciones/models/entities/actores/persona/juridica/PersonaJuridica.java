@@ -41,7 +41,7 @@ public class PersonaJuridica extends Donante {
   public List<Contacto> contactar() {
       List<Contacto> preferidos = Arrays.stream(this.mediosDeContacto).filter(Contacto::isPreferido).toList();
       List<Contacto> contactosTotal = new ArrayList<>(preferidos.isEmpty() ? Arrays.stream(this.mediosDeContacto).toList() : preferidos);
-    this.representantes.forEach(r -> contactosTotal.add(r.getContacto()));
+    this.representantes.forEach(r -> contactosTotal.addAll(Arrays.asList(r.getContactos())));
     return contactosTotal;
   }
   public void agregarRepresentantes(Representante... nuevosRepresentantes) {
