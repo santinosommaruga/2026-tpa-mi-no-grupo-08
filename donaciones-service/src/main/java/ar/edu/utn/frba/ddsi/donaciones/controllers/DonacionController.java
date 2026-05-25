@@ -27,7 +27,7 @@ public class DonacionController {
 
     @GetMapping
     @ResponseStatus(HttpStatus.FOUND)
-    public List<DonacionResponse> obtenerTodasLasDonaciones() {
+    public List<DonacionResponse> findAll() {
         return donacionService.findAll();
     }
     @GetMapping("/{idDonacion}")

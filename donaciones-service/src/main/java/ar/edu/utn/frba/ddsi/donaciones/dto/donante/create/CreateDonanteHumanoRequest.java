@@ -9,7 +9,8 @@ public record CreateDonanteHumanoRequest (
         Long numeroDocumento,
         Character genero,
         String direccion,
+        String tipoContactoPreferido,
         String telefono,
         String mail,
         String whatsapp
-) implements CreateDonanteRequest{}
+){}

@@ -7,4 +7,6 @@ import java.util.Optional;
 
 public interface DonanteRepository {
     Optional<Donante> findByID(Long id);
+    Donante save(Donante donante);
+    void delete(Donante donante);
 }

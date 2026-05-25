@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto;
 
-import lombok.Getter;
+import lombok.Data;
 
-@Getter
+@Data
 public class Contacto {
     private String contacto;
     private TipoContactoEnum tipoContactoEnum;

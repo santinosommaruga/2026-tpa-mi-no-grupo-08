@@ -24,8 +24,8 @@ public class PersonaHumana extends Donante {
     this.mediosDeContacto = contactos;
   }
 
-  public PersonaHumana(String nombre, String apellido, LocalDate fechaDeNacimiento, Long numeroDocumento, Character genero, String direccion, Contacto[] contactos) {
-    this.nombre = (nombre + " " + apellido).trim();
+  public PersonaHumana(String nombreCompleto, LocalDate fechaDeNacimiento, Long numeroDocumento, Character genero, String direccion, Contacto[] contactos) {
+    this.nombre = nombreCompleto;
     this.fechaDeNacimiento = fechaDeNacimiento;
     this.numeroDocumento = numeroDocumento;
     this.genero = genero;

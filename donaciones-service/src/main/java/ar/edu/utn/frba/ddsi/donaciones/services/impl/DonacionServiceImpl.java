@@ -59,6 +59,7 @@ public class DonacionServiceImpl implements DonacionService {
     private List<ItemDonacion> getItemsDonacionOrThrow(List<Long> ids) {
         return itemDonacionRepository.findByIDs(ids).orElseThrow(() -> new ResourceNotFoundException("No se encontraron Items Donados para la Donacion"));
     }
+    @Override
     public DonacionResponse toResponse(Donacion donacion) {
         return new DonacionResponse(
           donacion.getId(),

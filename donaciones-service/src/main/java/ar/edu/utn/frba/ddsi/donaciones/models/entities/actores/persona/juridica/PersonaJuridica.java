@@ -28,6 +28,14 @@ public class PersonaJuridica extends Donante {
     this.rubro = rubro;
     this.mediosDeContacto = contactos;
   }
+  public PersonaJuridica(String nombre, long cuil, TipoJuridico tipo, String rubro, Contacto[] contactos, Set<Representante> representantes) {
+    this.nombre = nombre;
+    this.cuil = cuil;
+    this.tipo = tipo;
+    this.rubro = rubro;
+    this.mediosDeContacto = contactos;
+    this.representantes = representantes;
+  }
 
   @Override
   public List<Contacto> contactar() {
