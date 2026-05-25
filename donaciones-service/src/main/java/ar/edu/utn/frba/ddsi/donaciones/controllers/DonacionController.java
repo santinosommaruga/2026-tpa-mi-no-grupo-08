@@ -19,7 +19,7 @@ public class DonacionController {
 
     private final DonacionService donacionService;
 
-    @PostMapping("/crear")
+    @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public DonacionResponse crearDonacion(@RequestBody CreateDonacionRequest request) {
         return donacionService.create(request);
@@ -32,7 +32,7 @@ public class DonacionController {
     }
     @GetMapping("/{idDonacion}")
     @ResponseStatus(HttpStatus.FOUND)
-    public DonacionResponse obtenerDonacion(@PathVariable Long idDonacion) {
+    public DonacionResponse findByID(@PathVariable Long idDonacion) {
         return null;
     }
     @GetMapping("/{idDonacion}/items")

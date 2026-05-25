@@ -59,7 +59,6 @@ public class DonanteServiceImpl implements DonanteService {
         if(nombre == null) throw new BusinessException("El nombre del Donante no debe ser nulo");
         if(telefono == null && mail == null && whatsapp == null) throw new BusinessException("El Donante debe proveer al menos un medio de contacto");
     }
-
     @Override
     public DonanteResponse crearHumano(CreateDonanteHumanoRequest request) {
         this.validateCreateRequest(request);

@@ -18,12 +18,12 @@ import java.util.List;
 @AllArgsConstructor
 public class DonanteController {
     private final DonanteService donanteService;
-    @PostMapping("/crear/humano")
+    @PostMapping("/humano")
     @ResponseStatus(HttpStatus.CREATED)
     public DonanteResponse crearHumano(@RequestBody CreateDonanteHumanoRequest request) {
         return donanteService.crearHumano(request);
     }
-    @PostMapping("/crear/juridico")
+    @PostMapping("/juridico")
     @ResponseStatus(HttpStatus.CREATED)
     public DonanteResponse crearJuridico(@RequestBody CreateDonanteJuridicoRequest request) {
         return donanteService.crearJuridico(request);

@@ -42,7 +42,7 @@ public class ApiDonacionesTests {
                 "whatsapp": "1010101010"
             }
             """;
-        MvcResult altaDonanteHumano = mockMvc.perform(post("/donantes/crear/humano")
+        MvcResult altaDonanteHumano = mockMvc.perform(post("/donantes/humano")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(requestBody))
                 .andDo(print())
@@ -129,7 +129,7 @@ public class ApiDonacionesTests {
                 "whatsapp": "00000000"
             }
             """;
-        MvcResult altaDonanteHumano = mockMvc.perform(post("/donantes/crear/juridico")
+        MvcResult altaDonanteHumano = mockMvc.perform(post("/donantes/juridico")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andDo(print())
