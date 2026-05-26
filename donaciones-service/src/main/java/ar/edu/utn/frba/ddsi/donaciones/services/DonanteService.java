@@ -16,14 +16,10 @@ import java.util.List;
 
 public interface DonanteService {
     DonanteResponse crearHumano(CreateDonanteHumanoRequest request);
-    void validateCreateRequest(CreateDonanteHumanoRequest request);
     DonanteResponse crearJuridico(CreateDonanteJuridicoRequest request);
-    void validateCreateRequest(CreateDonanteJuridicoRequest request);
     List<DonanteResponse> findAll(String tipo);
     DonanteResponse updateHumano(Long idDonante, UpdateDonanteHumanoRequest request);
-    void validateUpdateRequest(Long idDonante, UpdateDonanteHumanoRequest request);
-    DonanteResponse updateJuridico(UpdateDonanteJuridicoRequest request);
-    void validateUpdateRequest(UpdateDonanteJuridicoRequest request);
+    DonanteResponse updateJuridico(Long idDonante, UpdateDonanteJuridicoRequest request);
     DonanteResponse findByID(Long id);
     void deleteByID(Long idDonante);
 

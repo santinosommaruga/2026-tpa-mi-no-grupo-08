@@ -2,10 +2,10 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.TipoContactoEnum;
+import org.springframework.stereotype.Component;
 
 import java.util.*;
 import java.util.regex.Pattern;
-
 public class PersonaJuridicaBuilder {
     private String razonSocial;
     private long cuil;

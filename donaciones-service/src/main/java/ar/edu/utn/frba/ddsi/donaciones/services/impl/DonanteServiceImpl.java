@@ -17,11 +17,14 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.TipoContactoEnum;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana.PersonaHumana;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana.PersonaHumanaBuilder;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica.PersonaJuridica;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica.PersonaJuridicaBuilder;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica.TipoJuridico;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.DonanteRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.RepresentanteRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonanteService;
+import ar.edu.utn.frba.ddsi.donaciones.services.validator.DonanteRequestValidator;
 import ar.edu.utn.frba.ddsi.donaciones.utils.ContactoHandler;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -36,56 +39,30 @@ import java.util.Set;
 @AllArgsConstructor
 public class DonanteServiceImpl implements DonanteService {
     private final ContactoHandler contactoHandler;
+    private final DonanteRequestValidator requestValidator;
     private final DonanteRepository donanteRepository;
     private final RepresentanteRepository representanteRepository;
 
     @Override
-    public void validateCreateRequest(CreateDonanteHumanoRequest request) {
-        if(request == null) throw new BusinessException("El body del Donante no debe ser nulo");
-        validateHumanoFields(request.nombre(), request.numeroDocumento(), request.genero(), request.direccion(), request.fechaDeNacimiento(), request.telefono(), request.mail(), request.whatsapp());
-    }
-    @Override
-    public void validateUpdateRequest(Long idDonante, UpdateDonanteHumanoRequest request) {
-        if(request == null) throw new BusinessException("El body del Donante no debe ser nulo");
-        if(idDonante == null) throw new ConflictException("El id del Donante no debe ser nulo al actualizar");
-        validateHumanoFields(request.nombre(), request.numeroDocumento(), request.genero(), request.direccion(), request.fechaDeNacimiento(), request.telefono(), request.mail(), request.whatsapp());
-    }
-    private void validateHumanoFields(String nombre, Long numeroDocumento, Character genero, String direccion, LocalDate fechaNacimiento, String telefono, String mail, String whatsapp) {
-        validateCommonFields(nombre, telefono, mail, whatsapp);
-        if(numeroDocumento == null) throw new BusinessException("El Documento del Donante no debe ser nulo");
-        if(genero == null) throw new BusinessException("El Genero del Donante no debe ser nulo");
-        if(direccion == null) throw new BusinessException("La Direccion del Donante no debe ser nula");
-        if(fechaNacimiento == null) throw new BusinessException("La Fecha de Nacimiento del Donante no debe ser nula");
-        if(Period.between(fechaNacimiento, LocalDate.now()).getYears() < 18) throw new BusinessException("El Donante debe ser mayor de edad");
-    }
-    @Override
-    public void validateCreateRequest(CreateDonanteJuridicoRequest request) {
-        if(request == null) throw new BusinessException("El body del Donante no debe ser nulo");
-        validateCommonFields(request.nombre(), request.telefono(), request.mail(), request.whatsapp());
-        if(request.cuil() == null) throw new BusinessException("El CUIL del Donante no debe ser nulo");
-        if(request.tipoJuridico() == null) throw new BusinessException("El Tipo Juridico del Donante no debe ser nulo");
-        if(request.rubro() == null) throw new BusinessException("El Rubro del Donante no debe ser nulo");
-    }
-    @Override
-    public void validateUpdateRequest(UpdateDonanteJuridicoRequest request) {
-
-    }
-
-    private void validateCommonFields(String nombre, String telefono, String mail, String whatsapp) {
-        if(nombre == null) throw new BusinessException("El nombre del Donante no debe ser nulo");
-        if(telefono == null && mail == null && whatsapp == null) throw new BusinessException("El Donante debe proveer al menos un medio de contacto");
-    }
-    @Override
     public DonanteResponse crearHumano(CreateDonanteHumanoRequest request) {
-        this.validateCreateRequest(request);
-        Contacto[] contactos = contactoHandler.getContactosOrThrow(request.tipoContactoPreferido(), request.mail(), request.telefono(), request.whatsapp());
-        PersonaHumana humano = new PersonaHumana(request.nombre(), request.fechaDeNacimiento(), request.numeroDocumento(), request.genero(), request.direccion(), contactos);
+        requestValidator.validateCreateRequest(request);
+        PersonaHumana humano = new PersonaHumanaBuilder()
+                .conNombre(request.nombre())
+                .conDocumento(request.numeroDocumento())
+                .conDireccion(request.direccion())
+                .conFechaNacimiento(request.fechaDeNacimiento())
+                .conGenero(request.genero())
+                .conContacto(TipoContactoEnum.MAIL, request.mail())
+                .conContacto(TipoContactoEnum.TELEFONO, request.telefono())
+                .conContacto(TipoContactoEnum.WHATSAPP, request.whatsapp())
+                .conContactoPreferido(request.tipoContactoPreferido())
+                .build();
         this.donanteRepository.save(humano);
         return toResponse(humano);
     }
     @Override
     public DonanteResponse crearJuridico(CreateDonanteJuridicoRequest request) {
-        validateCreateRequest(request);
+        requestValidator.validateCreateRequest(request);
         Contacto[] contactos = contactoHandler.getContactosOrThrow(request.tipoContactoPreferido(), request.mail(), request.telefono(), request.whatsapp());
         //Set<Representante> representantes = getRepresentantesOrThrow(request.idsRepresentantes());
         TipoJuridico tipoJuridico = parseTipoJuridico(request.tipoJuridico());
@@ -101,6 +78,7 @@ public class DonanteServiceImpl implements DonanteService {
     }
     @Override
     public DonanteResponse toResponse(PersonaHumana humano) {
+        Contacto[] contactos = humano.getMediosDeContacto();
         return new DonanteHumanoResponse(
                 humano.getId(),
                 humano.getNombre(),
@@ -108,9 +86,10 @@ public class DonanteServiceImpl implements DonanteService {
                 humano.getNumeroDocumento(),
                 humano.getGenero(),
                 humano.getDireccion(),
-                humano.getMediosDeContacto()[TipoContactoEnum.TELEFONO.ordinal()].getContacto(),
-                humano.getMediosDeContacto()[TipoContactoEnum.MAIL.ordinal()].getContacto(),
-                humano.getMediosDeContacto()[TipoContactoEnum.WHATSAPP.ordinal()].getContacto());
+                contactos[TipoContactoEnum.TELEFONO.ordinal()] != null ? contactos[TipoContactoEnum.TELEFONO.ordinal()].getContacto() : null,
+                contactos[TipoContactoEnum.MAIL.ordinal()] != null ? contactos[TipoContactoEnum.MAIL.ordinal()].getContacto() : null,
+                contactos[TipoContactoEnum.WHATSAPP.ordinal()] != null ? contactos[TipoContactoEnum.WHATSAPP.ordinal()].getContacto() : null
+        );
     }
     @Override
     public DonanteResponse toResponse(PersonaJuridica juridico) {
@@ -128,7 +107,7 @@ public class DonanteServiceImpl implements DonanteService {
     }
     @Override
     public DonanteResponse updateHumano(Long id, UpdateDonanteHumanoRequest request) {
-        validateUpdateRequest(id, request);
+        requestValidator.validateUpdateRequest(request);
         PersonaHumana humano = (PersonaHumana) getDonanteOrThrow(id);
         humano.setNombre(request.nombre());
         humano.setNumeroDocumento(request.numeroDocumento());
@@ -141,7 +120,7 @@ public class DonanteServiceImpl implements DonanteService {
         return toResponse(humano);
     }
     @Override
-    public DonanteResponse updateJuridico(UpdateDonanteJuridicoRequest request) {
+    public DonanteResponse updateJuridico(Long idDonante, UpdateDonanteJuridicoRequest request) {
         return null;
     }
     @Override

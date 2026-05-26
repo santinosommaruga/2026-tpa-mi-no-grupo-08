@@ -48,7 +48,7 @@ public class DonanteController {
     @PutMapping("/juridico/{idJuridico}")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public DonanteResponse actualizarJuridico(@PathVariable Long idJuridico, @RequestBody UpdateDonanteJuridicoRequest request) {
-        return donanteService.updateJuridico(request);
+        return donanteService.updateJuridico(idJuridico, request);
     }
     @DeleteMapping("/{idDonante}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

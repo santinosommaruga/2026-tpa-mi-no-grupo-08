@@ -18,13 +18,8 @@ public class PersonaHumana extends Donante {
   private Character genero;
   private String direccion;
 
-  public PersonaHumana(String nombre, Long numeroDocumento, Contacto[] contactos) {
-    this.nombre = nombre;
-    this.numeroDocumento = numeroDocumento;
-    this.mediosDeContacto = contactos;
-  }
-
-  public PersonaHumana(String nombreCompleto, LocalDate fechaDeNacimiento, Long numeroDocumento, Character genero, String direccion, Contacto[] contactos) {
+  public PersonaHumana(Long id, String nombreCompleto, LocalDate fechaDeNacimiento, Long numeroDocumento, Character genero, String direccion, Contacto[] contactos) {
+    this.id = id;
     this.nombre = nombreCompleto;
     this.fechaDeNacimiento = fechaDeNacimiento;
     this.numeroDocumento = numeroDocumento;
