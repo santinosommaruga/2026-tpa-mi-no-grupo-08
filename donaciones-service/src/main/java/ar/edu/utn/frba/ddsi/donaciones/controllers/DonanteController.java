@@ -3,6 +3,8 @@ package ar.edu.utn.frba.ddsi.donaciones.controllers;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.create.CreateDonanteHumanoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.create.CreateDonanteJuridicoRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonantesRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonantesResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.update.UpdateDonanteHumanoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.update.UpdateDonanteJuridicoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonanteService;
@@ -17,6 +19,11 @@ import java.util.List;
 @AllArgsConstructor
 public class DonanteController {
     private final DonanteService donanteService;
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ImportacionDonantesResponse importarDonantes(@RequestBody ImportacionDonantesRequest request) {
+        return donanteService.importarDonantes(request);
+    }
     @PostMapping("/humano")
     @ResponseStatus(HttpStatus.CREATED)
     public DonanteResponse crearHumano(@RequestBody CreateDonanteHumanoRequest request) {

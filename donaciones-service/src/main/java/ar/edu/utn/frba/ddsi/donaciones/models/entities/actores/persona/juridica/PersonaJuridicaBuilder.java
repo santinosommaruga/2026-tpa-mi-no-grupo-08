@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.TipoContactoEnum;
 
+import java.text.Normalizer;
 import java.util.*;
 import java.util.regex.Pattern;
 public class PersonaJuridicaBuilder {
@@ -19,7 +20,8 @@ public class PersonaJuridicaBuilder {
     // regex para identificar el tipo
     private static final Map<Pattern, TipoJuridico> tiposJuridicos = new LinkedHashMap<>() {{
         put(Pattern.compile("\\b(S\\.?A\\.?|S\\.?R\\.?L\\.?|S\\.?A\\.?S\\.?|(COOP(ERATIVA)?\\.?))\\b", Pattern.CASE_INSENSITIVE), TipoJuridico.EMPRESA);
-        put(Pattern.compile("\\b(FUNDACI[ÓO]N|ASOCIACI[ÓO]N\\.?\\s?CIVIL|A\\.?\\s?CIVIL)\\b", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE), TipoJuridico.ONG);
+        put(Pattern.compile("\\b(FUNDACION|ASOCIACION\\.?\\s?CIVIL|A\\.?\\s?CIVIL)\\b",
+                Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE), TipoJuridico.ONG);
     }};
 
     public PersonaJuridicaBuilder conId(Long id) {
@@ -38,13 +40,18 @@ public class PersonaJuridicaBuilder {
         if(rubro != null && !rubro.isEmpty()) this.rubro = rubro;
         return this;
     }
+    public PersonaJuridicaBuilder conTipoJuridico() {
+        return this.conTipoJuridico("");
+    }
     public PersonaJuridicaBuilder conTipoJuridico(String tipoJuridico) {
         if (tipoJuridico == null || tipoJuridico.trim().isEmpty()) {
             if (razonSocial == null || razonSocial.trim().isEmpty()) {
                 return this;
             }
+            // Esto lo saque de https://stackoverflow.com/questions/3322152/is-there-a-way-to-get-rid-of-accents-and-convert-a-whole-string-to-regular-lette
+            String razonSocial_temp = Normalizer.normalize(razonSocial, Normalizer.Form.NFD).replaceAll("\\p{M}", "");;
             for (var entry : tiposJuridicos.entrySet()) {
-                if (entry.getKey().matcher(razonSocial).find()) {
+                if (entry.getKey().matcher(razonSocial_temp).find()) {
                     this.tipoJuridico = entry.getValue();
                     break;
                 }
@@ -52,13 +59,6 @@ public class PersonaJuridicaBuilder {
             return this;
         }
         this.tipoJuridico = this.parseTipoJuridico(tipoJuridico);
-        return this;
-    }
-    public PersonaJuridicaBuilder conContactos(TipoContactoEnum tipoContacto, String contacto) {
-        if(contacto != null && !contacto.isEmpty()) {
-            contacto = contacto.replace("-", "").replace(" ", "");
-            this.contactos[tipoContacto.ordinal()] = new Contacto(tipoContacto, contacto);
-        }
         return this;
     }
     public PersonaJuridicaBuilder conContactoPreferido(String tipoContactoPreferido) {
@@ -81,6 +81,8 @@ public class PersonaJuridicaBuilder {
         }
     }
     private TipoJuridico parseTipoJuridico(String tipoJuridico) {
+        // Esto lo saque de https://stackoverflow.com/questions/3322152/is-there-a-way-to-get-rid-of-accents-and-convert-a-whole-string-to-regular-lette
+        tipoJuridico = Normalizer.normalize(tipoJuridico, Normalizer.Form.NFD).replaceAll("\\p{M}", "");;
         try {
             return TipoJuridico.valueOf(tipoJuridico.toUpperCase().trim());
         } catch (IllegalArgumentException e) {

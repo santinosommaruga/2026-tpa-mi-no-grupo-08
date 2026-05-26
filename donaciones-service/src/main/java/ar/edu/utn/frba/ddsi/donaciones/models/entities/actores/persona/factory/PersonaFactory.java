@@ -2,7 +2,9 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.factory;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.TipoContactoEnum;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.Donante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana.PersonaHumanaBuilder;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica.PersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica.PersonaJuridicaBuilder;
 import ar.edu.utn.frba.ddsi.donaciones.utils.EstructuraArchivoDonantesEnum;
 
@@ -15,18 +17,18 @@ public class PersonaFactory {
             default: throw new RuntimeException("No se pudo identificar el tipo de persona. Esperaba DNI o CUIT y obtuve: " + tipoPersonaACrear);
         }
     }
-    public Donante importarJuridico(String[] datos) {
+    public PersonaJuridica importarJuridico(String[] datos) {
         PersonaJuridicaBuilder builder = new PersonaJuridicaBuilder();
 
         builder.conRazonSocial(datos[EstructuraArchivoDonantesEnum.NOMBRE_RAZON_SOCIAL.ordinal()]);
         builder.conCUIL(datos[EstructuraArchivoDonantesEnum.DOCUMENTO.ordinal()]);
-        builder.conTipoJuridico(datos[EstructuraArchivoDonantesEnum.NOMBRE_RAZON_SOCIAL.ordinal()]);
-        builder.conContactos(TipoContactoEnum.TELEFONO, datos[EstructuraArchivoDonantesEnum.TELEFONO.ordinal()]);
-        builder.conContactos(TipoContactoEnum.MAIL, datos[EstructuraArchivoDonantesEnum.MAIL.ordinal()]);
+        builder.conTipoJuridico();
+        builder.conContacto(TipoContactoEnum.TELEFONO, datos[EstructuraArchivoDonantesEnum.TELEFONO.ordinal()]);
+        builder.conContacto(TipoContactoEnum.MAIL, datos[EstructuraArchivoDonantesEnum.MAIL.ordinal()]);
 
         return builder.build();
     }
-    public Donante importarHumano(String[] datos) {
+    public PersonaHumana importarHumano(String[] datos) {
         PersonaHumanaBuilder builder = new PersonaHumanaBuilder();
 
         builder.conNombre(datos[EstructuraArchivoDonantesEnum.NOMBRE_RAZON_SOCIAL.ordinal()]);

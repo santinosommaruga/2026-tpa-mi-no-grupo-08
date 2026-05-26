@@ -10,5 +10,6 @@ public interface DonanteRepository {
     List<Donante> findAll(String tipo);
     Optional<Donante> findByID(Long id);
     Donante save(Donante donante);
+    List<Donante> saveAll(List<Donante> donantes);
     void delete(Donante donante);
 }

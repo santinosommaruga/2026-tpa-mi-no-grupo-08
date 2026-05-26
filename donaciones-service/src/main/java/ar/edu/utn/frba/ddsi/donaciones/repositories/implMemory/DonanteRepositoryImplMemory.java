@@ -40,6 +40,13 @@ public class DonanteRepositoryImplMemory implements DonanteRepository {
         donantes.add(donante);
         return donante;
     }
+
+    @Override
+    public List<Donante> saveAll(List<Donante> donantes) {
+        donantes.forEach(this::save);
+        return donantes;
+    }
+
     @Override
     public void delete(Donante donante) {
         if(donante.getId() == null) return;

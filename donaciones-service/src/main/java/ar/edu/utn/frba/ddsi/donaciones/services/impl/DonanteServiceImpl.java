@@ -5,6 +5,8 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteJuridicoResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.create.CreateDonanteHumanoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.create.CreateDonanteJuridicoRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonantesRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonantesResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.update.UpdateDonanteHumanoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.update.UpdateDonanteJuridicoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
@@ -24,9 +26,13 @@ import ar.edu.utn.frba.ddsi.donaciones.repositories.RepresentanteRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonanteService;
 import ar.edu.utn.frba.ddsi.donaciones.services.validator.DonanteRequestValidator;
 import ar.edu.utn.frba.ddsi.donaciones.utils.ContactoHandler;
+import ar.edu.utn.frba.ddsi.donaciones.utils.ImportadorDonantesUtil;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -35,6 +41,7 @@ import java.util.Set;
 @AllArgsConstructor
 public class DonanteServiceImpl implements DonanteService {
     private final ContactoHandler contactoHandler;
+    private final ImportadorDonantesUtil importadorDonantesUtil;
     private final DonanteRequestValidator requestValidator;
     private final DonanteRepository donanteRepository;
     private final RepresentanteRepository representanteRepository;
@@ -75,6 +82,10 @@ public class DonanteServiceImpl implements DonanteService {
                 .build();
         donanteRepository.save(juridico);
         return toResponse(juridico);
+    }
+    @Override
+    public ImportacionDonantesResponse toResponse(String pathArchivo, Long cantidadImportada) {
+        return new ImportacionDonantesResponse(pathArchivo, cantidadImportada);
     }
     @Override
     public DonanteResponse toResponse(Donante donante) {
@@ -155,6 +166,24 @@ public class DonanteServiceImpl implements DonanteService {
         Donante donante = getDonanteOrThrow(id);
         donanteRepository.delete(donante);
     }
+    @Override
+    public ImportacionDonantesResponse importarDonantes(ImportacionDonantesRequest request) {
+        requestValidator.validateImportRequest(request);
+        Long cantidadMaximaRegistros = 1000L;
+        Long cantidadTotalRegistros = importadorDonantesUtil.obtenerCantidadDonantes(request.path());
+        List<Donante> donantes = new ArrayList<>();
+        for (long cantidadDonantesCargados = 0L; cantidadDonantesCargados < cantidadTotalRegistros; cantidadDonantesCargados += cantidadMaximaRegistros) {
+
+            donantes = importadorDonantesUtil.importarDonantes(
+                    cantidadDonantesCargados,
+                    cantidadMaximaRegistros,
+                    request.path()
+            );
+            donanteRepository.saveAll(donantes);
+        }
+        return toResponse(request.path(), cantidadTotalRegistros);
+    }
+
     private Donante getDonanteOrThrow(Long id) {
         return donanteRepository.findByID(id).orElseThrow(() -> new ResourceNotFoundException("No se encontró el donante con ID " + id));
     }

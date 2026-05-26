@@ -2,11 +2,16 @@ package ar.edu.utn.frba.ddsi.donaciones.services.validator;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.create.CreateDonanteHumanoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.create.CreateDonanteJuridicoRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonantesRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.update.UpdateDonanteHumanoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.update.UpdateDonanteJuridicoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import org.springframework.stereotype.Component;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.List;
@@ -39,5 +44,10 @@ public class DonanteRequestValidator {
     private void validateCommonFields(String nombre, String telefono, String mail, String whatsapp) {
         if(nombre == null) throw new BusinessException("El nombre del Donante no debe ser nulo");
         if(telefono == null && mail == null && whatsapp == null) throw new BusinessException("El Donante debe proveer al menos un medio de contacto");
+    }
+    public void validateImportRequest(ImportacionDonantesRequest request) {
+        if(request.path() == null || request.path().isEmpty()) throw new BusinessException("El path del archivo a importar no debe ser nulo");
+        Path pathArchivo = Paths.get(request.path());
+        if(!Files.exists(pathArchivo)) throw new ConflictException("El archivo del path " + request.path() + " no existe.");
     }
 }

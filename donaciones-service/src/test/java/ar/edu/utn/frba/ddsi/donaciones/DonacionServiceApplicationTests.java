@@ -36,8 +36,6 @@ public class DonacionServiceApplicationTests {
 
     String pathArchivoDonantes = "src/test/files/importacion donantes/donantes_import_20000_UTF8_BOM.csv";
     String pathArchivoDonantesReducido = "src/test/files/importacion donantes/donantes_import_20000_UTF8_BOM_subconjunto.csv";
-    List<PersonaHumana> donantes;
-
     @Autowired
     private ImportadorDonantesUtil importadorDonantesUtil;
 
@@ -109,9 +107,6 @@ public class DonacionServiceApplicationTests {
         bienUsado = new Bien(5L, "este es un bien usado", "", subcategoriaUsado, new TipoEstadoUso(true));
     }
 
-    void setDonantes() {
-        donantes = new ArrayList<>();
-    }
 
     void setContactos() {
         contactosDelDiego = new ArrayList<>();
@@ -123,11 +118,6 @@ public class DonacionServiceApplicationTests {
         contactosEmpresa.add(new Contacto(TipoContactoEnum.MAIL, "empresa@empresa.com"));
         contactosEmpresa.add(new Contacto(TipoContactoEnum.WHATSAPP, "+54 12 3456-7890"));
         contactosEmpresa.add(new Contacto(TipoContactoEnum.TELEFONO, "+54 12 3456-7890"));
-    }
-
-    void setPersonas() {
-        //elDiego = new PersonaHumana("Diego Armando", "Maradona", LocalDate.of(1960, 10, 30), (long) 123456789, 'M', "Segurola y Havana 4310 7mo piso", contactosDelDiego);
-        //empresa = new PersonaJuridica("Blanquiceleste S.A.", (long) 1234567890, TipoJuridico.EMPRESA, "Deportes", contactosEmpresa);
     }
 
     void setItemDonacion() {
@@ -166,119 +156,12 @@ public class DonacionServiceApplicationTests {
         this.setCategorias();
         this.setSubCategorias();
         this.setMockMvc();
-        this.setDonantes();
         this.setBienes();
         this.setContactos();
-        this.setPersonas();
         this.setItemDonacion();
         this.setEntidadBeneficiaria();
         this.setItemNecesidad();
         this.setSolicitudNecesidad();
-    }
-
-    /*
-    ---------------------------------------------------
-    ------------> Importación de Donantes <------------
-    ---------------------------------------------------
-     */
-    public void cantidadEsperadaIgualCantidadLeida(int cantidadDonantesCargados, int cantidadMaximaRegistro, String path, int cantidadEsperada){
-        //TODO CORREGIR
-        //List<PersonaHumana> listaLeida = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados,cantidadMaximaRegistro,path);
-        //assertThat(cantidadEsperada).isEqualTo(listaLeida.size());
-    }
-    @Test
-    public void laCantidadDeDonantesSeCalculaBien() {
-        int cantidadEsperada = 20000;
-        int cantidadLeida = importadorDonantesUtil.obtenerCantidadDonantes(pathArchivoDonantes);
-        assertThat(cantidadLeida).isEqualTo(cantidadEsperada);
-    }
-    @Test
-    public void pudeImportarUnDonante() {
-        int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1, cantidadEsperada = 1;
-        cantidadEsperadaIgualCantidadLeida(cantidadDonantesCargados,cantidadMaximaRegistros,pathArchivoDonantesReducido,cantidadEsperada);
-    }
-    @Test
-    public void pudeImportarMuchosDonantes() {
-        int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 3, cantidadEsperada = 3;
-        cantidadEsperadaIgualCantidadLeida(cantidadDonantesCargados,cantidadMaximaRegistros,pathArchivoDonantesReducido,cantidadEsperada);
-    }
-    @Test
-    public void algoritmoImportacionFuncionaOK() {
-        //TODO CORREGIR
-        /*int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1, cantidadEsperada = 3;
-        List<PersonaHumana> listaLeida = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados,cantidadMaximaRegistros,pathArchivoDonantes);
-        assertThat(cantidadEsperada).isNotEqualTo(listaLeida.size());*/
-    }
-    @Test
-    public void pudeImportarUnHumano() {
-        //TODO CORREGIR
-        /*int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 3, cantidadEsperada = 1;
-        List<PersonaHumana> listaLeida = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados,cantidadMaximaRegistros,pathArchivoDonantesReducido);
-        int cantidadLeidaHumanos = listaLeida.stream()
-            .filter(donante -> donante instanceof PersonaHumana)
-            .toList()
-            .size();
-        assertThat(cantidadEsperada).isEqualTo(cantidadLeidaHumanos);*/
-    }
-    @Test
-    public void pudeImportarUnJuridico() {
-        //TODO CORREGIR
-        /*int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 3, cantidadEsperada = 2;
-        List<PersonaHumana> listaLeida = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados,cantidadMaximaRegistros,pathArchivoDonantesReducido);
-        int cantidadLeidaJuridico = listaLeida.stream()
-            .filter(donante -> donante instanceof PersonaJuridica)
-            .toList()
-            .size();
-        assertThat(cantidadEsperada).isEqualTo(cantidadLeidaJuridico);*/
-    }
-    @Test
-    public void importeUnJuridicoDeTipoONG() {
-        //TODO CORREGIR
-        /*int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 3, cantidadEsperada = 1;
-        List<PersonaHumana> listaLeida = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados, cantidadMaximaRegistros, pathArchivoDonantesReducido);
-        int cantidadPersonaJuridicaONG = listaLeida.stream()
-            .filter(donante -> donante instanceof PersonaJuridica)
-            .map(donante -> (PersonaJuridica) donante)
-            .filter(juridico -> juridico.getTipo() == TipoJuridico.ONG)
-            .toList()
-            .size();
-        assertThat(cantidadEsperada).isEqualTo(cantidadPersonaJuridicaONG);*/
-    }
-    @Test
-    public void importeUnJuridicoDeTipoEmpresa() {
-        //TODO CORREGIR
-        /*
-        int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 3, cantidadEsperada = 1;
-        List<PersonaHumana> listaLeida = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados, cantidadMaximaRegistros, pathArchivoDonantesReducido);
-        int cantidadPersonaJuridicaEmpresa = listaLeida.stream()
-            .filter(donante -> donante instanceof PersonaJuridica)
-            .map(donante -> (PersonaJuridica) donante)
-            .filter(juridico -> juridico.getTipo() == TipoJuridico.EMPRESA)
-            .toList()
-            .size();
-        assertThat(cantidadEsperada).isEqualTo(cantidadPersonaJuridicaEmpresa);*/
-    }
-    @Test
-    public void datosImportadosOk() {
-        //TODO CORREGIR
-        /*
-        int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1;
-        String nombre = "Ana Navarro", mail = "ananavarro3658@yahoo.com", telefono = "+541151819600";
-        long dni = 28456905;
-        PersonaHumana primerDonante = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados, cantidadMaximaRegistros, pathArchivoDonantesReducido).getFirst();
-        assertThat(Objects.equals(primerDonante.getNombreCompleto(), nombre));
-        assertThat(Objects.equals(primerDonante.getNumeroDocumento(), dni));
-        assertThat(primerDonante.getMediosDeContacto().stream()
-            .anyMatch(c -> c.getTipoContactoEnum() == TipoContactoEnum.TELEFONO && c.getContacto().equals(telefono)));
-        assertThat(primerDonante.getMediosDeContacto().stream()
-            .anyMatch(c -> c.getTipoContactoEnum() == TipoContactoEnum.MAIL && c.getContacto().equals(mail)));*/
-    }
-    @Test
-    public void elMailImportadoEsPreferido() {
-        //TODO CORREGIR
-        /*int cantidadDonantesCargados = 0, cantidadMaximaRegistros = 1, cantidadEsperadaContactosPreferidos = 1;
-        PersonaHumana primerDonante = importadorDonantesUtil.importarDonantes(cantidadDonantesCargados, cantidadMaximaRegistros, pathArchivoDonantesReducido).getFirst();
-        assertThat(Objects.equals(primerDonante.contactar().size(), cantidadEsperadaContactosPreferidos));*/
     }
 
     /*
@@ -292,67 +175,6 @@ public class DonacionServiceApplicationTests {
             .andExpect(status().isOk())
             .andExpect(content().string("Hola desde el Servicio de Donaciones!"));
     }
-
-    /*
-    ---------------------------------------------------
-    --------------------> Personas <-------------------
-    ---------------------------------------------------
-    */
-    @Test
-    void agregoContactoAPersonaLoModifica() {
-        /*Contacto nuevoContacto = new Contacto(TipoContactoEnum.TELEFONO, "1234");
-        elDiego.agregarContactos(nuevoContacto);
-        assertThat(elDiego.getMediosDeContacto().stream()
-            .anyMatch(c -> c.getTipoContactoEnum() == TipoContactoEnum.TELEFONO
-                && c.getContacto().equals("1234")))
-            .isTrue();*/
-    }
-
-    @Test
-    void remuevoContactoAPersonaLoModifica() {
-        /*elDiego.removerContactos(TipoContactoEnum.TELEFONO);
-        assertThat(elDiego.getMediosDeContacto().stream()
-            .noneMatch(c -> c.getTipoContactoEnum() == TipoContactoEnum.TELEFONO))
-            .isTrue();*/
-    }
-
-    @Test
-    void remuevoContactoPreferidoAPersonaLoPuedoContactar() {
-        /*int cantidadEsperada = 2;
-        elDiego.removerContactos(TipoContactoEnum.MAIL);
-        assertThat(elDiego.contactar().size()).isEqualTo(cantidadEsperada);*/
-    }
-
-    @Test
-    void personaJuridicaLeAgregoRepresentantesDevuelveTodosLosContactosPreferidos() {
-        /*int cantidadEsperada = 2;
-        //Representante representante = new Representante(new Contacto(TipoContactoEnum.MAIL, "representante@empresa.com"));
-        empresa.agregarRepresentantes(representante);
-        assertThat(empresa.contactar().size()).isEqualTo(cantidadEsperada);*/
-    }
-
-    /*
-    ---------------------------------------------------
-    --------------------> Donantes <-------------------
-    ---------------------------------------------------
-    */
-    @Test
-    void elDonanteEsPersonaHumana() {
-        assertThat(elDiego).isInstanceOf(PersonaHumana.class);
-    }
-
-    @Test
-    void elDonanteEsPersonaJuridica() {
-        assertThat(empresa).isInstanceOf(PersonaJuridica.class);
-    }
-
-    @Test
-    void elDonanteSeMantieneActualizadoAnteCambios() {
-        /*int cantidadEsperada = 2;
-        this.remuevoContactoPreferidoAPersonaLoPuedoContactar();
-        assertThat(elDiego.contactar().size()).isEqualTo(cantidadEsperada);*/
-    }
-
     /*
     ---------------------------------------------------
     -------------------> Donaciones <------------------

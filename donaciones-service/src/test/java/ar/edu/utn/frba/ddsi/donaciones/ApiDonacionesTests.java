@@ -21,6 +21,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 public class ApiDonacionesTests {
+    String pathArchivoDonantes = "src/test/files/importacion donantes/donantes_import_20000_UTF8_BOM.csv";
+    String pathArchivoDonantesReducido = "src/test/files/importacion donantes/donantes_import_20000_UTF8_BOM_subconjunto.csv";
     @Autowired
     private WebApplicationContext context;
     private MockMvc mockMvc;
@@ -29,6 +31,11 @@ public class ApiDonacionesTests {
         this.mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
     }
 
+    private final String requestImportacion = """
+            {
+                "path": "src/test/files/importacion donantes/donantes_import_20000_UTF8_BOM_subconjunto.csv"
+            }
+            """;
     private final String requestBodyHumano1_completo = """
             {
                 "nombre": "El Diego",
@@ -761,7 +768,6 @@ public class ApiDonacionesTests {
                 .andExpect(jsonPath("$.representantes.length()").value(2))
                 .andReturn();
     }
-
     @Test
     void updateDonanteJuridico_TodosAObligatorio_ok() throws Exception {
         MvcResult altaRepresentante = mockMvc.perform(post("/representantes")
@@ -1046,6 +1052,26 @@ public class ApiDonacionesTests {
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].nombre").value("Blanquiceleste S.A."))
                 .andExpect(jsonPath("$[1].nombre").value("Blanquiceleste S.A."))
+                .andReturn();
+    }
+    @Test
+    void importoDonantes_ok() throws Exception {
+        MvcResult importacion = mockMvc.perform(post("/donantes")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestImportacion))
+                .andDo(print())
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.cantidadImportada").isNumber())
+                .andExpect(jsonPath("$.path").value(pathArchivoDonantesReducido))
+                .andExpect(jsonPath("$.cantidadImportada").value(3))
+                .andReturn();
+        mockMvc.perform(get("/donantes"))
+                .andExpect(status().isFound())
+                .andDo(print())
+                .andExpect(jsonPath("$.length()").value(3))
+                .andExpect(jsonPath("$[0].nombre").value("Ana Navarro"))
+                .andExpect(jsonPath("$[1].nombre").value("Santa Fe Industrial Fundación"))
+                .andExpect(jsonPath("$[2].nombre").value("Santa Fe Industrial S.R.L."))
                 .andReturn();
     }
 }
