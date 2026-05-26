@@ -7,6 +7,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonant
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonantesResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.update.UpdateDonanteHumanoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.update.UpdateDonanteJuridicoRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.representante.UpdateRepresentantesToDonanteEntidadRequest;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonanteService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -59,4 +60,9 @@ public class DonanteController {
     public void deleteDonante(@PathVariable Long idDonante) {
         donanteService.deleteByID(idDonante);
     }
+    /*@PutMapping("/juridico/{idJuridico}/representantes")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public DonanteResponse actualizarRepresentantes(@PathVariable Long idJuridico, @RequestBody UpdateRepresentantesToDonanteEntidadRequest request) {
+        return donanteService.actualizarRepresentantes(idJuridico, request);
+    }*/
 }

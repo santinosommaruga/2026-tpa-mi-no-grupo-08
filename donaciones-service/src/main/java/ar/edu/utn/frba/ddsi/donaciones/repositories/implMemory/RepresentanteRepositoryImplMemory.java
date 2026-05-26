@@ -19,8 +19,7 @@ public class RepresentanteRepositoryImplMemory implements RepresentanteRepositor
         return new ArrayList<>(representantes);
     }
     @Override
-    public Optional<Representante> findByID(Long id)
-    {
+    public Optional<Representante> findByID(Long id){
         return representantes.stream().filter(representante -> representante.getId().equals(id)).findFirst();
     }
     @Override

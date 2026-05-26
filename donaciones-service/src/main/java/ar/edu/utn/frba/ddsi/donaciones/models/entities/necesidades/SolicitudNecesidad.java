@@ -9,23 +9,17 @@ import java.util.List;
 
 @Data
 public class SolicitudNecesidad {
-    private EntidadBeneficiaria entidadBeneficiaria;
+    private Long id;
     private List<ItemNecesidad> necesidades;
     private LocalDate fechaRegistro;
     private TipoSolicitud tipoSolicitud;
     private Plazo plazo;
 
-    public SolicitudNecesidad(EntidadBeneficiaria entidadBeneficiaria, List<ItemNecesidad> necesidades, TipoSolicitud tipoSolicitud, Plazo plazo) {
-        this.entidadBeneficiaria = entidadBeneficiaria;
+    public SolicitudNecesidad(Long id, List<ItemNecesidad> necesidades, TipoSolicitud tipoSolicitud, LocalDate fechaRegistro, Plazo plazo) {
+        this.id = id;
         this.necesidades = necesidades;
-        this.fechaRegistro = LocalDate.now();
+        this.fechaRegistro = fechaRegistro;
         this.tipoSolicitud = tipoSolicitud;
         this.plazo = plazo;
-        this.entidadBeneficiaria.agregarSolicitudNecesidad(this);
-    }
-
-    public List<ItemNecesidad> agregarNecesidades(ItemNecesidad... items) {
-        this.necesidades.addAll(Arrays.asList(items));
-        return this.necesidades;
     }
 }

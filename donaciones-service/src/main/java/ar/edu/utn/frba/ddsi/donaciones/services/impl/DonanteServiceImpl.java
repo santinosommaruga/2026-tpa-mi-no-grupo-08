@@ -9,6 +9,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonant
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonantesResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.update.UpdateDonanteHumanoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.update.UpdateDonanteJuridicoRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.representante.UpdateRepresentantesToDonanteEntidadRequest;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
@@ -30,8 +31,6 @@ import ar.edu.utn.frba.ddsi.donaciones.utils.ImportadorDonantesUtil;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -166,6 +165,15 @@ public class DonanteServiceImpl implements DonanteService {
         Donante donante = getDonanteOrThrow(id);
         donanteRepository.delete(donante);
     }
+
+    /*@Override
+    public DonanteResponse actualizarRepresentantes(Long idJuridico, UpdateRepresentantesToDonanteEntidadRequest request) {
+        requestValidator.validateUpdateRepresentanteToRequest(request);
+        PersonaJuridica donante = (PersonaJuridica) getDonanteOrThrow(idJuridico);
+        if(request.representantes() == null) donante.
+
+    }*/
+
     @Override
     public ImportacionDonantesResponse importarDonantes(ImportacionDonantesRequest request) {
         requestValidator.validateImportRequest(request);

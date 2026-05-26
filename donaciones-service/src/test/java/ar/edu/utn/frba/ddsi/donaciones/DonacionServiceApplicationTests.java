@@ -6,7 +6,6 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.TipoContactoEnum;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica.PersonaJuridica;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica.TipoJuridico;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.*;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.ItemDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.ItemNecesidad;
@@ -240,7 +239,7 @@ public class DonacionServiceApplicationTests {
     @Test
     void laEntidadBeneficiariaTieneSolicitudRecurrente() {
         int cantidadEsperada = 1;
-        assertThat(entidadBeneficiaria.getNecesidades().stream()
+        assertThat(entidadBeneficiaria.getSolicitudes().stream()
             .filter(s -> s.getTipoSolicitud() == TipoSolicitud.RECURRENTE)
             .toList().size()).isEqualTo(cantidadEsperada);
     }
@@ -248,7 +247,7 @@ public class DonacionServiceApplicationTests {
     @Test
     void laEntidadBeneficiariaTieneSolicitudExtraordinaria() {
         int cantidadEsperada = 1;
-        assertThat(entidadBeneficiaria.getNecesidades().stream()
+        assertThat(entidadBeneficiaria.getSolicitudes().stream()
             .filter(s -> s.getTipoSolicitud() == TipoSolicitud.EXTRAORDINARIO)
             .toList().size()).isEqualTo(cantidadEsperada);
     }

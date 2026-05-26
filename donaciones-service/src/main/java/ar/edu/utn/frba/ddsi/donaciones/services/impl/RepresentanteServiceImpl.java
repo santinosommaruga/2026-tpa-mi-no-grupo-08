@@ -63,13 +63,11 @@ public class RepresentanteServiceImpl implements RepresentanteService {
         representanteRepository.delete(representante);
     }
 
-    @Override
-    public void validateCreateRequest(CreateRepresentanteRequest request) {
+    private void validateCreateRequest(CreateRepresentanteRequest request) {
         if(request == null) throw new BusinessException("El body del Representante no debe ser nulo");
         validateCommonFields(request.nombre(), request.telefono(), request.mail(), request.whatsapp());
     }
-    @Override
-    public void validateUpdateRequest(UpdateRepresentanteRequest request) {
+    private void validateUpdateRequest(UpdateRepresentanteRequest request) {
         if(request == null) throw new BusinessException("El body del Representante no debe ser nulo");
         validateCommonFields(request.nombre(), request.telefono(), request.mail(), request.whatsapp());
     }
