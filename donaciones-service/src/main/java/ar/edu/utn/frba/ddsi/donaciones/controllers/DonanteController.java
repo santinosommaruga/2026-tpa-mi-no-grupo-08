@@ -5,6 +5,8 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donante.create.CreateDonanteHumanoReq
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.create.CreateDonanteJuridicoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.representante.CreateRepresentanteRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.representante.RepresentanteResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.update.UpdateDonanteHumanoRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.update.UpdateDonanteJuridicoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonanteService;
 import lombok.AllArgsConstructor;
@@ -37,5 +39,15 @@ public class DonanteController {
     @ResponseStatus(HttpStatus.FOUND)
     public DonanteResponse findByID(@PathVariable Long idDonante) {
         return donanteService.findByID(idDonante);
+    }
+    @PutMapping("/humano/{idDonante}")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public DonanteResponse actualizarHumano(@PathVariable Long idDonante, @RequestBody UpdateDonanteHumanoRequest request) {
+        return donanteService.updateHumano(idDonante, request);
+    }
+    @PutMapping("/juridico")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public DonanteResponse actualizarJuridico(@RequestBody UpdateDonanteJuridicoRequest request) {
+        return donanteService.updateJuridico(request);
     }
 }

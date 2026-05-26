@@ -47,6 +47,7 @@ package services #C0C781{
         + validateCreateRequest(CreateDonanteHumanoRequest request): void
         + validateCreateRequest(CreateDonanteJuridicoRequest request): void
         + findAll(String tipo?): List<DonanteResponse>
+        + updateDonante(Long id): DonanteResponse
         + findByID(Long id): DonanteResponse
         + toResponse(PersonaHumana): DonanteResponse
         + toResponse(PersonaJuridica): DonanteResponse
@@ -65,6 +66,7 @@ package services #C0C781{
         + validateCreateRequest(CreateDonanteHumanoRequest request): void
         + validateCreateRequest(CreateDonanteJuridicoRequest request): void
         + findAll(String tipo?): List<DonanteResponse>
+        + updateDonante(UpdateDonanteRequest id): DonanteResponse
         + findByID(Long id): DonanteResponse
         + toResponse(PersonaHumana): DonanteResponse
         + toResponse(PersonaJuridica): DonanteResponse

@@ -5,6 +5,8 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donante.create.CreateDonanteHumanoReq
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.create.CreateDonanteJuridicoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.representante.CreateRepresentanteRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.representante.RepresentanteResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.update.UpdateDonanteHumanoRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.update.UpdateDonanteJuridicoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana.PersonaHumana;
@@ -18,7 +20,13 @@ public interface DonanteService {
     DonanteResponse crearJuridico(CreateDonanteJuridicoRequest request);
     void validateCreateRequest(CreateDonanteJuridicoRequest request);
     List<DonanteResponse> findAll(String tipo);
+    DonanteResponse updateHumano(Long idDonante, UpdateDonanteHumanoRequest request);
+    void validateUpdateRequest(Long idDonante, UpdateDonanteHumanoRequest request);
+    DonanteResponse updateJuridico(UpdateDonanteJuridicoRequest request);
+    void validateUpdateRequest(UpdateDonanteJuridicoRequest request);
     DonanteResponse findByID(Long id);
+
+
     DonanteResponse toResponse(Donante donante);
     DonanteResponse toResponse(PersonaHumana humano);
     DonanteResponse toResponse(PersonaJuridica juridico);
