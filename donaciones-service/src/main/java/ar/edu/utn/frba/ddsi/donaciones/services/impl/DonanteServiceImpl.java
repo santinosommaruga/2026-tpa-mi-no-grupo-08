@@ -5,8 +5,6 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteJuridicoResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.create.CreateDonanteHumanoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.create.CreateDonanteJuridicoRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donante.representante.CreateRepresentanteRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donante.representante.RepresentanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.update.UpdateDonanteHumanoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.update.UpdateDonanteJuridicoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
@@ -29,8 +27,6 @@ import ar.edu.utn.frba.ddsi.donaciones.utils.ContactoHandler;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
-import java.time.Period;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -47,6 +43,7 @@ public class DonanteServiceImpl implements DonanteService {
     public DonanteResponse crearHumano(CreateDonanteHumanoRequest request) {
         requestValidator.validateCreateRequest(request);
         PersonaHumana humano = new PersonaHumanaBuilder()
+                .conId(request.id())
                 .conNombre(request.nombre())
                 .conDocumento(request.numeroDocumento())
                 .conDireccion(request.direccion())
@@ -63,10 +60,19 @@ public class DonanteServiceImpl implements DonanteService {
     @Override
     public DonanteResponse crearJuridico(CreateDonanteJuridicoRequest request) {
         requestValidator.validateCreateRequest(request);
-        Contacto[] contactos = contactoHandler.getContactosOrThrow(request.tipoContactoPreferido(), request.mail(), request.telefono(), request.whatsapp());
-        //Set<Representante> representantes = getRepresentantesOrThrow(request.idsRepresentantes());
-        TipoJuridico tipoJuridico = parseTipoJuridico(request.tipoJuridico());
-        PersonaJuridica juridico = new PersonaJuridica(request.nombre(), request.cuil(), tipoJuridico, request.rubro(), contactos);
+        Set<Representante> representantes = getRepresentantesOrThrow(request.representantes());
+        PersonaJuridica juridico = new PersonaJuridicaBuilder()
+                .conId(request.id())
+                .conRazonSocial(request.nombre())
+                .conTipoJuridico(request.tipoJuridico())
+                .conCUIL(request.cuil())
+                .conContacto(TipoContactoEnum.TELEFONO, request.telefono())
+                .conContacto(TipoContactoEnum.MAIL, request.mail())
+                .conContacto(TipoContactoEnum.WHATSAPP, request.whatsapp())
+                .conRubro(request.rubro())
+                .conContactoPreferido(request.tipoContactoPreferido())
+                .conRepresentantes(representantes)
+                .build();
         donanteRepository.save(juridico);
         return toResponse(juridico);
     }
@@ -78,6 +84,7 @@ public class DonanteServiceImpl implements DonanteService {
     }
     @Override
     public DonanteResponse toResponse(PersonaHumana humano) {
+        // confio plenamente en que este array este inicializado.
         Contacto[] contactos = humano.getMediosDeContacto();
         return new DonanteHumanoResponse(
                 humano.getId(),
@@ -93,35 +100,41 @@ public class DonanteServiceImpl implements DonanteService {
     }
     @Override
     public DonanteResponse toResponse(PersonaJuridica juridico) {
+        // aca estoy confiando plenamente en que el juridico tiene este set inicializado.
+        // tmb el array de contactos.
         List<Long> idsRepresentantes = juridico.getRepresentantes().stream().map(Representante::getId).toList();
+        Contacto[] contactos = juridico.getMediosDeContacto();
         return new DonanteJuridicoResponse(
                 juridico.getId(),
                 juridico.getNombre(),
                 juridico.getCuil(),
-                juridico.getTipo().name(),
+                juridico.getTipo() != null ? juridico.getTipo().name() : null,
                 juridico.getRubro(),
                 idsRepresentantes,
-                juridico.getMediosDeContacto()[TipoContactoEnum.TELEFONO.ordinal()].getContacto(),
-                juridico.getMediosDeContacto()[TipoContactoEnum.MAIL.ordinal()].getContacto(),
-                juridico.getMediosDeContacto()[TipoContactoEnum.WHATSAPP.ordinal()].getContacto());
+                contactos[TipoContactoEnum.TELEFONO.ordinal()] != null ? contactos[TipoContactoEnum.TELEFONO.ordinal()].getContacto() : null,
+                contactos[TipoContactoEnum.MAIL.ordinal()] != null ? juridico.getMediosDeContacto()[TipoContactoEnum.MAIL.ordinal()].getContacto(): null,
+                contactos[TipoContactoEnum.WHATSAPP.ordinal()] != null ? juridico.getMediosDeContacto()[TipoContactoEnum.WHATSAPP.ordinal()].getContacto() : null);
     }
     @Override
-    public DonanteResponse updateHumano(Long id, UpdateDonanteHumanoRequest request) {
+    public DonanteResponse actualizarHumano(Long id, UpdateDonanteHumanoRequest request) {
         requestValidator.validateUpdateRequest(request);
         PersonaHumana humano = (PersonaHumana) getDonanteOrThrow(id);
-        humano.setNombre(request.nombre());
-        humano.setNumeroDocumento(request.numeroDocumento());
-        humano.setGenero(request.genero());
-        humano.setDireccion(request.direccion());
-        humano.setFechaDeNacimiento(request.fechaDeNacimiento());
         Contacto[] contactos = contactoHandler.getContactosOrThrow(request.tipoContactoPreferido(), request.mail(), request.telefono(), request.whatsapp());
-        humano.setMediosDeContacto(contactos);
+        humano.actualizar(request, contactos);
         donanteRepository.save(humano);
         return toResponse(humano);
     }
     @Override
-    public DonanteResponse updateJuridico(Long idDonante, UpdateDonanteJuridicoRequest request) {
-        return null;
+    public DonanteResponse actualizarJuridico(Long idDonante, UpdateDonanteJuridicoRequest request) {
+        requestValidator.validateUpdateRequest(request);
+        PersonaJuridica juridico = (PersonaJuridica) getDonanteOrThrow(idDonante);
+        Contacto[] contactos = contactoHandler.getContactosOrThrow(request.tipoContactoPreferido(), request.mail(), request.telefono(), request.whatsapp());
+        Set<Representante> representantes = getRepresentantesOrThrow(request.representantes());
+        TipoJuridico tipoJuridico = parseTipoJuridico(request.tipoJuridico());
+        juridico.actualizar(request, tipoJuridico, contactos, representantes);
+        donanteRepository.save(juridico);
+        return toResponse(juridico);
+
     }
     @Override
     public List<DonanteResponse> findAll(String tipo)
@@ -142,17 +155,11 @@ public class DonanteServiceImpl implements DonanteService {
         Donante donante = getDonanteOrThrow(id);
         donanteRepository.delete(donante);
     }
-    private TipoJuridico parseTipoJuridico(String tipoJuridico) {
-        try {
-            return TipoJuridico.valueOf(tipoJuridico.toUpperCase().trim());
-        } catch (IllegalArgumentException e){
-            throw new ConflictException("El contacto Preferido debe ser o ONG, o GUBERNAMENTAL, o EMPRESA, o INSTITUCION");
-        }
-    }
     private Donante getDonanteOrThrow(Long id) {
         return donanteRepository.findByID(id).orElseThrow(() -> new ResourceNotFoundException("No se encontró el donante con ID " + id));
     }
     private Set<Representante> getRepresentantesOrThrow(List<Long> idsRepresentantes) {
+        if(idsRepresentantes == null || idsRepresentantes.isEmpty()) return new HashSet<>();
         Set<Representante> representantes = new HashSet<>();
         idsRepresentantes.forEach(id ->
         {
@@ -160,5 +167,13 @@ public class DonanteServiceImpl implements DonanteService {
             representantes.add(representante);
         });
         return representantes;
+    }
+    private TipoJuridico parseTipoJuridico(String tipoJuridico) {
+        if(tipoJuridico == null || tipoJuridico.isEmpty()) return null;
+        try {
+            return TipoJuridico.valueOf(tipoJuridico.toUpperCase().trim());
+        } catch (IllegalArgumentException e) {
+            throw new ConflictException("El tipo jurídico debe ser o GUBERNAMENTAL, o EMPRESA, o ONG, o INSTITUCION. Se obtuvo: " + tipoJuridico);
+        }
     }
 }

@@ -3,11 +3,8 @@ package ar.edu.utn.frba.ddsi.donaciones.controllers;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.create.CreateDonanteHumanoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.create.CreateDonanteJuridicoRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donante.representante.CreateRepresentanteRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donante.representante.RepresentanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.update.UpdateDonanteHumanoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.update.UpdateDonanteJuridicoRequest;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonanteService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -43,12 +40,12 @@ public class DonanteController {
     @PutMapping("/humano/{idDonante}")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public DonanteResponse actualizarHumano(@PathVariable Long idDonante, @RequestBody UpdateDonanteHumanoRequest request) {
-        return donanteService.updateHumano(idDonante, request);
+        return donanteService.actualizarHumano(idDonante, request);
     }
     @PutMapping("/juridico/{idJuridico}")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public DonanteResponse actualizarJuridico(@PathVariable Long idJuridico, @RequestBody UpdateDonanteJuridicoRequest request) {
-        return donanteService.updateJuridico(idJuridico, request);
+        return donanteService.actualizarJuridico(idJuridico, request);
     }
     @DeleteMapping("/{idDonante}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

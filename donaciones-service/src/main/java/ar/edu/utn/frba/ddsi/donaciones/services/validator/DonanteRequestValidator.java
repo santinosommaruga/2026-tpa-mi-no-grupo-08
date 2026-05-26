@@ -18,7 +18,7 @@ public class DonanteRequestValidator {
     }
     public void validateCreateRequest(CreateDonanteJuridicoRequest request) {
         if(request == null) throw new BusinessException("El body del Donante no debe ser nulo");
-        validateJuridicoFields(request.nombre(), request.cuil(), request.tipoJuridico(), request.rubro(), request.telefono(), request.mail(), request.whatsapp(), request.idsRepresentantes());
+        validateJuridicoFields(request.nombre(), request.cuil(), request.telefono(), request.mail(), request.whatsapp());
     }
     public void validateUpdateRequest(UpdateDonanteHumanoRequest request) {
         if(request == null) throw new BusinessException("El body del Donante no debe ser nulo");
@@ -26,18 +26,15 @@ public class DonanteRequestValidator {
     }
     public void validateUpdateRequest(UpdateDonanteJuridicoRequest request) {
         if(request == null) throw new BusinessException("El body del Donante no debe ser nulo");
-        validateJuridicoFields(request.nombre(), request.cuil(), request.tipoJuridico(), request.rubro(), request.telefono(), request.mail(), request.whatsapp(), request.idsRepresentantes());
+        validateJuridicoFields(request.nombre(), request.cuil(), request.telefono(), request.mail(), request.whatsapp());
     }
-    private void validateHumanoFields(String nombre, Long numeroDocumento, String telefono, String mail, String whatsapp) {
+    private void validateHumanoFields(String nombre, String numeroDocumento, String telefono, String mail, String whatsapp) {
         validateCommonFields(nombre, telefono, mail, whatsapp);
         if(numeroDocumento == null) throw new BusinessException("El Documento del Donante no debe ser nulo");
     }
-    private void validateJuridicoFields(String nombre, Long cuil, String tipoJuridico, String rubro, String telefono, String mail, String whatsapp, List<Long> idsRepresentantes) {
+    private void validateJuridicoFields(String nombre, String cuil, String telefono, String mail, String whatsapp) {
         validateCommonFields(nombre, telefono, mail, whatsapp);
         if(cuil == null) throw new BusinessException("El CUIL del Donante no debe ser nulo");
-        if(tipoJuridico == null) throw new BusinessException("El Tipo Juridico del Donante no debe ser nulo");
-        if(rubro == null) throw new BusinessException("El Rubro del Donante no debe ser nulo");
-        if(idsRepresentantes == null) throw new BusinessException("Los Representantes del Donante Juridico no deben ser nulos");
     }
     private void validateCommonFields(String nombre, String telefono, String mail, String whatsapp) {
         if(nombre == null) throw new BusinessException("El nombre del Donante no debe ser nulo");

@@ -13,11 +13,16 @@ import java.util.Optional;
 public class RepresentanteRepositoryImplMemory implements RepresentanteRepository {
     private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     List<Representante> representantes = new ArrayList<>();
-    @Override
-    public Optional<Representante> findByID(Long id) {
-        return Optional.empty();
-    }
 
+    @Override
+    public List<Representante> findAll() {
+        return new ArrayList<>(representantes);
+    }
+    @Override
+    public Optional<Representante> findByID(Long id)
+    {
+        return representantes.stream().filter(representante -> representante.getId().equals(id)).findFirst();
+    }
     @Override
     public Representante save(Representante representante) {
         if(representante.getId() == null) {

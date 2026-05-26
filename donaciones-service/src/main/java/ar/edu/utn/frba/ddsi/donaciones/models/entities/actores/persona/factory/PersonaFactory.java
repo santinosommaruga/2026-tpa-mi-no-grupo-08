@@ -20,7 +20,7 @@ public class PersonaFactory {
 
         builder.conRazonSocial(datos[EstructuraArchivoDonantesEnum.NOMBRE_RAZON_SOCIAL.ordinal()]);
         builder.conCUIL(datos[EstructuraArchivoDonantesEnum.DOCUMENTO.ordinal()]);
-        builder.conTipo(datos[EstructuraArchivoDonantesEnum.NOMBRE_RAZON_SOCIAL.ordinal()]);
+        builder.conTipoJuridico(datos[EstructuraArchivoDonantesEnum.NOMBRE_RAZON_SOCIAL.ordinal()]);
         builder.conContactos(TipoContactoEnum.TELEFONO, datos[EstructuraArchivoDonantesEnum.TELEFONO.ordinal()]);
         builder.conContactos(TipoContactoEnum.MAIL, datos[EstructuraArchivoDonantesEnum.MAIL.ordinal()]);
 

@@ -4,13 +4,13 @@ import java.util.List;
 
 public record UpdateDonanteJuridicoRequest(
         String nombre,
-        Long cuil,
+        String cuil,
         String tipoJuridico,
         String rubro,
         String tipoContactoPreferido,
         String telefono,
         String mail,
         String whatsapp,
-        List<Long> idsRepresentantes
+        List<Long> representantes
 ) {
 }

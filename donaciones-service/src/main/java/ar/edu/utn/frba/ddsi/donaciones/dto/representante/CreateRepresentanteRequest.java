@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.donaciones.dto.donante.representante;
+package ar.edu.utn.frba.ddsi.donaciones.dto.representante;
 
 public record CreateRepresentanteRequest(
         Long id,

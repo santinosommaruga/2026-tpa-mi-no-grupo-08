@@ -6,7 +6,7 @@ public record CreateDonanteHumanoRequest (
         Long id,
         String nombre,
         LocalDate fechaDeNacimiento,
-        Long numeroDocumento,
+        String numeroDocumento,
         Character genero,
         String direccion,
         String tipoContactoPreferido,

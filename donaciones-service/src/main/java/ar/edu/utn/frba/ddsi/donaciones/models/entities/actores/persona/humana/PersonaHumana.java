@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.update.UpdateDonanteHumanoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.TipoContactoEnum;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.Donante;
@@ -31,5 +32,13 @@ public class PersonaHumana extends Donante {
   public List<Contacto> contactar() {
     List<Contacto> preferidos = Arrays.stream(this.mediosDeContacto).filter(Contacto::isPreferido).toList();
     return preferidos.isEmpty() ? Arrays.stream(this.mediosDeContacto).toList() : preferidos;
+  }
+  public void actualizar(UpdateDonanteHumanoRequest request, Contacto[] contactos) {
+    this.nombre = request.nombre();
+    this.fechaDeNacimiento = request.fechaDeNacimiento();
+    this.numeroDocumento = Long.parseLong(request.numeroDocumento().replace(".", "").replace("-", ""));
+    this.genero = request.genero();
+    this.direccion = request.direccion();
+    this.mediosDeContacto = contactos;
   }
 }

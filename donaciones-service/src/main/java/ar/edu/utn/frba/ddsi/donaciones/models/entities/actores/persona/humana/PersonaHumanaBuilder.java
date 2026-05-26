@@ -3,18 +3,25 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.TipoContactoEnum;
-import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 public class PersonaHumanaBuilder {
     private Long id;
     private String nombreCompleto;
-    private String direccion;
-    private LocalDate fechaNacimiento;
-    private char genero;
-
     private long documento;
     private Contacto[] contactos = new Contacto[TipoContactoEnum.values().length];
+    private LocalDate fechaNacimiento;
+    private Character genero;
+    private String direccion;
+
+    public PersonaHumanaBuilder conId(Long id) {
+        if(id != null) this.id = id;
+        return this;
+    }
+    public PersonaHumanaBuilder conNombre(String nombreCompleto) {
+        if(nombreCompleto != null && !nombreCompleto.isEmpty()) this.nombreCompleto = nombreCompleto.trim();
+        return this;
+    }
     public PersonaHumanaBuilder conDocumento(Long documento) {
         if(documento != null) this.documento = documento;
         return this;
@@ -23,10 +30,7 @@ public class PersonaHumanaBuilder {
         if(documento != null) this.documento = Long.parseLong(documento.trim());
         return this;
     }
-    public PersonaHumanaBuilder conNombre(String nombreCompleto) {
-        if(nombreCompleto != null && !nombreCompleto.isEmpty()) this.nombreCompleto = nombreCompleto.trim();
-        return this;
-    }
+
     public PersonaHumanaBuilder conContactoPreferido(String tipoContactoPreferido) {
         if (tipoContactoPreferido == null || tipoContactoPreferido.trim().isEmpty()) {
             if (contactos[TipoContactoEnum.MAIL.ordinal()] != null) {
