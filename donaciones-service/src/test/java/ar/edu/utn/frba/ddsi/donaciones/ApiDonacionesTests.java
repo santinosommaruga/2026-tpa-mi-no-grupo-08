@@ -11,9 +11,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -108,25 +106,12 @@ public class ApiDonacionesTests {
                 .andExpect(jsonPath("$.mail").value("eldiego@goldelsiglo.com"))
                 .andExpect(jsonPath("$.whatsapp").value("1010101010"))
                 .andReturn();
-        String updateBodyHumano = """
-            {
-                "nombre": "Lionel Scaloni",
-                "fechaDeNacimiento": "1978-05-16",
-                "numeroDocumento": 543625212,
-                "genero": "M",
-                "direccion": "Pujato",
-                "tipoContactoPreferido": "MAIL",
-                "telefono": "543625212",
-                "mail": "lioscaloni@scaloneta.com",
-                "whatsapp": "543625212"
-            }
-            """;
         String donanteHumanoBody = altaDonanteHumano.getResponse().getContentAsString();
         Number donanteIDNumero = JsonPath.read(donanteHumanoBody, "$.id");
         long donanteID = donanteIDNumero.longValue();
         MvcResult updateDonanteHumano = mockMvc.perform(put("/donantes/humano/{idDonante}", donanteID)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(updateBodyHumano))
+                        .content(requestBodyHumano2))
                 .andDo(print())
                 .andExpect(status().isAccepted())
                 .andExpect(jsonPath("$.id").isNumber())
@@ -139,7 +124,6 @@ public class ApiDonacionesTests {
                 .andExpect(jsonPath("$.mail").value("lioscaloni@scaloneta.com"))
                 .andExpect(jsonPath("$.whatsapp").value("543625212"))
                 .andReturn();
-
 
         mockMvc.perform(get("/donantes/{idDonante}", donanteID))
                 .andExpect(status().isFound())
@@ -154,6 +138,30 @@ public class ApiDonacionesTests {
                 .andExpect(jsonPath("$.mail").value("lioscaloni@scaloneta.com"))
                 .andExpect(jsonPath("$.whatsapp").value("543625212"))
                 .andReturn();
+    }
+    @Test
+    void deleteDonanteHumano_ok() throws Exception {
+        MvcResult altaDonanteHumano = mockMvc.perform(post("/donantes/humano")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBodyHumano1))
+                .andDo(print())
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.nombre").value("El Diego"))
+                .andExpect(jsonPath("$.fechaDeNacimiento").value("1960-10-30"))
+                .andExpect(jsonPath("$.numeroDocumento").value(1010101010))
+                .andExpect(jsonPath("$.genero").value("M"))
+                .andExpect(jsonPath("$.direccion").value("Segurola y La Habana 4310 7mo piso"))
+                .andExpect(jsonPath("$.telefono").value("1010101010"))
+                .andExpect(jsonPath("$.mail").value("eldiego@goldelsiglo.com"))
+                .andExpect(jsonPath("$.whatsapp").value("1010101010"))
+                .andReturn();
+        String donanteHumanoBody = altaDonanteHumano.getResponse().getContentAsString();
+        Number donanteIDNumero = JsonPath.read(donanteHumanoBody, "$.id");
+        long donanteID = donanteIDNumero.longValue();
+        mockMvc.perform(delete("/donantes/{idDonante}", donanteID))
+                .andDo(print())
+                .andExpect(status().isNoContent());
     }
     @Test
     void altaRepresentante_ok() throws Exception {

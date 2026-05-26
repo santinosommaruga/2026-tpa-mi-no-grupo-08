@@ -158,6 +158,11 @@ public class DonanteServiceImpl implements DonanteService {
             default: throw new ConflictException("El Donante encontrado no es Juridico ni Humano");
         }
     }
+    @Override
+    public void deleteByID(Long id) {
+        Donante donante = getDonanteOrThrow(id);
+        donanteRepository.delete(donante);
+    }
     private TipoJuridico parseTipoJuridico(String tipoJuridico) {
         try {
             return TipoJuridico.valueOf(tipoJuridico.toUpperCase().trim());

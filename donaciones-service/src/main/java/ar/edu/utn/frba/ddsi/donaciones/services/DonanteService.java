@@ -25,6 +25,7 @@ public interface DonanteService {
     DonanteResponse updateJuridico(UpdateDonanteJuridicoRequest request);
     void validateUpdateRequest(UpdateDonanteJuridicoRequest request);
     DonanteResponse findByID(Long id);
+    void deleteByID(Long idDonante);
 
 
     DonanteResponse toResponse(Donante donante);
