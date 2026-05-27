@@ -140,6 +140,22 @@ public class ApiDonacionesTests {
                 "whatsapp": "1010101010"
             }
             """;
+    private final String requestBodyRepresentante1_conNulos = """
+            {
+                "nombre": "Leo Messi",
+                "tipoContactoPreferido": "MAIL",
+                "telefono": null,
+                "mail": "leito@8balonesdeoro.com",
+                "whatsapp": null
+            }
+            """;
+    private final String requestBodyRepresentante1_obligatorio = """
+            {
+                "nombre": "Leo Messi",
+                "tipoContactoPreferido": "MAIL",
+                "mail": "leito@8balonesdeoro.com"
+            }
+            """;
     private final String requestBodyRepresentante2_completo = """
             {
                 "nombre": "Ronaldinho",
@@ -147,6 +163,154 @@ public class ApiDonacionesTests {
                 "telefono": "1010101010",
                 "mail": "chanchomatabalondeoro@8jogobonito.com",
                 "whatsapp": "1010101010"
+            }
+            """;
+    private final String requestEntidadBeneficiaria1_completo = """
+            {
+                "razonSocial": "EB Prueba 1",
+                "direccion": "Calle Falsa 123",
+                "representantes": [1,2],
+                "solicitudes": [1,2]
+            }
+            """;
+    private final String requestEntidadBeneficiaria1_conNulos = """
+            {
+                "razonSocial": "EB Prueba 1",
+                "direccion": "Calle Falsa 123",
+                "representantes": null,
+                "solicitudes": null
+            }
+            """;
+    private final String requestEntidadBeneficiaria1_obligatorio = """
+            {
+                "razonSocial": "EB Prueba 1",
+                "direccion": "Calle Falsa 123",
+            }
+            """;
+    private final String requestEntidadBeneficiaria2_completo = """
+            {
+                "razonSocial": "Otra Entidad Beneficiaria",
+                "direccion": "Mozart 2300",
+                "representantes": [3,4],
+                "solicitudes": [3,4]
+            }
+            """;
+    private final String requestBienPerecedero_completo = """
+            {
+            "descripcion": "descripcion bien Perecedero",
+            "path_foto": "Path Bien Perecedero",
+            "idSubcategoria": 1,
+            "tipoBien": "perecedero",
+            "fechaVencimiento": 2001-12-19,
+            "usado": null
+            }""";
+    private final String requestBienNormal_completo = """
+            {
+            "descripcion": "descripcion bien Normal",
+            "path_foto": "Path Bien Normal",
+            "idSubcategoria": 1,
+            "tipoBien": "normal"
+            }""";
+    private final String requestBienEstadoDeUso_completo = """
+            {
+            "descripcion": "descripcion bien EstadoDeUso",
+            "path_foto": "Path Bien EstadoDeUso",
+            "idSubcategoria": 1,
+            "tipoBien": "estado_uso"
+            }""";
+    private final String requestDonacion1_completo = """
+            {
+            "idDonante",
+            "descripcion": "Descripcion Donacion 1",
+            "donaciones": [1,2],
+            "fecha": 2026-05-25
+            }""";
+    private final String requestItemDonacion1_completo = """
+            {
+            "idBien": 1,
+            "cantidad" 10,
+            "unidad": "unidad"
+            }
+            """;
+    private final String requestItemDonacion2_completo = """
+            {
+            "idBien": 2,
+            "cantidad" 20,
+            "unidad": "unidad"
+            }
+            """;
+    private final String requestEstadoItemDonacion_Asignada = """
+            {
+            "estado": "asignada"
+            }
+            """;
+    private final String requestEstadoItemDonacion_Deposito = """
+            {
+            "estado": "en_deposito"
+            }
+            """;
+    private final String requestEstadoItemDonacion_Lista = """
+            {
+            "estado": "lista"
+            }
+            """;
+    private final String requestEstadoItemDonacion_EnCamino = """
+            {
+            "estado": "en_camino"
+            }
+            """;
+    private final String requestEstadoItemDonacion_Entregada = """
+            {
+            "estado": "entregada"
+            }
+            """;
+    private final String requestEstadoItemDonacion_Fallida = """
+            {
+            "estado": "entrega_fallida"
+            }
+            """;
+    private final String requestNecesidad1 = """
+            {
+            "idBien": 1,
+            "cantidad": 10,
+            "unidad": "unidad"
+            }""";
+    private final String requestNecesidad2 = """
+            {
+            "idBien": 2,
+            "cantidad": 20,
+            "unidad": "unidad"
+            }""";
+    private final String requestSolicitud1 = """
+            {
+            "necesidades": [1,2],
+            "tipoSolicitud": "extraordinaria",
+            "fechaRegistro": 2026-05-01,
+            "plazo": "inmediato"
+            }
+            """;
+    private final String requestSolicitud2 = """
+            {
+            "necesidades": [1,2],
+            "tipoSolicitud": "recurrente",
+            "fechaRegistro": 2026-05-01,
+            "plazo": "quincenal"
+            }
+            """;
+    private final String requestSolicitud3 = """
+            {
+            "necesidades": [1],
+            "tipoSolicitud": "recurrente",
+            "fechaRegistro": 2026-05-01,
+            "plazo": "mensual"
+            }
+            """;
+    private final String requestSolicitud4 = """
+            {
+            "necesidades": [2],
+            "tipoSolicitud": "extraordinaria",
+            "fechaRegistro": 2026-05-01,
+            "plazo": "mensual"
             }
             """;
     /*
