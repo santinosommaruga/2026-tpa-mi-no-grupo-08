@@ -1,4 +1,13 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.bien;
 
-public class BienResponse {
-}
+import java.time.LocalDate;
+
+public record BienResponse(
+    Long id,
+    String descripcion,
+    String path_foto,
+    Long idSubcategoria,
+    String tipoBien,
+    LocalDate fechaVencimiento,
+    Boolean usado
+) {}

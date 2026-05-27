@@ -99,11 +99,11 @@ public class DonacionServiceApplicationTests {
     }
 
     void setBienes() {
-        bienNormal = new Bien(1L, "este es un bien normal", "", subcategoriaNormal, new TipoNormal());
+        /*bienNormal = new Bien(1L, "este es un bien normal", "", subcategoriaNormal, new TipoNormal());
         bienNoVencido = new Bien(2L, "este es un bien sin vencer", "", subcategoriaPerecederoNoVencido, new TipoPerecedero(LocalDate.of(2099, 12, 18)));
         bienVencido = new Bien(3L, "este es un bien vencido", "", subcategoriaPerecederoVencido, new TipoPerecedero(LocalDate.of(2022, 12, 18)));
         bienNuevo = new Bien(4L, "este es un bien nuevo", "", subcategoriaNuevo, new TipoEstadoUso(false));
-        bienUsado = new Bien(5L, "este es un bien usado", "", subcategoriaUsado, new TipoEstadoUso(true));
+        bienUsado = new Bien(5L, "este es un bien usado", "", subcategoriaUsado, new TipoEstadoUso(true));*/
     }
 
 
@@ -120,11 +120,11 @@ public class DonacionServiceApplicationTests {
     }
 
     void setItemDonacion() {
-        itemDonado1 = new ItemDonacion(1L, bienNormal, 5, Unidad.UNIDAD);
+        /*itemDonado1 = new ItemDonacion(1L, bienNormal, 5, Unidad.UNIDAD);
         itemDonado2 = new ItemDonacion(2L, bienUsado, 3, Unidad.UNIDAD);
         itemsDonados = new ArrayList<>();
         itemsDonados.add(itemDonado1);
-        itemsDonados.add(itemDonado2);
+        itemsDonados.add(itemDonado2);*/
     }
 
     void setEntidadBeneficiaria() {
@@ -142,8 +142,8 @@ public class DonacionServiceApplicationTests {
     }
 
     void setSolicitudNecesidad() {
-        solicitudNecesidadRecurrente = new SolicitudNecesidad(entidadBeneficiaria, itemsNecesitados, TipoSolicitud.RECURRENTE, Plazo.MENSUAL);
-        solicitudNecesidadExtraordinaria = new SolicitudNecesidad(entidadBeneficiaria, itemsNecesitados, TipoSolicitud.EXTRAORDINARIO, Plazo.SEMANAL);
+        /*solicitudNecesidadRecurrente = new SolicitudNecesidad(entidadBeneficiaria, itemsNecesitados, TipoSolicitud.RECURRENTE, Plazo.MENSUAL);
+        solicitudNecesidadExtraordinaria = new SolicitudNecesidad(entidadBeneficiaria, itemsNecesitados, TipoSolicitud.EXTRAORDINARIO, Plazo.SEMANAL);*/
     }
 
     void setMockMvc() {

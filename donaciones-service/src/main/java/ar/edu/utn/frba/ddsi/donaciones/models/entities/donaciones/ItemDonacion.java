@@ -11,8 +11,13 @@ public class ItemDonacion {
     private int cantidad;
     private Unidad unidad;
 
-    public ItemDonacion(Long id, Bien bien, int cantidad, Unidad unidad) {
-        this.id = id;
+    public ItemDonacion(Bien bien, int cantidad, Unidad unidad) {
+        this.bien = bien;
+        this.cantidad = cantidad;
+        this.unidad = unidad;
+    }
+
+    public void actualizar(Bien bien, int cantidad, Unidad unidad) {
         this.bien = bien;
         this.cantidad = cantidad;
         this.unidad = unidad;

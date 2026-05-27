@@ -37,7 +37,7 @@ public class DonacionController {
     @PutMapping("/{idDonacion}")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public DonacionResponse actualizarDonacion(@PathVariable Long idDonacion, @RequestBody UpdateDonacionRequest request) {
-        return donacionService.actualizarDonacion(idDonacion);
+        return donacionService.actualizarDonacion(idDonacion, request);
     }
     @DeleteMapping("/{idDonacion}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

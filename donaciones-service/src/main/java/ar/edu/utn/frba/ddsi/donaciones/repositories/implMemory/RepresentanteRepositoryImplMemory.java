@@ -24,14 +24,14 @@ public class RepresentanteRepositoryImplMemory implements RepresentanteRepositor
     }
     @Override
     public Representante save(Representante representante) {
-        /*if(representante.getId() == null) {
+        if(representante.getId() == null) {
             representante.setId(generadorId.siguiente());
             representantes.add(representante);
             return representante;
         }
         delete(representante);
         representantes.add(representante);
-        return representante;*/
+        return representante;
     }
     @Override
     public void delete(Representante representante) {

@@ -2,7 +2,6 @@ package ar.edu.utn.frba.ddsi.donaciones.controllers;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.ItemDonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.create.CreateItemDonacionRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.disable.DisableItemDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.update.UpdateItemDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.services.ItemDonacionService;
 import lombok.AllArgsConstructor;

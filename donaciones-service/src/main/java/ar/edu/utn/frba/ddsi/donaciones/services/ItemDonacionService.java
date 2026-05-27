@@ -13,5 +13,5 @@ public interface ItemDonacionService {
     List<ItemDonacionResponse> findAll();
     ItemDonacionResponse findByID(Long idItemDonacion);
     void deleteByID(Long idItemDonacion);
-    ItemDonacionResponse toResponse(ItemDonacion temDonacion);
+    ItemDonacionResponse toResponse(ItemDonacion itemDonacion);
 }

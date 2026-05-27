@@ -23,7 +23,8 @@ public interface DonanteService {
     DonanteResponse findByID(Long id);
     void deleteByID(Long idDonante);
 
-    DonanteResponse actualizarRepresentantes(Long idJuridico, UpdateRepresentantesToDonanteEntidadRequest request);
+    // TODO IMPLEMENTAR
+    // DonanteResponse actualizarRepresentantes(Long idJuridico, UpdateRepresentantesToDonanteEntidadRequest request);
 
     ImportacionDonantesResponse importarDonantes(ImportacionDonantesRequest request);
     ImportacionDonantesResponse toResponse(String pathArchivo, Long cantidadImportada);

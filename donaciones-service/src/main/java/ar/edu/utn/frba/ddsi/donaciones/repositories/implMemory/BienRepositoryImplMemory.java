@@ -17,12 +17,10 @@ public class BienRepositoryImplMemory implements BienRepository {
     public List<Bien> findAll() {
         return new ArrayList<>(bienes);
     }
-
     @Override
     public Optional<Bien> findByID(Long id) {
         return bienes.stream().filter(bien -> bien.getId().equals(id)).findFirst();
     }
-
     @Override
     public Bien save(Bien bien) {
         if(bien.getId() == null) {
@@ -34,7 +32,6 @@ public class BienRepositoryImplMemory implements BienRepository {
         bienes.add(bien);
         return bien;
     }
-
     @Override
     public void delete(Bien bien) {
         if(bien.getId() == null) return;
