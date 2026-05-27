@@ -6,5 +6,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ItemDonacionRepository {
-    Optional<List<ItemDonacion>> findByIDs(List<Long> ids);
+    List<ItemDonacion> findAll();
+    Optional<ItemDonacion> findByID(Long id);
+    ItemDonacion save(ItemDonacion itemDonado);
+    void delete(ItemDonacion itemDonado);
 }

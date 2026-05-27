@@ -8,6 +8,6 @@ import java.util.Optional;
 public interface BienRepository {
     List<Bien> findAll();
     Optional<Bien> findByID(Long id);
-    Bien save(Bien necesidad);
-    void delete(Bien necesidad);
+    Bien save(Bien bien);
+    void delete(Bien bien);
 }

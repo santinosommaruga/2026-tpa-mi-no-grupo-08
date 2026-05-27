@@ -22,9 +22,8 @@ public class DonacionController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public DonacionResponse crearDonacion(@RequestBody CreateDonacionRequest request) {
-        return donacionService.create(request);
+        return donacionService.crearDonacion(request);
     }
-
     @GetMapping
     @ResponseStatus(HttpStatus.FOUND)
     public List<DonacionResponse> findAll() {
@@ -33,42 +32,16 @@ public class DonacionController {
     @GetMapping("/{idDonacion}")
     @ResponseStatus(HttpStatus.FOUND)
     public DonacionResponse findByID(@PathVariable Long idDonacion) {
-        return null;
+        return donacionService.findByID(idDonacion);
     }
-    @GetMapping("/{idDonacion}/items")
-    @ResponseStatus(HttpStatus.FOUND)
-    public List<ItemDonacionResponse> obtenerItemsDonacion(@PathVariable Long idDonacion) {
-        return null;
-    }
-    @GetMapping("/{idDonacion}/{idsItemDonacion}")
-    @ResponseStatus(HttpStatus.FOUND)
-    public ItemDonacionResponse obtenerItemDonacion(@PathVariable Long idDonacion, @PathVariable Long idItemDonacion) {
-        return null;
-    }
-    /*@GetMapping("/{idDonacion}/{idsItemDonacion}/itemsEnProceso")
-    @ResponseStatus(HttpStatus.FOUND)
-    public List<ItemDonacionEnProcesoResponse> obtenerItemsDonacionesEnProceso(@PathVariable Long idDonacion, @PathVariable Long idItemDonacion) {
-        return null;
-    }
-    @GetMapping("/{idDonacion}/{idsItemDonacion}/{idItemDonacionEnProceso}")
-    @ResponseStatus(HttpStatus.FOUND)
-    public ItemDonacionEnProcesoResponse obtenerItemDonacionEnProceso(@PathVariable Long idDonacion, @PathVariable Long idItemDonacion, @PathVariable Long idDonacionEnProceso) {
-        return null;
-    }*/
     @PutMapping("/{idDonacion}")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public DonacionResponse actualizarDonacion(@PathVariable Long idDonacion, @RequestBody UpdateDonacionRequest request) {
-        return null;
+        return donacionService.actualizarDonacion(idDonacion);
     }
-
-    @PostMapping("/{idDonacion}/desactivar")
-    @ResponseStatus(HttpStatus.ACCEPTED)
-    public DonacionResponse desactivarDonacion(@PathVariable Long idDonacion, @RequestBody DisableDonacionRequest request) {
-        return null;
-    }
-
     @DeleteMapping("/{idDonacion}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void borrarDonacion(@PathVariable Long idDonacion) {
+        donacionService.deleteByID(idDonacion);
     }
 }
