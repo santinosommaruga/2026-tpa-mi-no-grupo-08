@@ -11,8 +11,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.EstadoItemDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.ItemDonacion;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.BienRepository;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.ItemDonacionRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.concrete.BienRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.concrete.ItemDonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.ItemDonacionService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -28,7 +28,7 @@ public class ItemDonacionServiceImpl implements ItemDonacionService {
     @Override
     public ItemDonacionResponse crearItemDonacion(CreateItemDonacionRequest request) {
         validateCreateRequest(request);
-        Bien bien = getBienOrThrow(request.idBien());
+        Bien bien = bienRepository.findByID(request.idBien());
         Unidad unidad = getUnidadOrThrow(request.unidad());
         EstadoItemDonacion estadoInicial = EstadoItemDonacion.EN_DEPOSITO;
         ItemDonacion itemDonacion = new ItemDonacion(bien, request.cantidad(), unidad, estadoInicial);
@@ -52,16 +52,13 @@ public class ItemDonacionServiceImpl implements ItemDonacionService {
         if(idBien == null) throw new BusinessException("El ID del Bien no debe ser nulo");
         if(cantidad <= 0) throw  new BusinessException("La Cantidad del Bien debe ser mayor a 0");
     }
-    private Bien getBienOrThrow(Long idBien) {
-        return bienRepository.findByID(idBien).orElseThrow(() -> new ResourceNotFoundException("No se encontró la Necesidad con ID " + idBien));
-    }
     @Override
     public ItemDonacionResponse actualizarItemDonacion(Long idItemDonacion, UpdateItemDonacionRequest request) {
         validateUpdateRequest(request);
-        Bien bien = getBienOrThrow(request.idBien());
+        Bien bien = bienRepository.findByID(request.idBien());
         Unidad unidad = getUnidadOrThrow(request.unidad());
         EstadoItemDonacion estado = getEstadoOrThrow(request.estado());
-        ItemDonacion itemDonacion = getItemDonacionOrThrow(idItemDonacion);
+        ItemDonacion itemDonacion = itemDonacionRepository.findByID(idItemDonacion);
         itemDonacion.actualizar(bien, request.cantidad(), unidad, estado);
         return toResponse(itemDonacion);
     }
@@ -73,17 +70,12 @@ public class ItemDonacionServiceImpl implements ItemDonacionService {
 
     @Override
     public ItemDonacionResponse findByID(Long idItemDonacion) {
-        return toResponse(getItemDonacionOrThrow(idItemDonacion));
+        return toResponse(itemDonacionRepository.findByID(idItemDonacion));
     }
 
     @Override
     public void deleteByID(Long idItemDonacion) {
-        ItemDonacion itemDonacion = getItemDonacionOrThrow(idItemDonacion);
-        itemDonacionRepository.delete(itemDonacion);
-    }
-
-    private ItemDonacion getItemDonacionOrThrow(Long idItemDonacion) {
-        return itemDonacionRepository.findByID(idItemDonacion).orElseThrow(() -> new ResourceNotFoundException("No se encontró el Item Donacion con ID " + idItemDonacion));
+        itemDonacionRepository.delete(idItemDonacion);
     }
     private EstadoItemDonacion getEstadoOrThrow(String estado) {
         try {
@@ -113,7 +105,7 @@ public class ItemDonacionServiceImpl implements ItemDonacionService {
     public ItemDonacionResponse actualizarEstadoItemDonacion(Long idItemDonacion, UpdateEstadoItemDonacionRequest request) {
         validateUpdateEstadoRequest(request);
         EstadoItemDonacion estado = getEstadoOrThrow(request.estado());
-        ItemDonacion itemDonacion = getItemDonacionOrThrow(idItemDonacion);
+        ItemDonacion itemDonacion = itemDonacionRepository.findByID(idItemDonacion);
         itemDonacion.actualizarEstado(estado);
         return toResponse(itemDonacion);
     }

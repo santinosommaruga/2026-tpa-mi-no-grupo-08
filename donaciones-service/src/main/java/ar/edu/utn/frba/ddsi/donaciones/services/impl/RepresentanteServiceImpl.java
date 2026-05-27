@@ -8,7 +8,7 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.TipoContactoEnum;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.RepresentanteRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.concrete.RepresentanteRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.RepresentanteService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.ContactoHandler;
 import lombok.AllArgsConstructor;
@@ -37,32 +37,27 @@ public class RepresentanteServiceImpl implements RepresentanteService {
                 representante.getContactos()[TipoContactoEnum.MAIL.ordinal()].getContacto(),
                 representante.getContactos()[TipoContactoEnum.WHATSAPP.ordinal()].getContacto());
     }
-
     @Override
     public List<RepresentanteResponse> findAll() {
         return representanteRepository.findAll().stream().map(this::toResponse).toList();
     }
-
     @Override
     public RepresentanteResponse findByID(Long id) {
-        return toResponse(getRepresentanteOrThrow(id));
+        return toResponse(representanteRepository.findByID(id));
     }
 
     @Override
     public RepresentanteResponse actualizarRepresentante(Long id, UpdateRepresentanteRequest request) {
         validateUpdateRequest(request);
-        Representante representante = getRepresentanteOrThrow(id);
+        Representante representante = representanteRepository.findByID(id);
         Contacto[] contactos = contactoHandler.getContactosOrThrow(request.tipoContactoPreferido(), request.mail(), request.telefono(), request.whatsapp());
         representante.actualizar(request, contactos);
         return toResponse(representante);
     }
-
     @Override
     public void deleteByID(Long id) {
-        Representante representante = getRepresentanteOrThrow(id);
-        representanteRepository.delete(representante);
+        representanteRepository.delete(id);
     }
-
     private void validateCreateRequest(CreateRepresentanteRequest request) {
         if(request == null) throw new BusinessException("El body del Representante no debe ser nulo");
         validateCommonFields(request.nombre(), request.telefono(), request.mail(), request.whatsapp());
@@ -74,8 +69,5 @@ public class RepresentanteServiceImpl implements RepresentanteService {
     private void validateCommonFields(String nombre, String telefono, String mail, String whatsapp) {
         if(nombre == null) throw new BusinessException("El nombre del Representante no debe ser nulo");
         if(telefono == null && mail == null && whatsapp == null) throw new BusinessException("El Representante debe proveer al menos un medio de contacto");
-    }
-    private Representante getRepresentanteOrThrow(Long id) {
-        return representanteRepository.findByID(id).orElseThrow(() -> new ResourceNotFoundException("No se encontró el Representante con ID " + id));
     }
 }

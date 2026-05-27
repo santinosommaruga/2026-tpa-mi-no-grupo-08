@@ -8,9 +8,9 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.SolicitudNecesidad;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.EntidadBeneficiariaRepository;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.RepresentanteRepository;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.SolicitudRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.concrete.EntidadBeneficiariaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.concrete.RepresentanteRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.concrete.SolicitudRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.EntidadBeneficiariaService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -46,12 +46,12 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     }
     @Override
     public EntidadBeneficiariaResponse findByID(Long idEntidadBeneficiaria) {
-        return toResponse(getEntidadBeneficiariaOrThrow(idEntidadBeneficiaria));
+        return toResponse(entidadBeneficiariaRepository.findByID(idEntidadBeneficiaria));
     }
     @Override
     public EntidadBeneficiariaResponse actualizarEntidadBeneficiaria(Long idEntidadBeneficiaria, UpdateEntidadBeneficiariaRequest request) {
         validateUpdateRequest(request);
-        EntidadBeneficiaria entidadBeneficiaria = getEntidadBeneficiariaOrThrow(idEntidadBeneficiaria);
+        EntidadBeneficiaria entidadBeneficiaria = entidadBeneficiariaRepository.findByID(idEntidadBeneficiaria);
         List<Representante> representantes = getRepresentantesOrThrow(request.representantes());
         List<SolicitudNecesidad> solicitudes = getSolicitudesOrThrow(request.solicitudes());
         entidadBeneficiaria.actualizar(request, representantes, solicitudes);
@@ -59,8 +59,7 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     }
     @Override
     public void deleteByID(Long idEntidadBeneficiaria) {
-        EntidadBeneficiaria entidadBeneficiaria = getEntidadBeneficiariaOrThrow(idEntidadBeneficiaria);
-        entidadBeneficiariaRepository.delete(entidadBeneficiaria);
+        entidadBeneficiariaRepository.delete(idEntidadBeneficiaria);
     }
     @Override
     public EntidadBeneficiariaResponse toResponse(EntidadBeneficiaria entidadBeneficiaria) {
@@ -73,10 +72,6 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
                 representantes,
                 solicitudes
         );
-    }
-
-    private EntidadBeneficiaria getEntidadBeneficiariaOrThrow(Long id) {
-        return entidadBeneficiariaRepository.findByID(id).orElseThrow(() -> new ResourceNotFoundException("No se encontró la Entidad Beneficiaria con ID " + id));
     }
     private void validateCreateRequest(CreateEntidadBeneficiariaRequest request) {
         if(request == null) throw new BusinessException("El body de la Entidad Beneficiaria no debe ser nulo");
@@ -96,7 +91,7 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
         Set<Representante> representantes = new HashSet<>();
         idsRepresentantes.forEach(id ->
         {
-            Representante representante = representanteRepository.findByID(id).orElseThrow(() -> new ResourceNotFoundException("No se encontró el Representante con id " + id));
+            Representante representante = representanteRepository.findByID(id);
             representantes.add(representante);
         });
         return representantes.stream().toList();
@@ -106,7 +101,7 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
         List<SolicitudNecesidad> solicitudes = new ArrayList<>();
         solicitudes_ids.forEach(id ->
         {
-            SolicitudNecesidad solicitud = solicitudRepository.findByID(id).orElseThrow(() -> new ResourceNotFoundException("No se encontró la Solicitud con el id " + id));
+            SolicitudNecesidad solicitud = solicitudRepository.findByID(id);
             solicitudes.add(solicitud);
         });
         return solicitudes;

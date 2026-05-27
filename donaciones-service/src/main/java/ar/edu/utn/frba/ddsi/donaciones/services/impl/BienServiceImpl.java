@@ -8,8 +8,8 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.*;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.BienRepository;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.SubcategoriaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.concrete.BienRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.concrete.SubcategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.BienService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -26,7 +26,7 @@ public class BienServiceImpl implements BienService {
     public BienResponse crearBien(CreateBienRequest request) {
         validateCreateRequest(request);
         TipoBien tipoBien = getTipoBienOrThrow(request.tipoBien(), request.fechaVencimiento(), request.usado());
-        Subcategoria subcategoria = getSubcategoriaOrThrow(request.idSubcategoria());
+        Subcategoria subcategoria = subcategoriaRepository.findByID(request.idSubcategoria());
         Bien bien = new Bien(request.descripcion(), request.path_foto(), subcategoria, tipoBien);
         bienRepository.save(bien);
         return toResponse(bien);
@@ -46,9 +46,9 @@ public class BienServiceImpl implements BienService {
     @Override
     public BienResponse actualizarBien(Long idBien, UpdateBienRequest request) {
         validateUpdateRequest(request);
-        Bien bien = getBienOrThrow(idBien);
+        Bien bien = bienRepository.findByID(idBien);
         TipoBien tipoBien = getTipoBienOrThrow(request.tipoBien(), request.fechaVencimiento(), request.usado());
-        Subcategoria subcategoria = getSubcategoriaOrThrow(request.idSubcategoria());
+        Subcategoria subcategoria = subcategoriaRepository.findByID(request.idSubcategoria());
         bien.actualizar(request, tipoBien, subcategoria);
         return toResponse(bien);
     }
@@ -60,13 +60,12 @@ public class BienServiceImpl implements BienService {
 
     @Override
     public BienResponse findByID(Long idBien) {
-        return toResponse(getBienOrThrow(idBien));
+        return toResponse(bienRepository.findByID(idBien));
     }
 
     @Override
     public void deleteByID(Long idBien) {
-        Bien bien = getBienOrThrow(idBien);
-        bienRepository.delete(bien);
+        bienRepository.delete(idBien);
     }
 
     @Override
@@ -95,11 +94,5 @@ public class BienServiceImpl implements BienService {
             case "ESTADO_USO" -> new TipoEstadoUso(usado);
             default -> throw new ConflictException("El Tipo de Bien no es ni Perecedero, ni Estado de Uso, ni Normal");
         };
-    }
-    private Bien getBienOrThrow(Long idBien) {
-        return bienRepository.findByID(idBien).orElseThrow(() -> new ResourceNotFoundException("No se encontró el Bien con ID " + idBien));
-    }
-    private Subcategoria getSubcategoriaOrThrow(Long id) {
-        return subcategoriaRepository.findByID(id).orElseThrow(() -> new ResourceNotFoundException("No se encontró la Subcategoria con ID " + id));
     }
 }
