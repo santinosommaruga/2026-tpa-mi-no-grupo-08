@@ -13,7 +13,7 @@ import java.util.Optional;
 
 @Repository
 public class CategoriaRepositoryImpl implements CategoriaRepository {
-    private List<Categoria> categorias;
+    private List<Categoria> categorias = new ArrayList<>();
     private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();
 
 

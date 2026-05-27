@@ -10,12 +10,13 @@ import java.util.List;
 @Data
 public class Transformador extends Categoria{
 
-    private List<Mision> misiones;
-
-    public Transformador(){
+    public Transformador(EstadoCategoria estado){
         this.misiones = new ArrayList<>();
+        this.estado = estado;
     }
 
     @Override
-    public void misionesDeCategoriaCompletadas(Donante donante){}
+    public void misionesDeCategoriaCompletadas(Donante donante){
+        this.estado = EstadoCategoria.COMPLETADA;
+    }
 }

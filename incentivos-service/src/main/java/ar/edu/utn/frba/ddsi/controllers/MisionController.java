@@ -20,4 +20,5 @@ public class MisionController {
     public List<Mision> obtenerMisionesCompletadas(@PathVariable Long id) {
         return misionService.buscarMisionesCompletadas(id);
     }
+
 }

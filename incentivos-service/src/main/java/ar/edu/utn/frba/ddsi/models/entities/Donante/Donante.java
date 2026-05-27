@@ -14,16 +14,8 @@ public class Donante {
     private Boolean insigniasVisibles;
     private List<Donacion> donaciones;
 
-    public List<Insignia> agregarInsignia(Insignia insignia){
-        return null;
-    }
-
-    public void cambiarCategoria(Categoria categoria){
-
-    }
-
-    public void chequearCategoria(){
-
+    public void agregarCategoria(Categoria categoria){
+        categorias.add(categoria);
     }
 
 

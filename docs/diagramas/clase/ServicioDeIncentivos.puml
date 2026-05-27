@@ -28,9 +28,7 @@ class Donante{
     - insigniasVisibles: Bool
     - donaciones: List<Donacion>
 
-    + agregarInsignia(Insignia ins): List<Insignia>
-    + cambiarCategoria(Categoria cat): void
-    + chequearCategoria(): void
+    + agregarCategoria(Categoria cat): void
 }
 
 class Donacion{

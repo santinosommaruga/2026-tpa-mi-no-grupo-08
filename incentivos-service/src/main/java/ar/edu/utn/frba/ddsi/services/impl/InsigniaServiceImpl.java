@@ -30,8 +30,11 @@ public class InsigniaServiceImpl implements InsigniaService {
             .defaultHeader("Content-Type", "application/json")
             .build();
 
-    public InsigniaServiceImpl(InsigniaRepository insigniaRepository) {
+    public InsigniaServiceImpl(InsigniaRepository insigniaRepository, MisionRepository misionRepository, DonanteRepository donanteRepository, CategoriaRepository categoriaRepository) {
         this.insigniaRepository = insigniaRepository;
+        this.misionRepository = misionRepository;
+        this.donanteRepository = donanteRepository;
+        this.categoriaRepository = categoriaRepository;
     }
 
     @Override
@@ -56,6 +59,10 @@ public class InsigniaServiceImpl implements InsigniaService {
         } catch (Exception e) {
             System.err.println("Error publicando insignia: " + e.getMessage());
         }
+    }
+
+    public InsigniaDTO toDTO(Insignia insignia){
+        return new InsigniaDTO(insignia.getId(), insignia.getImagen(), insignia.getTextoDescriptivo());
     }
 
 }

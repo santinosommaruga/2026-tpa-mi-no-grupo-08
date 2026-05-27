@@ -10,14 +10,14 @@ import java.util.List;
 @Data
 public class Sostenedor extends Categoria{
 
-    private List<Mision> misiones;
-
-    public Sostenedor(){
+    public Sostenedor(EstadoCategoria estado){
         this.misiones = new ArrayList<>();
+        this.estado = estado;
     }
 
     @Override
     public void misionesDeCategoriaCompletadas(Donante donante){
-        donante.setCategoria(new Transformador());
+        this.estado = EstadoCategoria.COMPLETADA;
+        donante.agregarCategoria(new Transformador(EstadoCategoria.ACTUAL));
     }
 }

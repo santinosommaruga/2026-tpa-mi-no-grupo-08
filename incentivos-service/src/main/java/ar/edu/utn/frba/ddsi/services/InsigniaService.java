@@ -9,4 +9,5 @@ import java.util.List;
 public interface InsigniaService {
     public List<Insignia> buscarInsigniasObtenidas(Long id);
     public void publicarInsignia(InsigniaDTO insignia);
+    public InsigniaDTO toDTO(Insignia insignia);
 }

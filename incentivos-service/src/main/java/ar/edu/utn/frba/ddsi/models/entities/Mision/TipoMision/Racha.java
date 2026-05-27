@@ -38,7 +38,7 @@ public class Racha extends Mision {
 
         List<YearMonth> mesesDonacionesHechas = fechaDonaciones.stream().map(YearMonth::from).distinct().sorted().collect(Collectors.toList());
 
-        if(mesesDonacionesHechas.getLast() == YearMonth.now().minusMonths(1)){
+        if(mesesDonacionesHechas.getLast().equals(YearMonth.now().minusMonths(1))){
             int maxRacha = 0;
             int rachaActual = 0;
             YearMonth mesAnterior = null;

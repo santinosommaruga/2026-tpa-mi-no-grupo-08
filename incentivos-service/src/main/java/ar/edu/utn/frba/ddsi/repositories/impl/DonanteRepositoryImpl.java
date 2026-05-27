@@ -11,13 +11,13 @@ import java.util.Optional;
 
 @Repository
 public class DonanteRepositoryImpl implements DonanteRepository {
-    private List<Donante> donantes;
+    private List<Donante> donantes = new ArrayList<>();
     private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();
 
 
     @Override
     public Donante buscarDonante(Long id) {
-        return null;
+        return donantes.stream().filter(donante -> donante.getId().equals(id)).findFirst().orElseThrow(() -> new RuntimeException("Donante no encontrado: " + id));
     }
 
     @Override
