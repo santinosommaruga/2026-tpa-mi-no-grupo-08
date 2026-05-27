@@ -9,11 +9,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@Repository
 public class MisionRepositoryInMemory implements MisionRepository {
     private List<Mision> misiones = new ArrayList<>();
     private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();
 
+    public List<Mision> buscarMisionesCompletadas(Long id){
 
+    }
 
     @Override
     public List<Mision> findAll() {

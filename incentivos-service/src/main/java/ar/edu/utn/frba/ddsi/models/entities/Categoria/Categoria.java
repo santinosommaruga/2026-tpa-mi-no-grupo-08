@@ -9,6 +9,7 @@ import java.util.List;
 
 @Data
 public abstract class Categoria {
+    private Long id;
     private List<Mision> misiones;
 
     public void agregarMisiones(List<Mision> misiones){

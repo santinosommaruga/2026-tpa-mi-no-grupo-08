@@ -8,6 +8,7 @@ import java.util.Optional;
 
 public interface MisionRepository {
 
+    public List<Mision> buscarMisionesCompletadas(Long id);
     public List<Mision> findAll();
     public Optional<Mision> findById(Long id);
     public Mision save(Mision mision);
