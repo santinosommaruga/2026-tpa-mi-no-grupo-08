@@ -91,11 +91,11 @@ public class DonacionServiceApplicationTests {
     }
 
     void setSubCategorias() {
-        subcategoriaNormal = new Subcategoria(1L, "lapiz", categoriaBienNormal);
+        /*subcategoriaNormal = new Subcategoria(1L, "lapiz", categoriaBienNormal);
         subcategoriaPerecederoNoVencido = new Subcategoria(2L, "leche en polvo", categoriaBienPerecederoNoVencido);
         subcategoriaPerecederoVencido = new Subcategoria(3L, "milanesa de burro", categoriaBienPerecederoVencido);
         subcategoriaUsado = new Subcategoria(4L, "remera", categoriaBienUsado);
-        subcategoriaNuevo = new Subcategoria(5L, "peluche", categoriaBienNuevo);
+        subcategoriaNuevo = new Subcategoria(5L, "peluche", categoriaBienNuevo);*/
     }
 
     void setBienes() {

@@ -6,7 +6,7 @@ public record BienResponse(
     Long id,
     String descripcion,
     String path_foto,
-    Long idSubcategoria,
+    String subcategoria,
     String tipoBien,
     LocalDate fechaVencimiento,
     Boolean usado

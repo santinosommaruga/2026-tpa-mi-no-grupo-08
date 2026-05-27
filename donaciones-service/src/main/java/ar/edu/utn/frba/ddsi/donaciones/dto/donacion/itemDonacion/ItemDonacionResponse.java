@@ -4,5 +4,6 @@ public record ItemDonacionResponse(
     Long id,
     Long idBien,
     int cantidad,
-    String unidad
+    String unidad,
+    String estado
 ) {}

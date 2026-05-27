@@ -12,7 +12,7 @@ public record CreateBienRequest (
     Long id,
     String descripcion,
     String path_foto,
-    Long idSubcategoria,
+    String subcategoria,
     String tipoBien,
     LocalDate fechaVencimiento,
     Boolean usado

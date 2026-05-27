@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.disable.DisableDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.update.UpdateDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.create.CreateDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;

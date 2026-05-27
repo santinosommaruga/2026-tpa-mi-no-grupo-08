@@ -3,4 +3,6 @@ package ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.concrete;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.GenericRepository;
 
-public interface SubcategoriaRepository extends GenericRepository<Subcategoria> {}
+public interface SubcategoriaRepository extends GenericRepository<Subcategoria> {
+    Subcategoria findOrCreateByName(String nombre);
+}

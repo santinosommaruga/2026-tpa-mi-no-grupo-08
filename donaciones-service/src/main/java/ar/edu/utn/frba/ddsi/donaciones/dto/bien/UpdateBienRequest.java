@@ -5,7 +5,7 @@ import java.time.LocalDate;
 public record UpdateBienRequest(
     String descripcion,
     String path_foto,
-    Long idSubcategoria,
+    String subcategoria,
     String tipoBien,
     LocalDate fechaVencimiento,
     Boolean usado

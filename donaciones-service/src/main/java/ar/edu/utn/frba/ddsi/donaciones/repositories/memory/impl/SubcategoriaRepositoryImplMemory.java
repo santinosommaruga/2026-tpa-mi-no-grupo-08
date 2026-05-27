@@ -5,6 +5,9 @@ import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.concrete.Subcateg
 import ar.edu.utn.frba.ddsi.donaciones.repositories.memory.GenericMemoryRepository;
 import org.springframework.stereotype.Repository;
 
+import java.text.Normalizer;
+import java.util.Objects;
+
 @Repository
 public class SubcategoriaRepositoryImplMemory extends GenericMemoryRepository<Subcategoria> implements SubcategoriaRepository {
 
@@ -16,5 +19,17 @@ public class SubcategoriaRepositoryImplMemory extends GenericMemoryRepository<Su
     @Override
     protected void setID(Subcategoria subcategoria, Long id) {
         subcategoria.setId(id);
+    }
+
+    @Override
+    public Subcategoria findOrCreateByName(String nombre) {
+        // Esto lo saque de https://stackoverflow.com/questions/3322152/is-there-a-way-to-get-rid-of-accents-and-convert-a-whole-string-to-regular-lette
+        String subcategoria_normalizada = Normalizer.normalize(nombre, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+        // TODO podria ser mejor
+        Subcategoria subcategoria = entidades.stream().filter(s -> Objects.equals(s.getNombre(), subcategoria_normalizada)).findFirst().orElseGet(() -> {
+            Subcategoria nuevaSubcategoria = new Subcategoria(subcategoria_normalizada, null);
+            return save(nuevaSubcategoria);
+        });
+        return subcategoria;
     }
 }

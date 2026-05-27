@@ -199,23 +199,23 @@ public class ApiDonacionesTests {
             {
             "descripcion": "descripcion bien Perecedero",
             "path_foto": "Path Bien Perecedero",
-            "idSubcategoria": 1,
+            "subcategoria": "arroz",
             "tipoBien": "perecedero",
-            "fechaVencimiento": 2001-12-19,
+            "fechaVencimiento": "2001-12-19",
             "usado": null
             }""";
     private final String requestBienNormal_completo = """
             {
             "descripcion": "descripcion bien Normal",
             "path_foto": "Path Bien Normal",
-            "idSubcategoria": 1,
+            "subcategoria": "lapiz",
             "tipoBien": "normal"
             }""";
     private final String requestBienEstadoDeUso_completo = """
             {
             "descripcion": "descripcion bien EstadoDeUso",
             "path_foto": "Path Bien EstadoDeUso",
-            "idSubcategoria": 1,
+            "subcategoria": "silla",
             "tipoBien": "estado_uso"
             }""";
     private final String requestDonacion1_completo = """
@@ -223,19 +223,19 @@ public class ApiDonacionesTests {
             "idDonante",
             "descripcion": "Descripcion Donacion 1",
             "donaciones": [1,2],
-            "fecha": 2026-05-25
+            "fecha": "2026-05-25"
             }""";
     private final String requestItemDonacion1_completo = """
             {
             "idBien": 1,
-            "cantidad" 10,
+            "cantidad": 10,
             "unidad": "unidad"
             }
             """;
     private final String requestItemDonacion2_completo = """
             {
             "idBien": 2,
-            "cantidad" 20,
+            "cantidad": 20,
             "unidad": "unidad"
             }
             """;
@@ -285,7 +285,7 @@ public class ApiDonacionesTests {
             {
             "necesidades": [1,2],
             "tipoSolicitud": "extraordinaria",
-            "fechaRegistro": 2026-05-01,
+            "fechaRegistro": "2026-05-01",
             "plazo": "inmediato"
             }
             """;
@@ -293,7 +293,7 @@ public class ApiDonacionesTests {
             {
             "necesidades": [1,2],
             "tipoSolicitud": "recurrente",
-            "fechaRegistro": 2026-05-01,
+            "fechaRegistro": "2026-05-01",
             "plazo": "quincenal"
             }
             """;
@@ -301,7 +301,7 @@ public class ApiDonacionesTests {
             {
             "necesidades": [1],
             "tipoSolicitud": "recurrente",
-            "fechaRegistro": 2026-05-01,
+            "fechaRegistro": "2026-05-01",
             "plazo": "mensual"
             }
             """;
@@ -309,7 +309,7 @@ public class ApiDonacionesTests {
             {
             "necesidades": [2],
             "tipoSolicitud": "extraordinaria",
-            "fechaRegistro": 2026-05-01,
+            "fechaRegistro": "2026-05-01",
             "plazo": "mensual"
             }
             """;
@@ -1236,6 +1236,74 @@ public class ApiDonacionesTests {
                 .andExpect(jsonPath("$[0].nombre").value("Ana Navarro"))
                 .andExpect(jsonPath("$[1].nombre").value("Santa Fe Industrial Fundación"))
                 .andExpect(jsonPath("$[2].nombre").value("Santa Fe Industrial S.R.L."))
+                .andReturn();
+    }
+    @Test
+    void laDonacionCambiaDeEstado_ok() throws Exception{
+        MvcResult bien = mockMvc.perform(post("/bienes")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBienPerecedero_completo))
+                .andDo(print())
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.descripcion").value("descripcion bien Perecedero"))
+                .andExpect(jsonPath("$.path_foto").value("Path Bien Perecedero"))
+                .andExpect(jsonPath("$.subcategoria").value("arroz"))
+                .andExpect(jsonPath("$.tipoBien").value("PERECEDERO"))
+                .andExpect(jsonPath("$.fechaVencimiento").value("2001-12-19"))
+                .andExpect(jsonPath("$.usado").value(nullValue()))
+                .andReturn();
+        String bienBody = bien.getResponse().getContentAsString();
+        Number bienIDNumero = JsonPath.read(bienBody, "$.id");
+        long bienID = bienIDNumero.longValue();
+        mockMvc.perform(get("/bienes/{idBien}", bienID))
+                .andExpect(status().isFound())
+                .andDo(print())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.descripcion").value("descripcion bien Perecedero"))
+                .andExpect(jsonPath("$.path_foto").value("Path Bien Perecedero"))
+                .andExpect(jsonPath("$.subcategoria").value("arroz"))
+                .andExpect(jsonPath("$.tipoBien").value("PERECEDERO"))
+                .andExpect(jsonPath("$.fechaVencimiento").value("2001-12-19"))
+                .andExpect(jsonPath("$.usado").value(nullValue()))
+                .andReturn();
+        MvcResult itemDonacion = mockMvc.perform(post("/items-donados")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestItemDonacion1_completo))
+                .andDo(print())
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.cantidad").value(10))
+                .andExpect(jsonPath("$.unidad").value("UNIDAD"))
+                .andExpect(jsonPath("$.estado").value("EN_DEPOSITO"))
+                .andReturn();
+        String itemDonacionBody = itemDonacion.getResponse().getContentAsString();
+        Number itemDonacionIDNumero = JsonPath.read(itemDonacionBody, "$.id");
+        long itemDonacionID = itemDonacionIDNumero.longValue();
+        mockMvc.perform(get("/items-donados/{idItem}", itemDonacionID))
+                .andExpect(status().isFound())
+                .andDo(print())
+                .andExpect(jsonPath("$.cantidad").value(10))
+                .andExpect(jsonPath("$.unidad").value("UNIDAD"))
+                .andExpect(jsonPath("$.estado").value("EN_DEPOSITO"))
+                .andReturn();
+        mockMvc.perform(put("/items-donados/{idItem}/actualizar-estado", itemDonacionID)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestEstadoItemDonacion_Asignada))
+                .andExpect(status().isAccepted())
+                .andDo(print())
+                .andExpect(jsonPath("$.cantidad").value(10))
+                .andExpect(jsonPath("$.unidad").value("UNIDAD"))
+                .andExpect(jsonPath("$.estado").value("ASIGNADA"))
+                .andReturn();
+        mockMvc.perform(put("/items-donados/{idItem}/actualizar-estado", itemDonacionID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestEstadoItemDonacion_Lista))
+                .andExpect(status().isAccepted())
+                .andDo(print())
+                .andExpect(jsonPath("$.cantidad").value(10))
+                .andExpect(jsonPath("$.unidad").value("UNIDAD"))
+                .andExpect(jsonPath("$.estado").value("LISTA"))
                 .andReturn();
     }
 }

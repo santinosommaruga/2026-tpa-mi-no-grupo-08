@@ -14,6 +14,7 @@ import ar.edu.utn.frba.ddsi.donaciones.services.BienService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -26,29 +27,29 @@ public class BienServiceImpl implements BienService {
     public BienResponse crearBien(CreateBienRequest request) {
         validateCreateRequest(request);
         TipoBien tipoBien = getTipoBienOrThrow(request.tipoBien(), request.fechaVencimiento(), request.usado());
-        Subcategoria subcategoria = subcategoriaRepository.findByID(request.idSubcategoria());
+        Subcategoria subcategoria = subcategoriaRepository.findOrCreateByName(request.subcategoria());
         Bien bien = new Bien(request.descripcion(), request.path_foto(), subcategoria, tipoBien);
         bienRepository.save(bien);
         return toResponse(bien);
     }
     private void validateCreateRequest(CreateBienRequest request) {
         if(request == null) throw new BusinessException("El body de la Necesidad no debe ser nulo");
-        validateCommonFields(request.tipoBien(), request.idSubcategoria());
+        validateCommonFields(request.tipoBien(), request.subcategoria());
     }
     private void validateUpdateRequest(UpdateBienRequest request) {
         if(request == null) throw new BusinessException("El body de la Necesidad no debe ser nulo");
-        validateCommonFields(request.tipoBien(), request.idSubcategoria());
+        validateCommonFields(request.tipoBien(), request.subcategoria());
     }
-    private void validateCommonFields(String tipoBien, Long idSubcategoria) {
+    private void validateCommonFields(String tipoBien, String subcategoria) {
         if(tipoBien == null || tipoBien.isEmpty()) throw new BusinessException("El Tipo de Bien no debe ser nulo");
-        if(idSubcategoria == null) throw new BusinessException("La Subcategoria del Bien no debe ser nula");
+        if(subcategoria == null || subcategoria.isEmpty()) throw new BusinessException("La Subcategoria del Bien no debe ser nula");
     }
     @Override
     public BienResponse actualizarBien(Long idBien, UpdateBienRequest request) {
         validateUpdateRequest(request);
         Bien bien = bienRepository.findByID(idBien);
         TipoBien tipoBien = getTipoBienOrThrow(request.tipoBien(), request.fechaVencimiento(), request.usado());
-        Subcategoria subcategoria = subcategoriaRepository.findByID(request.idSubcategoria());
+        Subcategoria subcategoria = subcategoriaRepository.findOrCreateByName(request.subcategoria());
         bien.actualizar(request, tipoBien, subcategoria);
         return toResponse(bien);
     }
@@ -74,7 +75,7 @@ public class BienServiceImpl implements BienService {
         return new BienResponse(bien.getId(),
                 bien.getDescripcion(),
                 bien.getPath_foto(),
-                bien.getSubcategoria().getId(),
+                bien.getSubcategoria().getNombre(),
                 tipoBien.tipoBien(),
                 tipoBien.fechaVencimiento(),
                 tipoBien.usado());
@@ -88,7 +89,8 @@ public class BienServiceImpl implements BienService {
         };
     }
     private TipoBien getTipoBienOrThrow(String tipoBien, LocalDate fechaVencimiento, Boolean usado) {
-        return switch (tipoBien) {
+        String tipoBien_normalizado = Normalizer.normalize(tipoBien, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toUpperCase().trim();
+        return switch (tipoBien_normalizado) {
             case "PERECEDERO" -> new TipoPerecedero(fechaVencimiento);
             case "NORMAL" -> new TipoNormal();
             case "ESTADO_USO" -> new TipoEstadoUso(usado);

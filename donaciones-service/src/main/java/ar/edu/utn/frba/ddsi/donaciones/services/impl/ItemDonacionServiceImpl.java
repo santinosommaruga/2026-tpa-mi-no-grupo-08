@@ -84,7 +84,8 @@ public class ItemDonacionServiceImpl implements ItemDonacionService {
                 itemDonacion.getId(),
                 itemDonacion.getBien().getId(),
                 itemDonacion.getCantidad(),
-                itemDonacion.getUnidad().name()
+                itemDonacion.getUnidad().name(),
+                itemDonacion.getEstado().name()
         );
     }
 
