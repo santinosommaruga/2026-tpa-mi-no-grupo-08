@@ -6,6 +6,7 @@ import lombok.Data;
 
 @Data
 public abstract class Mision {
+    private Long id;
     private Insignia insignia;
     private EstadoMision estado;
 
