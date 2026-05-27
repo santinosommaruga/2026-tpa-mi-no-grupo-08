@@ -13,6 +13,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.TipoSolicitud
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.concrete.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.concrete.SolicitudRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.SolicitudService;
+import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -28,8 +29,8 @@ public class SolicitudServiceImpl implements SolicitudService {
     public SolicitudResponse crearSolicitud(CreateSolicitudRequest request) {
         validateCreateRequest(request);
         List<ItemNecesidad> necesidades = getNecesidadesOrThrow(request.necesidades());
-        Plazo plazo = getPlazoOrThrow(request.plazo());
-        TipoSolicitud tipoSolicitud = getTipoSolicitudOrThrow(request.tipoSolicitud());
+        Plazo plazo = EnumHandler.getEnumValueOrThrow(Plazo.class, request.plazo());
+        TipoSolicitud tipoSolicitud = EnumHandler.getEnumValueOrThrow(TipoSolicitud.class, request.tipoSolicitud());
         SolicitudNecesidad solicitud = new SolicitudNecesidad(necesidades, tipoSolicitud, plazo);
         solicitudRepository.save(solicitud);
         return toResponse(solicitud);
@@ -43,20 +44,6 @@ public class SolicitudServiceImpl implements SolicitudService {
             necesidades.add(necesidad);
         });
         return necesidades;
-    }
-    private Plazo getPlazoOrThrow(String plazo) {
-        try {
-            return Plazo.valueOf(plazo.toUpperCase().trim());
-        } catch (IllegalArgumentException e){
-            throw new ConflictException("El Plazo debe ser o SEMANAL, o MENSUAL, o QUINCENAL, o BIMESTRAL, o TRIMESTRAL, o SEMESTRAL, o ANUAL. Se obtuvo: " + plazo);
-        }
-    }
-    private TipoSolicitud getTipoSolicitudOrThrow(String tipoSolicitud) {
-        try {
-            return TipoSolicitud.valueOf(tipoSolicitud.toUpperCase().trim());
-        } catch (IllegalArgumentException e){
-            throw new ConflictException("El Tipo de Solicitud debe ser o RECURRENTE, o EXTRAORDINARIO. Se obtuvo: " + tipoSolicitud);
-        }
     }
     private void validateUpdateRequest(UpdateSolicitudRequest request) {
         if(request == null) throw new BusinessException("El body de la Solicitud no debe ser nulo");
@@ -76,8 +63,8 @@ public class SolicitudServiceImpl implements SolicitudService {
         validateUpdateRequest(request);
         List<ItemNecesidad> necesidades = getNecesidadesOrThrow(request.necesidades());
         SolicitudNecesidad solicitud = solicitudRepository.findByID(idSolicitud);
-        TipoSolicitud tipoSolicitud = getTipoSolicitudOrThrow(request.tipoSolicitud());
-        Plazo plazo = getPlazoOrThrow(request.plazo());
+        TipoSolicitud tipoSolicitud = EnumHandler.getEnumValueOrThrow(TipoSolicitud.class, request.tipoSolicitud());
+        Plazo plazo = EnumHandler.getEnumValueOrThrow(Plazo.class, request.plazo());
         solicitud.actualizar(tipoSolicitud, plazo, necesidades);
         return toResponse(solicitud);
     }

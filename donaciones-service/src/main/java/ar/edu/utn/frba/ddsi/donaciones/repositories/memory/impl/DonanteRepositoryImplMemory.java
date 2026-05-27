@@ -5,12 +5,9 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana.Pe
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica.PersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.concrete.DonanteRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.memory.GenericMemoryRepository;
-import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Repository
 public class DonanteRepositoryImplMemory extends GenericMemoryRepository<Donante> implements DonanteRepository {

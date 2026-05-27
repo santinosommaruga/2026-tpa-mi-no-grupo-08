@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.TipoContactoEnum;
+import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
 
 import java.time.LocalDate;
 public class PersonaHumanaBuilder {
@@ -44,11 +45,7 @@ public class PersonaHumanaBuilder {
         return this;
     }
     private TipoContactoEnum parseContactoPreferido(String tipoContactoPreferido) {
-        try {
-            return TipoContactoEnum.valueOf(tipoContactoPreferido.toUpperCase().trim());
-        } catch (IllegalArgumentException e){
-            throw new ConflictException("El contacto Preferido debe ser o MAIL, o TELEFONO, o WHATSAPP");
-        }
+        return EnumHandler.getEnumValueOrThrow(TipoContactoEnum.class, tipoContactoPreferido);
     }
     public PersonaHumanaBuilder conContacto(TipoContactoEnum tipoContacto, String contacto) {
         if(contacto != null && !contacto.isEmpty()) {

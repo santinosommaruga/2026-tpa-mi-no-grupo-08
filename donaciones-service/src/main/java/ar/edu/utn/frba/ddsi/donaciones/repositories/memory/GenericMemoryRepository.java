@@ -6,7 +6,6 @@ import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 public abstract class GenericMemoryRepository<T> implements GenericRepository<T> {
     private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
@@ -19,7 +18,7 @@ public abstract class GenericMemoryRepository<T> implements GenericRepository<T>
     }
     @Override
     public T findByID(Long id) {
-        return entidades.stream().filter(entidad -> this.getID(entidad).equals(id)).findFirst().orElseThrow(() -> new ResourceNotFoundException("No se encontró el ID " + id + " en el Repositorio"));
+        return entidades.stream().filter(entidad -> this.getID(entidad).equals(id)).findFirst().orElseThrow(() -> new ResourceNotFoundException("No se encontró el ID " + id + " en el repositorio"));
     }
     @Override
     public T save(T entidad) {

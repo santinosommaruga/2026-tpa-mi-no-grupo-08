@@ -12,6 +12,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.ItemNecesidad
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.concrete.BienRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.concrete.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.NecesidadService;
+import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -26,20 +27,13 @@ public class NecesidadServiceImpl implements NecesidadService {
     public NecesidadResponse crearNecesidad(CreateNecesidadRequest request) {
         validateCreateRequest(request);
         Bien bien = bienRepository.findByID(request.idBien());
-        Unidad unidad = getUnidadOrThrow(request.unidad());
+        Unidad unidad = EnumHandler.getEnumValueOrThrow(Unidad.class, request.unidad());
         ItemNecesidad itemNecesidad = new ItemNecesidad(
                 bien,
                 request.cantidad(),
                 unidad
         );
         return toResponse(itemNecesidad);
-    }
-    private Unidad getUnidadOrThrow(String unidad) {
-        try {
-            return Unidad.valueOf(unidad.toUpperCase().trim());
-        } catch (IllegalArgumentException e){
-            throw new ConflictException("La Unidad debe ser o KILOGRAMO, o GRAMO, o UNIDAD, o LITRO. Se obtuvo: " + unidad);
-        }
     }
     private void validateCreateRequest(CreateNecesidadRequest request) {
         if(request == null) throw new BusinessException("El body de la Necesidad no debe ser nulo");
@@ -66,23 +60,20 @@ public class NecesidadServiceImpl implements NecesidadService {
     }
     @Override
     public NecesidadResponse findByID(Long id) {
-        return toResponse(getNecesidadOrThrow(id));
+        return toResponse(necesidadRepository.findByID(id));
     }
     @Override
     public NecesidadResponse actualizarNecesidad(Long id, UpdateNecesidadRequest request) {
         validateUpdateRequest(request);
-        ItemNecesidad necesidad = getNecesidadOrThrow(id);
+        ItemNecesidad necesidad = necesidadRepository.findByID(id);
         Bien bien = bienRepository.findByID(request.idBien());
-        Unidad unidad = getUnidadOrThrow(request.unidad());
+        Unidad unidad = EnumHandler.getEnumValueOrThrow(Unidad.class, request.unidad());
         necesidad.actualizar(bien, unidad, request.cantidad());
         return toResponse(necesidad);
     }
     @Override
     public void deleteByID(Long id) {
         necesidadRepository.delete(id);
-    }
-    private ItemNecesidad getNecesidadOrThrow(Long id) {
-        return necesidadRepository.findByID(id);
     }
 
 }

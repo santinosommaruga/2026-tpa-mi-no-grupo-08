@@ -811,7 +811,7 @@ public class ApiDonacionesTests {
         Number donanteIDNumero = JsonPath.read(donanteBody, "$.id");
         long donanteID = donanteIDNumero.longValue();
 
-        MvcResult updateDonanteHumano = mockMvc.perform(put("/donantes/juridico/{idDonante}", donanteID)
+        MvcResult updateDonanteJuridico = mockMvc.perform(put("/donantes/juridico/{idDonante}", donanteID)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBodyJuridico1_obligatorio))
                 .andDo(print())

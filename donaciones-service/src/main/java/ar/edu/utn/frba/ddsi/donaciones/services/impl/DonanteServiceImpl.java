@@ -11,7 +11,6 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donante.update.UpdateDonanteHumanoReq
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.update.UpdateDonanteJuridicoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.TipoContactoEnum;
@@ -26,6 +25,7 @@ import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.concrete.Represen
 import ar.edu.utn.frba.ddsi.donaciones.services.DonanteService;
 import ar.edu.utn.frba.ddsi.donaciones.services.validator.DonanteRequestValidator;
 import ar.edu.utn.frba.ddsi.donaciones.utils.ContactoHandler;
+import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
 import ar.edu.utn.frba.ddsi.donaciones.utils.ImportadorDonantesUtil;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -139,11 +139,10 @@ public class DonanteServiceImpl implements DonanteService {
         PersonaJuridica juridico = (PersonaJuridica) donanteRepository.findByID(idDonante);
         Contacto[] contactos = contactoHandler.getContactosOrThrow(request.tipoContactoPreferido(), request.mail(), request.telefono(), request.whatsapp());
         Set<Representante> representantes = getRepresentantesOrThrow(request.representantes());
-        TipoJuridico tipoJuridico = parseTipoJuridico(request.tipoJuridico());
+        TipoJuridico tipoJuridico = request.tipoJuridico() != null ? EnumHandler.getEnumValueOrThrow(TipoJuridico.class, request.tipoJuridico()) : null;
         juridico.actualizar(request, tipoJuridico, contactos, representantes);
         donanteRepository.save(juridico);
         return toResponse(juridico);
-
     }
     @Override
     public List<DonanteResponse> findAll(String tipo)
@@ -200,13 +199,5 @@ public class DonanteServiceImpl implements DonanteService {
             representantes.add(representante);
         });
         return representantes;
-    }
-    private TipoJuridico parseTipoJuridico(String tipoJuridico) {
-        if(tipoJuridico == null || tipoJuridico.isEmpty()) return null;
-        try {
-            return TipoJuridico.valueOf(tipoJuridico.toUpperCase().trim());
-        } catch (IllegalArgumentException e) {
-            throw new ConflictException("El tipo jurídico debe ser o GUBERNAMENTAL, o EMPRESA, o ONG, o INSTITUCION. Se obtuvo: " + tipoJuridico);
-        }
     }
 }

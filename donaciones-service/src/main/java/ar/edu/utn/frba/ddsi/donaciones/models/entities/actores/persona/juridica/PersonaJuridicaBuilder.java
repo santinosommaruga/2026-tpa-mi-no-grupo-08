@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.TipoContactoEnum;
+import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
 
 import java.text.Normalizer;
 import java.util.*;
@@ -74,20 +75,10 @@ public class PersonaJuridicaBuilder {
         return this;
     }
     private TipoContactoEnum parseContactoPreferido(String tipoContactoPreferido) {
-        try {
-            return TipoContactoEnum.valueOf(tipoContactoPreferido.toUpperCase().trim());
-        } catch (IllegalArgumentException e){
-            throw new ConflictException("El contacto Preferido debe ser o MAIL, o TELEFONO, o WHATSAPP. Se obtuvo: " + tipoContactoPreferido);
-        }
+        return EnumHandler.getEnumValueOrThrow(TipoContactoEnum.class, tipoContactoPreferido);
     }
     private TipoJuridico parseTipoJuridico(String tipoJuridico) {
-        // Esto lo saque de https://stackoverflow.com/questions/3322152/is-there-a-way-to-get-rid-of-accents-and-convert-a-whole-string-to-regular-lette
-        tipoJuridico = Normalizer.normalize(tipoJuridico, Normalizer.Form.NFD).replaceAll("\\p{M}", "");;
-        try {
-            return TipoJuridico.valueOf(tipoJuridico.toUpperCase().trim());
-        } catch (IllegalArgumentException e) {
-            throw new ConflictException("El tipo jurídico debe ser o GUBERNAMENTAL, o EMPRESA, o ONG, o INSTITUCION. Se obtuvo: " + tipoJuridico);
-        }
+        return EnumHandler.getEnumValueOrThrow(TipoJuridico.class, tipoJuridico);
     }
     public PersonaJuridicaBuilder conContacto(TipoContactoEnum tipoContacto, String contacto) {
         if(contacto != null && !contacto.isEmpty()) {

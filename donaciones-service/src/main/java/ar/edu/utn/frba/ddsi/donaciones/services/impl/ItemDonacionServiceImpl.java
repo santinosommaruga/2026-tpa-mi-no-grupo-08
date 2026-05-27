@@ -14,6 +14,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.ItemDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.concrete.BienRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.concrete.ItemDonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.ItemDonacionService;
+import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -29,7 +30,7 @@ public class ItemDonacionServiceImpl implements ItemDonacionService {
     public ItemDonacionResponse crearItemDonacion(CreateItemDonacionRequest request) {
         validateCreateRequest(request);
         Bien bien = bienRepository.findByID(request.idBien());
-        Unidad unidad = getUnidadOrThrow(request.unidad());
+        Unidad unidad = EnumHandler.getEnumValueOrThrow(Unidad.class, request.unidad());
         EstadoItemDonacion estadoInicial = EstadoItemDonacion.EN_DEPOSITO;
         ItemDonacion itemDonacion = new ItemDonacion(bien, request.cantidad(), unidad, estadoInicial);
         itemDonacionRepository.save(itemDonacion);
@@ -56,8 +57,8 @@ public class ItemDonacionServiceImpl implements ItemDonacionService {
     public ItemDonacionResponse actualizarItemDonacion(Long idItemDonacion, UpdateItemDonacionRequest request) {
         validateUpdateRequest(request);
         Bien bien = bienRepository.findByID(request.idBien());
-        Unidad unidad = getUnidadOrThrow(request.unidad());
-        EstadoItemDonacion estado = getEstadoOrThrow(request.estado());
+        Unidad unidad = EnumHandler.getEnumValueOrThrow(Unidad.class, request.unidad());
+        EstadoItemDonacion estado = EnumHandler.getEnumValueOrThrow(EstadoItemDonacion.class, request.estado());
         ItemDonacion itemDonacion = itemDonacionRepository.findByID(idItemDonacion);
         itemDonacion.actualizar(bien, request.cantidad(), unidad, estado);
         return toResponse(itemDonacion);
@@ -77,20 +78,6 @@ public class ItemDonacionServiceImpl implements ItemDonacionService {
     public void deleteByID(Long idItemDonacion) {
         itemDonacionRepository.delete(idItemDonacion);
     }
-    private EstadoItemDonacion getEstadoOrThrow(String estado) {
-        try {
-            return EstadoItemDonacion.valueOf(estado.toUpperCase().trim());
-        } catch (IllegalArgumentException e){
-            throw new ConflictException("La Unidad debe ser o EN_DEPOSITO, o ASIGNADA, o EN_CAMINO, o LISTA, o ENTREGA_FALLIDA, o ENTREGADA. Se obtuvo: " + estado);
-        }
-    }
-    private Unidad getUnidadOrThrow(String unidad) {
-        try {
-            return Unidad.valueOf(unidad.toUpperCase().trim());
-        } catch (IllegalArgumentException e){
-            throw new ConflictException("La Unidad debe ser o KILOGRAMO, o GRAMO, o UNIDAD, o LITRO. Se obtuvo: " + unidad);
-        }
-    }
     @Override
     public ItemDonacionResponse toResponse(ItemDonacion itemDonacion) {
         return new ItemDonacionResponse(
@@ -104,7 +91,7 @@ public class ItemDonacionServiceImpl implements ItemDonacionService {
     @Override
     public ItemDonacionResponse actualizarEstadoItemDonacion(Long idItemDonacion, UpdateEstadoItemDonacionRequest request) {
         validateUpdateEstadoRequest(request);
-        EstadoItemDonacion estado = getEstadoOrThrow(request.estado());
+        EstadoItemDonacion estado = EnumHandler.getEnumValueOrThrow(EstadoItemDonacion.class, request.estado());
         ItemDonacion itemDonacion = itemDonacionRepository.findByID(idItemDonacion);
         itemDonacion.actualizarEstado(estado);
         return toResponse(itemDonacion);

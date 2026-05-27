@@ -22,15 +22,8 @@ public class ContactoHandler {
             }
             return;
         }
-        TipoContactoEnum contactoPreferido = this.parseContactoPreferido(tipoContactoPreferido);
+        TipoContactoEnum contactoPreferido = EnumHandler.getEnumValueOrThrow(TipoContactoEnum.class, tipoContactoPreferido);
         if(contactos[contactoPreferido.ordinal()] == null) throw new ConflictException("Se listó el TipoContactoPreferido como " + tipoContactoPreferido + " pero el contacto es nulo");
         contactos[contactoPreferido.ordinal()].setPreferido(true);
-    }
-    private TipoContactoEnum parseContactoPreferido(String tipoContactoPreferido) {
-        try {
-            return TipoContactoEnum.valueOf(tipoContactoPreferido.toUpperCase().trim());
-        } catch (IllegalArgumentException e){
-            throw new ConflictException("El contacto Preferido debe ser o MAIL, o TELEFONO, o WHATSAPP");
-        }
     }
 }
