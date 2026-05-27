@@ -65,7 +65,7 @@ public class DonanteServiceImpl implements DonanteService {
     @Override
     public DonanteResponse crearJuridico(CreateDonanteJuridicoRequest request) {
         requestValidator.validateCreateRequest(request);
-        Set<Representante> representantes = getRepresentantesOrThrow(request.representantes());
+        Set<Representante> representantes = new HashSet<>(representanteRepository.findByID(request.representantes()));
         PersonaJuridica juridico = new PersonaJuridicaBuilder()
                 .conId(request.id())
                 .conRazonSocial(request.nombre())
@@ -138,7 +138,7 @@ public class DonanteServiceImpl implements DonanteService {
         requestValidator.validateUpdateRequest(request);
         PersonaJuridica juridico = (PersonaJuridica) donanteRepository.findByID(idDonante);
         Contacto[] contactos = contactoHandler.getContactosOrThrow(request.tipoContactoPreferido(), request.mail(), request.telefono(), request.whatsapp());
-        Set<Representante> representantes = getRepresentantesOrThrow(request.representantes());
+        Set<Representante> representantes = new HashSet<>(representanteRepository.findByID(request.representantes()));
         TipoJuridico tipoJuridico = request.tipoJuridico() != null ? EnumHandler.getEnumValueOrThrow(TipoJuridico.class, request.tipoJuridico()) : null;
         juridico.actualizar(request, tipoJuridico, contactos, representantes);
         donanteRepository.save(juridico);
@@ -189,15 +189,5 @@ public class DonanteServiceImpl implements DonanteService {
             donanteRepository.saveAll(donantes);
         }
         return toResponse(request.path(), cantidadTotalRegistros);
-    }
-    private Set<Representante> getRepresentantesOrThrow(List<Long> idsRepresentantes) {
-        if(idsRepresentantes == null || idsRepresentantes.isEmpty()) return new HashSet<>();
-        Set<Representante> representantes = new HashSet<>();
-        idsRepresentantes.forEach(id ->
-        {
-            Representante representante = representanteRepository.findByID(id);
-            representantes.add(representante);
-        });
-        return representantes;
     }
 }

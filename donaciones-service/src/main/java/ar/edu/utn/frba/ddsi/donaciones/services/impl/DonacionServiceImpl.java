@@ -31,7 +31,7 @@ public class DonacionServiceImpl implements DonacionService {
     public DonacionResponse crearDonacion(CreateDonacionRequest request) {
         validateCreateRequest(request);
         Donante donante = donanteRepository.findByID(request.idDonante());
-        List<ItemDonacion> itemsDonados = getItemsDonacionOrThrow(request.donaciones());
+        List<ItemDonacion> itemsDonados = itemDonacionRepository.findByID(request.donaciones());
         Donacion donacion = new Donacion(donante, request.fecha(), request.descripcion(), itemsDonados);
         donacionRepository.save(donacion);
         return toResponse(donacion);
@@ -40,7 +40,7 @@ public class DonacionServiceImpl implements DonacionService {
     public DonacionResponse actualizarDonacion(Long idDonacion, UpdateDonacionRequest request) {
         validateUpdateRequest(request);
         Donacion donacion = donacionRepository.findByID(idDonacion);
-        List<ItemDonacion> itemsDonados = getItemsDonacionOrThrow(request.donaciones());
+        List<ItemDonacion> itemsDonados = itemDonacionRepository.findByID(request.donaciones());
         Donante donante = donanteRepository.findByID(request.idDonante());
         donacion.actualizar(request, itemsDonados, donante);
         return toResponse(donacion);
@@ -71,19 +71,6 @@ public class DonacionServiceImpl implements DonacionService {
     @Override
     public void deleteByID(Long idDonacion) {
         donacionRepository.delete(idDonacion);
-    }
-    private List<ItemDonacion> getItemsDonacionOrThrow(List<Long> donaciones) {
-        if(donaciones == null || donaciones.isEmpty()) return new ArrayList<>();
-        List<ItemDonacion> itemsDonacion = new ArrayList<>();
-        donaciones.forEach(id ->
-        {
-            ItemDonacion itemDonacion = getItemDonacionOrThrow(id);
-            itemsDonacion.add(itemDonacion);
-        });
-        return itemsDonacion;
-    }
-    private ItemDonacion getItemDonacionOrThrow(Long idItemDonacion) {
-        return itemDonacionRepository.findByID(idItemDonacion);
     }
     @Override
     public DonacionResponse toResponse(Donacion donacion) {

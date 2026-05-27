@@ -5,6 +5,7 @@ import java.util.Optional;
 
 public interface GenericRepository<T> {
     List<T> findAll();
+    List<T> findByID(List<Long> ids);
     T findByID(Long id);
     T save(T entidad);
     void delete(Long id);

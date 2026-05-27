@@ -30,8 +30,8 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     @Override
     public EntidadBeneficiariaResponse crearEntidadBeneficiaria(CreateEntidadBeneficiariaRequest request) {
         validateCreateRequest(request);
-        List<SolicitudNecesidad> solicitudes = getSolicitudesOrThrow(request.solicitudes());
-        List<Representante> representantes = getRepresentantesOrThrow(request.representantes());
+        List<SolicitudNecesidad> solicitudes = solicitudRepository.findByID(request.solicitudes());
+        List<Representante> representantes = representanteRepository.findByID(request.representantes());
         EntidadBeneficiaria entidadBeneficiaria = new EntidadBeneficiaria(
                 request.razonSocial(),
                 request.direccion(),
@@ -52,8 +52,8 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     public EntidadBeneficiariaResponse actualizarEntidadBeneficiaria(Long idEntidadBeneficiaria, UpdateEntidadBeneficiariaRequest request) {
         validateUpdateRequest(request);
         EntidadBeneficiaria entidadBeneficiaria = entidadBeneficiariaRepository.findByID(idEntidadBeneficiaria);
-        List<Representante> representantes = getRepresentantesOrThrow(request.representantes());
-        List<SolicitudNecesidad> solicitudes = getSolicitudesOrThrow(request.solicitudes());
+        List<Representante> representantes = representanteRepository.findByID(request.representantes());
+        List<SolicitudNecesidad> solicitudes = solicitudRepository.findByID(request.solicitudes());
         entidadBeneficiaria.actualizar(request, representantes, solicitudes);
         return toResponse(entidadBeneficiaria);
     }
@@ -84,26 +84,5 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     private void validateCommonFields(String razonSocial, String direccion) {
         if(razonSocial == null || razonSocial.isEmpty()) throw new BusinessException("El nombre de la Entidad Beneficiaria no debe ser nulo");
         if(direccion == null || direccion.isEmpty()) throw new BusinessException("La direccion de la Entidad Beneficiaria no debe ser nula");
-    }
-    // TODO: ESTO DEBERIA SER UN SET, NO UNA LIST. POR LO MENOS EN EL DONANTE JURIDICO ES ASI.
-    private List<Representante> getRepresentantesOrThrow(List<Long> idsRepresentantes) {
-        if(idsRepresentantes == null || idsRepresentantes.isEmpty()) return new ArrayList<>();
-        Set<Representante> representantes = new HashSet<>();
-        idsRepresentantes.forEach(id ->
-        {
-            Representante representante = representanteRepository.findByID(id);
-            representantes.add(representante);
-        });
-        return representantes.stream().toList();
-    }
-    private List<SolicitudNecesidad> getSolicitudesOrThrow(List<Long> solicitudes_ids) {
-        if(solicitudes_ids == null || solicitudes_ids.isEmpty()) return new ArrayList<>();
-        List<SolicitudNecesidad> solicitudes = new ArrayList<>();
-        solicitudes_ids.forEach(id ->
-        {
-            SolicitudNecesidad solicitud = solicitudRepository.findByID(id);
-            solicitudes.add(solicitud);
-        });
-        return solicitudes;
     }
 }

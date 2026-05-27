@@ -21,6 +21,16 @@ public abstract class GenericMemoryRepository<T> implements GenericRepository<T>
         return entidades.stream().filter(entidad -> this.getID(entidad).equals(id)).findFirst().orElseThrow(() -> new ResourceNotFoundException("No se encontró el ID " + id + " en el repositorio"));
     }
     @Override
+    public List<T> findByID(List<Long> ids) {
+        List<T> entidadesEncontradas = new ArrayList<>();
+        if(ids == null || ids.isEmpty()) return entidadesEncontradas;
+        ids.forEach(id -> {
+            T entidad = findByID(id);
+            entidadesEncontradas.add(entidad);
+        });
+        return entidadesEncontradas;
+    }
+    @Override
     public T save(T entidad) {
         if(getID(entidad) == null) {
             setID(entidad, generadorId.siguiente());
