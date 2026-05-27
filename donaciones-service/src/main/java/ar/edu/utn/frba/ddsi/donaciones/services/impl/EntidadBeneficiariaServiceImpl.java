@@ -101,13 +101,13 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
         });
         return representantes.stream().toList();
     }
-    private List<SolicitudNecesidad> getSolicitudesOrThrow(List<Long> idsNecesidades) {
-        if(idsNecesidades == null || idsNecesidades.isEmpty()) return new ArrayList<>();
+    private List<SolicitudNecesidad> getSolicitudesOrThrow(List<Long> solicitudes_ids) {
+        if(solicitudes_ids == null || solicitudes_ids.isEmpty()) return new ArrayList<>();
         List<SolicitudNecesidad> solicitudes = new ArrayList<>();
-        idsNecesidades.forEach(id ->
+        solicitudes_ids.forEach(id ->
         {
-            SolicitudNecesidad necesidad = solicitudRepository.findByID(id).orElseThrow(() -> new ResourceNotFoundException("No se encontró la Necesidad con el id " + id));
-            solicitudes.add(necesidad);
+            SolicitudNecesidad solicitud = solicitudRepository.findByID(id).orElseThrow(() -> new ResourceNotFoundException("No se encontró la Solicitud con el id " + id));
+            solicitudes.add(solicitud);
         });
         return solicitudes;
     }

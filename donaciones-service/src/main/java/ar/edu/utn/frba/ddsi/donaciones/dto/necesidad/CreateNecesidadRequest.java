@@ -1,4 +1,9 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.necesidad;
 
-public class CreateNecesidadRequest {
-}
+public record CreateNecesidadRequest(
+        Long id,
+        Long idBien,
+        int cantidad,
+        String unidad
+)
+{}

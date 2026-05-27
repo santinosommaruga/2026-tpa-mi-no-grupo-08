@@ -1,8 +1,11 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.UpdateSolicitudRequest;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.EntidadBeneficiaria;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 
+import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
@@ -11,14 +14,19 @@ import java.util.List;
 public class SolicitudNecesidad {
     private Long id;
     private List<ItemNecesidad> necesidades;
-    private LocalDate fechaRegistro;
     private TipoSolicitud tipoSolicitud;
+    private LocalDate fechaRegistro;
     private Plazo plazo;
 
-    public SolicitudNecesidad(Long id, List<ItemNecesidad> necesidades, TipoSolicitud tipoSolicitud, LocalDate fechaRegistro, Plazo plazo) {
-        this.id = id;
+    public SolicitudNecesidad(List<ItemNecesidad> necesidades, TipoSolicitud tipoSolicitud, Plazo plazo) {
         this.necesidades = necesidades;
-        this.fechaRegistro = fechaRegistro;
+        this.tipoSolicitud = tipoSolicitud;
+        this.fechaRegistro = LocalDate.now();
+        this.plazo = plazo;
+    }
+
+    public void actualizar(TipoSolicitud tipoSolicitud, Plazo plazo, List<ItemNecesidad> necesidades) {
+        this.necesidades = necesidades;
         this.tipoSolicitud = tipoSolicitud;
         this.plazo = plazo;
     }

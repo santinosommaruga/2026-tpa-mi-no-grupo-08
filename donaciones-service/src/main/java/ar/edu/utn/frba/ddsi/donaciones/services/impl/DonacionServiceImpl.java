@@ -34,7 +34,7 @@ public class DonacionServiceImpl implements DonacionService {
         Donante donante = getDonanteOrThrow(request.idDonante());
         List<ItemDonacion> itemsDonados = getItemsDonacionOrThrow(request.idsItemDonacion());
         validateItemsDonados(request, itemsDonados);
-        Donacion donacion = new Donacion(null, donante, request.fechaDonacion(), request.descripcion(), itemsDonados);
+        Donacion donacion = new Donacion(donante, request.fechaDonacion(), request.descripcion(), itemsDonados);
         donacionRepository.save(donacion);
         return toResponse(donacion);
     }

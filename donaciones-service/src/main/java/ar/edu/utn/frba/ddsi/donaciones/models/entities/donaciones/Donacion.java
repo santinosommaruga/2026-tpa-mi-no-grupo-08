@@ -15,8 +15,7 @@ public class Donacion {
     private String descripcion;
     private List<ItemDonacion> itemsDonacion;
 
-    public Donacion(Long id, Donante donante, LocalDateTime fecha, String descripcion, List<ItemDonacion> itemsDonacion) {
-        this.id = id;
+    public Donacion(Donante donante, LocalDateTime fecha, String descripcion, List<ItemDonacion> itemsDonacion) {
         this.donante = donante;
         this.fecha = fecha;
         this.descripcion = descripcion;

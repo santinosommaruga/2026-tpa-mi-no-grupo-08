@@ -16,8 +16,7 @@ public class EntidadBeneficiaria {
     private List<Representante> representantes;
     private List<SolicitudNecesidad> solicitudes;
 
-    public EntidadBeneficiaria(Long id, String razonSocial, String direccion, List<Representante> representantes) {
-        this.id = id;
+    public EntidadBeneficiaria(String razonSocial, String direccion, List<Representante> representantes) {
         this.razonSocial = razonSocial;
         this.direccion = direccion;
         this.representantes = representantes;

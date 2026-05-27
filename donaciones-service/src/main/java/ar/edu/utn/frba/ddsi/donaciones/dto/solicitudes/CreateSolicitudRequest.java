@@ -1,4 +1,12 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes;
 
-public class CreateSolicitudRequest {
-}
+import java.time.LocalDate;
+import java.util.List;
+
+public record CreateSolicitudRequest(
+    Long id,
+    List<Long> necesidades,
+    String tipoSolicitud,
+    LocalDate fechaRegistro,
+    String plazo
+){}

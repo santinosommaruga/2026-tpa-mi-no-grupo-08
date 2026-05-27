@@ -130,7 +130,7 @@ public class DonacionServiceApplicationTests {
     void setEntidadBeneficiaria() {
         List<Representante> representantes = new ArrayList<>();
         //representantes.add(new Representante(new Contacto(TipoContactoEnum.MAIL, "representante@sol.com")));
-        entidadBeneficiaria = new EntidadBeneficiaria(1L, "Un sol para los chicos", "Calle Falsa 123", representantes);
+        //entidadBeneficiaria = new EntidadBeneficiaria(1L, "Un sol para los chicos", "Calle Falsa 123", representantes);
     }
 
     void setItemNecesidad() {
