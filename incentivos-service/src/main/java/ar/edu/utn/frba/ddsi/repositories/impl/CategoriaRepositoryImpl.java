@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.models.entities.Mision.EstadoMision;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.Mision;
 import ar.edu.utn.frba.ddsi.repositories.CategoriaRepository;
 import ar.edu.utn.frba.ddsi.utils.GeneradorIdSecuencial;
+import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;

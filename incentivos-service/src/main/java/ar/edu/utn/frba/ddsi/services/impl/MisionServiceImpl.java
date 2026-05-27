@@ -1,10 +1,13 @@
 package ar.edu.utn.frba.ddsi.services.impl;
 
+import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
+import ar.edu.utn.frba.ddsi.models.entities.Mision.EstadoMision;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.Mision;
 import ar.edu.utn.frba.ddsi.repositories.CategoriaRepository;
 import ar.edu.utn.frba.ddsi.repositories.DonanteRepository;
 import ar.edu.utn.frba.ddsi.repositories.MisionRepository;
 import ar.edu.utn.frba.ddsi.services.MisionService;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
@@ -20,6 +23,8 @@ public class MisionServiceImpl implements MisionService {
 
     @Override
     public List<Mision> buscarMisionesCompletadas(Long id){
-        return categoriaRepository.buscarMisionesDeCategoriaCompletadas(donanteRepository.buscarDonante(id).getCategoria().getId());
+        Donante donante = donanteRepository.buscarDonante(id);
+        List <Mision> misiones = donante.getCategorias().stream().flatMap(categoria -> categoria.getMisiones().stream()).toList();
+        return misiones.stream().filter(mision -> mision.getEstado() == EstadoMision.COMPLETADA).toList();
     }
 }

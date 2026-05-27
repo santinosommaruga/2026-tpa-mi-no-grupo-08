@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.models.entities.Insignia.Insignia;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.Mision;
 import ar.edu.utn.frba.ddsi.repositories.MisionRepository;
 import ar.edu.utn.frba.ddsi.utils.GeneradorIdSecuencial;
+import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +16,7 @@ public class MisionRepositoryInMemory implements MisionRepository {
     private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();
 
     public List<Mision> buscarMisionesCompletadas(Long id){
-
+        return null;
     }
 
     @Override

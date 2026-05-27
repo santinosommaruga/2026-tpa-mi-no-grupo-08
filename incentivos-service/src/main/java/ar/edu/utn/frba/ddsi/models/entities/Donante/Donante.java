@@ -10,7 +10,7 @@ import java.util.List;
 @Data
 public class Donante {
     private Long id;
-    private Categoria categoria;
+    private List<Categoria> categorias;
     private Boolean insigniasVisibles;
     private List<Donacion> donaciones;
 

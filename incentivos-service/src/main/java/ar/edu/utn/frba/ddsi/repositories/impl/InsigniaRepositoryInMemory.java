@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.repositories.impl;
 import ar.edu.utn.frba.ddsi.models.entities.Insignia.Insignia;
 import ar.edu.utn.frba.ddsi.repositories.InsigniaRepository;
 import ar.edu.utn.frba.ddsi.utils.GeneradorIdSecuencial;
+import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +16,7 @@ public class InsigniaRepositoryInMemory implements InsigniaRepository {
 
 
     public List<Insignia> buscarInsigniasObtenidas(Long id){
-
+        return null;
     }
 
     @Override

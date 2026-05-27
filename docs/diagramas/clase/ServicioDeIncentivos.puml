@@ -24,7 +24,7 @@ skinparam enum {
 class Donante{
     - id: long
     - nombreUsuario: String
-    - categoria: Categoria
+    - categorias: List<Categoria>
     - insigniasVisibles: Bool
     - donaciones: List<Donacion>
 
@@ -79,11 +79,18 @@ enum Unidad {
 
 ' --- RAMA CATEGORÍA (Patrón State) ---
 abstract Categoria <<State>>{
-    - Misiones: List<Mision>
+    - misiones: List<Mision>
+    - estado: EstadoCategoria
 
     + chequearCategoria(Donante): void
     + misionesDeCategoriaCompletadas(Donante): void
     + misionActual(): Mision
+}
+
+enum EstadoCategoria{
+    BLOQUEADA,
+    ACTUAL,
+    COMPLETADA
 }
 
 class Colaborador implements Categoria{
@@ -155,6 +162,8 @@ class DonacionesExitosas extends Mision{
 Donante -down-> Categoria
 Categoria .up.> Donante
 Donante -right-> Donacion
+Categoria .right.> EstadoCategoria
+
 
 ' --- Nivel Medio Derecho: Flujo de Donación ---
 Donacion -down-> "*" ItemDonacion

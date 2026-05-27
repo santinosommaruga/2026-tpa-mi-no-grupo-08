@@ -11,6 +11,7 @@ import java.util.List;
 public abstract class Categoria {
     private Long id;
     private List<Mision> misiones;
+    private EstadoCategoria estado;
 
     public void agregarMisiones(List<Mision> misiones){
         this.misiones.addAll(misiones);

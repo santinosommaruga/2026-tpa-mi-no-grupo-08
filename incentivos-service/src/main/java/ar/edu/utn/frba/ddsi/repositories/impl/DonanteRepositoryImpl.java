@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.repositories.impl;
 import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
 import ar.edu.utn.frba.ddsi.repositories.DonanteRepository;
 import ar.edu.utn.frba.ddsi.utils.GeneradorIdSecuencial;
+import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,8 +26,8 @@ public class DonanteRepositoryImpl implements DonanteRepository {
     }
 
     @Override
-    public Optional<Donante> findById(Long id) {
-        return donantes.stream().filter(d -> d.getId().equals(id)).findFirst();
+    public Donante findById(Long id) {
+        return donantes.stream().filter(d -> d.getId().equals(id)).findFirst().get();
     }
 
     @Override
