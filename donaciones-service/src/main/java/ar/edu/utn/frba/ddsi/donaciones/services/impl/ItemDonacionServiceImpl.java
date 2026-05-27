@@ -2,12 +2,14 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.ItemDonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.create.CreateItemDonacionRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.estado.UpdateEstadoItemDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.update.UpdateItemDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Unidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.EstadoItemDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.ItemDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.BienRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.ItemDonacionRepository;
@@ -28,7 +30,8 @@ public class ItemDonacionServiceImpl implements ItemDonacionService {
         validateCreateRequest(request);
         Bien bien = getBienOrThrow(request.idBien());
         Unidad unidad = getUnidadOrThrow(request.unidad());
-        ItemDonacion itemDonacion = new ItemDonacion(bien, request.cantidad(), unidad);
+        EstadoItemDonacion estadoInicial = EstadoItemDonacion.EN_DEPOSITO;
+        ItemDonacion itemDonacion = new ItemDonacion(bien, request.cantidad(), unidad, estadoInicial);
         itemDonacionRepository.save(itemDonacion);
         return toResponse(itemDonacion);
     }
@@ -38,7 +41,12 @@ public class ItemDonacionServiceImpl implements ItemDonacionService {
     }
     private void validateUpdateRequest(UpdateItemDonacionRequest request) {
         if(request == null) throw new BusinessException("El body del Item Donado no debe ser nulo");
+        if(request.estado() == null) throw new BusinessException("El Estado del Item Donado no debe ser nulo");
         validateCommonFields(request.idBien(), request.cantidad());
+    }
+    private void validateUpdateEstadoRequest(UpdateEstadoItemDonacionRequest request) {
+        if(request == null) throw new BusinessException("El body del Item Donado no debe ser nulo");
+        if(request.estado() == null) throw new BusinessException("El Estado del Item Donado no debe ser nulo");
     }
     private void validateCommonFields(Long idBien, int cantidad) {
         if(idBien == null) throw new BusinessException("El ID del Bien no debe ser nulo");
@@ -52,8 +60,9 @@ public class ItemDonacionServiceImpl implements ItemDonacionService {
         validateUpdateRequest(request);
         Bien bien = getBienOrThrow(request.idBien());
         Unidad unidad = getUnidadOrThrow(request.unidad());
+        EstadoItemDonacion estado = getEstadoOrThrow(request.estado());
         ItemDonacion itemDonacion = getItemDonacionOrThrow(idItemDonacion);
-        itemDonacion.actualizar(bien, request.cantidad(), unidad);
+        itemDonacion.actualizar(bien, request.cantidad(), unidad, estado);
         return toResponse(itemDonacion);
     }
 
@@ -76,6 +85,13 @@ public class ItemDonacionServiceImpl implements ItemDonacionService {
     private ItemDonacion getItemDonacionOrThrow(Long idItemDonacion) {
         return itemDonacionRepository.findByID(idItemDonacion).orElseThrow(() -> new ResourceNotFoundException("No se encontró el Item Donacion con ID " + idItemDonacion));
     }
+    private EstadoItemDonacion getEstadoOrThrow(String estado) {
+        try {
+            return EstadoItemDonacion.valueOf(estado.toUpperCase().trim());
+        } catch (IllegalArgumentException e){
+            throw new ConflictException("La Unidad debe ser o EN_DEPOSITO, o ASIGNADA, o EN_CAMINO, o LISTA, o ENTREGA_FALLIDA, o ENTREGADA. Se obtuvo: " + estado);
+        }
+    }
     private Unidad getUnidadOrThrow(String unidad) {
         try {
             return Unidad.valueOf(unidad.toUpperCase().trim());
@@ -91,5 +107,14 @@ public class ItemDonacionServiceImpl implements ItemDonacionService {
                 itemDonacion.getCantidad(),
                 itemDonacion.getUnidad().name()
         );
+    }
+
+    @Override
+    public ItemDonacionResponse actualizarEstadoItemDonacion(Long idItemDonacion, UpdateEstadoItemDonacionRequest request) {
+        validateUpdateEstadoRequest(request);
+        EstadoItemDonacion estado = getEstadoOrThrow(request.estado());
+        ItemDonacion itemDonacion = getItemDonacionOrThrow(idItemDonacion);
+        itemDonacion.actualizarEstado(estado);
+        return toResponse(itemDonacion);
     }
 }

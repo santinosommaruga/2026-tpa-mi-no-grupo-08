@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.controllers;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.ItemDonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.create.CreateItemDonacionRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.estado.UpdateEstadoItemDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.update.UpdateItemDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.services.ItemDonacionService;
 import lombok.AllArgsConstructor;
@@ -36,6 +37,11 @@ public class ItemDonacionController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     public ItemDonacionResponse actualizarItemDonacion(@PathVariable Long idItemDonacion, @RequestBody UpdateItemDonacionRequest request) {
         return itemDonacionService.actualizarItemDonacion(idItemDonacion, request);
+    }
+    @PutMapping("/{idItemDonacion}/actualizar-estado")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public ItemDonacionResponse actualizarEstadoItemDonacion(@PathVariable Long idItemDonacion, @RequestBody UpdateEstadoItemDonacionRequest request) {
+        return itemDonacionService.actualizarEstadoItemDonacion(idItemDonacion, request);
     }
     @DeleteMapping("/{idItemDonacion}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

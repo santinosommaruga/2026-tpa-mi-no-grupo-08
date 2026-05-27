@@ -1,8 +1,10 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones;
 
 public enum EstadoItemDonacion {
-    NO_ASIGNADA,
+    EN_DEPOSITO,
     ASIGNADA,
+    LISTA,
     EN_CAMINO,
-    ENTREGADA
+    ENTREGADA,
+    ENTREGA_FALLIDA
 }

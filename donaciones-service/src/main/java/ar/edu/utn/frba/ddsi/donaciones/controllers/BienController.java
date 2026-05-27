@@ -29,7 +29,6 @@ public class BienController {
     @ResponseStatus(HttpStatus.FOUND)
     public BienResponse findByID(@PathVariable Long idBien) {
         return bienService.findByID(idBien);
-
     }
     @PutMapping("/{idBien}")
     @ResponseStatus(HttpStatus.ACCEPTED)
