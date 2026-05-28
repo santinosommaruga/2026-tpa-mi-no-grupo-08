@@ -3,8 +3,11 @@ package ar.edu.utn.frba.ddsi.models.entities.Donante;
 import ar.edu.utn.frba.ddsi.models.entities.Categoria.Categoria;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
 import ar.edu.utn.frba.ddsi.models.entities.Insignia.Insignia;
+import ar.edu.utn.frba.ddsi.models.entities.Mision.EstadoMision;
+import ar.edu.utn.frba.ddsi.models.entities.Mision.Mision;
 import lombok.*;
 
+import java.time.YearMonth;
 import java.util.List;
 
 @Data
@@ -18,5 +21,13 @@ public class Donante {
         categorias.add(categoria);
     }
 
+    public Integer cantidadMisionesCompletadasEnElMes(YearMonth mes){
+        return (int) categorias.stream()
+                .flatMap(c -> c.getMisiones().stream())
+                .filter(m -> m.getEstado() == EstadoMision.COMPLETADA)
+                .map(m -> YearMonth.from(m.getFecha()))
+                .filter(f -> f.equals(mes))
+                .count();
+    }
 
 }

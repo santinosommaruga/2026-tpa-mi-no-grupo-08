@@ -4,15 +4,19 @@ import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
 import ar.edu.utn.frba.ddsi.models.entities.Insignia.Insignia;
 import lombok.Data;
 
+import java.time.LocalDate;
+
 @Data
 public abstract class Mision {
     private Long id;
     private Insignia insignia;
     private EstadoMision estado;
+    private LocalDate fecha;
 
     public void chequearProgreso(Donante donante){
         if (this.progreso(donante) == 100){
             this.cambiarEstado(EstadoMision.COMPLETADA);
+            this.fecha = LocalDate.now();
             //TODO: Hacer algo con la insignia, o sea llamar a la funcion para que active el flujo de publicacion y demas
         }
     }

@@ -11,6 +11,8 @@ import ar.edu.utn.frba.ddsi.services.DonacionService;
 import ar.edu.utn.frba.ddsi.services.InsigniaService;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class DonacionServiceImpl implements DonacionService {
     DonanteRepository donanteRepository;
