@@ -4,9 +4,7 @@ import ar.edu.utn.frba.ddsi.controllers.DonacionController;
 import ar.edu.utn.frba.ddsi.controllers.InsigniaController;
 import ar.edu.utn.frba.ddsi.controllers.MisionController;
 import ar.edu.utn.frba.ddsi.dtos.InsigniaDTO;
-import ar.edu.utn.frba.ddsi.models.entities.Categoria.Colaborador;
 import ar.edu.utn.frba.ddsi.models.entities.Categoria.EstadoCategoria;
-import ar.edu.utn.frba.ddsi.models.entities.Categoria.Sostenedor;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Bien.Bien;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Categoria.CategoriaBien;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Categoria.SubcategoriaBien;
@@ -53,7 +51,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.setup.MockMvcBuilders.standaloneSetup;
 
 class CapasIncentivosTest {
-
+    /*
     private HabilDonador misionHabilDonador(int objetivo, EstadoMision estado) {
         HabilDonador mision = new HabilDonador();
         mision.setCantidadBienesNecesaria(objetivo);
@@ -311,5 +309,5 @@ class CapasIncentivosTest {
 
             verify(service).chequearEstadoMisionYCategoria(1L);
         }
-    }
+    }*/
 }

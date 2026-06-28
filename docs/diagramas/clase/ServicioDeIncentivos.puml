@@ -76,9 +76,13 @@ enum Unidad {
 }
 
 ' --- RAMA CATEGORÍA (Patrón State) ---
-abstract Categoria <<State>>{
+class Categoria {
+    - id: long
     - misiones: List<Mision>
     - estado: EstadoCategoria
+    - tipoCategoria: TipoCategoria
+    - fechaInicio: LocalDateTime
+    - fechaCompletada: LocalDateTime
 
     + chequearCategoria(Donante): void
     + misionesDeCategoriaCompletadas(Donante): void
@@ -91,25 +95,27 @@ enum EstadoCategoria{
     COMPLETADA
 }
 
-class Colaborador implements Categoria{
-    + misionesDeCategoriaCompletadas(Donante): void
-}
-class Sostenedor implements Categoria{
-    + misionesDeCategoriaCompletadas(Donante): void
-}
-class Transformador implements Categoria{
-    + misionesDeCategoriaCompletadas(Donante): void
+enum TipoCategoria {
+    Colaborador,
+    Sostenedor,
+    Transformador
 }
 
 ' --- RAMA INSIGNIAS Y MISIONES (Patrón Strategy) ---
 class Insignia{
+    - id: long
+    - nombre: String
     - imagen: String
     - textoDescriptivo: String
 }
 
 abstract Mision <<Strategy>>{
+    - id: long
     - insignia: Insignia
     - estado: EstadoMision
+    - progreso: Int
+    - fechaIniciada: LocalDateTime
+    - fechaCompletada: LocalDateTime
 
     + chequearProgreso(Donante): void
     + progreso(Donante): Int
@@ -171,12 +177,9 @@ ItemDonacion .right.> Unidad
 Bien -down-> SubcategoriaBien
 SubcategoriaBien -down-> CategoriaBien
 
-' --- Nivel Medio Izquierdo: Subclases de Categoría (State) ---
-Colaborador .right.> Sostenedor
-Sostenedor .right.> Transformador
-
 ' --- Nivel Central: Relación con Misiones ---
 Categoria -down-> Mision
+Categoria .down.> TipoCategoria
 
 ' Ubicación de Insignia a la izquierda y EstadoMision a la derecha de manera simétrica
 Mision -left-> Insignia
