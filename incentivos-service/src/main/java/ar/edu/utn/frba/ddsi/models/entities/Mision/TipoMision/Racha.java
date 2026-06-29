@@ -14,8 +14,6 @@ import java.util.stream.Collectors;
 
 @Data
 public class Racha extends Mision {
-    private Insignia insignia;
-    private Boolean completada;
     private Integer cantidadMesesParaRacha;
 
     public void setCantidadMesesParaRacha(Integer cantidadMesesParaRacha) {

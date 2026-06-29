@@ -24,8 +24,6 @@ public abstract class Mision {
         progreso = this.progreso(donante);
     }
 
-    public Integer progreso(Donante donante){return null;}
-
     public Integer distanciaAObjetivo(Donante donante){
         return 100 - progreso(donante);
     }
@@ -33,5 +31,7 @@ public abstract class Mision {
     public void cambiarEstado(EstadoMision estado){
         this.estado = estado;
     }
+
+    public Integer progreso(Donante donante){return null;}
 
 }

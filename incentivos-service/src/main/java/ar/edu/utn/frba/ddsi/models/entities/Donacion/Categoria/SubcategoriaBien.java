@@ -6,7 +6,7 @@ import java.util.UUID;
 
 @Data
 public class SubcategoriaBien {
-    private UUID id;
+    private Long id;
     private String nombre;
     private CategoriaBien categoria;
 }

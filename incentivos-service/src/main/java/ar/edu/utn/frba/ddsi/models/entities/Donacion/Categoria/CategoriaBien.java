@@ -6,6 +6,6 @@ import java.util.UUID;
 
 @Data
 public class CategoriaBien {
-    private UUID id;
+    private Long id;
     private String nombre;
 }

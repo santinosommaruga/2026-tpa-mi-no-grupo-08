@@ -9,7 +9,7 @@ import java.util.UUID;
 
 @Data
 public class Donacion {
-    private UUID uuid;
+    private Long uuid;
     private LocalDate fecha;
     private List<ItemDonacion> itemsDonacion;
     private EstadoDonacion estado;

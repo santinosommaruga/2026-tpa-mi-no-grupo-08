@@ -17,6 +17,7 @@ public class Donante {
     private List<Categoria> categorias;
     private Boolean insigniasVisibles;
     private List<Donacion> donaciones;
+    private String nombreUsuario;
 
     public void agregarCategoria(Categoria categoria){
         categorias.add(categoria);
