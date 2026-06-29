@@ -30,7 +30,7 @@ public class Donante {
         return (int) categorias.stream()
                 .flatMap(c -> c.getMisiones().stream())
                 .filter(m -> m.getEstado() == EstadoMision.COMPLETADA)
-                .map(m -> YearMonth.from(m.getFecha()))
+                .map(m -> YearMonth.from(m.getFechaCompletada()))
                 .filter(f -> f.equals(mes))
                 .count();
     }

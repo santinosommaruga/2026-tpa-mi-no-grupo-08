@@ -21,24 +21,38 @@ public class Categoria {
         this.misiones.addAll(misiones);
     }
 
-    public void chequearCategoria(Donante donante) {
+    public Categoria chequearCategoria(Donante donante) {
+            if(this.misionesDeCategoriaCompletadas()){
+                this.estado = EstadoCategoria.COMPLETADA;
+                Categoria nuevaCategoriaActual = donante.getCategorias()
+                                                        .stream()
+                                                        .filter(categoria -> categoria.estado == EstadoCategoria.BLOQUEADA)
+                                                        .toList()
+                                                        .getFirst();
 
-        List<EstadoMision> estadoMisiones = misiones.stream().map(mision -> mision.getEstado()).toList();
+                nuevaCategoriaActual.esLaActual();
 
-        if(!misiones.isEmpty() && estadoMisiones.stream().allMatch(estadoMision -> estadoMision == EstadoMision.COMPLETADA)){
-            misionesDeCategoriaCompletadas(donante);
-        }
+                return nuevaCategoriaActual;
+            }
 
+            return this;
     }
 
-    public void misionesDeCategoriaCompletadas(Donante donante){}
+    public boolean misionesDeCategoriaCompletadas(){
+        return misiones.stream().map(mision -> mision.getEstado())
+                .allMatch(estadoMision -> estadoMision == EstadoMision.COMPLETADA);
+    }
 
     public Mision misionActual(){
         return misiones.stream()
-                .filter(mision -> mision.getEstado() != EstadoMision.COMPLETADA)
-                .findFirst()
-                .orElse(null);
+                       .filter(mision -> mision.getEstado() != EstadoMision.COMPLETADA)
+                       .findFirst()
+                       .orElse(null);
 
+    }
+
+    public void esLaActual(){
+        this.estado = EstadoCategoria.ACTUAL;
     }
 
 }
