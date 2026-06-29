@@ -35,7 +35,7 @@ public class DonacionServiceImpl implements DonacionService {
         }
         if(misionActual.getEstado() == EstadoMision.COMPLETADA){
             Insignia insignia = misionActual.getInsignia();
-            insigniaService.publicarInsignia(insigniaService.toDTO(insignia));
+            insigniaService.publicarInsignia(insignia);
         }
         donanteRepository.save(donante);
     }

@@ -2,11 +2,13 @@ package ar.edu.utn.frba.ddsi.models.entities.Mision;
 
 import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
 import ar.edu.utn.frba.ddsi.models.entities.Insignia.Insignia;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import java.time.LocalDateTime;
 import java.time.LocalDate;
 
 @Data
+@AllArgsConstructor
 public abstract class Mision {
     private Long id;
     private Insignia insignia;

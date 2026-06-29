@@ -17,8 +17,9 @@ public class DonacionController {
         this.donacionService = donacionService;
     }
 
+    //Cuando hay una donacion hace un post a este endpoint para calcular
     @PostMapping("/{id_donante}")
-    public void obtenerInsigniasObtenidas(@PathVariable Long id_donante) {
+    public void calcularProgreso(@PathVariable Long id_donante) {
         donacionService.chequearEstadoMisionYCategoria(id_donante);
     }
 

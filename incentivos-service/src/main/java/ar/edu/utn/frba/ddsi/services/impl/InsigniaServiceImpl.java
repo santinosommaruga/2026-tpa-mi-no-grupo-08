@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.services.impl;
 
-import ar.edu.utn.frba.ddsi.dtos.InsigniaDTO;
 import ar.edu.utn.frba.ddsi.models.entities.Categoria.Categoria;
 import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
 import ar.edu.utn.frba.ddsi.models.entities.Insignia.Insignia;
@@ -49,7 +48,7 @@ public class InsigniaServiceImpl implements InsigniaService {
 
     @Override
     @Async
-    public void publicarInsignia(InsigniaDTO insignia) {
+    public void publicarInsignia(Insignia insignia) {
         try {
             flujoClient.post()
                     .uri("/webhook/difusion-insignias")
@@ -61,8 +60,5 @@ public class InsigniaServiceImpl implements InsigniaService {
         }
     }
 
-    public InsigniaDTO toDTO(Insignia insignia){
-        return new InsigniaDTO(insignia.getId(), insignia.getImagen(), insignia.getTextoDescriptivo());
-    }
 
 }

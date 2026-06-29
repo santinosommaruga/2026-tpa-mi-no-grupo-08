@@ -12,4 +12,10 @@ public class Insignia {
     private String textoDescriptivo;
 
 
+    public Insignia(Long id, String nombre, String imagen, String textoDescriptivo) {
+        this.id = id;
+        this.nombre = nombre;
+        this.imagen = imagen;
+        this.textoDescriptivo = textoDescriptivo;
+    }
 }
