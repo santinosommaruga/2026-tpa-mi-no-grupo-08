@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.services.impl;
 
 import ar.edu.utn.frba.ddsi.clients.DonacionRemotaMapper;
 import ar.edu.utn.frba.ddsi.clients.DonacionesClient;
+import ar.edu.utn.frba.ddsi.clients.dto.DonacionRemotaDTO;
 import ar.edu.utn.frba.ddsi.models.entities.Categoria.Categoria;
 import ar.edu.utn.frba.ddsi.models.entities.Categoria.EstadoCategoria;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
@@ -34,7 +35,15 @@ public class DonacionServiceImpl implements DonacionService {
     public void chequearEstadoMisionYCategoria(Long id) {
         Donante donante = donanteRepository.findById(id);
 
-        List<Donacion> donaciones = donacionesClient.obtenerDonacionesPorDonante(id).stream()
+        List<DonacionRemotaDTO> donacionesRemotas;
+        try {
+            donacionesRemotas = donacionesClient.obtenerDonacionesPorDonante(id);
+        } catch (Exception e) {
+            // Donaciones no disponible: no recalculamos ahora, se reintentará en el próximo evento
+            System.err.println("No se pudieron obtener las donaciones del donante " + id + ": " + e.getMessage());
+            return;
+        }
+        List<Donacion> donaciones = donacionesRemotas.stream()
                 .map(donacionRemotaMapper::aDominio)
                 .toList();
         donante.setDonaciones(donaciones);
