@@ -47,6 +47,8 @@ public class DonacionServiceImpl implements DonacionService {
                 .map(donacionRemotaMapper::aDominio)
                 .toList();
         donante.setDonaciones(donaciones);
+        //TODO: En este punto ya tenemos las donaciones, lo que falta es traerse los itemDonacio y los Bienes del donacionesService
+        //No lo hicimos pq no esta terminado el servicio de donaciones y ademas no sabemos si al final queda o no queda la entidad ItemDonacion
 
         Categoria categoriaActual = donante.getCategorias().stream()
                 .filter(categoria -> categoria.getEstado() == EstadoCategoria.ACTUAL)
