@@ -10,6 +10,7 @@ import ar.edu.utn.frba.ddsi.repositories.DonanteRepository;
 import ar.edu.utn.frba.ddsi.repositories.InsigniaRepository;
 import ar.edu.utn.frba.ddsi.repositories.MisionRepository;
 import ar.edu.utn.frba.ddsi.services.InsigniaService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -24,16 +25,17 @@ public class InsigniaServiceImpl implements InsigniaService {
     private DonanteRepository donanteRepository;
     private CategoriaRepository categoriaRepository;
 
-    private final RestClient flujoClient = RestClient.builder()
-            .baseUrl("https://n8n.felipampin.com.ar")
-            .defaultHeader("Content-Type", "application/json")
-            .build();
+    private final RestClient flujoClient;
 
-    public InsigniaServiceImpl(InsigniaRepository insigniaRepository, MisionRepository misionRepository, DonanteRepository donanteRepository, CategoriaRepository categoriaRepository) {
+    public InsigniaServiceImpl(InsigniaRepository insigniaRepository, MisionRepository misionRepository, DonanteRepository donanteRepository, CategoriaRepository categoriaRepository, @Value("${incentivos.n8n.base-url}") String n8nBaseUrl) {
         this.insigniaRepository = insigniaRepository;
         this.misionRepository = misionRepository;
         this.donanteRepository = donanteRepository;
         this.categoriaRepository = categoriaRepository;
+        this.flujoClient = RestClient.builder()
+                .baseUrl(n8nBaseUrl)
+                .defaultHeader("Content-Type", "application/json")
+                .build();
     }
 
     @Override
