@@ -26,17 +26,32 @@ public class DonacionServiceImpl implements DonacionService {
     @Override
     public void chequearEstadoMisionYCategoria(Long id) {
         Donante donante = donanteRepository.findById(id);
-        Categoria categoriaActual = donante.getCategorias().stream().filter(categoria -> categoria.getEstado() == EstadoCategoria.ACTUAL).findFirst().orElseThrow(() -> new RuntimeException("El donante no tiene categoria activa"));
-        Mision misionActual = categoriaActual.getMisiones().stream().filter(mision -> mision.getEstado() == EstadoMision.EN_CURSO).findFirst().orElseThrow(() -> new RuntimeException("El donante no tiene mision activa"));
+
+        Categoria categoriaActual = donante.getCategorias().stream()
+                .filter(categoria -> categoria.getEstado() == EstadoCategoria.ACTUAL)
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("El donante no tiene categoria activa"));
+
+        List<Mision> misiones = categoriaActual.getMisiones();
+        Mision misionActual = misiones.stream()
+                .filter(mision -> mision.getEstado() == EstadoMision.EN_CURSO)
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("El donante no tiene mision activa"));
+
         misionActual.chequearProgreso(donante);
         categoriaActual.chequearCategoria(donante);
-        if (categoriaActual.getEstado() != EstadoCategoria.COMPLETADA && misionActual.getEstado() == EstadoMision.COMPLETADA){
-            categoriaActual.getMisiones().get(categoriaActual.getMisiones().indexOf(misionActual) + 1).cambiarEstado(EstadoMision.EN_CURSO);
+
+        if (misionActual.getEstado() == EstadoMision.COMPLETADA) {
+            // Desbloquear la siguiente mision solo si existe y la categoria sigue en curso
+            if (categoriaActual.getEstado() != EstadoCategoria.COMPLETADA) {
+                int indiceSiguiente = misiones.indexOf(misionActual) + 1;
+                if (indiceSiguiente < misiones.size()) {
+                    misiones.get(indiceSiguiente).cambiarEstado(EstadoMision.EN_CURSO);
+                }
+            }
+            insigniaService.publicarInsignia(misionActual.getInsignia());
         }
-        if(misionActual.getEstado() == EstadoMision.COMPLETADA){
-            Insignia insignia = misionActual.getInsignia();
-            insigniaService.publicarInsignia(insignia);
-        }
+
         donanteRepository.save(donante);
     }
 }

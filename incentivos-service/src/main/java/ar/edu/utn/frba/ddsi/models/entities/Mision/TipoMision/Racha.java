@@ -7,10 +7,8 @@ import ar.edu.utn.frba.ddsi.models.entities.Mision.EstadoMision;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.Mision;
 import lombok.Data;
 
-import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Data
 public class Racha extends Mision {
@@ -28,40 +26,36 @@ public class Racha extends Mision {
     @Override
     public Integer progreso(Donante donante){
 
-        if(donante.getDonaciones() == null || donante.getDonaciones().isEmpty()){
+        if(donante.getDonaciones() == null || donante.getDonaciones().isEmpty()) {
             return 0;
         }
 
-        List<LocalDate> fechaDonaciones = donante.getDonaciones().stream().map(Donacion::getFecha).toList();
+        List<YearMonth> mesesConDonacion = donante.getDonaciones().stream()
+                .map(Donacion::getFecha)
+                .map(YearMonth::from)
+                .distinct()
+                .sorted()
+                .toList();
 
-        List<YearMonth> mesesDonacionesHechas = fechaDonaciones.stream().map(YearMonth::from).distinct().sorted().collect(Collectors.toList());
+        YearMonth ultimoMes = mesesConDonacion.getLast();
+        YearMonth mesActual = YearMonth.now();
 
-        if(mesesDonacionesHechas.getLast().equals(YearMonth.now().minusMonths(1))){
-            int maxRacha = 0;
-            int rachaActual = 0;
-            YearMonth mesAnterior = null;
+        // Si el ultimo mes con donacion es mas viejo que el mes pasado, la racha se corto.
+        if (ultimoMes.isBefore(mesActual.minusMonths(1))) {
+            return 0;
+        }
 
-            for (YearMonth mesActual : mesesDonacionesHechas) {
-                if (mesAnterior == null) {
-                    rachaActual = 1;
-                } else if (mesAnterior.plusMonths(1).equals(mesActual)) {
-                    rachaActual++;
-                } else {
-                    rachaActual = 1;
-                }
-
-                if (rachaActual > maxRacha) {
-                    maxRacha = rachaActual;
-                }
-                mesAnterior = mesActual;
+        // Racha vigente: meses consecutivos contando hacia atras desde el ultimo mes con donacion.
+        int rachaActual = 1;
+        for (int i = mesesConDonacion.size() - 1; i > 0; i--) {
+            if (mesesConDonacion.get(i - 1).plusMonths(1).equals(mesesConDonacion.get(i))) {
+                rachaActual++;
+            } else {
+                break;
             }
-
-            return Math.min(100, (maxRacha*100)/this.cantidadMesesParaRacha);
-        }
-        else{
-            return 0;
         }
 
+        return Math.min(100, (rachaActual * 100) / this.cantidadMesesParaRacha);
 
     }
 

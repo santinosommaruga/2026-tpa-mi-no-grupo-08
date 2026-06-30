@@ -17,7 +17,7 @@ public class DonanteRepositoryImpl implements DonanteRepository {
 
     @Override
     public Donante buscarDonante(Long id) {
-        return donantes.stream().filter(donante -> donante.getId().equals(id)).findFirst().orElseThrow(() -> new RuntimeException("Donante no encontrado: " + id));
+        return findById(id);
     }
 
     @Override
@@ -27,7 +27,9 @@ public class DonanteRepositoryImpl implements DonanteRepository {
 
     @Override
     public Donante findById(Long id) {
-        return donantes.stream().filter(d -> d.getId().equals(id)).findFirst().get();
+        return donantes.stream()
+                .filter(d -> d.getId().equals(id))
+                .findFirst().orElseThrow(() -> new RuntimeException("Donante no encontrado: " + id));
     }
 
     @Override
