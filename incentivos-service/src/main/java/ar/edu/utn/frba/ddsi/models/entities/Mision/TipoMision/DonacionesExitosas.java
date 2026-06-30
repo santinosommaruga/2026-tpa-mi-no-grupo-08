@@ -32,7 +32,7 @@ public class DonacionesExitosas extends Mision {
 
         List<EstadoDonacion> estadoDonaciones = donacionesDonante.stream().map(donacion -> donacion.getEstado()).toList();
 
-        List<EstadoDonacion> donacionesCompletadas = estadoDonaciones.stream().filter(estadoDonacion -> estadoDonacion.equals(EstadoDonacion.ENTREGADA)).toList();
+        List<EstadoDonacion> donacionesCompletadas = estadoDonaciones.stream().filter(estadoDonacion -> EstadoDonacion.ENTREGADA.equals(estadoDonacion)).toList();
 
         Integer cantidadDonacionesExitosas = donacionesCompletadas.size();
 

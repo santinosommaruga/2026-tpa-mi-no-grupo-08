@@ -1,7 +1,10 @@
 package ar.edu.utn.frba.ddsi.services.impl;
 
+import ar.edu.utn.frba.ddsi.clients.DonacionRemotaMapper;
+import ar.edu.utn.frba.ddsi.clients.DonacionesClient;
 import ar.edu.utn.frba.ddsi.models.entities.Categoria.Categoria;
 import ar.edu.utn.frba.ddsi.models.entities.Categoria.EstadoCategoria;
+import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
 import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
 import ar.edu.utn.frba.ddsi.models.entities.Insignia.Insignia;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.EstadoMision;
@@ -15,17 +18,26 @@ import java.util.List;
 
 @Service
 public class DonacionServiceImpl implements DonacionService {
-    DonanteRepository donanteRepository;
-    InsigniaService insigniaService;
+    private final DonanteRepository donanteRepository;
+    private final InsigniaService insigniaService;
+    private final DonacionesClient donacionesClient;
+    private final DonacionRemotaMapper donacionRemotaMapper;
 
-    public DonacionServiceImpl(DonanteRepository donanteRepository, InsigniaService insigniaService){
+    public DonacionServiceImpl(DonanteRepository donanteRepository, InsigniaService insigniaService, DonacionesClient donacionesClient, DonacionRemotaMapper donacionRemotaMapper){
         this.donanteRepository = donanteRepository;
         this.insigniaService = insigniaService;
+        this.donacionesClient = donacionesClient;
+        this.donacionRemotaMapper = donacionRemotaMapper;
     }
 
     @Override
     public void chequearEstadoMisionYCategoria(Long id) {
         Donante donante = donanteRepository.findById(id);
+
+        List<Donacion> donaciones = donacionesClient.obtenerDonacionesPorDonante(id).stream()
+                .map(donacionRemotaMapper::aDominio)
+                .toList();
+        donante.setDonaciones(donaciones);
 
         Categoria categoriaActual = donante.getCategorias().stream()
                 .filter(categoria -> categoria.getEstado() == EstadoCategoria.ACTUAL)
