@@ -1,0 +1,11 @@
+package ar.edu.utn.frba.ddsi.models.entities.Ruta;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+
+@Data
+@AllArgsConstructor
+public class Posicion {
+    private String latitud;
+    private String longitud;
+}

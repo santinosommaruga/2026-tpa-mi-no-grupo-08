@@ -76,7 +76,7 @@ class RutaAdapterConcretoComponenteCalculador implements RutaAdapter{
 }
 
 class ComponenteCalculador{
-    + calcular(String origen,String destino)
+    + calcular(String origen,String destino): String
 }
 
 ' ----- Relaciones -----
