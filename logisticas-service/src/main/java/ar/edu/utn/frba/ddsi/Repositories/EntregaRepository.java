@@ -3,6 +3,8 @@ package ar.edu.utn.frba.ddsi.Repositories;
 import ar.edu.utn.frba.ddsi.DTOs.EntregaDTO;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
 
+import java.util.List;
+
 public interface EntregaRepository {
     Entrega findById(Long id);
 
@@ -15,4 +17,8 @@ public interface EntregaRepository {
     void noRecibida(long id, EntregaDTO entregaDTO);
 
     void vueltaDeposito(long id, EntregaDTO entregaDTO);
+
+    List<Entrega> obtenerEntregas();
+
+    Entrega obtenerEntrega(Long id);
 }

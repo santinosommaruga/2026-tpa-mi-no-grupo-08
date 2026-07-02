@@ -33,7 +33,7 @@ public class RutaController {
     @PostMapping("")
     public ResponseEntity<RutaDTO> crearRuta(@RequestBody RutaDTO rutaDTO){
 //        Ruta ruta = new Ruta(RutaDTO);
-//        rutaService.crearRuta(ruta);
+//         rutaService.crearRuta(ruta);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(rutaDTO);
     }
@@ -43,6 +43,11 @@ public class RutaController {
        rutaService.modificarRuta(id, rutaDTO);
 
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(rutaDTO);
+    }
+
+    @PostMapping("/{id}/inicio")
+    public void iniciarRuta(@PathVariable long id, @RequestBody RutaDTO rutaDTO){
+        rutaService.iniciarRuta(id, rutaDTO);
     }
 
     //FUNCIONES AUXILIARES

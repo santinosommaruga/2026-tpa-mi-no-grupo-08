@@ -15,14 +15,22 @@ public class EntregaServiceImpl implements EntregaService {
     private NotificacionService notificacionService;
     private IncentivosClient incentivosClient;
 
+    public EntregaServiceImpl(EntregaRepository entregaRepository,
+                              NotificacionService notificacionService,
+                              IncentivosClient incentivosClient){
+        this.entregaRepository = entregaRepository;
+        this.notificacionService = notificacionService;
+        this.incentivosClient = incentivosClient;
+    }
+
     @Override
     public List<Entrega> obtenerEntregas() {
-        return List.of();
+        return entregaRepository.obtenerEntregas();
     }
 
     @Override
     public Entrega obtenerEntrega(Long id) {
-        return null;
+        return entregaRepository.obtenerEntrega(id);
     }
 
     @Override

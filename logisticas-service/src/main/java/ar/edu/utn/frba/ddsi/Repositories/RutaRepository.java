@@ -8,9 +8,13 @@ import java.util.List;
 public interface RutaRepository {
     List<Ruta> traerRutas();
 
-    RutaDTO traerRuta();
+    RutaDTO traerRuta(long id);
 
     void crearRuta(Ruta ruta);
 
     void modifcarRuta(long id, RutaDTO ruta);
+
+    void iniciarRuta(long id, RutaDTO ruta);
+
+    Ruta findById(long id);
 }

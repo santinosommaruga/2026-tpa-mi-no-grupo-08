@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.Services.impl;
 
 import ar.edu.utn.frba.ddsi.DTOs.RutaDTO;
+import ar.edu.utn.frba.ddsi.Exceptions.RutaInexistenteException;
 import ar.edu.utn.frba.ddsi.Repositories.RutaRepository;
 import ar.edu.utn.frba.ddsi.Services.RutaService;
 import ar.edu.utn.frba.ddsi.models.entities.Ruta.Ruta;
@@ -23,7 +24,7 @@ public class RutaServiceImpl implements RutaService {
 
     @Override
     public RutaDTO traerRuta(long id) {
-        return rutaRepository.traerRuta();
+        return rutaRepository.traerRuta(id);
     }
 
     @Override
@@ -34,6 +35,19 @@ public class RutaServiceImpl implements RutaService {
     @Override
     public void modificarRuta(long id, RutaDTO ruta) {
         rutaRepository.modifcarRuta(id, ruta);
-        //TODO: Llamar al EntregaService y poner las entregas en "En traslado"
+        //TODO: Llamar al EntregaService y poner las entregas en "En traslado"; CREO QUE ESTA FUNC VUELA CON LA DE ABAJO
+    }
+
+    @Override
+    public void iniciarRuta(long id, RutaDTO rutaDTO) {
+        Ruta ruta = rutaRepository.findById(id);
+
+        if(ruta == null) throw new RutaInexistenteException("la ruta con este id no existe");
+
+        ponerEnTrasladoEntregas(ruta);
+    }
+
+    private void ponerEnTrasladoEntregas(Ruta ruta) {
+        //TODO
     }
 }

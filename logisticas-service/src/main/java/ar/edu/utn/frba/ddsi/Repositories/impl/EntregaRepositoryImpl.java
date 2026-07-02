@@ -4,6 +4,8 @@ import ar.edu.utn.frba.ddsi.DTOs.EntregaDTO;
 import ar.edu.utn.frba.ddsi.Repositories.EntregaRepository;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
 
+import java.util.List;
+
 public class EntregaRepositoryImpl implements EntregaRepository {
 
     //TODO: hacer implementacion memoria
@@ -45,5 +47,15 @@ public class EntregaRepositoryImpl implements EntregaRepository {
         Entrega entrega = this.findById(entregaDTO.id());
 
         entrega.regresarADeposito();
+    }
+
+    @Override
+    public List<Entrega> obtenerEntregas() {
+        return List.of();
+    }
+
+    @Override
+    public Entrega obtenerEntrega(Long id) {
+        return findById(id);
     }
 }

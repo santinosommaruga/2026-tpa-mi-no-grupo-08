@@ -63,7 +63,7 @@ public class EntregaController {
     }
 
     public EntregaDTO toDTO(Entrega entrega){
-        return new EntregaDTO();
+        return new EntregaDTO(entrega.getId(), entrega.getEstadoEntrega());
     }
 
 }

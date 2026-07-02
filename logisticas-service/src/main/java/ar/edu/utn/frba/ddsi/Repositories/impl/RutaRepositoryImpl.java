@@ -15,8 +15,11 @@ public class RutaRepositoryImpl implements RutaRepository {
     }
 
     @Override
-    public RutaDTO traerRuta() {
+    public RutaDTO traerRuta(long id) {
+
         return null;
+        //TODO
+        //return this.findById(id);
     }
 
     @Override
@@ -27,5 +30,15 @@ public class RutaRepositoryImpl implements RutaRepository {
     @Override
     public void modifcarRuta(long id, RutaDTO ruta) {
 
+    }
+
+    @Override
+    public void iniciarRuta(long id, RutaDTO ruta) {
+
+    }
+
+    @Override
+    public Ruta findById(long id) {
+        return null;
     }
 }
