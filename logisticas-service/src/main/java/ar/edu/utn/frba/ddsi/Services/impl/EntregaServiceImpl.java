@@ -45,4 +45,24 @@ public class EntregaServiceImpl implements EntregaService {
         entregaRepository.save(e);
         incentivosClient.donacionEntregada(e.getDonacion().getId());
     }
+
+    @Override
+    public void iniciarTraslado(long id, EntregaDTO entregaDTO) {
+        entregaRepository.iniciarTraslado(id, entregaDTO);
+    }
+
+    @Override
+    public void completarEntrega(long id, EntregaDTO entregaDTO) {
+        entregaRepository.completarEntrega(id, entregaDTO);
+    }
+
+    @Override
+    public void noRecibida(long id, EntregaDTO entregaDTO) {
+        entregaRepository.noRecibida(id, entregaDTO);
+    }
+
+    @Override
+    public void vueltaDeposito(long id, EntregaDTO entregaDTO) {
+        entregaRepository.vueltaDeposito(id, entregaDTO);
+    }
 }

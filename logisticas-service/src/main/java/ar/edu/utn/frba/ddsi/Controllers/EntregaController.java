@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/logisticas-service/rutas")
+@RequestMapping("/logisticas-service/entregas")
 public class EntregaController {
     private final EntregaService entregaService;
 
@@ -40,6 +40,26 @@ public class EntregaController {
     @PostMapping("/{id}/no-recibida")
     public void noRecibida(@PathVariable Long id) {
         entregaService.marcarNoRecibida(id);
+    }
+
+    @PostMapping("/{id}/inicio-traslado")
+    public void inicioTraslado(@PathVariable long id, @RequestBody EntregaDTO entregaDTO){
+        entregaService.iniciarTraslado(id, entregaDTO);
+    }
+
+    @PostMapping("/{id}/entrega-completada")
+    public void completarEntrega(@PathVariable long id, @RequestBody EntregaDTO entregaDTO){
+        entregaService.completarEntrega(id, entregaDTO);
+    }
+
+    @PostMapping("/{id}/no-recibida")
+    public void noRecibida(@PathVariable long id, @RequestBody EntregaDTO entregaDTO){
+        entregaService.noRecibida(id, entregaDTO);
+    }
+
+    @PostMapping("/{id}/vuelta-deposito")
+    public void vueltaDeposito(@PathVariable long id, @RequestBody EntregaDTO entregaDTO){
+        entregaService.vueltaDeposito(id, entregaDTO);
     }
 
     public EntregaDTO toDTO(Entrega entrega){

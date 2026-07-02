@@ -16,4 +16,12 @@ public interface EntregaService {
     void marcarNoRecibida(Long id);
 
     void marcarEntregada(Long id, String fotos);
+
+    void iniciarTraslado(long id, EntregaDTO entregaDTO);
+
+    void completarEntrega(long id, EntregaDTO entregaDTO);
+
+    void noRecibida(long id, EntregaDTO entregaDTO);
+
+    void vueltaDeposito(long id, EntregaDTO entregaDTO);
 }
