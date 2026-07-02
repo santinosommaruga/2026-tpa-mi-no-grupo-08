@@ -27,7 +27,7 @@ public class EntregaServiceImpl implements EntregaService {
 
     @Override
     public void modificarEntrega(long id, EntregaDTO entregaDTO) {
-
+        //TODO: Logica para cuando se modifica el estado, por ejemplo a entregada
     }
 
     @Override

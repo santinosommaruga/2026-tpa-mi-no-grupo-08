@@ -34,5 +34,6 @@ public class RutaServiceImpl implements RutaService {
     @Override
     public void modificarRuta(long id, RutaDTO ruta) {
         rutaRepository.modifcarRuta(id, ruta);
+        //TODO: Llamar al EntregaService y poner las entregas en "En traslado"
     }
 }
