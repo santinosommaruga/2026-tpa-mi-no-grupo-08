@@ -12,5 +12,5 @@ public interface RutaRepository {
 
     void crearRuta(Ruta ruta);
 
-    void modifcarRuta(long id, Ruta ruta);
+    void modifcarRuta(long id, RutaDTO ruta);
 }

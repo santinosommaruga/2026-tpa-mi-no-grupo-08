@@ -4,9 +4,11 @@ import ar.edu.utn.frba.ddsi.DTOs.RutaDTO;
 import ar.edu.utn.frba.ddsi.Repositories.RutaRepository;
 import ar.edu.utn.frba.ddsi.Services.RutaService;
 import ar.edu.utn.frba.ddsi.models.entities.Ruta.Ruta;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Service
 public class RutaServiceImpl implements RutaService {
 
     private final RutaRepository rutaRepository;
@@ -30,7 +32,7 @@ public class RutaServiceImpl implements RutaService {
     }
 
     @Override
-    public void modificarRuta(long id, Ruta ruta) {
+    public void modificarRuta(long id, RutaDTO ruta) {
         rutaRepository.modifcarRuta(id, ruta);
     }
 }

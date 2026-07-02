@@ -12,5 +12,5 @@ public interface RutaService {
 
     void crearRuta(Ruta ruta);
 
-    void modificarRuta(long id, Ruta ruta);
+    void modificarRuta(long id, RutaDTO ruta);
 }

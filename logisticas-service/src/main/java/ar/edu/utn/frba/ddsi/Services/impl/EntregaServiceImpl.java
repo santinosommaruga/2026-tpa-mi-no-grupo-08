@@ -1,0 +1,48 @@
+package ar.edu.utn.frba.ddsi.Services.impl;
+
+import ar.edu.utn.frba.ddsi.Clients.IncentivosClient;
+import ar.edu.utn.frba.ddsi.DTOs.EntregaDTO;
+import ar.edu.utn.frba.ddsi.Repositories.EntregaRepository;
+import ar.edu.utn.frba.ddsi.Services.EntregaService;
+import ar.edu.utn.frba.ddsi.Services.NotificacionService;
+import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
+
+import java.util.List;
+
+public class EntregaServiceImpl implements EntregaService {
+
+    private EntregaRepository entregaRepository;
+    private NotificacionService notificacionService;
+    private IncentivosClient incentivosClient;
+
+    @Override
+    public List<Entrega> obtenerEntregas() {
+        return List.of();
+    }
+
+    @Override
+    public Entrega obtenerEntrega(Long id) {
+        return null;
+    }
+
+    @Override
+    public void modificarEntrega(long id, EntregaDTO entregaDTO) {
+
+    }
+
+    @Override
+    public void marcarNoRecibida(Long id) {
+        Entrega e = entregaRepository.findById(id);
+        e.marcarNoRecibida();
+        entregaRepository.save(e);
+        notificacionService.avisarAdmins(e);
+    }
+
+    @Override
+    public void marcarEntregada(Long id, String fotos) {
+        Entrega e = entregaRepository.findById(id);
+        e.marcarEntregada(fotos);
+        entregaRepository.save(e);
+        incentivosClient.donacionEntregada(e.getDonacion().getId());
+    }
+}

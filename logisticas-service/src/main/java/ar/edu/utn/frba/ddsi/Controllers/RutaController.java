@@ -16,16 +16,20 @@ public class RutaController {
 
     private final RutaService rutaService;
 
-    public RutaController(RutaServiceImpl rutaService){ this.rutaService = rutaService;}
+    public RutaController(RutaServiceImpl rutaService){
+        this.rutaService = rutaService;
+    }
 
     @GetMapping("")
     public List<RutaDTO> traerRutas(){
         return rutaService.traerRutas().stream().map(ruta -> toDTO(ruta)).toList();
     }
+
     @GetMapping("/{id}")
     public RutaDTO traerRuta(@PathVariable long id){
         return rutaService.traerRuta(id);
     }
+
     @PostMapping("")
     public ResponseEntity<RutaDTO> crearRuta(@RequestBody RutaDTO rutaDTO){
 //        Ruta ruta = new Ruta(RutaDTO);
@@ -33,21 +37,19 @@ public class RutaController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(rutaDTO);
     }
+
     @PutMapping("/{id}")
-    public ResponseEntity<RutaDTO> crearRuta(@PathVariable long id, @RequestBody RutaDTO rutaDTO){
-       // Ruta ruta = new Ruta(rutaDTO);
-       // rutaService.modificarRuta(id, rutaDTO);
+    public ResponseEntity<RutaDTO> modificarRuta(@PathVariable long id, @RequestBody RutaDTO rutaDTO){
+       rutaService.modificarRuta(id, rutaDTO);
 
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(rutaDTO);
     }
+
     //FUNCIONES AUXILIARES
     public RutaDTO toDTO(Ruta ruta){
         return new RutaDTO(ruta.getOrigen(),
                            ruta.getDestino(),
                            ruta.getIndicaciones());
-    }
-    public Ruta toRuta(RutaDTO rutaDTO){
-        return null;
     }
 
 }

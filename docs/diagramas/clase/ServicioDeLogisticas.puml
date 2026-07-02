@@ -46,6 +46,7 @@ class Entrega{
     - donacion: Donacion
     - entidadBeneficiaria: EntidadBeneficiaria
     - ruta: Ruta
+    - fotos: String
 }
 
 class Ruta{
