@@ -1,6 +1,6 @@
-package ar.edu.utn.frba.ddsi.logistica.events;
+package ar.edu.utn.frba.ddsi.events;
 
-import ar.edu.utn.frba.ddsi.logistica.dto.NotificacionRequest;
+import ar.edu.utn.frba.ddsi.DTOs.NotificacionRequest;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;

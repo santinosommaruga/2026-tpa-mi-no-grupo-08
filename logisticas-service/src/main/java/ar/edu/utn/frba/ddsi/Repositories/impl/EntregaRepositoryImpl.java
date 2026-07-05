@@ -5,7 +5,9 @@ import ar.edu.utn.frba.ddsi.Repositories.EntregaRepository;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
 
 import java.util.List;
+import org.springframework.stereotype.Repository;
 
+@Repository
 public class EntregaRepositoryImpl implements EntregaRepository {
 
     //TODO: hacer implementacion memoria

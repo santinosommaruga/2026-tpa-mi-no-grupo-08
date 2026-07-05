@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.logistica.config;
+package ar.edu.utn.frba.ddsi.config;
 
 import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
