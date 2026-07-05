@@ -2,30 +2,21 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.EntidadBeneficiaria;
 import lombok.Data;
-
 import java.time.LocalDate;
-import java.util.Arrays;
-import java.util.List;
-
 @Data
 public class SolicitudNecesidad {
-    private EntidadBeneficiaria entidadBeneficiaria;
-    private List<ItemNecesidad> necesidades;
-    private LocalDate fechaRegistro;
+    private Long id;
+    private Long idEntidadSolicitante;
+    private EstadoSolicitud estadoSolicitud;
     private TipoSolicitud tipoSolicitud;
+    private LocalDate fechaRegistro;
     private Plazo plazo;
 
-    public SolicitudNecesidad(EntidadBeneficiaria entidadBeneficiaria, List<ItemNecesidad> necesidades, TipoSolicitud tipoSolicitud, Plazo plazo) {
-        this.entidadBeneficiaria = entidadBeneficiaria;
-        this.necesidades = necesidades;
-        this.fechaRegistro = LocalDate.now();
+    public SolicitudNecesidad(Long idEntidadSolicitante, EstadoSolicitud estadoSolicitud, TipoSolicitud tipoSolicitud, Plazo plazo) {
+        this.idEntidadSolicitante = idEntidadSolicitante;
         this.tipoSolicitud = tipoSolicitud;
+        this.fechaRegistro = LocalDate.now();
         this.plazo = plazo;
-        this.entidadBeneficiaria.agregarSolicitudNecesidad(this);
-    }
-
-    public List<ItemNecesidad> agregarNecesidades(ItemNecesidad... items) {
-        this.necesidades.addAll(Arrays.asList(items));
-        return this.necesidades;
+        this.estadoSolicitud = estadoSolicitud;
     }
 }

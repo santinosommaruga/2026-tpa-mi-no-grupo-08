@@ -8,9 +8,7 @@ import java.util.List;
 public class Categoria {
     private Long id;
     private String nombre;
-
-    public Categoria(Long id, String nombre) {
-        this.id = id;
+    public Categoria(String nombre) {
         this.nombre = nombre;
     }
 }

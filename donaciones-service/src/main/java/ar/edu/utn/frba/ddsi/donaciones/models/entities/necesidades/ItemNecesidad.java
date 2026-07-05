@@ -6,12 +6,15 @@ import lombok.Data;
 
 @Data
 public class ItemNecesidad {
-    private Bien bien;
+    private Long id;
+    private Long idBien;
+    private Long idSolicitud;
     private int cantidad;
     private Unidad unidad;
 
-    public ItemNecesidad(Bien bien, int cantidad, Unidad unidad) {
-        this.bien = bien;
+    public ItemNecesidad(Long idBien, Long idSolicitud, int cantidad, Unidad unidad) {
+        this.idBien = idBien;
+        this.idSolicitud = idSolicitud;
         this.cantidad = cantidad;
         this.unidad = unidad;
     }

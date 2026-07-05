@@ -8,10 +8,8 @@ public class Subcategoria {
     private String nombre;
     private Categoria categoria;
 
-    public Subcategoria(Long id, String nombre, Categoria categoria) {
-        this.id = id;
+    public Subcategoria(String nombre, Categoria categoria) {
         this.nombre = nombre;
         this.categoria = categoria;
-        this.categoria.agregarSubcategoria(this);
     }
 }
