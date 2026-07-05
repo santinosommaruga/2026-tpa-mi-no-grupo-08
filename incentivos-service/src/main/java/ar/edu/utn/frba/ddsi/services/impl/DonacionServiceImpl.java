@@ -13,6 +13,7 @@ import ar.edu.utn.frba.ddsi.models.entities.Mision.Mision;
 import ar.edu.utn.frba.ddsi.repositories.DonanteRepository;
 import ar.edu.utn.frba.ddsi.services.DonacionService;
 import ar.edu.utn.frba.ddsi.services.InsigniaService;
+import ar.edu.utn.frba.ddsi.services.NotificacionIncentivosService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -23,12 +24,14 @@ public class DonacionServiceImpl implements DonacionService {
     private final InsigniaService insigniaService;
     private final DonacionesClient donacionesClient;
     private final DonacionRemotaMapper donacionRemotaMapper;
+    private final NotificacionIncentivosService notificacionIncentivosService;
 
-    public DonacionServiceImpl(DonanteRepository donanteRepository, InsigniaService insigniaService, DonacionesClient donacionesClient, DonacionRemotaMapper donacionRemotaMapper){
+    public DonacionServiceImpl(DonanteRepository donanteRepository, InsigniaService insigniaService, DonacionesClient donacionesClient, DonacionRemotaMapper donacionRemotaMapper, NotificacionIncentivosService notificacionIncentivosService){
         this.donanteRepository = donanteRepository;
         this.insigniaService = insigniaService;
         this.donacionesClient = donacionesClient;
         this.donacionRemotaMapper = donacionRemotaMapper;
+        this.notificacionIncentivosService = notificacionIncentivosService;
     }
 
     @Override
@@ -73,6 +76,18 @@ public class DonacionServiceImpl implements DonacionService {
                 }
             }
             insigniaService.publicarInsignia(misionActual.getInsignia());
+            // Evento 4 - notificar mision completada
+            notificacionIncentivosService.notificarMisionCompletada(id, misionActual);
+        }
+        // Evento 5 - notificar cambio de categoria
+        if (categoriaActual.getEstado() == EstadoCategoria.COMPLETADA) {
+            Categoria nuevaCategoria = donante.getCategorias().stream()
+                .filter(c -> c.getEstado() == EstadoCategoria.ACTUAL)
+                .findFirst()
+                .orElse(null);
+            if (nuevaCategoria != null) {
+                notificacionIncentivosService.notificarCambioCategoria(id, nuevaCategoria);
+            }
         }
 
         donanteRepository.save(donante);

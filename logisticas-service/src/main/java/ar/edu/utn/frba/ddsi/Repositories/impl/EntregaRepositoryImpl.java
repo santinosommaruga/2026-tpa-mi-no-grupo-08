@@ -10,6 +10,9 @@ import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
 import java.util.List;
 @Repository
+import org.springframework.stereotype.Repository;
+
+@Repository
 public class EntregaRepositoryImpl implements EntregaRepository {
     private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     List<Entrega> entregas = new ArrayList<>();

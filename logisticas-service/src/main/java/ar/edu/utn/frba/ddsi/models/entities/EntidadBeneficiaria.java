@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.models.entities;
 
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -11,4 +12,5 @@ public class EntidadBeneficiaria {
     private String direccion;
     private double latitud;
     private double longitud;
+    private List<Contacto> contactos;
 }

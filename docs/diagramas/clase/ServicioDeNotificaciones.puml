@@ -1,5 +1,9 @@
 @startuml
 
+' ════════════════════════════════
+' NOTIFICACION Y MEDIO
+' ════════════════════════════════
+
 class Notificacion {
     - tipoNotificacion: MedioNotificacion
     - destinatario: String
@@ -9,28 +13,52 @@ class Notificacion {
     + marcarComoCompletada(): void
 }
 
-interface Notificador {
-    + enviar(notificacion: Notificacion): void
-}
-
-class NotificadorEmail implements Notificador {
-    + enviar(notificacion: Notificacion): void
-}
-
-class NotificadorSMS implements Notificador {
-    + enviar(notificacion: Notificacion): void
-}
-
-class NotificadorWhatsApp implements Notificador {
-    + enviar(notificacion: Notificacion): void
-}
-
 enum MedioNotificacion {
-    EMAIL,
-    SMS,
+    EMAIL
+    SMS
     WHATSAPP
 }
-Notificador ..> Notificacion : <<usa>>
-Notificador -> MedioNotificacion
+
+' ════════════════════════════════
+' ADAPTER
+' ════════════════════════════════
+
+interface NotificacionAdapter {
+    + enviar(notificacion: Notificacion): void
+}
+
+class SendGridAdapter implements NotificacionAdapter {
+    + enviar(notificacion: Notificacion): void
+}
+
+class TwilioWhatsAppAdapter implements NotificacionAdapter {
+    + enviar(notificacion: Notificacion): void
+}
+
+class TwilioSMSAdapter implements NotificacionAdapter {
+    + enviar(notificacion: Notificacion): void
+}
+
+class SMSSimuladoAdapter implements NotificacionAdapter {
+    + enviar(notificacion: Notificacion): void
+}
+
+class NotificacionAdapterFactory {
+    + create(medio: MedioNotificacion): NotificacionAdapter
+}
+
+' ════════════════════════════════
+' RELACIONES
+' ════════════════════════════════
+
+Notificacion --> MedioNotificacion
+
+NotificacionAdapter ..> Notificacion : <<usa>>
+
+NotificacionAdapterFactory --> SendGridAdapter
+NotificacionAdapterFactory --> TwilioWhatsAppAdapter
+NotificacionAdapterFactory --> TwilioSMSAdapter
+NotificacionAdapterFactory --> SMSSimuladoAdapter
+NotificacionAdapterFactory ..> MedioNotificacion
 
 @enduml

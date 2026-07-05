@@ -4,12 +4,14 @@ import ar.edu.utn.frba.ddsi.Clients.IncentivosClient;
 import ar.edu.utn.frba.ddsi.DTOs.EntregaDTO;
 import ar.edu.utn.frba.ddsi.Repositories.EntregaRepository;
 import ar.edu.utn.frba.ddsi.Services.EntregaService;
-import ar.edu.utn.frba.ddsi.Services.NotificacionService;
+import ar.edu.utn.frba.ddsi.Services.NotificacionLogisticaService;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
+import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+
 @Service
 public class EntregaServiceImpl implements EntregaService {
 
@@ -18,10 +20,10 @@ public class EntregaServiceImpl implements EntregaService {
     private IncentivosClient incentivosClient;
     @Autowired
     public EntregaServiceImpl(EntregaRepository entregaRepository,
-                              NotificacionService notificacionService,
-                              IncentivosClient incentivosClient){
+                              NotificacionLogisticaService notificacionLogisticaService,
+                              IncentivosClient incentivosClient) {
         this.entregaRepository = entregaRepository;
-        this.notificacionService = notificacionService;
+        this.notificacionService = notificacionLogisticaService;
         this.incentivosClient = incentivosClient;
     }
 
@@ -37,7 +39,7 @@ public class EntregaServiceImpl implements EntregaService {
 
     @Override
     public void modificarEntrega(long id, EntregaDTO entregaDTO) {
-        //TODO: Logica para cuando se modifica el estado, por ejemplo a entregada
+        // TODO: lógica para cuando se modifica el estado
     }
 
     @Override
@@ -45,7 +47,7 @@ public class EntregaServiceImpl implements EntregaService {
         Entrega e = entregaRepository.findById(id);
         e.marcarNoRecibida();
         entregaRepository.save(e);
-        notificacionService.avisarAdmins(e);
+        notificacionLogisticaService.notificarEntregaFallida(e, "No recibida");
     }
 
     @Override
@@ -53,12 +55,16 @@ public class EntregaServiceImpl implements EntregaService {
         Entrega e = entregaRepository.findById(id);
         e.marcarEntregada(fotos);
         entregaRepository.save(e);
+        notificacionService.notificarEntregaExitosa(e);
         incentivosClient.donacionEntregada(e.getDonacion().getId());
     }
 
     @Override
     public void iniciarTraslado(long id, EntregaDTO entregaDTO) {
+        Entrega entrega = entregaRepository.findById(id);
         entregaRepository.iniciarTraslado(id, entregaDTO);
+        notificacionService.notificarInicioRuta(entrega);
+        //Lo complete para que me funcione la notificacion, puede que no sea asi.
     }
 
     @Override
