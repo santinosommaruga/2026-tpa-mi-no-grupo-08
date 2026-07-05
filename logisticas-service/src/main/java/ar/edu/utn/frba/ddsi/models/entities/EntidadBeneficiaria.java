@@ -13,4 +13,10 @@ public class EntidadBeneficiaria {
     private double latitud;
     private double longitud;
     private List<Contacto> contactos;
+    public EntidadBeneficiaria(Long id, String direccion, double latitud, double longitud) {
+        this.id = id;
+        this.direccion = direccion;
+        this.latitud = latitud;
+        this.longitud = longitud;
+    }
 }

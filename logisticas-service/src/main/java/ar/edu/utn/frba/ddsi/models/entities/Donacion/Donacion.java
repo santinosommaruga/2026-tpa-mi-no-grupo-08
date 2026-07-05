@@ -11,4 +11,9 @@ public class Donacion {
     private Long peso;
     private Dimensiones dimensiones;
     private Donante donante;
+    public Donacion(Long id, Long peso, Dimensiones dimensiones) {
+        this.id = id;
+        this.peso = peso;
+        this.dimensiones = dimensiones;
+    }
 }
