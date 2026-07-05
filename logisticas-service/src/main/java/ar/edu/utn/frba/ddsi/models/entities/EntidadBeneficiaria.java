@@ -7,5 +7,8 @@ import lombok.Data;
 @AllArgsConstructor
 public class EntidadBeneficiaria {
     private Long id;
+    // TODO POST ENTREGA 3 esto se puede meter en un objeto Direccion, no lo hago para no arruinarles a los demás el código
     private String direccion;
+    private double latitud;
+    private double longitud;
 }

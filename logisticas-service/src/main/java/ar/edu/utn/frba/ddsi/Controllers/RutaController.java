@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.ddsi.Controllers;
 
 import ar.edu.utn.frba.ddsi.DTOs.RutaDTO;
+import ar.edu.utn.frba.ddsi.DTOs.planificacionRutas.request.PlanificacionRutaRequest;
+import ar.edu.utn.frba.ddsi.DTOs.planificacionRutas.response.PlanificacionRutaResponse;
 import ar.edu.utn.frba.ddsi.Services.RutaService;
 import ar.edu.utn.frba.ddsi.Services.impl.RutaServiceImpl;
 import ar.edu.utn.frba.ddsi.models.entities.Ruta.Ruta;
@@ -48,6 +50,18 @@ public class RutaController {
     @PostMapping("/{id}/inicio")
     public void iniciarRuta(@PathVariable long id, @RequestBody RutaDTO rutaDTO){
         rutaService.iniciarRuta(id, rutaDTO);
+    }
+
+    @PostMapping("/planificacion")
+    public ResponseEntity<Void> recibirPlanificacion(@RequestBody PlanificacionRutaResponse response) {
+        // TODO volar
+        System.out.println("planificacionID: " + response.planificacionID());
+        System.out.println("tipoEvento: " + response.tipoEvento());
+        if (response.data() != null && response.data().rutas() != null) {
+            System.out.println("cantidad rutas: " + response.data().rutas().size());
+        }
+        rutaService.planificar(response);
+        return ResponseEntity.status(HttpStatus.ACCEPTED).build();
     }
 
     //FUNCIONES AUXILIARES

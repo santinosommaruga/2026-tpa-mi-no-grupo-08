@@ -9,4 +9,8 @@ public class Dimensiones {
     private Integer alura;
     private Integer anchura;
     private Integer profundidad;
+
+    public double getVolumen() {
+        return (double) alura * anchura * profundidad;
+    }
 }

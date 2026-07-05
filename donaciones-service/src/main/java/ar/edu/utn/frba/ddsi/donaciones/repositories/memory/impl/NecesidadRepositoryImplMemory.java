@@ -15,12 +15,10 @@ public class NecesidadRepositoryImplMemory extends GenericMemoryRepository<ItemN
     protected Long getID(ItemNecesidad itemNecesidad) {
         return itemNecesidad.getId();
     }
-
     @Override
     protected void setID(ItemNecesidad itemNecesidad, Long id) {
         itemNecesidad.setId(id);
     }
-
     @Override
     public void deleteBySolicitudId(Long idSolicitud) {
         List<Long> idsAEliminar = this.findAll().stream()
@@ -29,9 +27,8 @@ public class NecesidadRepositoryImplMemory extends GenericMemoryRepository<ItemN
                 .toList();
         idsAEliminar.forEach(this::delete);
     }
-
     @Override
     public List<ItemNecesidad> findBySolicitudId(Long id) {
-        return List.of();
+        return this.findAll().stream().filter(item -> id.equals(item.getIdSolicitud())).toList();
     }
 }

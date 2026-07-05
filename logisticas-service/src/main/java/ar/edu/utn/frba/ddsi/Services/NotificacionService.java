@@ -4,6 +4,6 @@ import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
 
 public interface NotificacionService {
 
-    public void avisarAdmins(Entrega entrefa);
+    public void avisarAdmins(Entrega entrega);
 
 }

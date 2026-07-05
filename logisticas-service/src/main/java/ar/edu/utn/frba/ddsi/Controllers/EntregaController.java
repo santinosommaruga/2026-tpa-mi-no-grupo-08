@@ -37,11 +37,14 @@ public class EntregaController {
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(entregaDTO);
     }
 
-    @PostMapping("/{id}/no-recibida")
+    @PostMapping("/{id}/marcar-no-recibida")
     public void noRecibida(@PathVariable Long id) {
         entregaService.marcarNoRecibida(id);
     }
-
+    @PostMapping("/{id}/no-recibida")
+    public void noRecibida(@PathVariable long id, @RequestBody EntregaDTO entregaDTO){
+        entregaService.noRecibida(id, entregaDTO);
+    }
     @PostMapping("/{id}/inicio-traslado")
     public void inicioTraslado(@PathVariable long id, @RequestBody EntregaDTO entregaDTO){
         entregaService.iniciarTraslado(id, entregaDTO);
@@ -52,10 +55,7 @@ public class EntregaController {
         entregaService.completarEntrega(id, entregaDTO);
     }
 
-    @PostMapping("/{id}/no-recibida")
-    public void noRecibida(@PathVariable long id, @RequestBody EntregaDTO entregaDTO){
-        entregaService.noRecibida(id, entregaDTO);
-    }
+
 
     @PostMapping("/{id}/vuelta-deposito")
     public void vueltaDeposito(@PathVariable long id, @RequestBody EntregaDTO entregaDTO){
