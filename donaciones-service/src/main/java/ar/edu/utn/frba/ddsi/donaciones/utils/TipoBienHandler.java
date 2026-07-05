@@ -1,0 +1,31 @@
+package ar.edu.utn.frba.ddsi.donaciones.utils;
+
+import ar.edu.utn.frba.ddsi.donaciones.dto.bien.tipoBien.TipoBienData;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.TipoBien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.TipoEstadoUso;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.TipoNormal;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.TipoPerecedero;
+
+import java.text.Normalizer;
+import java.time.LocalDate;
+
+public class TipoBienHandler {
+    public static TipoBien getTipoBienOrThrow(TipoBienData tipoBienData, LocalDate fechaVencimiento, Boolean usado) {
+        String tipoBien_normalizado = Normalizer.normalize(tipoBienData.tipoBien(), Normalizer.Form.NFD).replaceAll("\\p{M}", "").toUpperCase().trim();
+        return switch (tipoBien_normalizado) {
+            case "PERECEDERO" -> new TipoPerecedero(fechaVencimiento);
+            case "NORMAL" -> new TipoNormal();
+            case "ESTADO_USO" -> new TipoEstadoUso(usado);
+            default -> throw new ConflictException("El Tipo de Bien no es ni Perecedero, ni Estado de Uso, ni Normal");
+        };
+    }
+    public static TipoBienData getTipoBienDataOrThrow(TipoBien tipoBien) {
+        return switch (tipoBien) {
+            case TipoPerecedero perecedero -> new TipoBienData("PERECEDERO", perecedero.getFechaDeExpiracion(), null);
+            case TipoNormal normal -> new TipoBienData("NORMAL", null, null);
+            case TipoEstadoUso estadoUso -> new TipoBienData("ESTADO_USO", null, estadoUso.isEstaUsado());
+            default -> throw new ConflictException("El Tipo de Bien no es ni Perecedero, ni Estado de Uso, ni Normal");
+        };
+    }
+}

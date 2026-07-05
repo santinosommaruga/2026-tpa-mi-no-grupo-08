@@ -15,11 +15,10 @@ import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.concrete.Subcateg
 import ar.edu.utn.frba.ddsi.donaciones.services.concrete.interfaces.BienService;
 import ar.edu.utn.frba.ddsi.donaciones.services.concrete.interfaces.CategoriaService;
 import ar.edu.utn.frba.ddsi.donaciones.services.concrete.interfaces.SubcategoriaService;
+import ar.edu.utn.frba.ddsi.donaciones.utils.TipoBienHandler;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.text.Normalizer;
-import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -36,7 +35,7 @@ public class BienServiceImpl implements BienService {
     public BienResponse create(BienRequest request) {
         validateRequest(request);
         Subcategoria subcategoriaDominio = this.getSubcategoriaDominio(request.subcategoria());
-        TipoBien tipoBien = this.getTipoBienOrThrow(request.tipoBien(), request.fechaVencimiento(), request.usado());
+        TipoBien tipoBien = TipoBienHandler.getTipoBienOrThrow(request.tipoBien(), request.fechaVencimiento(), request.usado());
         Bien bien = bienRepository.save(new Bien(
                 subcategoriaDominio.getId(),
                 request.descripcion(),
@@ -60,7 +59,7 @@ public class BienServiceImpl implements BienService {
         validateRequest(request);
         Bien bien = bienRepository.findByID(idBien);
         Subcategoria subcategoriaDominio = this.getSubcategoriaDominio(request.subcategoria());
-        TipoBien tipoBien = this.getTipoBienOrThrow(request.tipoBien(), request.fechaVencimiento(), request.usado());
+        TipoBien tipoBien = TipoBienHandler.getTipoBienOrThrow(request.tipoBien(), request.fechaVencimiento(), request.usado());
         bien.setDescripcion(request.descripcion());
         bien.setPath_foto(request.path_foto());
         bien.setIdSubcategoria(subcategoriaDominio.getId());
@@ -86,7 +85,7 @@ public class BienServiceImpl implements BienService {
 
     @Override
     public BienResponse toResponse(Bien bien) {
-        TipoBienData tipoBien = getTipoBienOrThrow(bien.getTipoBien());
+        TipoBienData tipoBien = TipoBienHandler.getTipoBienDataOrThrow(bien.getTipoBien());
         SubcategoriaResponse subcategoria = subcategoriaService.toResponse(subcategoriaRepository.findByID(bien.getIdSubcategoria()));
         CategoriaResponse categoria = categoriaService.toResponse(categoriaRepository.findByID(subcategoriaRepository.findByID(bien.getIdSubcategoria()).getId()));
         return new BienResponse(bien.getId(),
@@ -95,24 +94,9 @@ public class BienServiceImpl implements BienService {
                 categoria,
                 subcategoria,
                 tipoBien,
-                tipoBien.fechaVencimiento(), // O pasas nulls mapeados según corresponda
+                tipoBien.fechaVencimiento(),
                 tipoBien.usado());
     }
-    private TipoBienData getTipoBienOrThrow(TipoBien tipoBien) {
-        return switch (tipoBien) {
-            case TipoPerecedero perecedero -> new TipoBienData("PERECEDERO", perecedero.getFechaDeExpiracion(), null);
-            case TipoNormal normal -> new TipoBienData("NORMAL", null, null);
-            case TipoEstadoUso estadoUso -> new TipoBienData("ESTADO_USO", null, estadoUso.isEstaUsado());
-            default -> throw new ConflictException("El Tipo de Bien no es ni Perecedero, ni Estado de Uso, ni Normal");
-        };
-    }
-    private TipoBien getTipoBienOrThrow(TipoBienData tipoBienData, LocalDate fechaVencimiento, Boolean usado) {
-        String tipoBien_normalizado = Normalizer.normalize(tipoBienData.tipoBien(), Normalizer.Form.NFD).replaceAll("\\p{M}", "").toUpperCase().trim();
-        return switch (tipoBien_normalizado) {
-            case "PERECEDERO" -> new TipoPerecedero(fechaVencimiento);
-            case "NORMAL" -> new TipoNormal();
-            case "ESTADO_USO" -> new TipoEstadoUso(usado);
-            default -> throw new ConflictException("El Tipo de Bien no es ni Perecedero, ni Estado de Uso, ni Normal");
-        };
-    }
+
+
 }
