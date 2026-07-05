@@ -1,11 +1,8 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.validator;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.donante.create.CreateDonanteHumanoRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donante.create.CreateDonanteJuridicoRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteHumanoRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteJuridicoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonantesRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donante.update.UpdateDonanteHumanoRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donante.update.UpdateDonanteJuridicoRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.representante.UpdateRepresentantesToDonanteEntidadRequest;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import org.springframework.stereotype.Component;
@@ -16,19 +13,19 @@ import java.nio.file.Paths;
 
 @Component
 public class DonanteRequestValidator {
-    public void validateCreateRequest(CreateDonanteHumanoRequest request) {
+    public void validateCreateRequest(DonanteHumanoRequest request) {
         if(request == null) throw new BusinessException("El body del Donante no debe ser nulo");
         validateHumanoFields(request.nombre(), request.numeroDocumento(), request.telefono(), request.mail(), request.whatsapp());
     }
-    public void validateCreateRequest(CreateDonanteJuridicoRequest request) {
+    public void validateCreateRequest(DonanteJuridicoRequest request) {
         if(request == null) throw new BusinessException("El body del Donante no debe ser nulo");
         validateJuridicoFields(request.nombre(), request.cuil(), request.telefono(), request.mail(), request.whatsapp());
     }
-    public void validateUpdateRequest(UpdateDonanteHumanoRequest request) {
+    public void validateUpdateRequest(DonanteHumanoRequest request) {
         if(request == null) throw new BusinessException("El body del Donante no debe ser nulo");
         validateHumanoFields(request.nombre(), request.numeroDocumento(), request.telefono(), request.mail(), request.whatsapp());
     }
-    public void validateUpdateRequest(UpdateDonanteJuridicoRequest request) {
+    public void validateUpdateRequest(DonanteJuridicoRequest request) {
         if(request == null) throw new BusinessException("El body del Donante no debe ser nulo");
         validateJuridicoFields(request.nombre(), request.cuil(), request.telefono(), request.mail(), request.whatsapp());
     }
@@ -49,9 +46,5 @@ public class DonanteRequestValidator {
         if(request.path() == null || request.path().isEmpty()) throw new BusinessException("El path del archivo a importar no debe ser nulo");
         Path pathArchivo = Paths.get(request.path());
         if(!Files.exists(pathArchivo)) throw new ConflictException("El archivo del path " + request.path() + " no existe.");
-    }
-
-    public void validateUpdateRepresentanteToRequest(UpdateRepresentantesToDonanteEntidadRequest request) {
-        if(request == null) throw new BusinessException("El body de Representantes para agregar no debe ser nulo");
     }
 }

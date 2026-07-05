@@ -5,6 +5,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.TipoContactoEnum;
 import org.springframework.stereotype.Component;
 
+import java.util.Arrays;
+
 @Component
 public class ContactoHandler {
     public Contacto[] getContactosOrThrow(String tipoContactoPreferido, String mail, String telefono, String whatsapp) {
@@ -15,7 +17,7 @@ public class ContactoHandler {
         this.setContatoPreferido(contactos, tipoContactoPreferido);
         return contactos;
     }
-    private void setContatoPreferido(Contacto[] contactos, String tipoContactoPreferido) {
+    public void setContatoPreferido(Contacto[] contactos, String tipoContactoPreferido) {
         if (tipoContactoPreferido == null || tipoContactoPreferido.trim().isEmpty()) {
             if (contactos[TipoContactoEnum.MAIL.ordinal()] != null) {
                 contactos[TipoContactoEnum.MAIL.ordinal()].setPreferido(true);
@@ -25,5 +27,13 @@ public class ContactoHandler {
         TipoContactoEnum contactoPreferido = EnumHandler.getEnumValueOrThrow(TipoContactoEnum.class, tipoContactoPreferido);
         if(contactos[contactoPreferido.ordinal()] == null) throw new ConflictException("Se listó el TipoContactoPreferido como " + tipoContactoPreferido + " pero el contacto es nulo");
         contactos[contactoPreferido.ordinal()].setPreferido(true);
+    }
+    public String getContactoPreferido(Contacto[] contactos) {
+        return Arrays.stream(contactos)
+                .filter(Contacto::isPreferido)
+                .map(Contacto::getTipoContactoEnum)
+                .map(Enum::name)
+                .findFirst()
+                .orElse("No asignado");
     }
 }

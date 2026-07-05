@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.actores;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.representante.UpdateRepresentanteRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.representante.RepresentanteRequest;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto;
 import lombok.Data;
 
@@ -14,7 +14,7 @@ public class Representante {
     this.contactos = contactos;
   }
 
-  public void actualizar(UpdateRepresentanteRequest request, Contacto[] contactos) {
+  public void actualizar(RepresentanteRequest request, Contacto[] contactos) {
     this.nombre = request.nombre();
     this.contactos = contactos;
   }

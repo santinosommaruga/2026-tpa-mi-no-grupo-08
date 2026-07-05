@@ -7,9 +7,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.TipoCont
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica.PersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.*;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.ItemDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.itemDonacion.ItemDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.ItemNecesidad;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Plazo;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.SolicitudNecesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.TipoSolicitud;
 import ar.edu.utn.frba.ddsi.donaciones.utils.ImportadorDonantesUtil;
@@ -21,7 +20,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -83,11 +81,11 @@ public class DonacionServiceApplicationTests {
     private MockMvc mockMvc;
 
     void setCategorias() {
-        categoriaBienNormal = new Categoria(1L, "util escolar");
+        /*categoriaBienNormal = new Categoria(1L, "util escolar");
         categoriaBienPerecederoVencido = new Categoria(2L, "alimento fresco");
         categoriaBienPerecederoNoVencido = new Categoria(3L, "alimento no perecedero");
         categoriaBienUsado = new Categoria(4L, "ropa");
-        categoriaBienNuevo = new Categoria(5L, "juguetes");
+        categoriaBienNuevo = new Categoria(5L, "juguetes");*/
     }
 
     void setSubCategorias() {

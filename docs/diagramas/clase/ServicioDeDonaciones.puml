@@ -2,29 +2,24 @@
 ' ════════════════════════════════
 ' DONANTES
 ' ════════════════════════════════
-
 'Agregamos funciones en el futuro
 abstract class Donante {
-    - id: long
     - nombre: String
     - mediosDeContacto: Contacto[]
+    - datosDonante: IDatosDonante
 }
 
-class PersonaHumana implements Donante {
+class DonanteHumano extends Donante{
     - fechaDeNacimiento: LocalDate
     - numeroDocumento: long
     - genero: char
     - direccion: String
 }
-
-class PersonaJuridica implements Donante {
+class DonanteJuridico extends Donante{
     - cuil: long
     - tipo: TipoJuridico
     - rubro: String
     - representantes: Set<Representante>
-    + agregarRepresentantes(Representante... nuevos): Set<Representante>
-    + removerRepresentantes(Representante... reps): void
-
 }
 
 class Contacto {
@@ -34,9 +29,8 @@ class Contacto {
 }
 
 class Representante {
-    - id: Long
     - nombre: String
-    - contactos: Contacto[]
+    - contactos: Contacto
 }
 
 ' ════════════════════════════════
@@ -45,21 +39,47 @@ class Representante {
 
 class Donacion {
     - id: long
-    - donante: Donante
     - fecha: LocalDateTime
     - descripcion: String
-    - itemsDonacion: List<ItemDonacion>
-    + agregarItemDonacion(ItemDonacion... items): List<ItemDonacion>
-    + removerItemDonacion(Long... ids): List<ItemDonacion>
+}
+class SegmentadorDonaciones {
+    + segmentarDonacion(Donacion): List<DonacionSegmentada>
+}
+class SegmentadorNecesidades {
+    + segmentarNecesidad(Donacion): List<NecesidadSegmentada>
+}
+class DonacionSegmentada {
+    - bien: Bien
+    - donacion: Donacion
+    - donante: Donante
+    - estadoDonacion: EstadoDonacionSegmentada
+    - unidad: Unidad
+    - cantidad: float
+    - entregaResultante: EntregaResultante
+    - historialEstados: List<HistorialEstadoDonacion>
 }
 
-class ItemDonacion {
-    - id: long
-    - idDonacion: long
-    - bien: Bien
-    - cantidadTotal: int
-    - unidad: Unidad
+class HistorialEstadoDonacion {
+    - estado: EstadoDonacionSegmentada
+    - timestamp: LocalDateTime
+    - justificacion: String
 }
+
+class EntregaResultante{
+    - entidadResultante: EntidadBeneficiaria
+    - fechaDonacion: LocalDate
+}
+
+interface AlgoritmoMatchmaking {
+    + rankearEntidadesBeneficiarias(List<Solicitud>, DonacionSegmentada): List<EntidadBeneficiaria>
+}
+
+class AlgoritmoCompatibilidadSemántica implements AlgoritmoMatchmaking {
+}
+
+class AlgoritmoPrioridadSubAtendidos implements AlgoritmoMatchmaking {
+}
+
 ' ════════════════════════════════
 ' BIENES
 ' ════════════════════════════════
@@ -111,24 +131,22 @@ class EntidadBeneficiaria {
     - razonSocial: String
     - direccion: String
     - representantes: List<Representante>
-    - necesidades: List<SolicitudNecesidad>
-    + agregarRepresentantes(Representante... reps): List<Representante>
-    + removerRepresentantes(Representante... reps): void
-    + agregarSolicitudNecesidad(SolicitudNecesidad... sols): List<SolicitudNecesidad>
 }
 
-class SolicitudNecesidad {
+class Solicitud {
     - fechaRegistro: LocalDate
     - tipoSolicitud: TipoSolicitud
     - plazo: Plazo
-    - necesidades: List<ItemNecesidad>
-    + agregarNecesidades(ItemNecesidad... items): List<ItemNecesidad>
+    - entidadSolicitante: EntidadBeneficiaria
+    - estadoSolicitud: EstadoSolicitud
 }
 
-class ItemNecesidad {
+class NecesidadSegmentada {
     - bien: Bien
-    - cantidad: int
+    - solicitud: Solicitud
+    - cantidad: double
     - unidad: Unidad
+    - estado : EstadoItemNecesidad
 }
 
 ' ════════════════════════════════
@@ -155,7 +173,7 @@ enum TipoJuridico {
     Institucion
 }
 
-enum EstadoItemDonacion {
+enum EstadoDonacionSegmentada {
     EN_DEPOSITO
     ASIGNADA
     LISTA
@@ -180,40 +198,58 @@ enum Plazo {
     ANUAL
 }
 
+enum EstadoSolicitud{
+    PENDIENTE,
+    ASIGNADA,
+    ENTREGADA
+}
+
+enum EstadoItemNecesidad{
+    NO_ASIGNADA,
+    PARCIALMENTE_ASIGNADA,
+    ASIGNADA
+}
 ' ════════════════════════════════
 ' RELACIONES
 ' ════════════════════════════════
 
-PersonaHumana --> Contacto
+Donante -u-> Contacto
 
-PersonaJuridica --> Contacto
-PersonaJuridica ..> TipoJuridico
-PersonaJuridica --> "*" Representante
+DonanteJuridico ..> TipoJuridico
+DonanteJuridico --> "*" Representante
 
 Representante --> "*" Contacto
 
 Contacto ..> TipoContacto
 
-Donacion --> Donante
-Donacion --> "*" ItemDonacion
-
-ItemDonacion --> Bien
-ItemDonacion --> Unidad
-
+DonacionSegmentada --> Donacion
+DonacionSegmentada --> Unidad
+DonacionSegmentada --> EstadoDonacionSegmentada
+DonacionSegmentada --> "*" HistorialEstadoDonacion
 
 Bien --> Subcategoria
 Bien --> TipoBien
 
 Subcategoria --> Categoria
 
-EntidadBeneficiaria --> "*" SolicitudNecesidad
 EntidadBeneficiaria --> "*" Representante
 
-SolicitudNecesidad --> "*" ItemNecesidad
-SolicitudNecesidad --> Plazo
-SolicitudNecesidad ..> TipoSolicitud
+Solicitud --> EstadoSolicitud
+Solicitud --> EntidadBeneficiaria
+Solicitud --> Plazo
+Solicitud ..> TipoSolicitud
 
-ItemNecesidad --> Bien
-ItemNecesidad --> Unidad
+NecesidadSegmentada --> EstadoItemNecesidad
+NecesidadSegmentada --> Bien
+NecesidadSegmentada --> Unidad
+NecesidadSegmentada --> Solicitud
+
+SegmentadorDonaciones ..> DonacionSegmentada
+SegmentadorNecesidades ..> NecesidadSegmentada
+
+DonacionSegmentada --> Bien
+DonacionSegmentada --> EntregaResultante
+DonacionSegmentada --> Donante
+EntregaResultante --> EntidadBeneficiaria
 
 @enduml

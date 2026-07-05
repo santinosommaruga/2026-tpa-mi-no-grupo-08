@@ -2,8 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.dto.donante;
 
 import java.time.LocalDate;
 
-public record DonanteHumanoResponse
-(
+public record DonanteHumanoResponse(
     Long id,
     String nombre,
     LocalDate fechaDeNacimiento,

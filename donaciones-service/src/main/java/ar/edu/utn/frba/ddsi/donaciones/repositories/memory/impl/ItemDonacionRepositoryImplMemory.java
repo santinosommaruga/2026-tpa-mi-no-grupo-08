@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.memory.impl;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.ItemDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.itemDonacion.ItemDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.concrete.ItemDonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.memory.GenericMemoryRepository;
 import org.springframework.stereotype.Repository;
