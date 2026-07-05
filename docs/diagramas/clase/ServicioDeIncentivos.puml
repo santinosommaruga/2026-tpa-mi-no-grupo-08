@@ -1,0 +1,193 @@
+@startuml
+
+' --- CONFIGURACIÓN DE ESTILO REFINADO ---
+skinparam roundcorner 8
+skinparam shadowing false
+skinparam handicap 0
+skinparam ranksep 50
+skinparam nodesep 50
+
+skinparam class {
+    BackgroundColor #FDFDFD
+    ArrowColor #34495E
+    BorderColor #2C3E50
+    FontColor #2C3E50
+    FontSize 12
+}
+
+skinparam enum {
+    BackgroundColor #FDFDFD
+    BorderColor #2C3E50
+}
+
+' --- ENTIDADES PRINCIPALES ---
+class Donante{
+    - id: long
+    - nombreUsuario: String
+    - categorias: List<Categoria>
+    - insigniasVisibles: Bool
+    - donaciones: List<Donacion>
+
+    + agregarCategoria(Categoria cat): void
+}
+
+class Donacion{
+    - id: long
+    - fecha: LocalDateTime
+    - itemsDonacion: List<ItemDonacion>
+    - estado: EstadoDonacion
+}
+
+class ItemDonacion {
+    - id: long
+    - bien: Bien
+    - cantidad: int
+    - unidad: Unidad
+}
+
+class Bien {
+    - id: long
+    - subcategoria: SubcategoriaBien
+}
+
+class SubcategoriaBien {
+    - id: long
+    - nombre: String
+    - categoria: CategoriaBien
+}
+
+class CategoriaBien {
+    - id: long
+    - nombre: String
+}
+
+enum EstadoDonacion {
+    NO_ASIGNADA
+    ASIGNADA
+    EN_CAMINO
+    ENTREGADA
+}
+
+enum Unidad {
+    Kilogramo
+    Gramo
+    Unidad
+    Litro
+}
+
+' --- RAMA CATEGORÍA (Patrón State) ---
+class Categoria {
+    - id: long
+    - misiones: List<Mision>
+    - estado: EstadoCategoria
+    - tipoCategoria: TipoCategoria
+    - fechaInicio: LocalDateTime
+    - fechaCompletada: LocalDateTime
+
+    + chequearCategoria(Donante): void
+    + misionesDeCategoriaCompletadas(Donante): void
+    + misionActual(): Mision
+}
+
+enum EstadoCategoria{
+    BLOQUEADA,
+    ACTUAL,
+    COMPLETADA
+}
+
+enum TipoCategoria {
+    Colaborador,
+    Sostenedor,
+    Transformador
+}
+
+' --- RAMA INSIGNIAS Y MISIONES (Patrón Strategy) ---
+class Insignia{
+    - id: long
+    - nombre: String
+    - imagen: String
+    - textoDescriptivo: String
+}
+
+abstract Mision <<Strategy>>{
+    - id: long
+    - insignia: Insignia
+    - estado: EstadoMision
+    - progreso: Int
+    - fechaIniciada: LocalDateTime
+    - fechaCompletada: LocalDateTime
+
+    + chequearProgreso(Donante): void
+    + progreso(Donante): Int
+    + distanciaAObjetivo(Donante): Int
+}
+
+enum EstadoMision{
+    SIN EMPEZAR
+    EN CURSO
+    COMPLETADA
+}
+
+class Racha extends Mision{
+    - cantidadMesesParaRacha: Int
+
+    + chequearProgreso(Donante): void
+    + progreso(Donante): Int
+    + distanciaAObjetivo(Donante): Int
+}
+class Completitud extends Mision{
+    - cantidadCategoriasNecesarias: Int
+
+    + chequearProgreso(Donante): void
+    + progreso(Donante): Int
+    + distanciaAObjetivo(Donante): Int
+}
+class HabilDonador extends Mision{
+    - cantidadBienesNecesaria: Int
+
+    + chequearProgreso(Donante): void
+    + progreso(Donante): Int
+    + distanciaAObjetivo(Donante): Int
+}
+class DonacionesExitosas extends Mision{
+    - cantidadDonacionesExitosasNecesarias: Int
+
+    + chequearProgreso(Donante): void
+    + progreso(Donante): Int
+    + distanciaAObjetivo(Donante): Int
+}
+
+
+' ==========================================
+'  MAQUETACIÓN Y RELACIONES (ORDEN VISUAL)
+' ==========================================
+
+' --- Nivel Superior: Tronco Central e Izquierdo ---
+Donante -down-> Categoria
+Categoria .up.> Donante
+Donante -right-> Donacion
+Categoria .right.> EstadoCategoria
+
+
+' --- Nivel Medio Derecho: Flujo de Donación ---
+Donacion -down-> "*" ItemDonacion
+Donacion .right.> EstadoDonacion
+ItemDonacion -down-> Bien
+ItemDonacion .right.> Unidad
+Bien -down-> SubcategoriaBien
+SubcategoriaBien -down-> CategoriaBien
+
+' --- Nivel Central: Relación con Misiones ---
+Categoria -down-> Mision
+Categoria .down.> TipoCategoria
+
+' Ubicación de Insignia a la izquierda y EstadoMision a la derecha de manera simétrica
+Mision -left-> Insignia
+Mision .right.> EstadoMision
+
+' --- Nivel Inferior: Estrategias de Misión alineadas en el fondo ---
+Racha -[hidden]right-> Completitud
+Completitud -[hidden]right-> HabilDonador
+HabilDonador -[hidden]right-> DonacionesExitosas
+
+@enduml

@@ -1,0 +1,80 @@
+package ar.edu.utn.frba.ddsi.services.impl;
+
+import ar.edu.utn.frba.ddsi.clients.DonacionRemotaMapper;
+import ar.edu.utn.frba.ddsi.clients.DonacionesClient;
+import ar.edu.utn.frba.ddsi.clients.dto.DonacionRemotaDTO;
+import ar.edu.utn.frba.ddsi.models.entities.Categoria.Categoria;
+import ar.edu.utn.frba.ddsi.models.entities.Categoria.EstadoCategoria;
+import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
+import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
+import ar.edu.utn.frba.ddsi.models.entities.Insignia.Insignia;
+import ar.edu.utn.frba.ddsi.models.entities.Mision.EstadoMision;
+import ar.edu.utn.frba.ddsi.models.entities.Mision.Mision;
+import ar.edu.utn.frba.ddsi.repositories.DonanteRepository;
+import ar.edu.utn.frba.ddsi.services.DonacionService;
+import ar.edu.utn.frba.ddsi.services.InsigniaService;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class DonacionServiceImpl implements DonacionService {
+    private final DonanteRepository donanteRepository;
+    private final InsigniaService insigniaService;
+    private final DonacionesClient donacionesClient;
+    private final DonacionRemotaMapper donacionRemotaMapper;
+
+    public DonacionServiceImpl(DonanteRepository donanteRepository, InsigniaService insigniaService, DonacionesClient donacionesClient, DonacionRemotaMapper donacionRemotaMapper){
+        this.donanteRepository = donanteRepository;
+        this.insigniaService = insigniaService;
+        this.donacionesClient = donacionesClient;
+        this.donacionRemotaMapper = donacionRemotaMapper;
+    }
+
+    @Override
+    public void chequearEstadoMisionYCategoria(Long id) {
+        Donante donante = donanteRepository.findById(id);
+
+        List<DonacionRemotaDTO> donacionesRemotas;
+        try {
+            donacionesRemotas = donacionesClient.obtenerDonacionesPorDonante(id);
+        } catch (Exception e) {
+            // Donaciones no disponible: no recalculamos ahora, se reintentará en el próximo evento
+            System.err.println("No se pudieron obtener las donaciones del donante " + id + ": " + e.getMessage());
+            return;
+        }
+        List<Donacion> donaciones = donacionesRemotas.stream()
+                .map(donacionRemotaMapper::aDominio)
+                .toList();
+        donante.setDonaciones(donaciones);
+        //TODO: En este punto ya tenemos las donaciones, lo que falta es traerse los itemDonacio y los Bienes del donacionesService
+        //No lo hicimos pq no esta terminado el servicio de donaciones y ademas no sabemos si al final queda o no queda la entidad ItemDonacion
+
+        Categoria categoriaActual = donante.getCategorias().stream()
+                .filter(categoria -> categoria.getEstado() == EstadoCategoria.ACTUAL)
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("El donante no tiene categoria activa"));
+
+        List<Mision> misiones = categoriaActual.getMisiones();
+        Mision misionActual = misiones.stream()
+                .filter(mision -> mision.getEstado() == EstadoMision.EN_CURSO)
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("El donante no tiene mision activa"));
+
+        misionActual.chequearProgreso(donante);
+        categoriaActual.chequearCategoria(donante);
+
+        if (misionActual.getEstado() == EstadoMision.COMPLETADA) {
+            // Desbloquear la siguiente mision solo si existe y la categoria sigue en curso
+            if (categoriaActual.getEstado() != EstadoCategoria.COMPLETADA) {
+                int indiceSiguiente = misiones.indexOf(misionActual) + 1;
+                if (indiceSiguiente < misiones.size()) {
+                    misiones.get(indiceSiguiente).cambiarEstado(EstadoMision.EN_CURSO);
+                }
+            }
+            insigniaService.publicarInsignia(misionActual.getInsignia());
+        }
+
+        donanteRepository.save(donante);
+    }
+}
