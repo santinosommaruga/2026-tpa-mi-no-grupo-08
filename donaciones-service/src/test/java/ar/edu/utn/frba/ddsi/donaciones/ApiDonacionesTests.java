@@ -286,7 +286,7 @@ public class ApiDonacionesTests {
             "necesidades": [1,2],
             "tipoSolicitud": "extraordinaria",
             "fechaRegistro": "2026-05-01",
-            "plazo": "inmediato"
+            "plazoSolicitud": "inmediato"
             }
             """;
     private final String requestSolicitud2 = """
@@ -294,7 +294,7 @@ public class ApiDonacionesTests {
             "necesidades": [1,2],
             "tipoSolicitud": "recurrente",
             "fechaRegistro": "2026-05-01",
-            "plazo": "quincenal"
+            "plazoSolicitud": "quincenal"
             }
             """;
     private final String requestSolicitud3 = """
@@ -302,7 +302,7 @@ public class ApiDonacionesTests {
             "necesidades": [1],
             "tipoSolicitud": "recurrente",
             "fechaRegistro": "2026-05-01",
-            "plazo": "mensual"
+            "plazoSolicitud": "mensual"
             }
             """;
     private final String requestSolicitud4 = """
@@ -310,7 +310,7 @@ public class ApiDonacionesTests {
             "necesidades": [2],
             "tipoSolicitud": "extraordinaria",
             "fechaRegistro": "2026-05-01",
-            "plazo": "mensual"
+            "plazoSolicitud": "mensual"
             }
             """;
     /*

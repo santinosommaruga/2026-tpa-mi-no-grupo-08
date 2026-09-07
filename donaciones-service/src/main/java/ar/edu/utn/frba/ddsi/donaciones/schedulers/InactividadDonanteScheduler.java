@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.ddsi.donaciones.schedulers;
 
 import ar.edu.utn.frba.ddsi.donaciones.events.NotificacionPublisher;
-//import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.concrete.DonacionRepository;
-//import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.concrete.DonanteRepository;
+//import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonacionRepository;
+//import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonanteRepository;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 

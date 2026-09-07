@@ -8,9 +8,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana.Pe
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica.PersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.*;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.itemDonacion.ItemDonacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.ItemNecesidad;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.SolicitudNecesidad;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.TipoSolicitud;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.Solicitud;
 import ar.edu.utn.frba.ddsi.donaciones.utils.ImportadorDonantesUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -69,12 +68,12 @@ public class DonacionServiceApplicationTests {
 
     private EntidadBeneficiaria entidadBeneficiaria;
 
-    private ItemNecesidad itemNecesitado1;
-    private ItemNecesidad itemNecesitado2;
-    private List<ItemNecesidad> itemsNecesitados;
+    private Necesidad itemNecesitado1;
+    private Necesidad itemNecesitado2;
+    private List<Necesidad> itemsNecesitados;
 
-    private SolicitudNecesidad solicitudNecesidadRecurrente;
-    private SolicitudNecesidad solicitudNecesidadExtraordinaria;
+    private Solicitud solicitudRecurrente;
+    private Solicitud solicitudExtraordinaria;
 
     @Autowired
     private WebApplicationContext context;

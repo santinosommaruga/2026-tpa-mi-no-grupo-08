@@ -1,0 +1,18 @@
+package ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades;
+
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Subcategoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Unidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.Solicitud;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+
+@Data
+@AllArgsConstructor
+public class Necesidad {
+    private Long id;
+    private Subcategoria subcategoria;
+    private String descripcion;
+    private Solicitud solicitud;
+    private int cantidad;
+    private Unidad unidad;
+}

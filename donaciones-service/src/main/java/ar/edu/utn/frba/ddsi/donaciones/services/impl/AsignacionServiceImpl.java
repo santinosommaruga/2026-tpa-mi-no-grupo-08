@@ -3,7 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 //import ar.edu.utn.frba.ddsi.donaciones.services.AsignacionService;
-import ar.edu.utn.frba.ddsi.donaciones.services.NotificacionAsignacionService;
+import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.NotificacionAsignacionService;
 import org.springframework.stereotype.Service;
 
 @Service

@@ -8,9 +8,9 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.concrete.DonanteRepository;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.concrete.RepresentanteRepository;
-import ar.edu.utn.frba.ddsi.donaciones.services.NotificacionAsignacionService;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonanteRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.RepresentanteRepository;
+import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.NotificacionAsignacionService;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
