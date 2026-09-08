@@ -28,13 +28,14 @@ public class SolicitudServiceImpl implements SolicitudService {
 
     @Override
     public SolicitudResponse create(SolicitudRequest request) {
-        validateRequest(request);
+        return null;
+        /*validateRequest(request);
         EntidadBeneficiaria entidadBeneficiaria = getEntidadBeneficiariaOrThrow(request.getIdEntidadBeneficiaria());
         PlazoSolicitud plazoSolicitud = EnumHandler.getEnumValueOrThrow(PlazoSolicitud.class, request.getPlazo());
         TipoSolicitud tipoSolicitud = EnumHandler.getEnumValueOrThrow(TipoSolicitud.class, request.getTipoSolicitud());
         Solicitud solicitud = new Solicitud(null, entidadBeneficiaria, LocalDate.now(), EstadoSolicitud.PENDIENTE, tipoSolicitud, plazoSolicitud);
         Solicitud solicitudPersistida = solicitudRepository.save(solicitud);
-        /*
+
         TODO: CORREGIR EN BASE AL NUEVO MODELO
         if (request.getNecesidades() != null) {
             request.getNecesidades().forEach(necesidad_request -> {
@@ -44,7 +45,7 @@ public class SolicitudServiceImpl implements SolicitudService {
                 itemNecesidadRepository.save(nuevoItem);
             });
         }*/
-        return toResponse(solicitudPersistida);
+        //return toResponse(solicitudPersistida);
     }
     @Override
     public SolicitudResponse update(Long idSolicitud, SolicitudRequest request) {

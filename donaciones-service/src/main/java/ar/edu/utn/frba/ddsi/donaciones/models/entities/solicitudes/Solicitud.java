@@ -8,9 +8,9 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class Solicitud {
     private Long id;
-    private EntidadBeneficiaria entidadSolicitante;
     private LocalDate fechaRegistro;
-    private EstadoSolicitud estadoSolicitud;
     private TipoSolicitud tipoSolicitud;
+    private EntidadBeneficiaria entidadSolicitante;
+    private EstadoSolicitud estadoSolicitud;
     private PlazoSolicitud plazoSolicitud;
 }

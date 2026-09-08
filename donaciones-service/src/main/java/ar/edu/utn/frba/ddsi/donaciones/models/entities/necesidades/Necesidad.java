@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Unidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.PlazoSolicitud;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.Solicitud;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -15,4 +16,5 @@ public class Necesidad {
     private Solicitud solicitud;
     private int cantidad;
     private Unidad unidad;
+    private EstadoNecesidad estado;
 }

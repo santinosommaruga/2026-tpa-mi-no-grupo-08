@@ -63,14 +63,13 @@ class Donacion {
     - id: long
     - donante: Donante
     - fecha: LocalDateTime
-    - descripcion: String
-    - bienes: List<Bien>
+    - descripcionGeneral: String
+    - bienesADonar: List<Bien>
 }
 class SegmentadorDonaciones {
     + segmentarDonacion(Donacion): List<DonacionSegmentada>
 }
 class DonacionSegmentada {
-    - id: long
     - bien: Bien
     - subcategoria: Subcategoria
     - donacion: Donacion
@@ -138,7 +137,7 @@ class Donante {
     - tipo: TipoJuridico
     - rubro: String
     - mediosDeContacto: Contacto[]
-    - representantes: List<Representante>
+    - representantes: Set<Representante>
 }
 class Contacto {
     - contacto: String
@@ -187,7 +186,7 @@ class Solicitud {
     - id: long
     - fechaRegistro: LocalDate
     - tipoSolicitud: TipoSolicitud
-    - plazo: Plazo
+    - plazo: PlazoSolicitud
     - entidadSolicitante: EntidadBeneficiaria
     - estadoSolicitud: EstadoSolicitud
 }
@@ -199,7 +198,7 @@ class Necesidad {
     - solicitud: Solicitud
     - cantidad: int
     - unidad: Unidad
-    - estado : EstadoItemNecesidad
+    - estado : EstadoNecesidad
 }
 enum TipoSolicitud {
     RECURRENTE
@@ -244,14 +243,14 @@ Necesidad --> Solicitud
 ' MATCHMAKING
 ' ════════════════════════════════
 interface AlgoritmoMatchmaking {
-    + rankearEntidadesBeneficiarias(List<Solicitud>, DonacionSegmentada): List<EntidadBeneficiaria>
+    + rankearEntidadesBeneficiarias(List<Necesidad>, DonacionSegmentada): List<PropuestaCruce>
 }
 
 class AlgoritmoCompatibilidadSemántica implements AlgoritmoMatchmaking {
-    + rankearEntidadesBeneficiarias(List<Solicitud>, DonacionSegmentada): List<EntidadBeneficiaria>
+    + rankearEntidadesBeneficiarias(List<Necesidad>, DonacionSegmentada): List<PropuestaCruce>
 }
 
 class AlgoritmoPrioridadSubAtendidos implements AlgoritmoMatchmaking {
-    + rankearEntidadesBeneficiarias(List<Solicitud>, DonacionSegmentada): List<EntidadBeneficiaria>
+    + rankearEntidadesBeneficiarias(List<Necesidad>, DonacionSegmentada): List<PropuestaCruce>
 }
 @enduml
