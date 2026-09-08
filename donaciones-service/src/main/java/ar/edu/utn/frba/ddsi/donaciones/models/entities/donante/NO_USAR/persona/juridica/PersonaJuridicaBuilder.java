@@ -1,9 +1,10 @@
-package ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica;
+package ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.NO_USAR.persona.juridica;
 
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.Representante;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.TipoContactoEnum;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.TipoJuridico;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.Contacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.TipoContactoEnum;
 import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
 
 import java.text.Normalizer;
@@ -92,6 +93,8 @@ public class PersonaJuridicaBuilder {
         return this;
     }
     public PersonaJuridica build() {
-        return new PersonaJuridica(id, razonSocial, cuil, tipoJuridico, rubro, contactos, representantes);
+        return null;
+        // TODO: ADAPTAR A UN SOLO DONANTE
+        //return new PersonaJuridica(id, razonSocial, cuil, tipoJuridico, rubro, contactos, representantes);
     }
 }

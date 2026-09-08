@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 
 import java.util.List;
 

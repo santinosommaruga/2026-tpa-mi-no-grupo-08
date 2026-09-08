@@ -63,13 +63,14 @@ class Donacion {
     - id: long
     - donante: Donante
     - fecha: LocalDateTime
-    - descripcionGeneral: String
-    - bienesADonar: List<Bien>
+    - descripcion: String
+    - bienes: List<Bien>
 }
 class SegmentadorDonaciones {
     + segmentarDonacion(Donacion): List<DonacionSegmentada>
 }
 class DonacionSegmentada {
+    - id: long
     - bien: Bien
     - subcategoria: Subcategoria
     - donacion: Donacion
@@ -137,7 +138,7 @@ class Donante {
     - tipo: TipoJuridico
     - rubro: String
     - mediosDeContacto: Contacto[]
-    - representantes: Set<Representante>
+    - representantes: List<Representante>
 }
 class Contacto {
     - contacto: String

@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.itemDonacion;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Unidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.HistorialEstadoDonacion;
 import lombok.Data;

@@ -1,17 +1,26 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Subcategoria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Unidad;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.itemDonacion.ItemDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Unidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.EstadoDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.HistorialEntregaDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.HistorialEstadoDonacion;
+import lombok.AllArgsConstructor;
+import lombok.Data;
 
 import java.util.List;
-// TODO SACAR
+@Data
+@AllArgsConstructor
 public class DonacionSegmentada {
+  private Long id;
+  private Bien bien;
   private Subcategoria subcategoria;
-  private List<ItemDonacion> itemdonacion;
+  private Donacion donacion;
+  private Donante donante;
+  private EstadoDonacion estadoActual;
   private Unidad unidad;
-  private Long cantidad;
-
-  public DonacionSegmentada(){
-    // TODO
-  }
+  private float cantidad;
+  private List<HistorialEntregaDonacion> historialEntregas;
+  private List<HistorialEstadoDonacion> historialEstados;
 }

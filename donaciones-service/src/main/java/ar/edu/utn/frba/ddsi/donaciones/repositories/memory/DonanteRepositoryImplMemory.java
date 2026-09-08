@@ -1,9 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.memory;
 
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.Donante;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana.PersonaHumana;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica.PersonaJuridica;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonanteRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
 import lombok.AllArgsConstructor;
@@ -66,10 +64,13 @@ public class DonanteRepositoryImplMemory implements DonanteRepository {
     }
     @Override
     public List<Donante> findByTipo(String tipo) {
+        return null;
+        // TODO: IMPLEMENTAR CON UN SOLO DONANTE
+        /*
         return entidades.stream().filter(donante -> {
             if("humano".equalsIgnoreCase(tipo.trim())) return donante instanceof PersonaHumana;
             if("juridico".equalsIgnoreCase(tipo.trim())) return donante instanceof PersonaJuridica;
             return false;
-        }).toList();
+        }).toList();*/
     }
 }

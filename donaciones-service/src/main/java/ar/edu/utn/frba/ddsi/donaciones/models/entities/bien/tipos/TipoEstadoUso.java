@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo;
+package ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.tipos;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

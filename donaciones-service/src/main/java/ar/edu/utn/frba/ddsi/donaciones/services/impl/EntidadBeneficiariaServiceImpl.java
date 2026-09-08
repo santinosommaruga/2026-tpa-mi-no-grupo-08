@@ -5,9 +5,8 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.beneficiaria.EntidadBeneficiariaRespo
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.representante.RepresentanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.SolicitudResponse;
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.EntidadBeneficiaria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.Representante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.RepresentanteRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.EntidadBeneficiariaService;
@@ -32,7 +31,10 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
 
     @Override
     public EntidadBeneficiariaResponse create(EntidadBeneficiariaRequest request) {
-        validateRequest(request);
+        // TODO: REVISAR
+        return null;
+
+        /*validateRequest(request);
         List<Representante> representantesDominio = this.getRepresentantesDominio(request);
         EntidadBeneficiaria entidadBeneficiaria = entidadBeneficiariaRepository.save(new EntidadBeneficiaria(
                 request.razonSocial(),
@@ -51,7 +53,7 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
                 entidadBeneficiaria.getDireccion(),
                 representanteResponses,
                 necesidadesResponses
-        );
+        );*/
     }
 
     private List<Representante> getRepresentantesDominio(EntidadBeneficiariaRequest request) {
@@ -94,7 +96,10 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     }
     @Override
     public EntidadBeneficiariaResponse update(Long idEntidadBeneficiaria, EntidadBeneficiariaRequest request) {
-        validateRequest(request);
+        // TODO: REVISAR
+        return null;
+
+        /*validateRequest(request);
         EntidadBeneficiaria entidadBeneficiaria = entidadBeneficiariaRepository.findByID(idEntidadBeneficiaria);
         List<Representante> representantesDominio = this.getRepresentantesDominio(request);
         entidadBeneficiaria.setRazonSocial(request.razonSocial());
@@ -113,7 +118,7 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
                 entidadBeneficiaria.getDireccion(),
                 representanteResponses,
                 necesidadesResponses
-        );
+        );*/
     }
     @Override
     public void delete(Long idEntidadBeneficiaria) {
@@ -121,7 +126,10 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     }
     @Override
     public EntidadBeneficiariaResponse toResponse(EntidadBeneficiaria entidadBeneficiaria) {
-        List<Long> idsSolicitudes = solicitudService.findByIDEntidadBeneficiaria(entidadBeneficiaria.getId());
+        return null;
+
+        // TODO: REVISAR
+        /*List<Long> idsSolicitudes = solicitudService.findByIDEntidadBeneficiaria(entidadBeneficiaria.getId());
         List<RepresentanteResponse> representanteResponses = entidadBeneficiaria.getRepresentantesID().stream()
                 .map(idRepresentante -> representanteService.toResponse(representanteRepository.findByID(idRepresentante)))
                 .toList();
@@ -133,11 +141,12 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
                 entidadBeneficiaria.getDireccion(),
                 representanteResponses,
                 necesidadesResponses
-        );
+        );*/
     }
     private void validateRequest(EntidadBeneficiariaRequest request) {
-        if(request == null) throw new BusinessException("El body de la Entidad Beneficiaria no debe ser nulo");
+        // TODO: REVISAR
+        /*if(request == null) throw new BusinessException("El body de la Entidad Beneficiaria no debe ser nulo");
         if(request.razonSocial() == null || request.razonSocial().isEmpty()) throw new BusinessException("El nombre de la Entidad Beneficiaria no debe ser nulo");
-        if(request.direccion() == null || request.direccion().isEmpty()) throw new BusinessException("La direccion de la Entidad Beneficiaria no debe ser nula");
+        if(request.direccion() == null || request.direccion().isEmpty()) throw new BusinessException("La direccion de la Entidad Beneficiaria no debe ser nula");*/
     }
 }

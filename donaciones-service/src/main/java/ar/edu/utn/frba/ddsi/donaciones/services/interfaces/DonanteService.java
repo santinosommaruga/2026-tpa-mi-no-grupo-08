@@ -6,9 +6,9 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonantesRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonantesResponse;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.Donante;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana.PersonaHumana;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica.PersonaJuridica;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.NO_USAR.persona.humana.PersonaHumana;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.NO_USAR.persona.juridica.PersonaJuridica;
 
 import java.util.List;
 

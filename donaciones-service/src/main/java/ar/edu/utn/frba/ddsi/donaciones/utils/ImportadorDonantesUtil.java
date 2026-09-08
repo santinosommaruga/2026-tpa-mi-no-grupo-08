@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.utils;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.Donante;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.factory.PersonaFactory;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.NO_USAR.persona.factory.PersonaFactory;
 import lombok.NoArgsConstructor;
 import org.springframework.stereotype.Component;
 

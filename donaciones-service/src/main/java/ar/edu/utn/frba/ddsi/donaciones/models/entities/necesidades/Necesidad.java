@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Subcategoria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Unidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.Solicitud;
 import lombok.AllArgsConstructor;
 import lombok.Data;

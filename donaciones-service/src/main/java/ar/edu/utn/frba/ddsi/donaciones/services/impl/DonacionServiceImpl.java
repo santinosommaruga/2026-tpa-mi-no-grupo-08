@@ -8,7 +8,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteJuridicoResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.Donante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonanteRepository;
@@ -31,14 +31,20 @@ public class DonacionServiceImpl implements DonacionService {
 
     @Override
     public DonacionResponse create(DonacionRequest request) {
+        return null;
+        /*
+        //TODO: REVISAR
         validateRequest(request);
         Donante donanteDominio = this.getDonanteDominio(request.donante());
         Donacion donacion = new Donacion(donanteDominio.getId(), request.fecha(), request.descripcion());
         Donacion donacionPersistida = donacionRepository.save(donacion);
         this.saveItemsDonacion(request.items(), donacionPersistida, donanteDominio);
-        return toResponse(donacionPersistida);
+        return toResponse(donacionPersistida);*/
     }
     private Donante getDonanteDominio(DonanteRequest donanteRequest) {
+        return null;
+        /*
+        //TODO: AHORA HAY UN SOLO DONANTE
         if (donanteRequest == null) throw new BusinessException("El donante de la donación no puede ser nulo");
         DonanteResponse donanteResponse = donanteService.create(donanteRequest);
         Long idDonante = switch (donanteResponse) {
@@ -46,7 +52,7 @@ public class DonacionServiceImpl implements DonacionService {
             case DonanteJuridicoResponse donanteJuridicoResponse -> donanteJuridicoResponse.id();
             default -> throw new BusinessException("Tipo de Donante Response desconocido");
         };
-        return donanteRepository.findByID(idDonante);
+        return donanteRepository.findByID(idDonante);*/
     }
     private void saveItemsDonacion(List<ItemDonacionRequest> itemDonacionRequests, Donacion donacion, Donante donante) {
         itemDonacionRequests.forEach(itemDonacionRequest -> {
@@ -57,6 +63,9 @@ public class DonacionServiceImpl implements DonacionService {
     }
     @Override
     public DonacionResponse update(Long idDonacion, DonacionRequest request) {
+        return null;
+        /*
+        //TODO: REVISAR
         Donacion donacion = donacionRepository.findByID(idDonacion);
         Donante donanteDominio = this.getDonanteDominio(request.donante());
         donacion.setFecha(request.fecha());
@@ -65,12 +74,14 @@ public class DonacionServiceImpl implements DonacionService {
         Donacion donacionActualizada = donacionRepository.save(donacion);
         itemDonacionService.deleteByDonacionId(idDonacion);
         this.saveItemsDonacion(request.items(), donacionActualizada, donanteDominio);
-        return toResponse(donacionActualizada);
+        return toResponse(donacionActualizada);*/
     }
     public void validateRequest(DonacionRequest request) {
+        /*
+        //TODO: REVISAR
         if(request == null) throw new BusinessException("El body de la Donacion no debe ser nulo");
         if(request.donante() == null) throw new BusinessException("La Donacion debe tener un Donante");
-        if(request.items() == null || request.items().isEmpty()) throw new BusinessException("La Donacion debe tener Items");
+        if(request.items() == null || request.items().isEmpty()) throw new BusinessException("La Donacion debe tener Items");*/
     }
     @Override
     public List<DonacionResponse> findAll() {
@@ -88,6 +99,9 @@ public class DonacionServiceImpl implements DonacionService {
     }
     @Override
     public DonacionResponse toResponse(Donacion donacion) {
+        return null;
+        /*
+        //TODO: REVISAR
         DonanteResponse donanteResponse = donanteService.toResponse(donanteRepository.findByID(donacion.getIdDonante()));
         return new DonacionResponse(
                 donacion.getId(),
@@ -95,5 +109,6 @@ public class DonacionServiceImpl implements DonacionService {
                 donacion.getFecha(),
                 donacion.getDescripcion()
         );
+        */
     }
 }

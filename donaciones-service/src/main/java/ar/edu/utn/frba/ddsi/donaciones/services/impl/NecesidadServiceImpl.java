@@ -3,15 +3,11 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Bien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.Solicitud;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.BienRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.SolicitudRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.NecesidadService;
-import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 

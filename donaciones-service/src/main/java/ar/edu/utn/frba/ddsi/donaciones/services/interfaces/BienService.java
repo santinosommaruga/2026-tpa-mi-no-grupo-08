@@ -2,7 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.services.interfaces;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.bien.BienResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.bien.BienRequest;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Bien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 
 import java.util.List;
 

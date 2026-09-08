@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.memory;
 
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.Representante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.RepresentanteRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
 import lombok.AllArgsConstructor;

@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.memory;
 
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Categoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Categoria;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.CategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
 import lombok.AllArgsConstructor;
@@ -18,11 +18,20 @@ public class CategoriaRepositoryImplMemory implements CategoriaRepository {
     private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     protected List<Categoria> entidades = new ArrayList<>();
 
-    protected Long getID(Categoria categoria) {
-        return categoria.getId();
+
+    @Override
+    public Categoria create(String nombre) {
+        Categoria categoria = new Categoria(generadorId.siguiente(), nombre);
+        this.save(categoria);
+        return categoria;
     }
-    protected void setID(Categoria categoria, Long id) {
-        categoria.setId(id);
+
+    @Override
+    public Categoria update(Long id, String nombre) {
+        Categoria categoria = this.findByID(id);
+        categoria.setNombre(nombre);
+        this.save(categoria);
+        return categoria;
     }
 
     @Override
@@ -31,7 +40,7 @@ public class CategoriaRepositoryImplMemory implements CategoriaRepository {
     }
     @Override
     public Categoria findByID(Long id) {
-        return entidades.stream().filter(entidad -> this.getID(entidad).equals(id)).findFirst().orElseThrow(() -> new ResourceNotFoundException("No se encontró el ID " + id + " en el repositorio"));
+        return entidades.stream().filter(entidad -> entidad.getId().equals(id)).findFirst().orElseThrow(() -> new ResourceNotFoundException("No se encontró el ID " + id + " en el repositorio"));
     }
     @Override
     public List<Categoria> findByID(List<Long> ids) {
@@ -45,12 +54,12 @@ public class CategoriaRepositoryImplMemory implements CategoriaRepository {
     }
     @Override
     public Categoria save(Categoria entidad) {
-        if(getID(entidad) == null) {
-            setID(entidad, generadorId.siguiente());
+        if(entidad.getId() == null) {
+            entidad.setId(generadorId.siguiente());
             entidades.add(entidad);
             return entidad;
         }
-        delete(getID(entidad));
+        delete(entidad.getId());
         entidades.add(entidad);
         return entidad;
     }
@@ -60,16 +69,11 @@ public class CategoriaRepositoryImplMemory implements CategoriaRepository {
         entidades.remove(entidad);
     }
     @Override
-    public Categoria findOrCreateByName(String nombre) {
+    public Categoria findByName(String nombre) {
         // Esto lo saque de https://stackoverflow.com/questions/3322152/is-there-a-way-to-get-rid-of-accents-and-convert-a-whole-string-to-regular-lette
         String nombreNormalizado = Normalizer.normalize(nombre, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
-        Optional<Categoria> categoriaExistente = this.findAll().stream()
+        return this.findAll().stream()
                 .filter(cat -> cat.getNombre().equalsIgnoreCase(nombreNormalizado))
-                .findFirst();
-        if (categoriaExistente.isPresent()) {
-            return categoriaExistente.get();
-        }
-        Categoria nuevaCategoria = new Categoria(nombreNormalizado);
-        return this.save(nuevaCategoria);
+                .findFirst().orElseThrow(() -> new ResourceNotFoundException("No se encontró la categoría con nombre " + nombreNormalizado + " en el repositorio"));
     }
 }

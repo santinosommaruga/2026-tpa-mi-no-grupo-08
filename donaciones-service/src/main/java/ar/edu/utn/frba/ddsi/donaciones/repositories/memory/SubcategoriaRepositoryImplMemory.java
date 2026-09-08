@@ -1,8 +1,9 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.memory;
 
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Categoria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Subcategoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Categoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.SubcategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
 import lombok.AllArgsConstructor;
@@ -19,11 +20,14 @@ public class SubcategoriaRepositoryImplMemory implements SubcategoriaRepository 
     private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     protected List<Subcategoria> entidades = new ArrayList<>();
 
-    protected Long getID(Subcategoria subcategoria) {
-        return subcategoria.getId();
+
+    @Override
+    public Subcategoria create(String nombre, Categoria categoria, Unidad unidad) {
+        return null;
     }
-    protected void setID(Subcategoria subcategoria, Long id) {
-        subcategoria.setId(id);
+    @Override
+    public Subcategoria update(Long id, String nombre, Categoria categoria, Unidad unidad) {
+        return null;
     }
     @Override
     public List<Subcategoria> findAll() {
@@ -31,7 +35,7 @@ public class SubcategoriaRepositoryImplMemory implements SubcategoriaRepository 
     }
     @Override
     public Subcategoria findByID(Long id) {
-        return entidades.stream().filter(entidad -> this.getID(entidad).equals(id)).findFirst().orElseThrow(() -> new ResourceNotFoundException("No se encontró el ID " + id + " en el repositorio"));
+        return entidades.stream().filter(entidad -> entidad.getId().equals(id)).findFirst().orElseThrow(() -> new ResourceNotFoundException("No se encontró el ID " + id + " en el repositorio"));
     }
     @Override
     public List<Subcategoria> findByID(List<Long> ids) {
@@ -45,12 +49,12 @@ public class SubcategoriaRepositoryImplMemory implements SubcategoriaRepository 
     }
     @Override
     public Subcategoria save(Subcategoria entidad) {
-        if(getID(entidad) == null) {
-            setID(entidad, generadorId.siguiente());
+        if(entidad.getId() == null) {
+            entidad.setId(generadorId.siguiente());
             entidades.add(entidad);
             return entidad;
         }
-        delete(getID(entidad));
+        delete(entidad.getId());
         entidades.add(entidad);
         return entidad;
     }
@@ -60,25 +64,11 @@ public class SubcategoriaRepositoryImplMemory implements SubcategoriaRepository 
         entidades.remove(entidad);
     }
     @Override
-    public Subcategoria findOrCreateByName(String nombre) {
-        // Esto lo saque de https://stackoverflow.com/questions/3322152/is-there-a-way-to-get-rid-of-accents-and-convert-a-whole-string-to-regular-lette
-        String subcategoria_normalizada = Normalizer.normalize(nombre, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
-        // TODO podria ser mejor
-        Subcategoria subcategoria = entidades.stream().filter(s -> Objects.equals(s.getNombre(), subcategoria_normalizada)).findFirst().orElseGet(() -> {
-            Subcategoria nuevaSubcategoria = new Subcategoria(subcategoria_normalizada, null);
-            return save(nuevaSubcategoria);
-        });
-        return subcategoria;
-    }
-
-    @Override
-    public Subcategoria findOrCreateByNameAndCategoria(String nombre, Categoria categoria) {
+    public Subcategoria findByName(String nombre) {
         String subcategoriaNormalizada = Normalizer.normalize(nombre, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
         return this.findAll().stream()
-                .filter(subcategoria -> subcategoria.getNombre().equalsIgnoreCase(subcategoriaNormalizada) &&
-                        subcategoria.getCategoria() != null &&
-                        categoria.getId().equals(subcategoria.getCategoria().getId()))
+                .filter(subcategoria -> subcategoria.getNombre().equalsIgnoreCase(subcategoriaNormalizada))
                 .findFirst()
-                .orElseGet(() -> this.save(new Subcategoria(subcategoriaNormalizada, categoria)));
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró la subcategoria con nombre " + subcategoriaNormalizada + " en el repositorio"));
     }
 }

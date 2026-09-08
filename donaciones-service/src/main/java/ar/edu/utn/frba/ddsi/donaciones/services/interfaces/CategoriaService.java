@@ -2,7 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.services.interfaces;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.bien.categoria.CategoriaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.bien.categoria.CategoriaResponse;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Categoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Categoria;
 
 import java.util.List;
 

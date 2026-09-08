@@ -1,13 +1,9 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.SolicitudRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.SolicitudResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.EntidadBeneficiaria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Bien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Unidad;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.*;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.*;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.BienRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.EntidadBeneficiariaRepository;

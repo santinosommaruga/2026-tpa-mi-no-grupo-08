@@ -2,7 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.services.interfaces;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.representante.RepresentanteRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.representante.RepresentanteResponse;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.Representante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 
 import java.util.List;
 

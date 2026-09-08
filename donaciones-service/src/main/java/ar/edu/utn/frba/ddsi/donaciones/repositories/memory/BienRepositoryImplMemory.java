@@ -2,8 +2,9 @@ package ar.edu.utn.frba.ddsi.donaciones.repositories.memory;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.bien.BienRequest;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Bien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.TipoBien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.tipos.TipoBien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.BienRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
 import ar.edu.utn.frba.ddsi.donaciones.utils.TipoBienHandler;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Repository
@@ -20,21 +22,35 @@ public class BienRepositoryImplMemory implements BienRepository {
     private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     protected List<Bien> entidades = new ArrayList<>();
 
-    protected Long getID(Bien bien) {
-        return bien.getId();
+    @Override
+    public Bien create(Subcategoria subcategoria, String descripcion, String path_foto, TipoBien tipoBien) {
+        Bien bien = new Bien(
+                generadorId.siguiente(),
+                subcategoria,
+                descripcion,
+                path_foto,
+                tipoBien
+        );
+        this.save(bien);
+        return bien;
     }
-    protected void setID(Bien bien, Long id) {
-        bien.setId(id);
+    @Override
+    public Bien update(Long id, Subcategoria subcategoria, String descripcion, String path_foto, TipoBien tipoBien) {
+        Bien bien = this.findByID(id);
+        bien.setSubcategoria(subcategoria);
+        bien.setDescripcion(descripcion);
+        bien.setPath_foto(path_foto);
+        bien.setTipoBien(tipoBien);
+        this.save(bien);
+        return bien;
     }
-
-
     @Override
     public List<Bien> findAll() {
         return new ArrayList<>(entidades);
     }
     @Override
     public Bien findByID(Long id) {
-        return entidades.stream().filter(entidad -> this.getID(entidad).equals(id)).findFirst().orElseThrow(() -> new ResourceNotFoundException("No se encontró el ID " + id + " en el repositorio"));
+        return entidades.stream().filter(entidad -> entidad.getId().equals(id)).findFirst().orElseThrow(() -> new ResourceNotFoundException("No se encontró el ID " + id + " en el repositorio"));
     }
     @Override
     public List<Bien> findByID(List<Long> ids) {
@@ -48,12 +64,12 @@ public class BienRepositoryImplMemory implements BienRepository {
     }
     @Override
     public Bien save(Bien entidad) {
-        if(getID(entidad) == null) {
-            setID(entidad, generadorId.siguiente());
+        if(entidad.getId() == null) {
+            entidad.setId(generadorId.siguiente());
             entidades.add(entidad);
             return entidad;
         }
-        delete(getID(entidad));
+        delete(entidad.getId());
         entidades.add(entidad);
         return entidad;
     }
@@ -61,29 +77,5 @@ public class BienRepositoryImplMemory implements BienRepository {
     public void delete(Long id) {
         Bien entidad = findByID(id);
         entidades.remove(entidad);
-    }
-    @Override
-    public Bien findOrCreate(BienRequest bienRequest) {
-        if (bienRequest.id() != null) {
-            Bien bienExistente = this.findByID(bienRequest.id());
-            if (bienExistente != null) {
-                return bienExistente;
-            }
-        }
-        Optional<Bien> bienEncontrado = this.findAll().stream()
-                .filter(bien -> bien.getDescripcion().equalsIgnoreCase(bienRequest.descripcion()) &&
-                        bien.getIdSubcategoria() == bienRequest.subcategoria().id())
-                .findFirst();
-        if (bienEncontrado.isPresent()) {
-            return bienEncontrado.get();
-        }
-        TipoBien tipoBienDominio = TipoBienHandler.getTipoBienOrThrow(bienRequest.tipoBien(), bienRequest.fechaVencimiento(), bienRequest.usado());
-        Bien nuevoBien = new Bien(
-                bienRequest.subcategoria().id(),
-                bienRequest.descripcion(),
-                bienRequest.path_foto(),
-                tipoBienDominio
-        );
-        return this.save(nuevoBien);
     }
 }

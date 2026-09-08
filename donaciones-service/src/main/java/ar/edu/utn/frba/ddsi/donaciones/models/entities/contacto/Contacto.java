@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto;
+package ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto;
 
 import lombok.Data;
 

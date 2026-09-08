@@ -6,8 +6,6 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.EstadoItemDonac
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.ItemDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Bien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.HistorialEstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.itemDonacion.ItemDonacion;
@@ -25,13 +23,16 @@ import java.util.List;
 
 @Service
 @AllArgsConstructor
-public class ItemDonacionServiceImpl implements ItemDonacionService {
+public class NO_USAR_ItemDonacionServiceImpl implements ItemDonacionService {
     private final ItemDonacionRepository itemDonacionRepository;
     private final BienRepository bienRepository;
     private final HistorialEstadoDonacionRepository historialEstadoDonacionRepository;
 
     @Override
     public ItemDonacionResponse create(ItemDonacionRequest request) {
+        return null;
+        /*
+        TODO: CORREGIR
         validateRequest(request);
         Bien bien = bienRepository.findOrCreate(request.getBien());
         Unidad unidad = EnumHandler.getEnumValueOrThrow(Unidad.class, request.getUnidad());
@@ -46,7 +47,7 @@ public class ItemDonacionServiceImpl implements ItemDonacionService {
         );
         historialEstadoDonacionRepository.save(registroInicial);
         itemPersistido.getHistorialEstados().add(registroInicial);
-        return toResponse(itemPersistido);
+        return toResponse(itemPersistido);*/
     }
     private void validateRequest(ItemDonacionRequest request) {
         if(request == null) throw new BusinessException("El body del Item Donado no debe ser nulo");
@@ -59,6 +60,9 @@ public class ItemDonacionServiceImpl implements ItemDonacionService {
     }
     @Override
     public ItemDonacionResponse update(Long idItemDonacion, ItemDonacionRequest request) {
+        return null;
+        /*
+        TODO: CORREGIR EN BASE AL DOMINIO
         validateRequest(request);
         Bien bien = bienRepository.findOrCreate(request.getBien());
         Unidad unidad = EnumHandler.getEnumValueOrThrow(Unidad.class, request.getUnidad());
@@ -68,7 +72,7 @@ public class ItemDonacionServiceImpl implements ItemDonacionService {
         itemDonacion.setCantidad(request.getCantidad());
         itemDonacion.setUnidad(unidad);
         itemDonacion.setEstado(estado);
-        return toResponse(itemDonacion);
+        return toResponse(itemDonacion);*/
     }
     @Override
     public List<ItemDonacionResponse> findAll() {

@@ -1,12 +1,13 @@
 package ar.edu.utn.frba.ddsi.donaciones;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.EntidadBeneficiaria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.Representante;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.TipoContactoEnum;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana.PersonaHumana;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica.PersonaJuridica;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.*;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.Contacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.TipoContactoEnum;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.NO_USAR.persona.humana.PersonaHumana;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.NO_USAR.persona.juridica.PersonaJuridica;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.*;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.itemDonacion.ItemDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.Solicitud;

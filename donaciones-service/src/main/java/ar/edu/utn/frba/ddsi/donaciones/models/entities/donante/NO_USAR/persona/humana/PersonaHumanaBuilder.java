@@ -1,8 +1,8 @@
-package ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana;
+package ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.NO_USAR.persona.humana;
 
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.TipoContactoEnum;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.Contacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.TipoContactoEnum;
 import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
 
 import java.time.LocalDate;

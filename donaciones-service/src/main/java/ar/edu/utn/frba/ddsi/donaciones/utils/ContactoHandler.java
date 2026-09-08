@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.ddsi.donaciones.utils;
 
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.TipoContactoEnum;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.Contacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.TipoContactoEnum;
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;

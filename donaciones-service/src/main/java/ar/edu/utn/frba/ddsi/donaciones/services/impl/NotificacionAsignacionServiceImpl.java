@@ -3,10 +3,10 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 import ar.edu.utn.frba.ddsi.donaciones.dto.notificacion.NotificacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.events.NotificacionPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.MedioNotificacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.EntidadBeneficiaria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.Representante;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.Contacto;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.Donante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.Contacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonanteRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.RepresentanteRepository;
@@ -32,7 +32,8 @@ public class NotificacionAsignacionServiceImpl implements NotificacionAsignacion
 
   @Override
   public void notificarEntidad(Donacion donacion, EntidadBeneficiaria entidad) {
-    Long representanteId = entidad.getRepresentantesID().stream()
+    Long representanteId = entidad.getRepresentantes().stream()
+        .map(Representante::getId)
         .findFirst()
         .orElseThrow(() -> new RuntimeException("La entidad no tiene representantes"));
     Representante representante = representanteRepository.findByID(representanteId);
@@ -52,7 +53,7 @@ public class NotificacionAsignacionServiceImpl implements NotificacionAsignacion
 
   @Override
   public void notificarDonante(Donacion donacion, EntidadBeneficiaria entidad) {
-    Donante donante = donanteRepository.findByID(donacion.getIdDonante());
+    Donante donante = donanteRepository.findByID(donacion.getDonante().getId());
     Contacto contacto = Arrays.stream(donante.getMediosDeContacto())
         .filter(c -> c != null && c.isPreferido())
         .findFirst()

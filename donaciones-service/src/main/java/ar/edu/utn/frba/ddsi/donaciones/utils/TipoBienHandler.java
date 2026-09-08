@@ -2,10 +2,10 @@ package ar.edu.utn.frba.ddsi.donaciones.utils;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.bien.tipoBien.TipoBienData;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.TipoBien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.TipoEstadoUso;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.TipoNormal;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.TipoPerecedero;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.tipos.TipoBien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.tipos.TipoEstadoUso;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.tipos.TipoNormal;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.tipos.TipoPerecedero;
 
 import java.text.Normalizer;
 import java.time.LocalDate;

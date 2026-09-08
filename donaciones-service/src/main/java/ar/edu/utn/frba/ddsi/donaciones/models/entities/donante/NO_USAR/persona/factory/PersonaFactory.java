@@ -1,21 +1,23 @@
-package ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.factory;
+package ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.NO_USAR.persona.factory;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.contacto.TipoContactoEnum;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.Donante;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana.PersonaHumana;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.humana.PersonaHumanaBuilder;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica.PersonaJuridica;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.actores.persona.juridica.PersonaJuridicaBuilder;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.TipoContactoEnum;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.NO_USAR.persona.humana.PersonaHumana;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.NO_USAR.persona.humana.PersonaHumanaBuilder;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.NO_USAR.persona.juridica.PersonaJuridica;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.NO_USAR.persona.juridica.PersonaJuridicaBuilder;
 import ar.edu.utn.frba.ddsi.donaciones.utils.EstructuraArchivoDonantesEnum;
 
 public class PersonaFactory {
     public Donante importarPersonaCSV(String[] datos) {
-        String tipoPersonaACrear = datos[EstructuraArchivoDonantesEnum.TIPO_DOC.ordinal()];
+        return null;
+        // TODO: IMPLEMENTAR CON UN SOLO DONANTE
+        /*String tipoPersonaACrear = datos[EstructuraArchivoDonantesEnum.TIPO_DOC.ordinal()];
         switch(tipoPersonaACrear) {
             case "CUIT": return importarJuridico(datos);
             case "DNI" : return importarHumano(datos);
             default: throw new RuntimeException("No se pudo identificar el tipo de persona. Esperaba DNI o CUIT y obtuve: " + tipoPersonaACrear);
-        }
+        }*/
     }
     public PersonaJuridica importarJuridico(String[] datos) {
         PersonaJuridicaBuilder builder = new PersonaJuridicaBuilder();
