@@ -37,9 +37,11 @@ public class NecesidadServiceImpl implements NecesidadService {
         return toResponse(necesidad);*/
     }
     private void validateRequest(NecesidadRequest request) {
+        /*
+        TODO: CORREGIR
         if(request == null) throw new BusinessException("El body de la Necesidad no debe ser nulo");
         if(request.bien() == null) throw new BusinessException("La necesidad debe contener un bien");
-        if(request.cantidad() <= 0) throw new BusinessException("La necesidad debe tener una cantidad superior a 0");
+        if(request.cantidad() <= 0) throw new BusinessException("La necesidad debe tener una cantidad superior a 0");*/
 
     }
     @Override

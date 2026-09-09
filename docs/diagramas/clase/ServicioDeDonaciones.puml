@@ -83,18 +83,20 @@ class DonacionSegmentada {
 ' Esto es para ir trazando los estados de la donación
 class HistorialEstadoDonacion {
     - id: long
+    - idDonacion: long
     - estado: EstadoDonacion
     - fechaHora: LocalDateTime
-    - justificacion: String
+    - descripcion: String
 }
 ' Esto es para cuando se entrega o queda en fallida
 ' La idea está en que se pueda garantizar la trazabilidad
 ' de una donación segmentada
 class HistorialEntregaDonacion {
     - id: long
-    - idCamion: Long
+    - idDonacion: long
+    - idCamion: long
     - estado: EstadoDonacion
-    - justificacion: String
+    - descripcion: String
     - fotosEvidencia: List<String>
     - personaQueRecibio: String
     - timestamp: LocalDateTime
@@ -189,6 +191,15 @@ class Solicitud {
     - plazo: PlazoSolicitud
     - entidadSolicitante: EntidadBeneficiaria
     - estadoSolicitud: EstadoSolicitud
+    - historialEstados: List<HistorialEstadoSolicitud>
+}
+
+class HistorialEstadoSolicitud {
+    - id: long
+    - idSolicitud: long
+    - timestamp: LocalDateTime
+    - estado: EstadoSolicitud
+    - descripcion: String
 }
 
 class Necesidad {
@@ -199,7 +210,17 @@ class Necesidad {
     - cantidad: int
     - unidad: Unidad
     - estado : EstadoNecesidad
+    - historialEstados: List<HistorialEstadoNecesidad>
 }
+
+class HistorialEstadoNecesidad {
+    - id: long
+    - idNecesidad: long
+    - timestamp: LocalDateTime
+    - estado: EstadoNecesidad
+    - descripcion: String
+}
+
 enum TipoSolicitud {
     RECURRENTE
     EXTRAORDINARIO
@@ -233,11 +254,13 @@ Solicitud --> EstadoSolicitud
 Solicitud --> EntidadBeneficiaria
 Solicitud --> PlazoSolicitud
 Solicitud --> TipoSolicitud
+Solicitud -u-> HistorialEstadoSolicitud
 
 Necesidad --> EstadoNecesidad
 Necesidad --> Subcategoria
 Necesidad --> Unidad
 Necesidad --> Solicitud
+Necesidad -r-> HistorialEstadoNecesidad
 
 ' ════════════════════════════════
 ' MATCHMAKING

@@ -49,6 +49,10 @@ public class SolicitudServiceImpl implements SolicitudService {
     }
     @Override
     public SolicitudResponse update(Long idSolicitud, SolicitudRequest request) {
+        return null;
+        /*
+
+        //TODO: CORREGIR
         validateRequest(request);
         Solicitud solicitud = solicitudRepository.findByID(idSolicitud);
 
@@ -60,7 +64,7 @@ public class SolicitudServiceImpl implements SolicitudService {
         solicitud.setPlazoSolicitud(plazoSolicitud);
         solicitudRepository.save(solicitud);
 
-        return toResponse(solicitud);
+        return toResponse(solicitud);*/
     }
 
     @Override
@@ -110,9 +114,11 @@ public class SolicitudServiceImpl implements SolicitudService {
     }
 
     private void validateRequest(SolicitudRequest request) {
+        /*
+        //TODO: CORREGIR
         if(request == null) throw new BusinessException("El body de la Solicitud no debe ser nulo");
         if(request.getTipoSolicitud() == null || request.getTipoSolicitud().isEmpty()) throw new BusinessException("El tipo de Solicitud no debe ser nulo");
-        if(request.getPlazo() == null || request.getPlazo().isEmpty()) throw new BusinessException("El plazo de la Solicitud no debe ser nulo");
+        if(request.getPlazo() == null || request.getPlazo().isEmpty()) throw new BusinessException("El plazo de la Solicitud no debe ser nulo");*/
     }
 
     @Override
