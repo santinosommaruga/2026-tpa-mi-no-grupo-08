@@ -2,12 +2,8 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.ItemDonacionRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteHumanoResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteJuridicoResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.DonacionSegmentadaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteResponse;
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonacionRepository;
@@ -54,11 +50,11 @@ public class DonacionServiceImpl implements DonacionService {
         };
         return donanteRepository.findByID(idDonante);*/
     }
-    private void saveItemsDonacion(List<ItemDonacionRequest> itemDonacionRequests, Donacion donacion, Donante donante) {
-        itemDonacionRequests.forEach(itemDonacionRequest -> {
-            itemDonacionRequest.setIdDonacion(donacion.getId());
-            itemDonacionRequest.setIdDonante(donante.getId());
-            itemDonacionService.create(itemDonacionRequest); // 👈 El servicio de item ya sabe crear o recuperar el Bien
+    private void saveItemsDonacion(List<DonacionSegmentadaRequest> donacionSegmentadaRequests, Donacion donacion, Donante donante) {
+        donacionSegmentadaRequests.forEach(donacionSegmentadaRequest -> {
+            donacionSegmentadaRequest.setIdDonacion(donacion.getId());
+            donacionSegmentadaRequest.setIdDonante(donante.getId());
+            itemDonacionService.create(donacionSegmentadaRequest); // 👈 El servicio de item ya sabe crear o recuperar el Bien
         });
     }
     @Override

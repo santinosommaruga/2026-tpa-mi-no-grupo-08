@@ -7,7 +7,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.SolicitudRequest;
 import java.util.List;
 
 public record NecesidadRequest(
-        Long id,
+        Long idNecesidad,
         SubcategoriaRequest subcategoria,
         SolicitudRequest solicitud,
         int cantidad,

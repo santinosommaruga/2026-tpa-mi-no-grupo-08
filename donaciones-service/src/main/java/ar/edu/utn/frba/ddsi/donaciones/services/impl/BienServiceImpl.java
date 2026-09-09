@@ -2,13 +2,8 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.bien.BienResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.bien.BienRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.bien.categoria.CategoriaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.bien.subcategoria.SubcategoriaRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.bien.subcategoria.SubcategoriaResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.bien.tipoBien.TipoBienData;
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.tipos.TipoBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.*;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.BienRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.CategoriaRepository;
@@ -16,7 +11,6 @@ import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.SubcategoriaRepos
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.BienService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.CategoriaService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.SubcategoriaService;
-import ar.edu.utn.frba.ddsi.donaciones.utils.TipoBienHandler;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 

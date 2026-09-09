@@ -62,14 +62,15 @@ Subcategoria --> Unidad
 class Donacion {
     - id: long
     - donante: Donante
-    - fecha: LocalDateTime
-    - descripcionGeneral: String
+    - fecha: LocalDate
+    - descripcion: String
     - bienesADonar: List<Bien>
 }
 class SegmentadorDonaciones {
     + segmentarDonacion(Donacion): List<DonacionSegmentada>
 }
 class DonacionSegmentada {
+    - id: long
     - bien: Bien
     - subcategoria: Subcategoria
     - donacion: Donacion
@@ -83,7 +84,7 @@ class DonacionSegmentada {
 ' Esto es para ir trazando los estados de la donación
 class HistorialEstadoDonacion {
     - id: long
-    - idDonacion: long
+    - idDonacionSegmentada: long
     - estado: EstadoDonacion
     - fechaHora: LocalDateTime
     - descripcion: String
@@ -93,7 +94,7 @@ class HistorialEstadoDonacion {
 ' de una donación segmentada
 class HistorialEntregaDonacion {
     - id: long
-    - idDonacion: long
+    - idDonacionSegmentada: long
     - idCamion: long
     - estado: EstadoDonacion
     - descripcion: String
@@ -130,6 +131,7 @@ HistorialEstadoDonacion --> EstadoDonacion
 ' DONANTES
 ' ════════════════════════════════
 class Donante {
+    - id: long
     - nombreORazonSocial: String
     - documentoOCuil: Long
     - tipoDonante: TipoDonante

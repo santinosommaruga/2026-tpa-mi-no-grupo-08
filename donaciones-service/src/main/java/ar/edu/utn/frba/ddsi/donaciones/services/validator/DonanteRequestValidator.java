@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.validator;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteHumanoRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteJuridicoRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.data.humano.DonanteHumanoRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.data.juridico.DonanteJuridicoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonantesRequest;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;

@@ -1,8 +1,10 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.*;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.data.humano.DonanteHumanoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonantesRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonantesResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.data.juridico.DonanteJuridicoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.representante.RepresentanteRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.representante.RepresentanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;

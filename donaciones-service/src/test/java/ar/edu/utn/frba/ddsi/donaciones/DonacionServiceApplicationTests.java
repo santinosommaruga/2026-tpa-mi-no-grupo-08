@@ -8,7 +8,6 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.NO_USAR.persona.h
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.NO_USAR.persona.juridica.PersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.*;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.itemDonacion.ItemDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.Solicitud;
 import ar.edu.utn.frba.ddsi.donaciones.utils.ImportadorDonantesUtil;
@@ -42,9 +41,6 @@ public class DonacionServiceApplicationTests {
     private PersonaJuridica empresa;
     private List<Contacto> contactosEmpresa;
 
-    private ItemDonacion itemDonado1;
-    private ItemDonacion itemDonado2;
-    private List<ItemDonacion> itemsDonados;
 
     private Categoria categoriaBienNormal;
     private Subcategoria subcategoriaNormal;

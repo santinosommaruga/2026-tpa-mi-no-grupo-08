@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.memory;
 
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.itemDonacion.ItemDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.ItemDonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
 import lombok.AllArgsConstructor;
@@ -14,7 +13,7 @@ import java.util.List;
 @AllArgsConstructor
 public class ItemDonacionRepositoryImplMemory implements ItemDonacionRepository {
     private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
-    protected List<ItemDonacion> entidades = new ArrayList<>();
+    /*protected List<ItemDonacion> entidades = new ArrayList<>();
 
     protected Long getID(ItemDonacion itemDonacion) {
         return itemDonacion.getId();
@@ -64,5 +63,5 @@ public class ItemDonacionRepositoryImplMemory implements ItemDonacionRepository 
                 .map(this::getID)
                 .toList();
         idsAEliminar.forEach(this::delete);
-    }
+    }*/
 }

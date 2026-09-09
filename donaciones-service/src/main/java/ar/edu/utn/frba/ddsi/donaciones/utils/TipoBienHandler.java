@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.utils;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.bien.tipoBien.TipoBienData;
+import ar.edu.utn.frba.ddsi.donaciones.dto.bien.tipoBien.TipoBienRequest;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.tipos.TipoBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.tipos.TipoEstadoUso;
@@ -11,7 +11,7 @@ import java.text.Normalizer;
 import java.time.LocalDate;
 
 public class TipoBienHandler {
-    public static TipoBien getTipoBienOrThrow(TipoBienData tipoBienData, LocalDate fechaVencimiento, Boolean usado) {
+    public static TipoBien getTipoBienOrThrow(TipoBienRequest tipoBienData, LocalDate fechaVencimiento, Boolean usado) {
         String tipoBien_normalizado = Normalizer.normalize(tipoBienData.tipoBien(), Normalizer.Form.NFD).replaceAll("\\p{M}", "").toUpperCase().trim();
         return switch (tipoBien_normalizado) {
             case "PERECEDERO" -> new TipoPerecedero(fechaVencimiento);
@@ -20,11 +20,11 @@ public class TipoBienHandler {
             default -> throw new ConflictException("El Tipo de Bien no es ni Perecedero, ni Estado de Uso, ni Normal");
         };
     }
-    public static TipoBienData getTipoBienDataOrThrow(TipoBien tipoBien) {
+    public static TipoBienRequest getTipoBienDataOrThrow(TipoBien tipoBien) {
         return switch (tipoBien) {
-            case TipoPerecedero perecedero -> new TipoBienData("PERECEDERO", perecedero.getFechaDeExpiracion(), null);
-            case TipoNormal normal -> new TipoBienData("NORMAL", null, null);
-            case TipoEstadoUso estadoUso -> new TipoBienData("ESTADO_USO", null, estadoUso.isEstaUsado());
+            case TipoPerecedero perecedero -> new TipoBienRequest("PERECEDERO", perecedero.getFechaDeExpiracion(), null);
+            case TipoNormal normal -> new TipoBienRequest("NORMAL", null, null);
+            case TipoEstadoUso estadoUso -> new TipoBienRequest("ESTADO_USO", null, estadoUso.isEstaUsado());
             default -> throw new ConflictException("El Tipo de Bien no es ni Perecedero, ni Estado de Uso, ni Normal");
         };
     }

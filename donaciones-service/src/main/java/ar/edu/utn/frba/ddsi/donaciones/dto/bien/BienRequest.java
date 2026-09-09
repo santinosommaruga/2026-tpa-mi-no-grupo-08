@@ -1,17 +1,12 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.bien;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.bien.categoria.CategoriaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.bien.subcategoria.SubcategoriaRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.bien.tipoBien.TipoBienData;
+import ar.edu.utn.frba.ddsi.donaciones.dto.bien.tipoBien.TipoBienRequest;
 
-import java.time.LocalDate;
 public record BienRequest(
-    Long id,
+    Long idBien,
     String descripcion,
     String path_foto,
-    CategoriaRequest categoria,
     SubcategoriaRequest subcategoria,
-    TipoBienData tipoBien,
-    LocalDate fechaVencimiento,
-    Boolean usado
+    TipoBienRequest tipoBien
 ) {}

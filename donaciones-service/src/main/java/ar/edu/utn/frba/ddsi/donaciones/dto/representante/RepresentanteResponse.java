@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.representante;
 
 public record RepresentanteResponse(
-    Long id,
+    Long idRepresentante,
     String tipoContactoPreferido,
     String nombre,
     String telefono,

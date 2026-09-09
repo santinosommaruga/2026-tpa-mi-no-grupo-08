@@ -1,12 +1,11 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.data.historial;
 
-import java.time.LocalDateTime;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.data.estados.necesidadXestado.EstadoNecesidadResponse;
+
+import java.util.List;
 
 public record HistorialEstadoNecesidadResponse(
-        Long id,
         Long idNecesidad,
-        LocalDateTime timestamp,
-        String estado,
-        String descripcion
+        List<EstadoNecesidadResponse> historialEstados
 ) {
 }
