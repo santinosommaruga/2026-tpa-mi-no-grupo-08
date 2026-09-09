@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades;
 
 public enum EstadoNecesidad {
-    NO_ASIGNADA,
-    ASIGNADA,
-    PARCIALMENTE_ASIGNADA
+    NO_CUBIERTA,
+    CUBIERTA,
+    PARCIALMENTE_CUBIERTA
 }

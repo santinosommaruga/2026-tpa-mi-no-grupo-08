@@ -13,4 +13,6 @@ public interface DonacionService{
     DonacionResponse findByID(Long id);
     void delete(Long id);
     DonacionResponse toResponse(Donacion domain);
+    void procesoMatchmaking();
+    void asignarDonacionDePropuesta(Long idPropuesta);
 }

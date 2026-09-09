@@ -17,4 +17,8 @@ public class Necesidad {
     private int cantidad;
     private Unidad unidad;
     private EstadoNecesidad estado;
+
+    public void marcarComoCubierta(){
+        this.estado = EstadoNecesidad.CUBIERTA;
+    }
 }

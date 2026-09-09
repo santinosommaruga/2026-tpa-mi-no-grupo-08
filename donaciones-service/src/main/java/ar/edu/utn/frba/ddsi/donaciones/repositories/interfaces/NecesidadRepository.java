@@ -12,4 +12,5 @@ public interface NecesidadRepository{
     void delete(Long id);
     void deleteBySolicitudId(Long idSolicitud);
     List<Necesidad> findBySolicitudId(Long id);
+    List<Necesidad> findNecesidadesActivas();
 }

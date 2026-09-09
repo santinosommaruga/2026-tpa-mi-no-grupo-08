@@ -69,4 +69,9 @@ public class NecesidadRepositoryImplMemory implements NecesidadRepository {
     public List<Necesidad> findBySolicitudId(Long id) {
         return this.findAll().stream().filter(item -> id.equals(item.getSolicitud().getId())).toList();
     }
+
+    @Override
+    public List<Necesidad> findNecesidadesActivas() {
+        return List.of();
+    }
 }

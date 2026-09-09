@@ -199,6 +199,8 @@ class Necesidad {
     - cantidad: int
     - unidad: Unidad
     - estado : EstadoNecesidad
+
+    + marcarComoCubierta():void
 }
 enum TipoSolicitud {
     RECURRENTE
@@ -222,9 +224,9 @@ enum EstadoSolicitud{
 }
 
 enum EstadoNecesidad{
-    NO_ASIGNADA,
-    PARCIALMENTE_ASIGNADA,
-    ASIGNADA
+    NO_CUBIERTA,
+    PARCIALMENTE_CUBIERTA,
+    CUBIERTA
 }
 
 EntidadBeneficiaria --> "*" Representante
