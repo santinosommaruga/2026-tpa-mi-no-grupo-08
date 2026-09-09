@@ -20,6 +20,6 @@ public class Donante {
     private String direccion;
     private TipoJuridico tipoJuridico;
     private String rubro;
-    private Contacto[] mediosDeContacto;
+    private Contacto[] contactos;
     private List<Representante> representantes;
 }

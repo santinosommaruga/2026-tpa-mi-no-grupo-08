@@ -44,9 +44,11 @@ public class NO_USAR_ItemDonacionServiceImpl implements ItemDonacionService {
         return toResponse(itemPersistido);*/
     }
     private void validateRequest(DonacionSegmentadaRequest request) {
-        if(request == null) throw new BusinessException("El body del Item Donado no debe ser nulo");
+        /*if
+        todo revisar
+        (request == null) throw new BusinessException("El body del Item Donado no debe ser nulo");
         if(request.getBien() == null) throw new BusinessException("El Item Donado debe contenter un bien");
-        if(request.getCantidad() <= 0) throw  new BusinessException("La Cantidad del Bien debe ser mayor a 0");
+        if(request.getCantidad() <= 0) throw  new BusinessException("La Cantidad del Bien debe ser mayor a 0");*/
     }
     private void validateUpdateEstadoRequest(CambioEstadoEntregaDonacionRequest request) {
         if(request == null) throw new BusinessException("El body del Item Donado no debe ser nulo");

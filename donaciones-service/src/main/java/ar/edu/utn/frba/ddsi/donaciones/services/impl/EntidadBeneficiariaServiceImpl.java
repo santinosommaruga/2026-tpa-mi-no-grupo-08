@@ -57,6 +57,9 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     }
 
     private List<Representante> getRepresentantesDominio(EntidadBeneficiariaRequest request) {
+        return null;
+        /*
+        todo corregir
         List<Representante> representantesDominio = new ArrayList<>();
         if (request.representantes() != null && !request.representantes().isEmpty()) {
             request.representantes().forEach(representanteRequest -> {
@@ -64,7 +67,7 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
                 representantesDominio.add(representanteRepository.findByID(representanteResponse.id()));
             });
         }
-        return representantesDominio;
+        return representantesDominio;*/
     }
     private List<Long> getIdsSolicitudes(EntidadBeneficiaria entidadBeneficiaria, EntidadBeneficiariaRequest request) {
         return null;

@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.utils;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.NO_USAR.persona.factory.PersonaFactory;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.factory.DonanteFactory;
 import lombok.NoArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -25,12 +25,12 @@ public class ImportadorDonantesUtil {
     }
     public List<Donante> importarDonantes(Long cantidadDonantesCargados, Long cantidadMaximaRegistros, String pathArchivo) {
         List<Donante> donantes = new ArrayList<Donante>();
-        PersonaFactory personaFactory = new PersonaFactory();
+        DonanteFactory donanteFactory = new DonanteFactory();
         Long cantidadASaltear = cantidadDonantesCargados + 1; // por el encabezado
         try (Stream<String> lineas = Files.lines(Paths.get(pathArchivo)).skip(cantidadASaltear).limit(cantidadMaximaRegistros)) {
             lineas.forEach(linea -> {
                 String[] datos = linea.split(",");
-                Donante donante = personaFactory.importarPersonaCSV(datos);
+                Donante donante = donanteFactory.importarPersonaCSV(datos);
                 donantes.add(donante);
             });
         } catch (IOException exception) {

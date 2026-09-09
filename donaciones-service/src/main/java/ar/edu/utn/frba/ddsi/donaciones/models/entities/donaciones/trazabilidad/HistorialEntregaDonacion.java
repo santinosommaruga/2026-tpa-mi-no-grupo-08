@@ -12,7 +12,7 @@ public class HistorialEntregaDonacion {
     private Long id;
     private Long idCamion;
     private EstadoDonacion estado;
-    private String justificacion;
+    private String descripcion;
     private List<String> fotosEvidencia;
     private String personaQueRecibio;
     private LocalDateTime fechaHora;

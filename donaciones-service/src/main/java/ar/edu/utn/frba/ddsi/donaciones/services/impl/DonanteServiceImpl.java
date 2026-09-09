@@ -9,8 +9,6 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.representante.RepresentanteRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.representante.RepresentanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.NO_USAR.persona.humana.PersonaHumana;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.NO_USAR.persona.juridica.PersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonanteRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.RepresentanteRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.DonanteService;
@@ -78,6 +76,10 @@ public class DonanteServiceImpl implements DonanteService {
         return toResponse(juridico);*/
     }
     private Set<Representante> getRepresentantesDominio(List<RepresentanteRequest> representanteRequests) {
+        return null;
+
+        /*
+        TODO: CORREGIR
         if (representanteRequests == null || representanteRequests.isEmpty()) return new HashSet<>();
         Set<Representante> representantesDominio = new HashSet<>();
         representanteRequests.forEach(request -> {
@@ -87,7 +89,7 @@ public class DonanteServiceImpl implements DonanteService {
 
             representantesDominio.add(representanteRepository.findByID(representanteResponse.id()));
         });
-        return representantesDominio;
+        return representantesDominio;*/
     }
     @Override
     public ImportacionDonantesResponse toResponse(String pathArchivo, Long cantidadImportada) {
@@ -127,7 +129,7 @@ public class DonanteServiceImpl implements DonanteService {
             default -> throw new BusinessException("El Donante no es ni Humano ni Jurídico");
         };*/
     }
-    @Override
+    /*@Override
     public DonanteResponse toResponse(PersonaHumana humano) {
         return null;
         //TODO IMPLEMENTAR UN SOLO DONANTE
@@ -143,7 +145,7 @@ public class DonanteServiceImpl implements DonanteService {
                 contactos[TipoContactoEnum.TELEFONO.ordinal()] != null ? contactos[TipoContactoEnum.TELEFONO.ordinal()].getContacto() : null,
                 contactos[TipoContactoEnum.MAIL.ordinal()] != null ? contactos[TipoContactoEnum.MAIL.ordinal()].getContacto() : null,
                 contactos[TipoContactoEnum.WHATSAPP.ordinal()] != null ? contactos[TipoContactoEnum.WHATSAPP.ordinal()].getContacto() : null
-        );*/
+        );
     }
     @Override
     public DonanteResponse toResponse(PersonaJuridica juridico) {
@@ -161,8 +163,8 @@ public class DonanteServiceImpl implements DonanteService {
                 contactos[TipoContactoEnum.TELEFONO.ordinal()] != null ? contactos[TipoContactoEnum.TELEFONO.ordinal()].getContacto() : null,
                 contactos[TipoContactoEnum.MAIL.ordinal()] != null ? contactos[TipoContactoEnum.MAIL.ordinal()].getContacto() : null,
                 contactos[TipoContactoEnum.WHATSAPP.ordinal()] != null ? contactos[TipoContactoEnum.WHATSAPP.ordinal()].getContacto() : null
-        );*/
-    }
+        );
+    }*/
     @Override
     public DonanteResponse update(Long id, DonanteHumanoRequest request) {
         return null;

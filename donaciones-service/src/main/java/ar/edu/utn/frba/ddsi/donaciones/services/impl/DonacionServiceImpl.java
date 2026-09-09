@@ -51,11 +51,11 @@ public class DonacionServiceImpl implements DonacionService {
         return donanteRepository.findByID(idDonante);*/
     }
     private void saveItemsDonacion(List<DonacionSegmentadaRequest> donacionSegmentadaRequests, Donacion donacion, Donante donante) {
-        donacionSegmentadaRequests.forEach(donacionSegmentadaRequest -> {
+        /*donacionSegmentadaRequests.forEach(donacionSegmentadaRequest -> {
             donacionSegmentadaRequest.setIdDonacion(donacion.getId());
             donacionSegmentadaRequest.setIdDonante(donante.getId());
             itemDonacionService.create(donacionSegmentadaRequest); // 👈 El servicio de item ya sabe crear o recuperar el Bien
-        });
+        });*/
     }
     @Override
     public DonacionResponse update(Long idDonacion, DonacionRequest request) {

@@ -11,5 +11,5 @@ public class HistorialEstadoDonacion {
     private Long id;
     private EstadoDonacion estado;
     private LocalDateTime fechaHora;
-    private String justificacion;
+    private String descripcion;
 }

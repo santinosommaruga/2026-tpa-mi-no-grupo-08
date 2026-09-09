@@ -4,8 +4,6 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.Entid
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.Contacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.TipoContactoEnum;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.NO_USAR.persona.humana.PersonaHumana;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.NO_USAR.persona.juridica.PersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.*;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
@@ -35,10 +33,8 @@ public class DonacionServiceApplicationTests {
     @Autowired
     private ImportadorDonantesUtil importadorDonantesUtil;
 
-    private PersonaHumana elDiego;
     private List<Contacto> contactosDelDiego;
 
-    private PersonaJuridica empresa;
     private List<Contacto> contactosEmpresa;
 
 

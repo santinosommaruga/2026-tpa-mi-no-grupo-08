@@ -54,10 +54,10 @@ public class NotificacionAsignacionServiceImpl implements NotificacionAsignacion
   @Override
   public void notificarDonante(Donacion donacion, EntidadBeneficiaria entidad) {
     Donante donante = donanteRepository.findByID(donacion.getDonante().getId());
-    Contacto contacto = Arrays.stream(donante.getMediosDeContacto())
+    Contacto contacto = Arrays.stream(donante.getContactos())
         .filter(c -> c != null && c.isPreferido())
         .findFirst()
-        .orElseGet(() -> Arrays.stream(donante.getMediosDeContacto())
+        .orElseGet(() -> Arrays.stream(donante.getContactos())
             .filter(c -> c != null)
             .findFirst()
             .orElseThrow(() -> new RuntimeException("El donante no tiene contactos")));
