@@ -14,11 +14,17 @@ import java.util.List;
 @AllArgsConstructor
 public class RepresentanteController{
     protected RepresentanteService service;
+    /*
+     * POST
+     * */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public RepresentanteResponse create(@RequestBody RepresentanteRequest request) {
         return service.create(request);
     }
+    /*
+     * GET
+     * */
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
     public List<RepresentanteResponse> findAll() {
@@ -29,6 +35,9 @@ public class RepresentanteController{
     public RepresentanteResponse findByID(@PathVariable Long id) {
         return service.findByID(id);
     }
+    /*
+     * PUT
+     * */
     @PutMapping("/{id}")
     public RepresentanteResponse update(@PathVariable Long id, @RequestBody RepresentanteRequest request) {
         return service.update(id, request);

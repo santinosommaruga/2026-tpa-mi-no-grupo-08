@@ -9,6 +9,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.H
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
+import java.time.LocalDate;
 import java.util.List;
 @Data
 @AllArgsConstructor
@@ -21,6 +22,7 @@ public class DonacionSegmentada {
   private EstadoDonacion estadoActual;
   private Unidad unidad;
   private float cantidad;
+  private LocalDate fechaRegistro;
   private List<HistorialEntregaDonacion> historialEntregas;
   private List<HistorialEstadoDonacion> historialEstados;
 }

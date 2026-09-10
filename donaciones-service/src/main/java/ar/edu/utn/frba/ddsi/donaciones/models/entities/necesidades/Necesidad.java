@@ -8,6 +8,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.Solicitud;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Data
@@ -17,6 +18,7 @@ public class Necesidad {
     private Subcategoria subcategoria;
     private String descripcion;
     private Solicitud solicitud;
+    LocalDate fechaRegistro;
     private int cantidad;
     private Unidad unidad;
     private EstadoNecesidad estado;

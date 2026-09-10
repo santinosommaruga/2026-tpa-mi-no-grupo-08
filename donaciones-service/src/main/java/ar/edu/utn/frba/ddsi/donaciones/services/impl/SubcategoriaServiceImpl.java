@@ -1,13 +1,12 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.bien.categoria.CategoriaRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.bien.BienesSegunSubcategoriaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.bien.subcategoria.SubcategoriaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.bien.subcategoria.SubcategoriaResponse;
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Categoria;
+import ar.edu.utn.frba.ddsi.donaciones.dto.bien.subcategoria.data.SubcategoriasSegunCategoriaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.DonacionesSegmentadasSegunSubcategoriaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.data.NecesidadesSegunSubcategoriaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.CategoriaRepository;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.SubcategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.SubcategoriaService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,24 +15,75 @@ import java.util.List;
 @Service
 @AllArgsConstructor
 public class SubcategoriaServiceImpl implements SubcategoriaService {
-    private final SubcategoriaRepository subcategoriaRepository;
-    private final CategoriaRepository categoriaRepository;
+    /*private final SubcategoriaRepository subcategoriaRepository;
+    private final CategoriaRepository categoriaRepository;*/
+
     @Override
     public SubcategoriaResponse create(SubcategoriaRequest request) {
         return null;
-        /*
-        TODO: REVISAR
-        validateRequest(request);
-        Categoria categoriaDominio = this.getCategoriaDominio(request.categoria());
-        Subcategoria subcategoria = new Subcategoria(request.nombre(), categoriaDominio);
-        Subcategoria subcategoriaPersistida = subcategoriaRepository.save(subcategoria);
-        return toResponse(subcategoriaPersistida);*/
     }
 
     @Override
     public SubcategoriaResponse update(Long id, SubcategoriaRequest request) {
         return null;
-        /*
+    }
+
+    @Override
+    public List<SubcategoriaResponse> findAll() {
+        return List.of();
+    }
+
+    @Override
+    public SubcategoriaResponse findByID(Long id) {
+        return null;
+    }
+
+    @Override
+    public SubcategoriasSegunCategoriaResponse findByCategoria(Long idCategoria) {
+        return null;
+    }
+
+    @Override
+    public NecesidadesSegunSubcategoriaResponse findNecesidades(Long idSubcategoria) {
+        return null;
+    }
+
+    @Override
+    public DonacionesSegmentadasSegunSubcategoriaResponse findDonacionesSegmentadas(Long idSubcategoria) {
+        return null;
+    }
+
+    @Override
+    public BienesSegunSubcategoriaResponse findBienes(Long idSubcategoria) {
+        return null;
+    }
+
+    @Override
+    public void delete(Long id) {
+
+    }
+
+    @Override
+    public SubcategoriaResponse toResponse(Subcategoria domain) {
+        return null;
+    }
+
+    /*@Override
+    public SubcategoriaResponse create(SubcategoriaRequest request) {
+        return null;
+        
+        TODO: REVISAR
+        validateRequest(request);
+        Categoria categoriaDominio = this.getCategoriaDominio(request.categoria());
+        Subcategoria subcategoria = new Subcategoria(request.nombre(), categoriaDominio);
+        Subcategoria subcategoriaPersistida = subcategoriaRepository.save(subcategoria);
+        return toResponse(subcategoriaPersistida);
+    }
+
+    @Override
+    public SubcategoriaResponse update(Long id, SubcategoriaRequest request) {
+        return null;
+        
         TODO: REVISAR
         validateRequest(request);
         Subcategoria subcategoria = subcategoriaRepository.findByID(id);
@@ -41,7 +91,7 @@ public class SubcategoriaServiceImpl implements SubcategoriaService {
         subcategoria.setNombre(request.nombre());
         subcategoria.setCategoria(categoriaDominio);
         Subcategoria subcategoriaActualizada = subcategoriaRepository.save(subcategoria);
-        return toResponse(subcategoriaActualizada);*/
+        return toResponse(subcategoriaActualizada);
     }
     private Categoria getCategoriaDominio(CategoriaRequest categoriaRequest) {
         return null;
@@ -69,13 +119,13 @@ public class SubcategoriaServiceImpl implements SubcategoriaService {
     @Override
     public SubcategoriaResponse toResponse(Subcategoria subcategoria) {
         return null;
-        /*
+        
         TODO: REVISAR
         if (subcategoria == null) return null;
         return new SubcategoriaResponse(
                 subcategoria.getId(),
                 subcategoria.getNombre(),
                 subcategoria.getCategoria().getId()
-        );*/
-    }
+        );
+    }*/
 }

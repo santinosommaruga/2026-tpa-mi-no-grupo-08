@@ -74,6 +74,7 @@ class DonacionSegmentada {
     - bien: Bien
     - subcategoria: Subcategoria
     - donacion: Donacion
+    - fechaRegistro: LocalDate
     - donante: Donante
     - estadoActual: EstadoDonacion
     - unidad: Unidad
@@ -209,6 +210,7 @@ class Necesidad {
     - subcategoria: Subcategoria
     - descripcion: String
     - solicitud: Solicitud
+    - fechaRegistro: LocalDate
     - cantidad: int
     - unidad: Unidad
     - estado : EstadoNecesidad

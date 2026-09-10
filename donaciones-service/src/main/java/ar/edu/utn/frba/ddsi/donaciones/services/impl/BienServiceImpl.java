@@ -2,15 +2,12 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.bien.BienResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.bien.BienRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.bien.subcategoria.SubcategoriaRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.bien.BienesSegunCategoriaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.bien.BienesSegunSubcategoriaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.bien.tipoBien.BienesSegunTipoBienRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.bien.tipoBien.BienesSegunTipoBienResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.*;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.BienRepository;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.CategoriaRepository;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.SubcategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.BienService;
-import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.CategoriaService;
-import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.SubcategoriaService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -19,14 +16,59 @@ import java.util.List;
 @Service
 @AllArgsConstructor
 public class BienServiceImpl implements BienService {
-    private final BienRepository bienRepository;
+    /*private final BienRepository bienRepository;
     private final SubcategoriaRepository subcategoriaRepository;
     private final CategoriaRepository categoriaRepository;
 
     private final SubcategoriaService subcategoriaService;
-    private final CategoriaService categoriaService;
+    private final CategoriaService categoriaService;*/
 
     @Override
+    public BienResponse create(BienRequest request) {
+        return null;
+    }
+
+    @Override
+    public BienResponse update(Long id, BienRequest request) {
+        return null;
+    }
+
+    @Override
+    public List<BienResponse> findAll() {
+        return List.of();
+    }
+
+    @Override
+    public BienResponse findByID(Long id) {
+        return null;
+    }
+
+    @Override
+    public BienesSegunSubcategoriaResponse findBySubcategoria(Long idSubcategoria) {
+        return null;
+    }
+
+    @Override
+    public BienesSegunCategoriaResponse findByCategoria(Long idCategoria) {
+        return null;
+    }
+
+    @Override
+    public BienesSegunTipoBienResponse findByTipoBien(BienesSegunTipoBienRequest request) {
+        return null;
+    }
+
+    @Override
+    public void delete(Long id) {
+
+    }
+
+    @Override
+    public BienResponse toResponse(Bien domain) {
+        return null;
+    }
+
+    /*@Override
     public BienResponse create(BienRequest request) {
         return null;
         //TODO: REVISAR
@@ -34,7 +76,7 @@ public class BienServiceImpl implements BienService {
         Subcategoria subcategoria = this.getSubcategoria(request.subcategoria());
         TipoBien tipoBien = TipoBienHandler.getTipoBienOrThrow(request.tipoBien(), request.fechaVencimiento(), request.usado());
         Bien bien = bienRepository.create(subcategoria, request.descripcion(), request.path_foto(), tipoBien);
-        return toResponse(bien);*/
+        return toResponse(bien);
     }
     private Subcategoria getSubcategoria(SubcategoriaRequest subReq) {
         return null;
@@ -43,7 +85,7 @@ public class BienServiceImpl implements BienService {
         if(subcategoria == null) {
 
             subcategoria = subcategoriaRepository.create(subReq.nombre(),);
-        }*/
+        }
     }
     private void validateRequest(BienRequest request) {
         /*
@@ -51,7 +93,7 @@ public class BienServiceImpl implements BienService {
         if(request == null) throw new BusinessException("El body de la Necesidad no debe ser nulo");
         if(request.tipoBien() == null) throw new BusinessException("El Tipo de Bien no debe ser nulo");
         if(request.subcategoria() == null || request.subcategoria().nombre() == null) throw new BusinessException("La Subcategoria del Bien no debe ser nula");
-        if(request.categoria() == null || request.categoria().nombre() == null) throw new BusinessException("La Subcategoria del Bien no debe ser nula");*/
+        if(request.categoria() == null || request.categoria().nombre() == null) throw new BusinessException("La Subcategoria del Bien no debe ser nula");
     }
     @Override
     public BienResponse update(Long idBien, BienRequest request) {
@@ -61,7 +103,7 @@ public class BienServiceImpl implements BienService {
         Subcategoria subcategoria = this.getSubcategoria(request.subcategoria());
         TipoBien tipoBien = TipoBienHandler.getTipoBienOrThrow(request.tipoBien(), request.fechaVencimiento(), request.usado());
         Bien bien = bienRepository.update(idBien, subcategoria, request.descripcion(), request.path_foto(), tipoBien);
-        return toResponse(bien);*/
+        return toResponse(bien);
     }
 
     @Override
@@ -95,8 +137,8 @@ public class BienServiceImpl implements BienService {
                 subcategoria,
                 tipoBien,
                 tipoBien.fechaVencimiento(),
-                tipoBien.usado());*/
-    }
+                tipoBien.usado());
+    }*/
 
 
 }

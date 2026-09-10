@@ -1,8 +1,9 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.entregas.donacionXentrega.EstadoEntregaDonacionResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.estados.donacionXestado.EstadoDonacionResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.entregas.donacionXentrega.EstadoEntregaDonacionSegmentadaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.estados.donacionXestado.EstadoDonacionSegmentadaResponse;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public record DonacionSegmentadaResponse(
@@ -13,6 +14,7 @@ public record DonacionSegmentadaResponse(
     int cantidad,
     String unidad,
     String estado,
-    List<EstadoDonacionResponse> historialEstados,
-    List<EstadoEntregaDonacionResponse> historialEntregas
+    LocalDate fechaRegistro,
+    List<EstadoDonacionSegmentadaResponse> historialEstados,
+    List<EstadoEntregaDonacionSegmentadaResponse> historialEntregas
 ) {}

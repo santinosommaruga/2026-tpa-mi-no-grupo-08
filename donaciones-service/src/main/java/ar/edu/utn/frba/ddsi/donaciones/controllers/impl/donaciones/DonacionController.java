@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.controllers.impl.donaciones;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.DonacionesSegmentadasSegunDonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.DonacionService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -14,27 +15,48 @@ import java.util.List;
 @AllArgsConstructor
 public class DonacionController{
     protected DonacionService service;
+
+    /*
+     * POST
+     * */
+
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
     public DonacionResponse create(@RequestBody DonacionRequest request) {
         return service.create(request);
     }
+
+    /*
+     * GET
+     * */
+
     @GetMapping
-    @ResponseStatus(HttpStatus.OK)
     public List<DonacionResponse> findAll() {
         return service.findAll();
     }
     @GetMapping("/{id}")
-    @ResponseStatus(HttpStatus.OK)
     public DonacionResponse findByID(@PathVariable Long id) {
         return service.findByID(id);
     }
+
+    @GetMapping("/{id}/segmentadas")
+    public DonacionesSegmentadasSegunDonacionResponse findDonacionesSegmentadas(@PathVariable Long id) {
+        return service.findDonacionesSegmentadas(id);
+    }
+
+    /*
+     * PUT
+     * */
+
     @PutMapping("/{id}")
     public DonacionResponse update(@PathVariable Long id, @RequestBody DonacionRequest request) {
         return service.update(id, request);
     }
+
+    /*
+     * DELETE
+     * */
+
     @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         service.delete(id);
     }

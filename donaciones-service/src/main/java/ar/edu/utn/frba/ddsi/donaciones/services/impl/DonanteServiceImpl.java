@@ -1,12 +1,17 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionesSegunDonanteResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.DonacionesSegmentadasSegunDonanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.*;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.data.humano.DonanteHumanoRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.data.juridico.tipo.DonantesSegunTipoJuridicoResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.data.tipo.DonantesSegunTipoResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonantesRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonantesResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.data.juridico.DonanteJuridicoRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.representante.RepresentanteRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.representante.RepresentanteResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.representante.RepresentantesSegunDonanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonanteRepository;
@@ -27,19 +32,104 @@ import java.util.Set;
 @Service
 @AllArgsConstructor
 public class DonanteServiceImpl implements DonanteService {
-    private final ContactoHandler contactoHandler;
+    /*private final ContactoHandler contactoHandler;
     private final ImportadorDonantesUtil importadorDonantesUtil;
     private final DonanteRequestValidator requestValidator;
     private final DonanteRepository donanteRepository;
     private final RepresentanteRepository representanteRepository;
+    private final RepresentanteService representanteService;*/
 
-    private final RepresentanteService representanteService;
+    @Override
+    public DonanteResponse create(DonanteRequest request) {
+        return null;
+    }
+
+    @Override
+    public DonanteResponse update(Long id, DonanteRequest request) {
+        return null;
+    }
+
+    @Override
+    public List<DonanteResponse> findAll() {
+        return List.of();
+    }
+
+    @Override
+    public DonanteResponse findByID(Long id) {
+        return null;
+    }
+
+    @Override
+    public DonantesSegunTipoResponse findByTipo(String tipo) {
+        return null;
+    }
+
+    @Override
+    public DonantesSegunTipoJuridicoResponse findByTipoJuridico(String tipo) {
+        return null;
+    }
+
+    @Override
+    public DonacionesSegunDonanteResponse findDonaciones(Long idDonante) {
+        return null;
+    }
+
+    @Override
+    public DonacionesSegmentadasSegunDonanteResponse findDonacionesSegmentadas(Long idDonante) {
+        return null;
+    }
+
+    @Override
+    public RepresentantesSegunDonanteResponse findRepresentantes(Long idDonante) {
+        return null;
+    }
+
+    @Override
+    public void delete(Long id) {
+
+    }
+
+    @Override
+    public DonanteResponse toResponse(Donante donante) {
+        return null;
+    }
+
+    @Override
+    public ImportacionDonantesResponse importarDonantes(ImportacionDonantesRequest request) {
+        return null;
+    }
+
+    @Override
+    public ImportacionDonantesResponse toResponse(String pathArchivo, Long cantidadImportada) {
+        return null;
+    }
+
+    @Override
+    public DonanteResponse create(DonanteJuridicoRequest request) {
+        return null;
+    }
 
     @Override
     public DonanteResponse create(DonanteHumanoRequest request) {
         return null;
+    }
+
+    @Override
+    public DonanteResponse update(Long id, DonanteJuridicoRequest request) {
+        return null;
+    }
+
+    @Override
+    public DonanteResponse update(Long id, DonanteHumanoRequest request) {
+        return null;
+    }
+
+/*
+    @Override
+    public DonanteResponse create(DonanteHumanoRequest request) {
+        return null;
 //TODO IMPLEMENTAR UN SOLO DONANTE
-        /*requestValidator.validateCreateRequest(request);
+        requestValidator.validateCreateRequest(request);
         PersonaHumana humano = new PersonaHumanaBuilder()
                 .conNombre(request.nombre())
                 .conDocumento(request.numeroDocumento())
@@ -52,12 +142,12 @@ public class DonanteServiceImpl implements DonanteService {
                 .conContactoPreferido(request.tipoContactoPreferido())
                 .build();
         donanteRepository.save(humano);
-        return toResponse(humano);*/
+        return toResponse(humano);
     }
     @Override
     public DonanteResponse create(DonanteJuridicoRequest request) {
         return null;
-        /*
+        
 //TODO IMPLEMENTAR UN SOLO DONANTE
         requestValidator.validateCreateRequest(request);
         Set<Representante> representantesDominio = this.getRepresentantesDominio(request.representantes());
@@ -73,12 +163,12 @@ public class DonanteServiceImpl implements DonanteService {
                 .conRepresentantes(representantesDominio)
                 .build();
         donanteRepository.save(juridico);
-        return toResponse(juridico);*/
+        return toResponse(juridico);
     }
     private Set<Representante> getRepresentantesDominio(List<RepresentanteRequest> representanteRequests) {
         return null;
 
-        /*
+        
         TODO: CORREGIR
         if (representanteRequests == null || representanteRequests.isEmpty()) return new HashSet<>();
         Set<Representante> representantesDominio = new HashSet<>();
@@ -89,7 +179,7 @@ public class DonanteServiceImpl implements DonanteService {
 
             representantesDominio.add(representanteRepository.findByID(representanteResponse.id()));
         });
-        return representantesDominio;*/
+        return representantesDominio;
     }
     @Override
     public ImportacionDonantesResponse toResponse(String pathArchivo, Long cantidadImportada) {
@@ -98,43 +188,43 @@ public class DonanteServiceImpl implements DonanteService {
     @Override
     public DonanteResponse create(DonanteRequest donanteRequest) {
         return null;
-        /*
+        
         //TODO IMPLEMENTAR UN SOLO DONANTE
         return switch (donanteRequest) {
             case DonanteHumanoRequest humano -> create(humano);
             case DonanteJuridicoRequest juridico -> create(juridico);
             default -> throw new BusinessException("El Donante no es ni Humano ni Jurídico");
-        };*/
+        };
     }
 
     @Override
     public DonanteResponse update(Long id, DonanteRequest donanteRequest) {
         return null;
-        /*
+        
         //TODO IMPLEMENTAR UN SOLO DONANTE
         return switch (donanteRequest) {
             case DonanteHumanoRequest humano -> update(id, humano);
             case DonanteJuridicoRequest juridico -> update(id, juridico);
             default -> throw new BusinessException("El Donante no es ni Humano ni Jurídico");
-        };*/
+        };
     }
     @Override
     public DonanteResponse toResponse(Donante donante) {
         return null;
         //TODO IMPLEMENTAR UN SOLO DONANTE
-        /*
+        
         return switch (donante) {
             case PersonaHumana humano -> toResponse(humano);
             case PersonaJuridica juridico -> toResponse(juridico);
             default -> throw new BusinessException("El Donante no es ni Humano ni Jurídico");
-        };*/
+        };
     }
-    /*@Override
+    @Override
     public DonanteResponse toResponse(PersonaHumana humano) {
         return null;
         //TODO IMPLEMENTAR UN SOLO DONANTE
         // confio plenamente en que este array este inicializado.
-        /*Contacto[] contactos = humano.getMediosDeContacto();
+        Contacto[] contactos = humano.getMediosDeContacto();
         return new DonanteHumanoResponse(
                 humano.getId(),
                 humano.getNombre(),
@@ -151,7 +241,7 @@ public class DonanteServiceImpl implements DonanteService {
     public DonanteResponse toResponse(PersonaJuridica juridico) {
         return null;
         //TODO IMPLEMENTAR UN SOLO DONANTE
-        /*List<Long> idsRepresentantes = juridico.getRepresentantes().stream().map(Representante::getId).toList();
+        List<Long> idsRepresentantes = juridico.getRepresentantes().stream().map(Representante::getId).toList();
         Contacto[] contactos = juridico.getMediosDeContacto();
         return new DonanteJuridicoResponse(
                 juridico.getId(),
@@ -164,12 +254,12 @@ public class DonanteServiceImpl implements DonanteService {
                 contactos[TipoContactoEnum.MAIL.ordinal()] != null ? contactos[TipoContactoEnum.MAIL.ordinal()].getContacto() : null,
                 contactos[TipoContactoEnum.WHATSAPP.ordinal()] != null ? contactos[TipoContactoEnum.WHATSAPP.ordinal()].getContacto() : null
         );
-    }*/
+    }
     @Override
     public DonanteResponse update(Long id, DonanteHumanoRequest request) {
         return null;
         //TODO IMPLEMENTAR UN SOLO DONANTE
-        /*requestValidator.validateUpdateRequest(request);
+        requestValidator.validateUpdateRequest(request);
         PersonaHumana humano = (PersonaHumana) donanteRepository.findByID(id);
         Contacto[] contactos = contactoHandler.getContactosOrThrow(request.tipoContactoPreferido(), request.mail(), request.telefono(), request.whatsapp());
         humano.setNombre(request.nombre());
@@ -179,13 +269,13 @@ public class DonanteServiceImpl implements DonanteService {
         humano.setDireccion(request.direccion());
         humano.setMediosDeContacto(contactos);
         donanteRepository.save(humano);
-        return toResponse(humano);*/
+        return toResponse(humano);
     }
     @Override
     public DonanteResponse update(Long idDonante, DonanteJuridicoRequest request) {
         return null;
         //TODO IMPLEMENTAR UN SOLO DONANTE
-        /*requestValidator.validateUpdateRequest(request);
+        requestValidator.validateUpdateRequest(request);
         PersonaJuridica juridico = (PersonaJuridica) donanteRepository.findByID(idDonante);
         Contacto[] contactos = contactoHandler.getContactosOrThrow(request.tipoContactoPreferido(), request.mail(), request.telefono(), request.whatsapp());
         Set<Representante> representantesDominio = this.getRepresentantesDominio(request.representantes());
@@ -197,7 +287,7 @@ public class DonanteServiceImpl implements DonanteService {
         juridico.setMediosDeContacto(contactos);
         juridico.setRepresentantes(representantesDominio);
         donanteRepository.save(juridico);
-        return toResponse(juridico);*/
+        return toResponse(juridico);
     }
     @Override
     public List<DonanteResponse> findAll(String tipo)
@@ -218,12 +308,12 @@ public class DonanteServiceImpl implements DonanteService {
     public DonanteResponse findByID(Long id) {
         return null;
         // TODO: IMPLEMENTAR CON UN SOLO DONANTE
-        /*Donante donante = donanteRepository.findByID(id);
+        Donante donante = donanteRepository.findByID(id);
         switch(donante) {
             case PersonaHumana humano : return toResponse(humano);
             case PersonaJuridica juridico: return toResponse(juridico);
             default: throw new ConflictException("El Donante encontrado no es Juridico ni Humano");
-        }*/
+        }
     }
     @Override
     public void delete(Long id) {
@@ -246,5 +336,5 @@ public class DonanteServiceImpl implements DonanteService {
             donanteRepository.saveAll(donantes);
         }
         return toResponse(request.path(), cantidadTotalRegistros);
-    }
+    }*/
 }
