@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
 
 import java.util.ArrayList;
 import java.util.List;

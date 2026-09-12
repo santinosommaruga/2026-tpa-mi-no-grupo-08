@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 
 import java.time.LocalDate;

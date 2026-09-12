@@ -1,16 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Categoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
 
 @Slf4j // <-- Agregamos esta anotación de Lombok. Te crea la variable estática 'log' automáticamente.
 public class SegmentadorDonacionesTest {

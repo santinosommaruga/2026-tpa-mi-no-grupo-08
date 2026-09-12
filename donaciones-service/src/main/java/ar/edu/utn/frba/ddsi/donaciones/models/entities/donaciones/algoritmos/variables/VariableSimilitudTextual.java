@@ -2,7 +2,6 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.algoritmos.va
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
-import java.util.List;
 
 public class VariableSimilitudTextual {
 

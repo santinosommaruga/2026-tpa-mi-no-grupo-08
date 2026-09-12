@@ -1,13 +1,9 @@
 package ar.edu.utn.frba.ddsi.Services.impl;
 
-import ar.edu.utn.frba.ddsi.DTOs.EntregaDTO;
-import ar.edu.utn.frba.ddsi.Exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.Services.EntregaService;
 import ar.edu.utn.frba.ddsi.Services.UbicacionService;
 import ar.edu.utn.frba.ddsi.dto.UbicacionCamionMessage;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
-import ar.edu.utn.frba.ddsi.models.entities.Entrega.EstadoEntrega;
-import ar.edu.utn.frba.ddsi.models.entities.Ruta.Posicion;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 

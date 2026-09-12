@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.ddsi.config.mqtt;
 
-import java.io.IOException;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
+
+import java.io.IOException;
 
 @Component
 public class JsonMqttMessageConverter {

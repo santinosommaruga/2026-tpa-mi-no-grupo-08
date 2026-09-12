@@ -6,7 +6,6 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.E
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.EstadoEntregaDonacionSegmentada;
 
 import java.time.LocalDate;
-import java.util.Collection;
 import java.util.List;
 
 public interface DonacionSegmentadaRepository {

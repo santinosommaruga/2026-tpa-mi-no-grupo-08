@@ -2,8 +2,6 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.algoritmos.va
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
 
-import static ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.TipoSolicitud.*;
-
 public class VariableTipoNecesidad {
   private static final double SCORE_NECESIDAD_EXTRAORDINARIA = 1.0;
   private static final double SCORE_NECESIDAD_RECURRENTE = 0.5;
