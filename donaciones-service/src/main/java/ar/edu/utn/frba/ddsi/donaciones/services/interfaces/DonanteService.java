@@ -1,0 +1,45 @@
+package ar.edu.utn.frba.ddsi.donaciones.services.interfaces;
+
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionesSegunDonanteResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.DonacionesSegmentadasSegunDonanteResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.ColeccionDonantesResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonantesRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonantesResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.tipo.DonantesSegunTipoJuridicoResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.tipo.DonantesSegunTipoResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.representantes.RepresentantesSegunDonanteResponse;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
+
+import java.time.LocalDate;
+
+public interface DonanteService{
+    DonanteResponse create(DonanteRequest request);
+
+    DonanteResponse update(Long idDonante, DonanteRequest request);
+
+    ImportacionDonantesResponse importarDonantes(ImportacionDonantesRequest request);
+    ImportacionDonantesResponse toResponse(String pathArchivo, Long cantidadImportada);
+
+    ColeccionDonantesResponse findAll(LocalDate fechaInicio, LocalDate fechaFin);
+    DonanteResponse findByID(Long idDonante);
+
+    DonanteResponse findOrCreate(DonanteRequest donanteRequest);
+
+    DonantesSegunTipoResponse findByTipo(String tipo);
+    DonantesSegunTipoJuridicoResponse findByTipoJuridico(String tipo);
+
+    DonacionesSegunDonanteResponse findDonaciones(Long idDonante, LocalDate fechaInicio, LocalDate fechaFin);
+    DonacionesSegmentadasSegunDonanteResponse findDonacionesSegmentadas(Long idDonante, LocalDate fechaInicio, LocalDate fechaFin);
+    RepresentantesSegunDonanteResponse findRepresentantes(Long idDonante);
+
+    Donante getDonante(Long idDonante);
+    Donante getDonante(DonanteRequest donanteRequest);
+
+
+    DonanteResponse toResponse(Donante donante);
+
+    void delete(Long idDonante);
+
+}

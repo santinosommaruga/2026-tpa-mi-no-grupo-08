@@ -1,36 +1,5 @@
 package ar.edu.utn.frba.ddsi.models.entities.Mision;
 
-import ar.edu.utn.frba.ddsi.models.entities.Categoria.Categoria;
-import ar.edu.utn.frba.ddsi.models.entities.Categoria.EstadoCategoria;
-import ar.edu.utn.frba.ddsi.models.entities.Donacion.Bien.Bien;
-import ar.edu.utn.frba.ddsi.models.entities.Donacion.Categoria.CategoriaBien;
-import ar.edu.utn.frba.ddsi.models.entities.Donacion.Categoria.SubcategoriaBien;
-import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
-import ar.edu.utn.frba.ddsi.models.entities.Donacion.EstadoDonacion;
-import ar.edu.utn.frba.ddsi.models.entities.Donacion.ItemDonacion.ItemDonacion;
-import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
-import ar.edu.utn.frba.ddsi.models.entities.Mision.TipoMision.Completitud;
-import ar.edu.utn.frba.ddsi.models.entities.Mision.TipoMision.DonacionesExitosas;
-import ar.edu.utn.frba.ddsi.models.entities.Mision.TipoMision.HabilDonador;
-import ar.edu.utn.frba.ddsi.models.entities.Mision.TipoMision.Racha;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
-
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.concurrent.atomic.AtomicBoolean;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-
 class MisionProgresoTest {
     /*
     private Donante donanteCon(Donacion... donaciones) {

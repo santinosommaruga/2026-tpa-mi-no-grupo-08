@@ -3,8 +3,6 @@ package ar.edu.utn.frba.ddsi.models.entities.Insignia;
 import jakarta.persistence.*;
 import lombok.Data;
 
-import java.util.UUID;
-
 @Data
 @Entity
 @Table(name = "insignia")

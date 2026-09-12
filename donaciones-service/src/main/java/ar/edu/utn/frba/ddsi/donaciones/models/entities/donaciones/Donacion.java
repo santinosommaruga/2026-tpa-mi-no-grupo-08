@@ -1,35 +1,19 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones;
 
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 
-import java.time.LocalDateTime;
-import java.util.Arrays;
+import java.time.LocalDate;
 import java.util.List;
 
 @Data
+@AllArgsConstructor
 public class Donacion {
     private Long id;
-    private LocalDateTime fecha;
+    private Donante donante;
+    private LocalDate fechaRegistro;
     private String descripcion;
-    private List<ItemDonacion> itemsDonacion;
-    private EstadoDonacion estadoDonacion;
-
-    public Donacion(Long id, LocalDateTime fecha, String descripcion, List<ItemDonacion> itemsDonacion, EstadoDonacion estadoDonacion) {
-        this.id = id;
-        this.fecha = fecha;
-        this.descripcion = descripcion;
-        this.itemsDonacion = itemsDonacion;
-        this.estadoDonacion = estadoDonacion;
-    }
-
-    public List<ItemDonacion> agregarItemDonacion(ItemDonacion... items) {
-        this.itemsDonacion.addAll(Arrays.asList(items));
-        return this.itemsDonacion;
-    }
-
-    public List<ItemDonacion> removerItemDonacion(Long... ids) {
-        List<Long> idsABorrar = Arrays.asList(ids);
-        this.itemsDonacion.removeIf(item -> idsABorrar.contains(item.getId()));
-        return this.itemsDonacion;
-    }
+    private List<Bien> bienes;
 }

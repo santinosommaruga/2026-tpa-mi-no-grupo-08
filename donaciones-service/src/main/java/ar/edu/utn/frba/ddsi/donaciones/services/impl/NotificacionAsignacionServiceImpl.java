@@ -1,0 +1,80 @@
+package ar.edu.utn.frba.ddsi.donaciones.services.impl;
+
+import ar.edu.utn.frba.ddsi.donaciones.dto.notificacion.NotificacionRequest;
+import ar.edu.utn.frba.ddsi.donaciones.events.NotificacionPublisher;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.MedioNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.Contacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonanteRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.RepresentanteRepository;
+import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.NotificacionAsignacionService;
+import org.springframework.stereotype.Service;
+
+import java.util.Arrays;
+
+@Service
+public class NotificacionAsignacionServiceImpl implements NotificacionAsignacionService {
+
+  private final NotificacionPublisher notificacionPublisher;
+  private final DonanteRepository donanteRepository;
+  private final RepresentanteRepository representanteRepository;
+
+  public NotificacionAsignacionServiceImpl(NotificacionPublisher notificacionPublisher,
+                                           DonanteRepository donanteRepository,
+                                           RepresentanteRepository representanteRepository) {
+    this.notificacionPublisher = notificacionPublisher;
+    this.donanteRepository = donanteRepository;
+    this.representanteRepository = representanteRepository;
+  }
+
+  @Override
+  public void notificarEntidad(Donacion donacion, EntidadBeneficiaria entidad) {
+    Long representanteId = entidad.getRepresentantes().stream()
+        .map(Representante::getId)
+        .findFirst()
+        .orElseThrow(() -> new RuntimeException("La entidad no tiene representantes"));
+    Representante representante = representanteRepository.findByID(representanteId);
+    Contacto contacto = Arrays.stream(representante.getContactos())
+        .filter(c -> c != null && c.isPreferido())
+        .findFirst()
+        .orElseGet(() -> Arrays.stream(representante.getContactos())
+            .filter(c -> c != null)
+            .findFirst()
+            .orElseThrow(() -> new RuntimeException("El representante no tiene contactos")));
+    notificacionPublisher.publicar(new NotificacionRequest(
+        contacto.getContacto(),
+        "Se le asignó una donación: " + donacion.getDescripcion(),
+        obtenerMedio(contacto)
+    ));
+  }
+
+  @Override
+  public void notificarDonante(Donacion donacion, EntidadBeneficiaria entidad) {
+    Donante donante = donanteRepository.findByID(donacion.getDonante().getId());
+    Contacto contacto = Arrays.stream(donante.getContactos())
+        .filter(c -> c != null && c.isPreferido())
+        .findFirst()
+        .orElseGet(() -> Arrays.stream(donante.getContactos())
+            .filter(c -> c != null)
+            .findFirst()
+            .orElseThrow(() -> new RuntimeException("El donante no tiene contactos")));
+    notificacionPublisher.publicar(new NotificacionRequest(
+        contacto.getContacto(),
+        "Tu donación fue asignada a " + entidad.getRazonSocial(),
+        obtenerMedio(contacto)
+    ));
+  }
+
+  private MedioNotificacion obtenerMedio(Contacto contacto) {
+    return switch (contacto.getTipoContactoEnum()) {
+      case MAIL -> MedioNotificacion.EMAIL;
+      case TELEFONO -> MedioNotificacion.SMS;
+      case WHATSAPP -> MedioNotificacion.WHATSAPP;
+    };
+  }
+}
+
+//falta el metodo contactar en contacto, agregar despues.

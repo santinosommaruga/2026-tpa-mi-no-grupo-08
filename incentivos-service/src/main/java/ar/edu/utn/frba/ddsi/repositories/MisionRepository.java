@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.repositories;
 
-import ar.edu.utn.frba.ddsi.models.entities.Insignia.Insignia;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.Mision;
 
 import java.util.List;

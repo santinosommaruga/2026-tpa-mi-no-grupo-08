@@ -1,110 +1,179 @@
 @startuml
 ' ════════════════════════════════
-' DONANTES
+' BIEN
 ' ════════════════════════════════
-
-'Agregamos funciones en el futuro
-interface Donante
-
-class PersonaHumana implements Donante {
-    - nombreCompleto: String
-    - fechaDeNacimiento: LocalDate
-    - numeroDocumento: long
-    - genero: char
-    - direccion: String
-    - mediosDeContacto: List<Contacto>
-    - donaciones: List<Donacion>
-    + agregarContactos(Contacto... contactos): void
-    + removerContactos(TipoContactoEnum... tipos): void
-}
-
-class PersonaJuridica implements Donante {
-    - razonSocial: String
-    - cuil: long
-    - tipo: TipoJuridico
-    - rubro: String
-    - representantes: Set<Representante>
-    - mediosDeContacto: List<Contacto>
-    - donaciones: List<Donacion>
-    + agregarRepresentantes(Representante... nuevos): Set<Representante>
-    + removerRepresentantes(Representante... reps): void
-    + agregarContactos(Contacto... contactos): void
-    + removerContactos(TipoContactoEnum... tipos): void
-}
-
-class Contacto {
-    - contacto: String
-    - tipoContacto: TipoContacto
-    - esPreferido: bool
-}
-
-class Representante {
-    - contactos: Contacto
-}
-
-' ════════════════════════════════
-' DONACIONES
-' ════════════════════════════════
-
-class Donacion {
-    - id: long
-    - fecha: LocalDateTime
-    - descripcion: String
-    - itemsDonacion: List<ItemDonacion>
-    - estado: EstadoDonacion
-    + agregarItemDonacion(ItemDonacion... items): List<ItemDonacion>
-    + removerItemDonacion(Long... ids): List<ItemDonacion>
-}
-
-class ItemDonacion {
-    - id: long
-    - bien: Bien
-    - cantidad: int
-    - unidad: Unidad
-}
-
-' ════════════════════════════════
-' BIENES
-' ════════════════════════════════
-
 class Bien {
     - id: long
     - descripcion: String
     - path_foto: String
     - subcategoria: Subcategoria
-    - tipoBien: TipoBien
-    + estaDisponible(): bool
+    - tipoBien: TipoBienEnum
+    - usado: Boolean
+    - fechaVencimiento: LocalDate
+    + estaDisponible(LocalDate fecha, Boolean nuevo): bool
 }
-
-interface TipoBien {
-    + estaDisponible(): bool
+enum TipoBienEnum {
+    NORMAL
+    PERECEDERO
+    ESTADO_USO
 }
+' --------------------------------
+' Categoría y Subcategoría
+' --------------------------------
 
-class TipoPerecedero implements TipoBien {
-    - fechaDeExpiracion: LocalDate
-    + estaDisponible(): bool
-}
-
-class TipoNormal implements TipoBien {
-    + estaDisponible(): bool
-}
-
-class TipoEstadoUso implements TipoBien {
-    - estaUsado: bool
-    + estaDisponible(): bool
-}
-
-class Subcategoria {
-    - id: long
-    - nombre: String
-    - categoria: Categoria
-}
-
+' Ej: Muebles, Alimento, Ropa
 class Categoria {
     - id: long
     - nombre: String
 }
+' Ej: Cama, Fideos, Buzo
+' La unidad está en la subcategoría para, por ej, tener
+' Leche -> Litro y que no haya inconsistencias
+' (como por ej Fideos -> Litro)
+class Subcategoria {
+    - id: long
+    - nombre: String
+    - categoria: Categoria
+    - unidad: Unidad
+}
+enum Unidad {
+    KILOGRAMOS
+    GRAMOS
+    UNIDADES
+    LITROS
+}
+Bien --> Subcategoria
+Bien --> TipoBienEnum
+Subcategoria --> Categoria
+Subcategoria --> Unidad
+' ════════════════════════════════
+' DONACIONES
+' ════════════════════════════════
+class Donacion {
+    - id: long
+    - donante: Donante
+    - fechaRegistro: LocalDate
+    - descripcion: String
+    - bienesADonar: List<Bien>
+}
+class SegmentadorDonaciones {
+    + segmentarDonacion(Donacion): List<DonacionSegmentada>
+}
+class DonacionSegmentada {
+    - id: long
+    - bien: Bien
+    - subcategoria: Subcategoria
+    - donacion: Donacion
+    - fechaRegistro: LocalDate
+    - donante: Donante
+    - estadoActual: EstadoDonacion
+    - unidad: Unidad
+    - cantidad: float
+    - historialEntregas: List<EstadoEntregaDonacion>
+    - historialEstados: List<EstadoDonacion>
+}
+' Esto es para ir trazando los estados de la donación
+class EstadoDonacion {
+    - id: long
+    - idDonacionSegmentada: long
+    - estado: TipoEstadoDonacion
+    - fechaHora: LocalDateTime
+    - descripcion: String
+}
+' Esto es para cuando se entrega o queda en fallida
+' La idea está en que se pueda garantizar la trazabilidad
+' de una donación segmentada
+class EstadoEntregaDonacion {
+    - id: long
+    - idDonacionSegmentada: long
+    - idCamion: long
+    - estado: TipoEstadoDonacion
+    - descripcion: String
+    - fotosEvidencia: List<String>
+    - personaQueRecibio: String
+    - timestamp: LocalDateTime
 
+}
+enum TipoEstadoDonacion {
+    CANCELADA
+    EN_DEPOSITO
+    ASIGNADA
+    LISTA
+    EN_CAMINO
+    ENTREGADA
+    ENTREGA_FALLIDA
+    VENCIDA
+}
+Donacion --> Donante
+Donacion --> "*" Bien
+SegmentadorDonaciones ..> DonacionSegmentada
+SegmentadorDonaciones ..> Donacion
+DonacionSegmentada --> Bien
+DonacionSegmentada --> Subcategoria
+DonacionSegmentada --> Donacion
+DonacionSegmentada --> Donante
+DonacionSegmentada -u-> TipoEstadoDonacion
+DonacionSegmentada --> Unidad
+DonacionSegmentada -u-> "*" EstadoEntregaDonacion
+EstadoEntregaDonacion --> TipoEstadoDonacion
+EstadoDonacion --> TipoEstadoDonacion
+
+' ════════════════════════════════
+' DONANTES
+' ════════════════════════════════
+class Donante {
+    - id: long
+    - nombreORazonSocial: String
+    - documentoOCuil: Long
+    - tipoDonante: TipoDonante
+    - fechaRegistro: LocalDate
+    - fechaDeNacimiento: LocalDate
+    - genero: char
+    - direccion: String
+    - tipo: TipoJuridico
+    - rubro: String
+    - mediosDeContacto: Contacto[]
+    - representantes: Set<Representante>
+}
+class Contacto {
+    - contacto: String
+    - tipoContacto: TipoContacto
+    - esPreferido: bool
+}
+class Representante {
+    - id: long
+    - tipoRepresentado: TipoRepresentado
+    - nombre: String
+    - contactos: Contacto[]
+}
+enum TipoRepresentado {
+    ENTIDAD_BENEFICIARIA
+    DONANTE_JURIDICO
+}
+
+Representante -d-> TipoRepresentado
+
+enum TipoContacto {
+    MAIL
+    TELEFONO
+    WHATSAPP
+}
+enum TipoJuridico {
+    GUBERNAMENTAL
+    ONG
+    EMPRESA
+    INSTITUCION
+}
+enum TipoDonante {
+    HUMANO
+    JURIDICO
+}
+Donante --> Contacto
+Donante --> TipoDonante
+Donante --> TipoJuridico
+Donante --> "*" Representante
+Representante --> "*" Contacto
+Contacto --> TipoContacto
 ' ════════════════════════════════
 ' ENTIDAD BENEFICIARIA
 ' ════════════════════════════════
@@ -113,56 +182,47 @@ class EntidadBeneficiaria {
     - id: long
     - razonSocial: String
     - direccion: String
+    - telefono: String
     - representantes: List<Representante>
-    - necesidades: List<SolicitudNecesidad>
-    + agregarRepresentantes(Representante... reps): List<Representante>
-    + removerRepresentantes(Representante... reps): void
-    + agregarSolicitudNecesidad(SolicitudNecesidad... sols): List<SolicitudNecesidad>
 }
 
-class SolicitudNecesidad {
+class Solicitud {
+    - id: long
     - fechaRegistro: LocalDate
     - tipoSolicitud: TipoSolicitud
-    - plazo: Plazo
-    - necesidades: List<ItemNecesidad>
-    + agregarNecesidades(ItemNecesidad... items): List<ItemNecesidad>
+    - plazo: PlazoSolicitud
+    - entidadSolicitante: EntidadBeneficiaria
+    - estadoSolicitud: EstadoSolicitud
+    - historialEstados: List<EstadoSolicitud>
 }
 
-class ItemNecesidad {
-    - bien: Bien
+class EstadoSolicitud {
+    - id: long
+    - idSolicitud: long
+    - timestamp: LocalDateTime
+    - estado: TipoEstadoSolicitud
+    - descripcion: String
+}
+
+class Necesidad {
+    - id: long
+    - subcategoria: Subcategoria
+    - descripcion: String
+    - solicitud: Solicitud
+    - fechaRegistro: LocalDate
     - cantidad: int
     - unidad: Unidad
+    - estado : EstadoNecesidad
+    - historialEstados: List<EstadoNecesidad>
+    + marcarComoCubierta():void
 }
 
-' ════════════════════════════════
-' ENUMS
-' ════════════════════════════════
-
-enum TipoContacto {
-    Mail
-    Telefono
-    Whatsapp
-}
-
-enum Unidad {
-    Kilogramo
-    Gramo
-    Unidad
-    Litro
-}
-
-enum TipoJuridico {
-    Gubernamental
-    ONG
-    Empresa
-    Institucion
-}
-
-enum EstadoDonacion {
-    NO_ASIGNADA
-    ASIGNADA
-    EN_CAMINO
-    ENTREGADA
+class EstadoNecesidad {
+    - id: long
+    - idNecesidad: long
+    - timestamp: LocalDateTime
+    - estado: TipoEstadoNecesidad
+    - descripcion: String
 }
 
 enum TipoSolicitud {
@@ -170,7 +230,7 @@ enum TipoSolicitud {
     EXTRAORDINARIO
 }
 
-enum Plazo {
+enum PlazoSolicitud {
     SEMANAL
     QUINCENAL
     MENSUAL
@@ -180,41 +240,46 @@ enum Plazo {
     ANUAL
 }
 
-' ════════════════════════════════
-' RELACIONES
-' ════════════════════════════════
+enum TipoEstadoSolicitud{
+    CANCELADA
+    PENDIENTE
+    ASIGNADA
+    ENTREGADA
+}
 
-PersonaHumana --> "*" Donacion
-PersonaHumana --> Contacto
+enum TipoEstadoNecesidad{
+    CANCELADA
+    NO_CUBIERTA,
+    PARCIALMENTE_CUBIERTA,
+    CUBIERTA
+}
 
-PersonaJuridica --> "*" Donacion
-PersonaJuridica --> Contacto
-PersonaJuridica ..> TipoJuridico
-PersonaJuridica --> "*" Representante
-
-Representante --> "*" Contacto
-
-Contacto ..> TipoContacto
-
-Donacion ..> EstadoDonacion
-Donacion --> "*" ItemDonacion
-
-ItemDonacion --> Bien
-ItemDonacion --> Unidad
-
-Bien --> Subcategoria
-Bien --> TipoBien
-
-Subcategoria --> Categoria
-
-EntidadBeneficiaria --> "*" SolicitudNecesidad
 EntidadBeneficiaria --> "*" Representante
 
-SolicitudNecesidad --> "*" ItemNecesidad
-SolicitudNecesidad --> Plazo
-SolicitudNecesidad ..> TipoSolicitud
+Solicitud --> TipoEstadoSolicitud
+Solicitud --> EntidadBeneficiaria
+Solicitud --> PlazoSolicitud
+Solicitud --> TipoSolicitud
+Solicitud -u-> EstadoSolicitud
 
-ItemNecesidad --> Bien
-ItemNecesidad --> Unidad
+Necesidad --> TipoEstadoNecesidad
+Necesidad --> Subcategoria
+Necesidad --> Unidad
+Necesidad --> Solicitud
+Necesidad -r-> EstadoNecesidad
 
+' ════════════════════════════════
+' MATCHMAKING
+' ════════════════════════════════
+interface AlgoritmoMatchmaking {
+    + rankearEntidadesBeneficiarias(List<Necesidad>, DonacionSegmentada): List<PropuestaCruce>
+}
+
+class AlgoritmoCompatibilidadSemántica implements AlgoritmoMatchmaking {
+    + rankearEntidadesBeneficiarias(List<Necesidad>, DonacionSegmentada): List<PropuestaCruce>
+}
+
+class AlgoritmoPrioridadSubAtendidos implements AlgoritmoMatchmaking {
+    + rankearEntidadesBeneficiarias(List<Necesidad>, DonacionSegmentada): List<PropuestaCruce>
+}
 @enduml

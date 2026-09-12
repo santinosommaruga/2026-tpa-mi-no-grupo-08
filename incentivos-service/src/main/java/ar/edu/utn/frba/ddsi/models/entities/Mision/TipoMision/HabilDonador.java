@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.ddsi.models.entities.Mision.TipoMision;
 
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
-import ar.edu.utn.frba.ddsi.models.entities.Donacion.ItemDonacion.ItemDonacion;
 import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.Mision;
 import lombok.Data;

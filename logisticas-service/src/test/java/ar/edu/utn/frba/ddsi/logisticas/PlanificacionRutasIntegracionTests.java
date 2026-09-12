@@ -1,0 +1,149 @@
+package ar.edu.utn.frba.ddsi.logisticas;
+
+import ar.edu.utn.frba.ddsi.Repositories.CamionRepository;
+import ar.edu.utn.frba.ddsi.Repositories.EntregaRepository;
+import ar.edu.utn.frba.ddsi.Services.PlanificacionExternaService;
+import ar.edu.utn.frba.ddsi.models.entities.Camion;
+import ar.edu.utn.frba.ddsi.models.entities.Donacion.Dimensiones;
+import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
+import ar.edu.utn.frba.ddsi.models.entities.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
+import ar.edu.utn.frba.ddsi.models.entities.Entrega.EstadoEntrega;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.context.WebApplicationContext;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@TestPropertySource(properties = {
+        "planificacion_base_url=https://api-ddsi-route-generator.dds.apps.disilab.ar",
+        "planificacion_uri=/api/v1/plan-route",
+        "planificacion_callback=https://wimp-exploit-germicide.ngrok-free.dev/logisticas-service/rutas/planificacion",
+        "deposito_direccion=Av. Corrientes 1234, CABA",
+        "deposito_latitud=-34.3556",
+        "deposito_longitud=-58.42015",
+        "tiempo_inicio=2026-07-06T09:00:00Z",
+        "tiempo_fin=2026-07-06T18:00:00Z"
+})
+public class PlanificacionRutasIntegracionTests {
+
+    @Autowired
+    private WebApplicationContext wac;
+
+    private MockMvc mockMvc;
+    private MockRestServiceServer mockServer;
+
+    @Autowired
+    private EntregaRepository entregaRepository;
+    @Autowired
+    private CamionRepository camionRepository;
+    @Autowired
+    private PlanificacionExternaService planificacionExternaService;
+
+    @Value("${planificacion_uri}")
+    private String uriPlanificacion;
+    @Value("${planificacion_callback}")
+    private String linkCallback;
+
+    @BeforeEach
+    public void setUp() {
+        this.mockMvc = MockMvcBuilders.webAppContextSetup(wac).build();
+        RestTemplate restTemplateIntercectable = new RestTemplate();
+        this.mockServer = MockRestServiceServer.createServer(restTemplateIntercectable);
+        RestClient restClientFicticio = RestClient.builder(restTemplateIntercectable)
+                .baseUrl("https://api-ddsi-route-generator.dds.apps.disilab.ar")
+                .build();
+        ReflectionTestUtils.setField(planificacionExternaService, "http", restClientFicticio);
+        camionRepository.findAll().clear();
+        entregaRepository.findAll().clear();
+        Camion camion = new Camion();
+        camion.setPatente("CAMION-CHICO");
+        camion.setCapacidadCarga(1000);
+        camion.setCapacidadVolumen(10);
+        camionRepository.save(camion);
+        Entrega entrega = new Entrega();
+        entrega.setCodigo("DEL-001");
+        entrega.setEstadoEntrega(EstadoEntrega.PENDIENTE);
+
+        EntidadBeneficiaria entidadBeneficiaria = new EntidadBeneficiaria(1L, "Calle Falsa 123", -34.5, -58.5 );
+        Donacion donacion = new Donacion(1L, 50L, new Dimensiones(2, 3, 4));
+        entrega.setEntidadBeneficiaria(entidadBeneficiaria);
+        entrega.setDonacion(donacion);
+
+        entregaRepository.save(entrega);
+    }
+
+    @Test
+    public void debeEnviarRequestCorrectaAlPlanificadorExterno() {
+        String urlEsperada = "https://api-ddsi-route-generator.dds.apps.disilab.ar" + uriPlanificacion + "?callbackUrl=" + linkCallback;
+        var accionesEsperadas = mockServer.expect(requestTo(urlEsperada));
+        accionesEsperadas.andExpect(method(HttpMethod.POST));
+        accionesEsperadas.andExpect(header("Content-Type", MediaType.APPLICATION_JSON_VALUE));
+        accionesEsperadas.andExpect(jsonPath("$.warehouse.address").value("Av. Corrientes 1234, CABA"));
+        accionesEsperadas.andExpect(jsonPath("$.trucks[0].truckId").value("CAMION-CHICO"));
+        accionesEsperadas.andRespond(withSuccess());
+        assertDoesNotThrow(() -> planificacionExternaService.planificarEntregas(List.of(1L)));
+        mockServer.verify();
+    }
+
+    @Test
+    public void debeProcesarCallbackDelWebhookYAsignarRutas() throws Exception {
+        String jsonCallback = """
+        {
+            "data": {
+                "routes": [
+                    {
+                        "truckId": "CAMION-CHICO",
+                        "assignedRouteId": "ROUTE-99A",
+                        "totalDistanceKm": 12.5,
+                        "totalDurationMins": 45,
+                        "estimatedStartTime": "2026-07-06T09:00:00Z",
+                        "estimatedEndTime": "2026-07-06T09:45:00Z",
+                        "stops": [
+                            {
+                                "stopNumber": 1,
+                                "deliveryCode": "DEL-001",
+                                "estimatedArrivalTime": "2026-07-06T09:30:00Z"
+                            }
+                        ]
+                    }
+                ],
+                "unassignedDeliveries": []
+            },
+            "event_id": "evt_test_123",
+            "timestamp": "2026-07-05T10:35:45Z",
+            "event_type": "routing.completed",
+            "request_id": "REQ-TEST"
+        }
+        """;
+
+        mockMvc.perform(post("/logisticas-service/rutas/planificacion")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonCallback))
+                .andExpect(status().isAccepted());
+        Entrega entregaActualizada = entregaRepository.findByCodigo("DEL-001");
+        assertNotNull(entregaActualizada, "La entrega debería seguir existiendo en la memoria");
+        assertEquals(EstadoEntrega.EN_TRASLADO, entregaActualizada.getEstadoEntrega(), "El estado debió cambiar a EN_TRASLADO");
+        assertNotNull(entregaActualizada.getCamion(), "Se le debió asignar el camión correspondiente");
+        assertEquals("CAMION-CHICO", entregaActualizada.getCamion().getPatente());
+    }
+}

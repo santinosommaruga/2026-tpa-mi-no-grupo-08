@@ -3,10 +3,10 @@ package ar.edu.utn.frba.ddsi.models.entities.Donante;
 import ar.edu.utn.frba.ddsi.models.entities.Categoria.Categoria;
 import ar.edu.utn.frba.ddsi.models.entities.Categoria.EstadoCategoria;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
-import ar.edu.utn.frba.ddsi.models.entities.Insignia.Insignia;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.EstadoMision;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.Mision;
-import lombok.*;
+import ar.edu.utn.frba.ddsi.models.entities.Notificacion.MedioNotificacion;
+import lombok.Data;
 
 import java.time.YearMonth;
 import java.util.List;
@@ -18,6 +18,8 @@ public class Donante {
     private Boolean insigniasVisibles;
     private List<Donacion> donaciones;
     private String nombreUsuario;
+    private String contacto;
+    private MedioNotificacion medioNotificacion;
 
     public void agregarCategoria(Categoria categoria){
         categorias.add(categoria);
