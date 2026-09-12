@@ -29,4 +29,7 @@ public interface DonacionService{
     void delete(Long idDonacion);
     void deleteByDonante(Long idDonante);
 
+    void procesoMatchmaking();
+    void asignarDonacionDePropuesta(Long idPropuesta);
+
 }

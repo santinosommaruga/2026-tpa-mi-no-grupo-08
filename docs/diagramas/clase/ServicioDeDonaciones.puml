@@ -214,6 +214,7 @@ class Necesidad {
     - unidad: Unidad
     - estado : EstadoNecesidad
     - historialEstados: List<EstadoNecesidad>
+    + marcarComoCubierta():void
 }
 
 class EstadoNecesidad {
@@ -248,9 +249,9 @@ enum TipoEstadoSolicitud{
 
 enum TipoEstadoNecesidad{
     CANCELADA
-    NO_ASIGNADA
-    PARCIALMENTE_ASIGNADA
-    ASIGNADA
+    NO_CUBIERTA,
+    PARCIALMENTE_CUBIERTA,
+    CUBIERTA
 }
 
 EntidadBeneficiaria --> "*" Representante

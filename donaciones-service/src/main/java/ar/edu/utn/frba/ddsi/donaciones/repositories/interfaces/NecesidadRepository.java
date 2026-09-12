@@ -16,6 +16,8 @@ public interface NecesidadRepository{
     List<Necesidad> findByEstado(String estado, LocalDate fechaInicio, LocalDate fechaFin);
     List<Necesidad> findBySubcategoria(Long idSubcategoria, LocalDate fechaInicio, LocalDate fechaFin);
 
+    List<Necesidad> findNecesidadesActivas();
+
     EstadoNecesidad actualizarEstado(EstadoNecesidad estadoNecesidad);
 
     Necesidad save(Necesidad entidad);

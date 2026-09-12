@@ -34,4 +34,7 @@ public class DonacionSegmentada {
   public void agregarEstadoEntrega(EstadoEntregaDonacionSegmentada estadoEntregaDonacionSegmentada) {
     this.historialEntregas.push(estadoEntregaDonacionSegmentada);
   }
+public void marcarComoAsignada(){
+    this.estadoActual = TipoEstadoDonacion.ASIGNADA;
+}
 }

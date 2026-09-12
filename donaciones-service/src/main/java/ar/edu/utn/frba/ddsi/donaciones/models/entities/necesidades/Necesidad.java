@@ -26,4 +26,7 @@ public class Necesidad {
     public void agregarEstado(EstadoNecesidad nuevoEstado) {
         this.historialEstados.push(nuevoEstado);
     }
+    public void marcarComoCubierta(){
+        this.estadoNecesidad = TipoEstadoNecesidad.CUBIERTA;
+    }
 }
