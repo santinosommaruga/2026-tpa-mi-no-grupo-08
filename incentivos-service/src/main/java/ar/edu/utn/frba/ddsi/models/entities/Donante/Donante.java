@@ -6,20 +6,30 @@ import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.EstadoMision;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.Mision;
 import ar.edu.utn.frba.ddsi.models.entities.Notificacion.MedioNotificacion;
+import jakarta.persistence.*;
 import lombok.Data;
 
 import java.time.YearMonth;
 import java.util.List;
 
 @Data
+@Entity
+@Table(name = "donante")
 public class Donante {
+    @Id @GeneratedValue(strategy = GenerationType.UUID)
     private Long id;
+    @Column(name = "categoria")
+    @OneToMany
     private List<Categoria> categorias;
     private Boolean insigniasVisibles;
+    @Column(name = "donacion")
+    @OneToMany
     private List<Donacion> donaciones;
+    @Column(name = "nombre_usuario")
     private String nombreUsuario;
     private String contacto;
     private MedioNotificacion medioNotificacion;
+    //TODO: hay que agregarlo al diagrama de clases, habria que persistira?
 
     public void agregarCategoria(Categoria categoria){
         categorias.add(categoria);
