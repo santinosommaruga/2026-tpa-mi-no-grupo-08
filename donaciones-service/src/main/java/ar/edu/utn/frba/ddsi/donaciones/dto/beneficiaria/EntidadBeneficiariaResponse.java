@@ -1,8 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.beneficiaria;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.representante.RepresentanteResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.SolicitudResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.representantes.RepresentanteResponse;
 
 import java.util.List;
 

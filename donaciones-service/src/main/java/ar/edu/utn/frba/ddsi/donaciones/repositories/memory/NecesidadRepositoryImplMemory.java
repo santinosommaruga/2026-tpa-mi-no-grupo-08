@@ -2,18 +2,69 @@ package ar.edu.utn.frba.ddsi.donaciones.repositories.memory;
 
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 @Repository
 @AllArgsConstructor
 public class NecesidadRepositoryImplMemory implements NecesidadRepository {
-    private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
+    @Override
+    public List<Necesidad> findAll(LocalDate fechaInicio, LocalDate fechaFin) {
+        return List.of();
+    }
+
+    @Override
+    public List<Necesidad> findByID(List<Long> ids) {
+        return List.of();
+    }
+
+    @Override
+    public Necesidad findByID(Long idNecesidad) {
+        return null;
+    }
+
+    @Override
+    public List<Necesidad> findBySolicitud(Long idSolicitud) {
+        return List.of();
+    }
+
+    @Override
+    public List<Necesidad> findByEstado(String estado, LocalDate fechaInicio, LocalDate fechaFin) {
+        return List.of();
+    }
+
+    @Override
+    public List<Necesidad> findBySubcategoria(Long idSubcategoria, LocalDate fechaInicio, LocalDate fechaFin) {
+        return List.of();
+    }
+
+    @Override
+    public EstadoNecesidad actualizarEstado(EstadoNecesidad estadoNecesidad) {
+        return null;
+    }
+
+    @Override
+    public Necesidad save(Necesidad entidad) {
+        return null;
+    }
+
+    @Override
+    public void delete(Long idNecesidad) {
+
+    }
+
+    @Override
+    public void deleteBySolicitud(Long idSolicitud) {
+
+    }
+    /*private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     protected List<Necesidad> entidades = new ArrayList<>();
 
     protected Long getID(Necesidad necesidad) {
@@ -68,5 +119,5 @@ public class NecesidadRepositoryImplMemory implements NecesidadRepository {
     @Override
     public List<Necesidad> findBySolicitudId(Long id) {
         return this.findAll().stream().filter(item -> id.equals(item.getSolicitud().getId())).toList();
-    }
+    }*/
 }

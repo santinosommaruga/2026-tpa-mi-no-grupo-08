@@ -1,11 +1,13 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers.impl.donaciones;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.ColeccionDonacionSegmentadaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.DonacionSegmentadaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.DonacionSegmentadaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.DonacionesSegmentadasSegunEstadoEntregaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.DonacionesSegmentadasSegunEstadoResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.entregas.CambioEstadoEntregaDonacionSegmentadaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.entregas.CambioEstadoEntregaDonacionSegmentadaResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.entregas.HistorialEstadoEntregaDonacionResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.entregas.HistorialEstadoEntregaDonacionSegmentadaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.entregas.donacionXentrega.EstadoEntregaDonacionSegmentadaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.estados.CambioEstadoDonacionSegmentadaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.estados.CambioEstadoDonacionSegmentadaResponse;
@@ -39,12 +41,12 @@ public class DonacionSegmentadaController {
      * */
 
     @GetMapping
-    public List<DonacionSegmentadaResponse> findAll(LocalDate fechaInicio, LocalDate fechaFin) {
+    public ColeccionDonacionSegmentadaResponse findAll(LocalDate fechaInicio, LocalDate fechaFin) {
         return service.findAll(fechaInicio, fechaFin);
     }
-    @GetMapping("/{id}")
-    public DonacionSegmentadaResponse findByID(@PathVariable Long id) {
-        return service.findByID(id);
+    @GetMapping("/{idDonacionSegmentada}")
+    public DonacionSegmentadaResponse findByID(@PathVariable Long idDonacionSegmentada) {
+        return service.findByID(idDonacionSegmentada);
     }
     @GetMapping("/estados")
     public DonacionesSegmentadasSegunEstadoResponse findByEstado(@RequestParam(required = true) String estado,
@@ -52,53 +54,50 @@ public class DonacionSegmentadaController {
                                                                  @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin) {
         return service.findByEstado(estado, fechaInicio, fechaFin);
     }
-
-    /*
-     * PUT
-     * */
-
-    @PutMapping("/{id}")
-    public DonacionSegmentadaResponse update(@PathVariable Long id, @RequestBody DonacionSegmentadaRequest request) {
-        return service.update(id, request);
+    @GetMapping("/entregas")
+    public DonacionesSegmentadasSegunEstadoEntregaResponse findByEstadoEntrega(@RequestParam(required = true) String estado,
+                                                                               @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaInicio,
+                                                                               @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin) {
+        return service.findByEstadoEntrega(estado, fechaInicio, fechaFin);
     }
 
     /*
      * ESTADOS
      * */
 
-    @PostMapping("/{id}/estado")
-    public CambioEstadoDonacionSegmentadaResponse updateEstadoDonacionSegmentada(@PathVariable Long id,
+    @PostMapping("/{idDonacionSegmentada}/estado")
+    public CambioEstadoDonacionSegmentadaResponse updateEstadoDonacionSegmentada(@PathVariable Long idDonacionSegmentada,
                                                                                  @RequestBody CambioEstadoDonacionSegmentadaRequest request) {
-        return service.cambioEstadoDonacionSegmentada(id, request);
+        return service.cambioEstadoDonacionSegmentada(idDonacionSegmentada, request);
     }
-    @GetMapping("/{id}/estado")
-    public EstadoDonacionSegmentadaResponse getEstadoActual(@PathVariable Long id) {
-        return service.getEstadoDonacionSegmentada(id);
+    @GetMapping("/{idDonacionSegmentada}/estado")
+    public EstadoDonacionSegmentadaResponse getEstadoActual(@PathVariable Long idDonacionSegmentada) {
+        return service.getEstadoActualDonacionSegmentada(idDonacionSegmentada);
     }
-    @GetMapping("/{id}/historial-estados")
-    public HistorialEstadoDonacionSegmentadaResponse getHistorialEstados(@PathVariable Long id) {
-        return service.getHistorialEstadosDonacionSegmentada(id);
+    @GetMapping("/{idDonacionSegmentada}/historial-estados")
+    public HistorialEstadoDonacionSegmentadaResponse getHistorialEstados(@PathVariable Long idDonacionSegmentada) {
+        return service.getHistorialEstadosDonacionSegmentada(idDonacionSegmentada);
     }
-    @PostMapping("/{id}/entrega/estado")
-    public CambioEstadoEntregaDonacionSegmentadaResponse updateEstadoEntregaDonacionSegmentada(@PathVariable Long id,
+    @PostMapping("/{idDonacionSegmentada}/entrega/estado")
+    public CambioEstadoEntregaDonacionSegmentadaResponse updateEstadoEntregaDonacionSegmentada(@PathVariable Long idDonacionSegmentada,
                                                                                                @RequestBody CambioEstadoEntregaDonacionSegmentadaRequest request) {
-        return service.cambioEstadoEntregaDonacionSegmentada(id, request);
+        return service.cambioEstadoEntregaDonacionSegmentada(idDonacionSegmentada, request);
     }
-    @GetMapping("/{id}/entrega/estado")
-    public EstadoEntregaDonacionSegmentadaResponse getEstadoEntregaActual(@PathVariable Long id) {
-        return service.getEstadoEntregaDonacionSegmentada(id);
+    @GetMapping("/{idDonacionSegmentada}/entrega/estado")
+    public EstadoEntregaDonacionSegmentadaResponse getEstadoEntregaActual(@PathVariable Long idDonacionSegmentada) {
+        return service.getEstadoEntregaActualDonacionSegmentada(idDonacionSegmentada);
     }
-    @GetMapping("/{id}/entrega/historial-estados")
-    public HistorialEstadoEntregaDonacionResponse getHistorialEstadosEntrega(@PathVariable Long id) {
-        return service.getHistorialEstadosEntregaDonacionSegmentada(id);
+    @GetMapping("/{idDonacionSegmentada}/entrega/historial-estados")
+    public HistorialEstadoEntregaDonacionSegmentadaResponse getHistorialEstadosEntrega(@PathVariable Long idDonacionSegmentada) {
+        return service.getHistorialEstadosEntregaDonacionSegmentada(idDonacionSegmentada);
     }
 
     /*
      * DELETE
      * */
 
-    @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
-        service.delete(id);
+    @DeleteMapping("/{idDonacionSegmentada}")
+    public void delete(@PathVariable Long idDonacionSegmentada) {
+        service.delete(idDonacionSegmentada);
     }
 }

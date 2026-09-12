@@ -7,13 +7,43 @@ import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 @Repository
 @AllArgsConstructor
 public class DonacionRepositoryImplMemory implements DonacionRepository {
-    private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
+    @Override
+    public List<Donacion> findAll(LocalDate fechaInicio, LocalDate fechaFin) {
+        return List.of();
+    }
+
+    @Override
+    public Donacion findByID(Long idDonacion) {
+        return null;
+    }
+
+    @Override
+    public List<Donacion> findByID(List<Long> idsDonaciones) {
+        return List.of();
+    }
+
+    @Override
+    public List<Donacion> findByDonante(Long idDonante, LocalDate fechaInicio, LocalDate fechaFin) {
+        return List.of();
+    }
+
+    @Override
+    public Donacion save(Donacion entidad) {
+        return null;
+    }
+
+    @Override
+    public void delete(Long idDonacion) {
+
+    }
+    /*private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     protected List<Donacion> entidades = new ArrayList<>();
 
     protected Long getID(Donacion donacion) {
@@ -56,5 +86,5 @@ public class DonacionRepositoryImplMemory implements DonacionRepository {
     public void delete(Long id) {
         Donacion entidad = findByID(id);
         entidades.remove(entidad);
-    }
+    }*/
 }

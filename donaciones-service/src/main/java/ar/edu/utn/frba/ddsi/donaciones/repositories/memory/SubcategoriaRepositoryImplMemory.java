@@ -17,7 +17,36 @@ import java.util.Objects;
 @Repository
 @AllArgsConstructor
 public class SubcategoriaRepositoryImplMemory implements SubcategoriaRepository {
-    private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
+    @Override
+    public List<Subcategoria> findAll() {
+        return List.of();
+    }
+
+    @Override
+    public Subcategoria findByID(Long idSubcategoria) {
+        return null;
+    }
+
+    @Override
+    public List<Subcategoria> findByID(List<Long> idsSubcategorias) {
+        return List.of();
+    }
+
+    @Override
+    public List<Subcategoria> findByCategoria(Long idCategoria) {
+        return List.of();
+    }
+
+    @Override
+    public Subcategoria save(Subcategoria entidad) {
+        return null;
+    }
+
+    @Override
+    public void delete(Long idSubcategoria) {
+
+    }
+    /*private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     protected List<Subcategoria> entidades = new ArrayList<>();
 
 
@@ -70,5 +99,5 @@ public class SubcategoriaRepositoryImplMemory implements SubcategoriaRepository 
                 .filter(subcategoria -> subcategoria.getNombre().equalsIgnoreCase(subcategoriaNormalizada))
                 .findFirst()
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontró la subcategoria con nombre " + subcategoriaNormalizada + " en el repositorio"));
-    }
+    }*/
 }

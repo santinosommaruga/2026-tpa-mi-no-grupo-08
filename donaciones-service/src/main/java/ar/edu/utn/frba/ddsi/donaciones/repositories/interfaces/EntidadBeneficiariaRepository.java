@@ -6,8 +6,11 @@ import java.util.List;
 
 public interface EntidadBeneficiariaRepository{
     List<EntidadBeneficiaria> findAll();
-    List<EntidadBeneficiaria> findByID(List<Long> ids);
-    EntidadBeneficiaria findByID(Long id);
+
+    List<EntidadBeneficiaria> findByID(List<Long> idsEntidadesBeneficiarias);
+    EntidadBeneficiaria findByID(Long idEntidadBeneficiaria);
+
     EntidadBeneficiaria save(EntidadBeneficiaria entidad);
-    void delete(Long id);
+
+    void delete(Long idEntidadBeneficiaria);
 }

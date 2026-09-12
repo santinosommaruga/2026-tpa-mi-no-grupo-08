@@ -1,13 +1,12 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers.impl.personas;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.representante.RepresentanteRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.representante.RepresentanteResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.representantes.ColeccionRepresentantesResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.representantes.RepresentanteRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.representantes.RepresentanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.RepresentanteService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/representantes")
@@ -27,24 +26,24 @@ public class RepresentanteController{
      * */
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<RepresentanteResponse> findAll() {
+    public ColeccionRepresentantesResponse findAll() {
         return service.findAll();
     }
-    @GetMapping("/{id}")
+    @GetMapping("/{idRepresentante}")
     @ResponseStatus(HttpStatus.OK)
-    public RepresentanteResponse findByID(@PathVariable Long id) {
-        return service.findByID(id);
+    public RepresentanteResponse findByID(@PathVariable Long idRepresentante) {
+        return service.findByID(idRepresentante);
     }
     /*
      * PUT
      * */
-    @PutMapping("/{id}")
-    public RepresentanteResponse update(@PathVariable Long id, @RequestBody RepresentanteRequest request) {
-        return service.update(id, request);
+    @PutMapping("/{idRepresentante}")
+    public RepresentanteResponse update(@PathVariable Long idRepresentante, @RequestBody RepresentanteRequest request) {
+        return service.update(idRepresentante, request);
     }
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/{idRepresentante}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
-        service.delete(id);
+    public void delete(@PathVariable Long idRepresentante) {
+        service.delete(idRepresentante);
     }
 }

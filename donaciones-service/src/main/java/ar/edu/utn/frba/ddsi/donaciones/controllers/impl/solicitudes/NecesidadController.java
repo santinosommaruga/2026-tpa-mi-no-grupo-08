@@ -1,21 +1,19 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers.impl.solicitudes;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.ColeccionNecesidadesResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.data.estados.CambioEstadoNecesidadRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.data.estados.CambioEstadoNecesidadResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.data.estados.estadoXNecesidad.NecesidadesSegunEstadoResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.data.estados.necesidadXestado.EstadoNecesidadResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.data.historial.HistorialEstadoNecesidadResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.ColeccionNecesidadesResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.NecesidadRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.NecesidadResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.estados.CambioEstadoNecesidadRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.estados.CambioEstadoNecesidadResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.estados.NecesidadesSegunEstadoResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.estados.EstadoNecesidadResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.historial.HistorialEstadoNecesidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.NecesidadService;
 import lombok.AllArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.util.List;
 
 @RestController
 @RequestMapping("/necesidades")
@@ -39,9 +37,9 @@ public class NecesidadController{
     @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin) {
         return service.findAll(fechaInicio, fechaFin);
     }
-    @GetMapping("/{id}")
-    public NecesidadResponse findByID(@PathVariable Long id) {
-        return service.findByID(id);
+    @GetMapping("/{idNecesidad}")
+    public NecesidadResponse findByID(@PathVariable Long idNecesidad) {
+        return service.findByID(idNecesidad);
     }
     @GetMapping("/estados")
     public NecesidadesSegunEstadoResponse findByEstado(@RequestParam(required = true) String estado,
@@ -52,32 +50,32 @@ public class NecesidadController{
     /*
      * PUT
      * */
-    @PutMapping("/{id}")
-    public NecesidadResponse update(@PathVariable Long id, @RequestBody NecesidadRequest request) {
-        return service.update(id, request);
+    @PutMapping("/{idNecesidad}")
+    public NecesidadResponse update(@PathVariable Long idNecesidad, @RequestBody NecesidadRequest request) {
+        return service.update(idNecesidad, request);
     }
 
     /*
      * ESTADOS
      * */
-    @PostMapping("/{id}/estado")
-    public CambioEstadoNecesidadResponse updateEstadoSolicitud(@PathVariable Long id,
+    @PostMapping("/{idNecesidad}/estado")
+    public CambioEstadoNecesidadResponse updateEstadoNecesidad(@PathVariable Long idNecesidad,
                                                                @RequestBody CambioEstadoNecesidadRequest request) {
-        return service.cambioEstadoNecesidad(id, request);
+        return service.cambioEstadoNecesidad(idNecesidad, request);
     }
-    @GetMapping("/{id}/estado")
-    public EstadoNecesidadResponse getEstadoActual(@PathVariable Long id) {
-        return service.getEstadoNecesidad(id);
+    @GetMapping("/{idNecesidad}/estado")
+    public EstadoNecesidadResponse getEstadoActual(@PathVariable Long idNecesidad) {
+        return service.getEstadoActualNecesidad(idNecesidad);
     }
-    @GetMapping("/{id}/historial-estados")
-    public HistorialEstadoNecesidadResponse getHistorialEstados(@PathVariable Long id) {
-        return service.getHistorialEstadosNecesidad(id);
+    @GetMapping("/{idNecesidad}/historial-estados")
+    public HistorialEstadoNecesidadResponse getHistorialEstados(@PathVariable Long idNecesidad) {
+        return service.getHistorialEstadosNecesidad(idNecesidad);
     }
     /*
      * DELETE
      * */
-    @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
-        service.delete(id);
+    @DeleteMapping("/{idNecesidad}")
+    public void delete(@PathVariable Long idNecesidad) {
+        service.delete(idNecesidad);
     }
 }

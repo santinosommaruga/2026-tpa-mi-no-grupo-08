@@ -1,13 +1,16 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers.impl.donaciones;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.ColeccionDonacionesResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.DonacionesSegmentadasSegunDonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.DonacionService;
 import lombok.AllArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -30,34 +33,38 @@ public class DonacionController{
      * */
 
     @GetMapping
-    public List<DonacionResponse> findAll() {
-        return service.findAll();
-    }
-    @GetMapping("/{id}")
-    public DonacionResponse findByID(@PathVariable Long id) {
-        return service.findByID(id);
+    public ColeccionDonacionesResponse findAll(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaInicio,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin
+    ) {
+        return service.findAll(fechaInicio, fechaFin);
     }
 
-    @GetMapping("/{id}/segmentadas")
-    public DonacionesSegmentadasSegunDonacionResponse findDonacionesSegmentadas(@PathVariable Long id) {
-        return service.findDonacionesSegmentadas(id);
+    @GetMapping("/{idDonacion}")
+    public DonacionResponse findByID(@PathVariable Long idDonacion) {
+        return service.findByID(idDonacion);
+    }
+
+    @GetMapping("/{idDonacion}/segmentadas")
+    public DonacionesSegmentadasSegunDonacionResponse findDonacionesSegmentadas(@PathVariable Long idDonacion) {
+        return service.findDonacionesSegmentadas(idDonacion);
     }
 
     /*
      * PUT
      * */
 
-    @PutMapping("/{id}")
-    public DonacionResponse update(@PathVariable Long id, @RequestBody DonacionRequest request) {
-        return service.update(id, request);
+    @PutMapping("/{idDonacion}")
+    public DonacionResponse update(@PathVariable Long idDonacion, @RequestBody DonacionRequest request) {
+        return service.update(idDonacion, request);
     }
 
     /*
      * DELETE
      * */
 
-    @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
-        service.delete(id);
+    @DeleteMapping("/{idDonacion}")
+    public void delete(@PathVariable Long idDonacion) {
+        service.delete(idDonacion);
     }
 }

@@ -6,8 +6,14 @@ import java.util.List;
 
 public interface RepresentanteRepository{
     List<Representante> findAll();
-    List<Representante> findByID(List<Long> ids);
-    Representante findByID(Long id);
+
+    List<Representante> findByID(List<Long> idsRepresentantes);
+    Representante findByID(Long idRepresentante);
+
+    List<Representante> findByDonante(Long idDonante);
+    List<Representante> findByEntidadBeneficiaria(Long idEntidadBeneficiaria);
+
     Representante save(Representante entidad);
-    void delete(Long id);
+
+    void delete(Long idRepresentante);
 }

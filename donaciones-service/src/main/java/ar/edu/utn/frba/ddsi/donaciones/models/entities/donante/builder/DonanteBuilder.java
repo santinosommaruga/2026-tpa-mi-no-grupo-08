@@ -140,6 +140,7 @@ public class DonanteBuilder {
                 this.nombreORazonSocial,
                 this.documentoOCuil,
                 this.tipoDonante,
+                LocalDate.now(),
                 this.fechaNacimiento,
                 this.genero,
                 this.direccion,

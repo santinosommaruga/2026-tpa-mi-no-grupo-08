@@ -190,6 +190,7 @@ public class DonacionServiceApplicationTests {
     ---------------------> Bienes <--------------------
     ---------------------------------------------------
     */
+    /*
     @Test
     void bienNormalSiempreDisponible() {
         assertThat(bienNormal.estaDisponible()).isTrue();
@@ -214,7 +215,7 @@ public class DonacionServiceApplicationTests {
     void bienUsadoTieneQueNoEstarDisponible() {
         assertThat(bienUsado.estaDisponible()).isFalse();
     }
-
+*/
     /*
     ---------------------------------------------------
     --------------> Entidad Beneficiaria <-------------

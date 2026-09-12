@@ -13,7 +13,31 @@ import java.util.List;
 @Repository
 @AllArgsConstructor
 public class EntidadBeneficiariaRepositoryImplMemory implements EntidadBeneficiariaRepository {
-    private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
+    @Override
+    public List<EntidadBeneficiaria> findAll() {
+        return List.of();
+    }
+
+    @Override
+    public List<EntidadBeneficiaria> findByID(List<Long> idsEntidadesBeneficiarias) {
+        return List.of();
+    }
+
+    @Override
+    public EntidadBeneficiaria findByID(Long idEntidadBeneficiaria) {
+        return null;
+    }
+
+    @Override
+    public EntidadBeneficiaria save(EntidadBeneficiaria entidad) {
+        return null;
+    }
+
+    @Override
+    public void delete(Long idEntidadBeneficiaria) {
+
+    }
+    /*private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     protected List<EntidadBeneficiaria> entidades = new ArrayList<>();
 
     protected Long getID(EntidadBeneficiaria entidad) {
@@ -56,5 +80,5 @@ public class EntidadBeneficiariaRepositoryImplMemory implements EntidadBeneficia
     public void delete(Long id) {
         EntidadBeneficiaria entidad = findByID(id);
         entidades.remove(entidad);
-    }
+    }*/
 }

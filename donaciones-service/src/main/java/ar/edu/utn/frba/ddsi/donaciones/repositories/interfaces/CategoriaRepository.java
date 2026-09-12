@@ -5,12 +5,12 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Categoria;
 import java.util.List;
 
 public interface CategoriaRepository{
-    Categoria create(String nombre);
-    Categoria update(Long id, String nombre);
     List<Categoria> findAll();
-    List<Categoria> findByID(List<Long> ids);
-    Categoria findByID(Long id);
-    Categoria findByName(String nombre);
+
+    List<Categoria> findByID(List<Long> idsCategorias);
+
+    Categoria findByID(Long idCategoria);
+
     Categoria save(Categoria entidad);
-    void delete(Long id);
+    void delete(Long idCategoria);
 }

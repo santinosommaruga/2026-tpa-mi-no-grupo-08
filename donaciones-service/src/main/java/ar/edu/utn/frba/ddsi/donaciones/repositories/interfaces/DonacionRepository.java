@@ -2,12 +2,18 @@ package ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public interface DonacionRepository{
-    List<Donacion> findAll();
-    List<Donacion> findByID(List<Long> ids);
-    Donacion findByID(Long id);
+    List<Donacion> findAll(LocalDate fechaInicio, LocalDate fechaFin);
+
+    Donacion findByID(Long idDonacion);
+    List<Donacion> findByID(List<Long> idsDonaciones);
+
+    List<Donacion> findByDonante(Long idDonante, LocalDate fechaInicio, LocalDate fechaFin);
+
     Donacion save(Donacion entidad);
-    void delete(Long id);
+
+    void delete(Long idDonacion);
 }

@@ -1,14 +1,14 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.data.NecesidadesSegunSolicitudResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.NecesidadesSegunSolicitudResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.ColeccionSolicitudesResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.SolicitudRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.SolicitudResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.SolicitudesSegunEntidadBeneficiariaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.estado.CambioEstadoSolicitudRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.estado.CambioEstadoSolicitudResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.estado.estadoXsolicitud.SolicitudesSegunEstadoResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.estado.solicitudXestado.EstadoSolicitudResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.estado.SolicitudesSegunEstadoResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.estado.EstadoSolicitudResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.historial.HistorialEstadoSolicitudResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.plazo.CambioPlazoSolicitudRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.plazo.CambioPlazoSolicitudResponse;
@@ -17,206 +17,348 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.tipo.CambioTipoSolic
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.tipo.CambioTipoSolicitudResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.tipo.SolicitudesSegunTipoResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.*;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.BienRepository;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.EntidadBeneficiariaRepository;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.NecesidadRepository;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.trazabilidad.EstadoSolicitud;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.SolicitudRepository;
+import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.EntidadBeneficiariaService;
+import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.NecesidadService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.SolicitudService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Stack;
 
 @Service
 @AllArgsConstructor
 public class SolicitudServiceImpl implements SolicitudService {
 
-    /*private final SolicitudRepository solicitudRepository;
-    private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
-    private final NecesidadRepository itemNecesidadRepository;
-    private final BienRepository bienRepository;*/
+    private final NecesidadService necesidadService;
+    private final EntidadBeneficiariaService entidadBeneficiariaService;
 
-    @Override
-    public SolicitudResponse create(SolicitudRequest request) {
-        return null;
+    private final SolicitudRepository solicitudRepository;
+    // TODO Implementar esto bien
+    private String mensaje_solicitud = "La solicitud se encuentra Pendiente de asignación";
+
+    private void validateRequest(SolicitudRequest request) {
+        if(request == null) throw new BusinessException("El body de la request no debe ser nulo");
+        if(request.tipoSolicitud() == null || request.tipoSolicitud().isEmpty()) throw new BusinessException("El tipo de Solicitud no debe ser nulo");
+        if(request.idEntidadBeneficiaria() == null) throw new BusinessException("El idSolicitud de la Entidad Beneficiaria no debe ser nulo");
+        if(request.plazo() == null || request.plazo().isEmpty()) throw new BusinessException("El plazo de la Solicitud no debe ser nulo");
     }
-
-    @Override
-    public SolicitudResponse update(Long idSolicitud, SolicitudRequest request) {
-        return null;
+    private void validateRequest(CambioPlazoSolicitudRequest request) {
+        if(request == null) throw new BusinessException("El body de la request no debe ser nulo");
+        if(request.plazo() == null || request.plazo().isEmpty()) throw new BusinessException("El plazo no debe ser nulo");
     }
-
-    @Override
-    public ColeccionSolicitudesResponse findAll(LocalDate fechaInicio, LocalDate fechaFin) {
-        return null;
+    private void validateRequest(CambioTipoSolicitudRequest request) {
+        if(request == null) throw new BusinessException("El body de la request no debe ser nulo");
+        if(request.tipo() == null || request.tipo().isEmpty()) throw new BusinessException("El tipo no debe ser nulo");
     }
-
-    @Override
-    public SolicitudResponse findByID(Long idSolicitud) {
-        return null;
+    private void validateRequest(CambioEstadoSolicitudRequest request) {
+        if(request == null) throw new BusinessException("El body de la request no debe ser nulo");
+        if(request.estado() == null || request.estado().isEmpty()) throw new BusinessException("El estado no puede estar vacio");
+        if(request.descripcionEstado() == null || request.descripcionEstado().isEmpty()) throw new BusinessException("La descripcion del estado no puede estar vacio");
     }
-
-    @Override
-    public SolicitudesSegunEstadoResponse findByEstado(String estado, LocalDate fechaInicio, LocalDate fechaFin) {
-        return null;
+    private TipoEstadoSolicitud getEstadoSolicitud(String estado) {
+        return EnumHandler.getEnumValueOrThrow(TipoEstadoSolicitud.class, estado);
     }
-
-    @Override
-    public SolicitudesSegunPlazoResponse findByPlazo(String plazo) {
-        return null;
+    private TipoPlazoSolicitud getPlazo(String plazo) {
+        return EnumHandler.getEnumValueOrThrow(TipoPlazoSolicitud.class, plazo);
     }
-
-    @Override
-    public SolicitudesSegunTipoResponse findByTipo(String tipo) {
-        return null;
+    private TipoSolicitud getTipoSolicitud(String tipoSolicitud) {
+        return EnumHandler.getEnumValueOrThrow(TipoSolicitud.class, tipoSolicitud);
     }
-
-    @Override
-    public SolicitudesSegunEntidadBeneficiariaResponse findByEntidadBeneficiaria(Long idEntidadBeneficiaria, LocalDate fechaInicio, LocalDate fechaFin) {
-        return null;
+    private Stack<EstadoSolicitud> getHistorialEstadosSolicitud(List<EstadoSolicitudResponse> historialResponse) {
+        Stack<EstadoSolicitud> historialEstados = new Stack<>();
+        historialResponse.reversed().forEach(
+                response ->
+            historialEstados.push(new EstadoSolicitud(
+                    response.idEstado(),
+                    response.idSolicitud(),
+                    response.timestamp(),
+                    this.getEstado(response.estado()),
+                    response.descripcion()
+            ))
+        );
+        return historialEstados;
     }
-
     @Override
-    public NecesidadesSegunSolicitudResponse findNecesidades(Long id) {
-        return null;
+    public Solicitud getSolicitud(Long idSolicitud) {
+        Solicitud solicitud = solicitudRepository.findByID(idSolicitud);
+        if(solicitud == null) throw new ResourceNotFoundException("La solicitud con idSolicitud " + idSolicitud + " no se encuentra en el repositorio");
+        return solicitud;
     }
-
     @Override
-    public void delete(Long idSolicitud) {
-
+    public Solicitud getSolicitud(SolicitudRequest solicitudRequest) {
+        SolicitudResponse solicitudResponse = this.findOrCreate(solicitudRequest);
+        TipoSolicitud tipoSolicitud = this.getTipoSolicitud(solicitudResponse.tipoSolicitud());
+        EntidadBeneficiaria entidadBeneficiaria = entidadBeneficiariaService.getEntidadBeneficiaria(solicitudResponse.idEntidadBeneficiaria());
+        TipoEstadoSolicitud estadoSolicitud = this.getEstadoSolicitud(solicitudResponse.estado());
+        TipoPlazoSolicitud plazoSolicitud = this.getPlazo(solicitudResponse.plazo());
+        Stack<EstadoSolicitud> historialEstados = this.getHistorialEstadosSolicitud(solicitudResponse.historialEstados().historialEstados());
+        Solicitud solicitud = new Solicitud(
+                solicitudResponse.idSolicitud(),
+                solicitudResponse.fechaRegistro(),
+                tipoSolicitud,
+                entidadBeneficiaria,
+                estadoSolicitud,
+                plazoSolicitud,
+                historialEstados
+        );
+        return solicitud;
     }
-
-    @Override
-    public CambioEstadoSolicitudResponse cambioEstadoSolicitud(Long idSolicitud, CambioEstadoSolicitudRequest request) {
-        return null;
+    private TipoEstadoSolicitud getEstado(String estado) {
+        return EnumHandler.getEnumValueOrThrow(TipoEstadoSolicitud.class, estado);
     }
-
-    @Override
-    public EstadoSolicitudResponse getEstadoSolicitud(Long idSolicitud) {
-        return null;
-    }
-
-    @Override
-    public HistorialEstadoSolicitudResponse getHistorialEstadosSolicitud(Long idSolicitud) {
-        return null;
-    }
-
-    @Override
-    public CambioPlazoSolicitudResponse cambioPlazoSolicitud(Long idSolicitud, CambioPlazoSolicitudRequest request) {
-        return null;
-    }
-
-    @Override
-    public CambioTipoSolicitudResponse cambioTipoSolicitud(Long idSolicitud, CambioTipoSolicitudRequest request) {
-        return null;
-    }
-
     @Override
     public SolicitudResponse toResponse(Solicitud solicitud) {
-        return null;
+        return new SolicitudResponse(
+                solicitud.getId(),
+                solicitud.getFechaRegistro(),
+                solicitud.getTipoSolicitud().name(),
+                solicitud.getEntidadSolicitante().getId(),
+                solicitud.getEstadoSolicitud().name(),
+                solicitud.getTipoPlazoSolicitud().name(),
+                this.toResponse(solicitud.getId(), solicitud.getHistorialEstados())
+        );
     }
-
-    /*@Override
-    public SolicitudResponse create(SolicitudRequest request) {
-        return null;
-        validateRequest(request);
-        EntidadBeneficiaria entidadBeneficiaria = getEntidadBeneficiariaOrThrow(request.getIdEntidadBeneficiaria());
-        PlazoSolicitud plazoSolicitud = EnumHandler.getEnumValueOrThrow(PlazoSolicitud.class, request.getPlazo());
-        TipoSolicitud tipoSolicitud = EnumHandler.getEnumValueOrThrow(TipoSolicitud.class, request.getTipoSolicitud());
-        Solicitud solicitud = new Solicitud(null, entidadBeneficiaria, LocalDate.now(), EstadoSolicitud.PENDIENTE, tipoSolicitud, plazoSolicitud);
-        Solicitud solicitudPersistida = solicitudRepository.save(solicitud);
-
-        TODO: CORREGIR EN BASE AL NUEVO MODELO
-        if (request.getNecesidades() != null) {
-            request.getNecesidades().forEach(necesidad_request -> {
-                Bien bien = bienRepository.findOrCreate(necesidad_request.bien()); // Buscamos o creamos el bien
-                Unidad unidad = EnumHandler.getEnumValueOrThrow(Unidad.class, necesidad_request.unidad());
-                Necesidad nuevoItem = new Necesidad(bien.getId(), solicitudPersistida.getId(), necesidad_request.cantidad(), unidad);
-                itemNecesidadRepository.save(nuevoItem);
-            });
-        }
-        //return toResponse(solicitudPersistida);
+    private HistorialEstadoSolicitudResponse toResponse(Long idSolicitud, List<EstadoSolicitud> historialEstados) {
+        return new HistorialEstadoSolicitudResponse(
+                idSolicitud,
+                historialEstados.stream().map(this::toResponse).toList()
+        );
+    }
+    private EstadoSolicitudResponse toResponse(EstadoSolicitud estadoSolicitud) {
+        return new EstadoSolicitudResponse(
+                estadoSolicitud.getId(),
+                estadoSolicitud.getIdSolicitud(),
+                estadoSolicitud.getTimestamp(),
+                estadoSolicitud.getEstadoSolicitud().name(),
+                estadoSolicitud.getDescripcion()
+        );
     }
     @Override
-    public SolicitudResponse update(Long idSolicitud, SolicitudRequest request) {
-        return null;
-        
-
-        //TODO: CORREGIR
+    public SolicitudResponse create(SolicitudRequest request) {
         validateRequest(request);
-        Solicitud solicitud = solicitudRepository.findByID(idSolicitud);
 
-        TipoSolicitud tipoSolicitud = EnumHandler.getEnumValueOrThrow(TipoSolicitud.class, request.getTipoSolicitud());
-        PlazoSolicitud plazoSolicitud = EnumHandler.getEnumValueOrThrow(PlazoSolicitud.class, request.getPlazo());
-        EstadoSolicitud estado = EnumHandler.getEnumValueOrThrow(EstadoSolicitud.class, request.getEstado());
-        solicitud.setEstadoSolicitud(estado);
+        EntidadBeneficiaria entidadBeneficiaria = entidadBeneficiariaService.getEntidadBeneficiaria(request.idEntidadBeneficiaria());
+        TipoPlazoSolicitud tipoPlazoSolicitud = this.getPlazo(request.plazo());
+        TipoSolicitud tipoSolicitud = this.getTipoSolicitud(request.tipoSolicitud());
+        LocalDate fechaRegistro = LocalDate.now();
+
+        TipoEstadoSolicitud estadoInicial = TipoEstadoSolicitud.PENDIENTE;
+
+        Solicitud solicitud = new Solicitud(null,
+                fechaRegistro,
+                tipoSolicitud,
+                entidadBeneficiaria,
+                estadoInicial,
+                tipoPlazoSolicitud,
+                new Stack<>());
+
+        solicitud = solicitudRepository.save(solicitud);
+
+        LocalDateTime timestamp = LocalDateTime.now();
+
+        EstadoSolicitud estadoSolicitud = new EstadoSolicitud(
+                null,
+                solicitud.getId(),
+                timestamp,
+                estadoInicial,
+                mensaje_solicitud
+        );
+        estadoSolicitud = solicitudRepository.actualizarEstado(estadoSolicitud);
+        solicitud.agregarEstado(estadoSolicitud);
+
+        return toResponse(solicitud);
+    }
+
+    @Override
+    public SolicitudResponse update(Long idSolicitud, SolicitudRequest request) {
+
+        validateRequest(request);
+
+        Solicitud solicitud = this.getSolicitud(idSolicitud);
+
+        TipoSolicitud tipoSolicitud = this.getTipoSolicitud(request.tipoSolicitud());
+        TipoPlazoSolicitud tipoPlazoSolicitud = this.getPlazo(request.plazo());
+
         solicitud.setTipoSolicitud(tipoSolicitud);
-        solicitud.setPlazoSolicitud(plazoSolicitud);
+        solicitud.setTipoPlazoSolicitud(tipoPlazoSolicitud);
+
         solicitudRepository.save(solicitud);
 
         return toResponse(solicitud);
     }
 
     @Override
-    public SolicitudResponse toResponse(Solicitud solicitud) {
-        return null;
-        
-        TODO: CORREGIR EN BASE AL NUEVO MODELO
-        List<Necesidad> itemsDeLaSolicitud = itemNecesidadRepository.findBySolicitudId(solicitud.getId());
-        List<NecesidadResponse> necesidadesDto = itemsDeLaSolicitud.stream()
-                .map(item -> new NecesidadResponse(
-                        item.getId(),
-                        solicitud.getId(),
-                        item.getIdBien(),
-                        item.getCantidad(),
-                        item.getUnidad().name()
-                ))
-                .toList();
-        return new SolicitudResponse(
-                solicitud.getId(),
-                solicitud.getEntidadSolicitante().getId(),
-                necesidadesDto,
-                solicitud.getEstadoSolicitud().name(),
-                solicitud.getTipoSolicitud().name(),
-                solicitud.getFechaRegistro(),
-                solicitud.getPlazoSolicitud().name()
+    public ColeccionSolicitudesResponse findAll(LocalDate fechaInicio, LocalDate fechaFin) {
+        List<SolicitudResponse> solicitudes = solicitudRepository.findAll(fechaInicio, fechaFin)
+                                                .stream()
+                                                .map(this::toResponse)
+                                                .toList();
+        return new ColeccionSolicitudesResponse(fechaInicio, fechaFin, solicitudes);
+    }
+    @Override
+    public SolicitudResponse findByID(Long idSolicitud) {
+        Solicitud solicitud = this.getSolicitud(idSolicitud);
+        return toResponse(solicitud);
+    }
+    @Override
+    public SolicitudResponse findOrCreate(SolicitudRequest solicitudRequest) {
+        SolicitudResponse subcategoria = this.findByID(solicitudRequest.idSolicitud());
+        return subcategoria == null? create(solicitudRequest) : subcategoria;
+    }
+    @Override
+    public SolicitudesSegunEstadoResponse findByEstado(String estado, LocalDate fechaInicio, LocalDate fechaFin) {
+        TipoEstadoSolicitud estadoSolicitud = this.getEstadoSolicitud(estado);
+        List<SolicitudResponse> solicitudes = solicitudRepository.findByEstado(estadoSolicitud.name(), fechaInicio, fechaFin)
+                                                .stream()
+                                                .map(this::toResponse)
+                                                .toList();
+        return new SolicitudesSegunEstadoResponse(
+                estado,
+                fechaInicio,
+                fechaFin,
+                solicitudes
         );
     }
     @Override
-    public List<SolicitudResponse> findAll() {
-        return solicitudRepository.findAll().stream().map(this::toResponse).toList();
+    public SolicitudesSegunPlazoResponse findByPlazo(String plazo, LocalDate fechaInicio, LocalDate fechaFin) {
+        TipoPlazoSolicitud plazoSolicitud = this.getPlazo(plazo);
+        List<SolicitudResponse> solicitudes = solicitudRepository.findByPlazo(plazoSolicitud.name(), fechaInicio, fechaFin)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+        return new SolicitudesSegunPlazoResponse(
+                plazo,
+                fechaInicio,
+                fechaFin,
+                solicitudes
+        );
     }
-
     @Override
-    public SolicitudResponse findByID(Long idSolicitud) {
-        return toResponse(solicitudRepository.findByID(idSolicitud));
+    public SolicitudesSegunTipoResponse findByTipo(String tipo, LocalDate fechaInicio, LocalDate fechaFin) {
+        TipoSolicitud tipoSolicitud = this.getTipoSolicitud(tipo);
+        List<SolicitudResponse> solicitudes = solicitudRepository.findByTipo(tipoSolicitud.name(), fechaInicio, fechaFin)
+                                                .stream()
+                                                .map(this::toResponse)
+                                                .toList();
+        return new SolicitudesSegunTipoResponse(
+                tipo,
+                fechaInicio,
+                fechaFin,
+                solicitudes
+        );
     }
-
+    @Override
+    public SolicitudesSegunEntidadBeneficiariaResponse findByEntidadBeneficiaria(Long idEntidadBeneficiaria, LocalDate fechaInicio, LocalDate fechaFin) {
+        EntidadBeneficiaria entidadBeneficiaria = entidadBeneficiariaService.getEntidadBeneficiaria(idEntidadBeneficiaria);
+        List<SolicitudResponse> solicitudes = solicitudRepository.findByEntidadBeneficiaria(entidadBeneficiaria.getId(), fechaInicio, fechaFin)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+        return new SolicitudesSegunEntidadBeneficiariaResponse(
+                idEntidadBeneficiaria,
+                entidadBeneficiaria.getRazonSocial(),
+                fechaInicio,
+                fechaFin,
+                solicitudes
+        );
+    }
+    @Override
+    public NecesidadesSegunSolicitudResponse findNecesidades(Long idSolicitud) {
+        Solicitud solicitud = solicitudRepository.findByID(idSolicitud);
+        return necesidadService.findBySolicitud(solicitud.getId());
+    }
     @Override
     public void delete(Long idSolicitud) {
-        itemNecesidadRepository.deleteBySolicitudId(idSolicitud);
+        necesidadService.deleteBySolicitud(idSolicitud);
         solicitudRepository.delete(idSolicitud);
     }
-
-    private EntidadBeneficiaria getEntidadBeneficiariaOrThrow(Long idEntidadBeneficiaria) {
-        if(idEntidadBeneficiaria == null) throw new BusinessException("La solicitud no contiene una entidad beneficiaria");
-        return entidadBeneficiariaRepository.findByID(idEntidadBeneficiaria);
+    @Override
+    public void deleteByEntidadBeneficiaria(Long idEntidadBeneficiaria) {
+        this.findByEntidadBeneficiaria(idEntidadBeneficiaria, null, null)
+                .solicitudes()
+                .stream()
+                .map(SolicitudResponse::idSolicitud)
+                .forEach(this::delete);
     }
+    @Override
+    public CambioEstadoSolicitudResponse cambioEstadoSolicitud(Long idSolicitud, CambioEstadoSolicitudRequest request) {
+        this.validateRequest(request);
+        Solicitud solicitud = this.getSolicitud(idSolicitud);
+        TipoEstadoSolicitud proximoEstado = this.getEstado(request.estado());
+        if (!solicitud.getEstadoSolicitud().puedeTransicionarA(proximoEstado)) {
+            throw new ConflictException("No se puede transicionar del estado " + solicitud.getEstadoSolicitud() + " al estado " + proximoEstado);
+        }
+        LocalDateTime timestamp = LocalDateTime.now();
+        EstadoSolicitud nuevoEstado = new EstadoSolicitud(
+                null,
+                solicitud.getId(),
+                timestamp,
+                proximoEstado,
+                request.descripcionEstado()
+        );
+        nuevoEstado = solicitudRepository.actualizarEstado(nuevoEstado);
 
-    private void validateRequest(SolicitudRequest request) {
-        
-        //TODO: CORREGIR
-        if(request == null) throw new BusinessException("El body de la Solicitud no debe ser nulo");
-        if(request.getTipoSolicitud() == null || request.getTipoSolicitud().isEmpty()) throw new BusinessException("El tipo de Solicitud no debe ser nulo");
-        if(request.getPlazo() == null || request.getPlazo().isEmpty()) throw new BusinessException("El plazo de la Solicitud no debe ser nulo");
+        return new CambioEstadoSolicitudResponse(
+                nuevoEstado.getId(),
+                solicitud.getId(),
+                nuevoEstado.getEstadoSolicitud().name(),
+                nuevoEstado.getDescripcion(),
+                timestamp,
+                this.getHistorialEstadosSolicitud(solicitud.getId())
+        );
     }
 
     @Override
-    public List<Long> findByIDEntidadBeneficiaria(Long idEntidadBeneficiaria) {
-        return solicitudRepository.findByIdEntidadBeneficiaria(idEntidadBeneficiaria);
-    }*/
+    public EstadoSolicitudResponse getEstadoActualSolicitud(Long idSolicitud) {
+        Solicitud solicitud = this.getSolicitud(idSolicitud);
+        EstadoSolicitud estado = solicitud.getHistorialEstados().peek();
+        return new EstadoSolicitudResponse(
+                solicitud.getId(),
+                estado.getId(),
+                estado.getTimestamp(),
+                estado.getEstadoSolicitud().name(),
+                estado.getDescripcion()
+        );
+    }
+
+    @Override
+    public HistorialEstadoSolicitudResponse getHistorialEstadosSolicitud(Long idSolicitud) {
+        Solicitud solicitud = this.getSolicitud(idSolicitud);
+        return this.toResponse(solicitud.getId(), solicitud.getHistorialEstados());
+    }
+
+    @Override
+    public CambioPlazoSolicitudResponse cambioPlazoSolicitud(Long idSolicitud, CambioPlazoSolicitudRequest request) {
+        this.validateRequest(request);
+        Solicitud solicitud = this.getSolicitud(idSolicitud);
+        TipoPlazoSolicitud plazo = this.getPlazo(request.plazo());
+        solicitud.setTipoPlazoSolicitud(plazo);
+        solicitudRepository.save(solicitud);
+        return new CambioPlazoSolicitudResponse(
+                idSolicitud,
+                plazo.name()
+        );
+    }
+    @Override
+    public CambioTipoSolicitudResponse cambioTipoSolicitud(Long idSolicitud, CambioTipoSolicitudRequest request) {
+        this.validateRequest(request);
+        Solicitud solicitud = this.getSolicitud(idSolicitud);
+        TipoSolicitud tipo = this.getTipoSolicitud(request.tipo());
+        solicitud.setTipoSolicitud(tipo);
+        solicitudRepository.save(solicitud);
+        return new CambioTipoSolicitudResponse(
+                idSolicitud,
+                tipo.name()
+        );
+    }
 }

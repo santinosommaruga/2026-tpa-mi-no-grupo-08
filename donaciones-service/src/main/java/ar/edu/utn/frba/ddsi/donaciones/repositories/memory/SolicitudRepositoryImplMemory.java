@@ -2,18 +2,69 @@ package ar.edu.utn.frba.ddsi.donaciones.repositories.memory;
 
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.Solicitud;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.trazabilidad.EstadoSolicitud;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.SolicitudRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 @Repository
 @AllArgsConstructor
 public class SolicitudRepositoryImplMemory implements SolicitudRepository {
-    private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
+    @Override
+    public List<Solicitud> findAll(LocalDate fechaInicio, LocalDate fechaFin) {
+        return List.of();
+    }
+
+    @Override
+    public Solicitud findByID(Long idSolicitud) {
+        return null;
+    }
+
+    @Override
+    public Solicitud findByID(List<Long> idsSolicitudes) {
+        return null;
+    }
+
+    @Override
+    public List<Solicitud> findByEstado(String estado, LocalDate fechaInicio, LocalDate fechaFin) {
+        return List.of();
+    }
+
+    @Override
+    public List<Solicitud> findByPlazo(String plazo, LocalDate fechaInicio, LocalDate fechaFin) {
+        return List.of();
+    }
+
+    @Override
+    public List<Solicitud> findByTipo(String tipo, LocalDate fechaInicio, LocalDate fechaFin) {
+        return List.of();
+    }
+
+    @Override
+    public List<Solicitud> findByEntidadBeneficiaria(Long idEntidadBeneficiaria, LocalDate fechaInicio, LocalDate fechaFin) {
+        return List.of();
+    }
+
+    @Override
+    public Solicitud save(Solicitud entidad) {
+        return null;
+    }
+
+    @Override
+    public EstadoSolicitud actualizarEstado(EstadoSolicitud estadoSolicitud) {
+        return null;
+    }
+
+    @Override
+    public void delete(Long idSolicitud) {
+
+    }
+    /*private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     protected List<Solicitud> entidades = new ArrayList<>();
 
     protected Long getID(Solicitud solicitud) {
@@ -62,5 +113,5 @@ public class SolicitudRepositoryImplMemory implements SolicitudRepository {
                 .filter(solicitud -> idEntidadBeneficiaria.equals(solicitud.getEntidadSolicitante().getId()))
                 .map(this::getID)
                 .toList();
-    }
+    }*/
 }

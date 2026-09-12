@@ -1,14 +1,16 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers.impl.personas;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.beneficiaria.ColeccionEntidadesBeneficiariasResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.beneficiaria.EntidadBeneficiariaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.beneficiaria.EntidadBeneficiariaResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.representante.RepresentantesSegunEntidadBeneficiariaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.representantes.RepresentantesSegunEntidadBeneficiariaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.SolicitudesSegunEntidadBeneficiariaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.EntidadBeneficiariaService;
 import lombok.AllArgsConstructor;
-import org.springframework.http.HttpStatus;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -31,37 +33,39 @@ public class EntidadBeneficiariaController{
      * */
 
     @GetMapping
-    public List<EntidadBeneficiariaResponse> findAll() {
+    public ColeccionEntidadesBeneficiariasResponse findAll() {
         return service.findAll();
     }
-    @GetMapping("/{id}")
-    public EntidadBeneficiariaResponse findByID(@PathVariable Long id) {
-        return service.findByID(id);
+    @GetMapping("/{idEntidadBeneficiaria}")
+    public EntidadBeneficiariaResponse findByID(@PathVariable Long idEntidadBeneficiaria) {
+        return service.findByID(idEntidadBeneficiaria);
     }
-    @GetMapping("/{id}/solicitudes")
-    public SolicitudesSegunEntidadBeneficiariaResponse findSolicitudes(@PathVariable Long id) {
-        return service.findSolicitudes(id);
+    @GetMapping("/{idEntidadBeneficiaria}/solicitudes")
+    public SolicitudesSegunEntidadBeneficiariaResponse findSolicitudes(@PathVariable Long idEntidadBeneficiaria,
+                                                                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaInicio,
+                                                                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin) {
+        return service.findSolicitudes(idEntidadBeneficiaria, fechaInicio, fechaFin);
     }
-    @GetMapping("/{id}/representantes")
-    public RepresentantesSegunEntidadBeneficiariaResponse findRepresentantes(@PathVariable Long id) {
-        return service.findRepresentantes(id);
+    @GetMapping("/{idEntidadBeneficiaria}/representantes")
+    public RepresentantesSegunEntidadBeneficiariaResponse findRepresentantes(@PathVariable Long idEntidadBeneficiaria) {
+        return service.findRepresentantes(idEntidadBeneficiaria);
     }
 
     /*
      * PUT
      * */
 
-    @PutMapping("/{id}")
-    public EntidadBeneficiariaResponse update(@PathVariable Long id, @RequestBody EntidadBeneficiariaRequest request) {
-        return service.update(id, request);
+    @PutMapping("/{idEntidadBeneficiaria}")
+    public EntidadBeneficiariaResponse update(@PathVariable Long idEntidadBeneficiaria, @RequestBody EntidadBeneficiariaRequest request) {
+        return service.update(idEntidadBeneficiaria, request);
     }
 
     /*
      * DELETE
      * */
 
-    @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
-        service.delete(id);
+    @DeleteMapping("/{idEntidadBeneficiaria}")
+    public void delete(@PathVariable Long idEntidadBeneficiaria) {
+        service.delete(idEntidadBeneficiaria);
     }
 }

@@ -7,25 +7,15 @@ class Bien {
     - descripcion: String
     - path_foto: String
     - subcategoria: Subcategoria
-    - tipoBien: TipoBien
-    + estaDisponible(): bool
+    - tipoBien: TipoBienEnum
+    - usado: Boolean
+    - fechaVencimiento: LocalDate
+    + estaDisponible(LocalDate fecha, Boolean nuevo): bool
 }
-' --------------------------------
-' Tipos de Bien
-' --------------------------------
-interface TipoBien {
-    + estaDisponible(): bool
-}
-class TipoPerecedero implements TipoBien {
-    - fechaDeExpiracion: LocalDate
-    + estaDisponible(): bool
-}
-class TipoNormal implements TipoBien {
-    + estaDisponible(): bool
-}
-class TipoEstadoUso implements TipoBien {
-    - estaUsado: bool
-    + estaDisponible(): bool
+enum TipoBienEnum {
+    NORMAL
+    PERECEDERO
+    ESTADO_USO
 }
 ' --------------------------------
 ' Categoría y Subcategoría
@@ -47,13 +37,13 @@ class Subcategoria {
     - unidad: Unidad
 }
 enum Unidad {
-    Kilogramo
-    Gramo
-    Unidad
-    Litro
+    KILOGRAMOS
+    GRAMOS
+    UNIDADES
+    LITROS
 }
 Bien --> Subcategoria
-Bien --> TipoBien
+Bien --> TipoBienEnum
 Subcategoria --> Categoria
 Subcategoria --> Unidad
 ' ════════════════════════════════
@@ -62,7 +52,7 @@ Subcategoria --> Unidad
 class Donacion {
     - id: long
     - donante: Donante
-    - fecha: LocalDate
+    - fechaRegistro: LocalDate
     - descripcion: String
     - bienesADonar: List<Bien>
 }
@@ -79,32 +69,33 @@ class DonacionSegmentada {
     - estadoActual: EstadoDonacion
     - unidad: Unidad
     - cantidad: float
-    - historialEntregas: List<HistorialEntregaDonacion>
-    - historialEstados: List<HistorialEstadoDonacion>
+    - historialEntregas: List<EstadoEntregaDonacion>
+    - historialEstados: List<EstadoDonacion>
 }
 ' Esto es para ir trazando los estados de la donación
-class HistorialEstadoDonacion {
+class EstadoDonacion {
     - id: long
     - idDonacionSegmentada: long
-    - estado: EstadoDonacion
+    - estado: TipoEstadoDonacion
     - fechaHora: LocalDateTime
     - descripcion: String
 }
 ' Esto es para cuando se entrega o queda en fallida
 ' La idea está en que se pueda garantizar la trazabilidad
 ' de una donación segmentada
-class HistorialEntregaDonacion {
+class EstadoEntregaDonacion {
     - id: long
     - idDonacionSegmentada: long
     - idCamion: long
-    - estado: EstadoDonacion
+    - estado: TipoEstadoDonacion
     - descripcion: String
     - fotosEvidencia: List<String>
     - personaQueRecibio: String
     - timestamp: LocalDateTime
 
 }
-enum EstadoDonacion {
+enum TipoEstadoDonacion {
+    CANCELADA
     EN_DEPOSITO
     ASIGNADA
     LISTA
@@ -121,12 +112,11 @@ DonacionSegmentada --> Bien
 DonacionSegmentada --> Subcategoria
 DonacionSegmentada --> Donacion
 DonacionSegmentada --> Donante
-DonacionSegmentada -u-> EstadoDonacion
+DonacionSegmentada -u-> TipoEstadoDonacion
 DonacionSegmentada --> Unidad
-DonacionSegmentada -u-> "*" HistorialEntregaDonacion
-DonacionSegmentada -u-> "*" HistorialEstadoDonacion
-HistorialEntregaDonacion --> EstadoDonacion
-HistorialEstadoDonacion --> EstadoDonacion
+DonacionSegmentada -u-> "*" EstadoEntregaDonacion
+EstadoEntregaDonacion --> TipoEstadoDonacion
+EstadoDonacion --> TipoEstadoDonacion
 
 ' ════════════════════════════════
 ' DONANTES
@@ -136,6 +126,7 @@ class Donante {
     - nombreORazonSocial: String
     - documentoOCuil: Long
     - tipoDonante: TipoDonante
+    - fechaRegistro: LocalDate
     - fechaDeNacimiento: LocalDate
     - genero: char
     - direccion: String
@@ -151,23 +142,31 @@ class Contacto {
 }
 class Representante {
     - id: long
+    - tipoRepresentado: TipoRepresentado
     - nombre: String
     - contactos: Contacto[]
 }
+enum TipoRepresentado {
+    ENTIDAD_BENEFICIARIA
+    DONANTE_JURIDICO
+}
+
+Representante -d-> TipoRepresentado
+
 enum TipoContacto {
-    Mail
-    Telefono
-    Whatsapp
+    MAIL
+    TELEFONO
+    WHATSAPP
 }
 enum TipoJuridico {
-    Gubernamental
+    GUBERNAMENTAL
     ONG
-    Empresa
-    Institucion
+    EMPRESA
+    INSTITUCION
 }
 enum TipoDonante {
-    Humano
-    Juridico
+    HUMANO
+    JURIDICO
 }
 Donante --> Contacto
 Donante --> TipoDonante
@@ -194,14 +193,14 @@ class Solicitud {
     - plazo: PlazoSolicitud
     - entidadSolicitante: EntidadBeneficiaria
     - estadoSolicitud: EstadoSolicitud
-    - historialEstados: List<HistorialEstadoSolicitud>
+    - historialEstados: List<EstadoSolicitud>
 }
 
-class HistorialEstadoSolicitud {
+class EstadoSolicitud {
     - id: long
     - idSolicitud: long
     - timestamp: LocalDateTime
-    - estado: EstadoSolicitud
+    - estado: TipoEstadoSolicitud
     - descripcion: String
 }
 
@@ -214,14 +213,14 @@ class Necesidad {
     - cantidad: int
     - unidad: Unidad
     - estado : EstadoNecesidad
-    - historialEstados: List<HistorialEstadoNecesidad>
+    - historialEstados: List<EstadoNecesidad>
 }
 
-class HistorialEstadoNecesidad {
+class EstadoNecesidad {
     - id: long
     - idNecesidad: long
     - timestamp: LocalDateTime
-    - estado: EstadoNecesidad
+    - estado: TipoEstadoNecesidad
     - descripcion: String
 }
 
@@ -240,31 +239,33 @@ enum PlazoSolicitud {
     ANUAL
 }
 
-enum EstadoSolicitud{
-    PENDIENTE,
-    ASIGNADA,
+enum TipoEstadoSolicitud{
+    CANCELADA
+    PENDIENTE
+    ASIGNADA
     ENTREGADA
 }
 
-enum EstadoNecesidad{
-    NO_ASIGNADA,
-    PARCIALMENTE_ASIGNADA,
+enum TipoEstadoNecesidad{
+    CANCELADA
+    NO_ASIGNADA
+    PARCIALMENTE_ASIGNADA
     ASIGNADA
 }
 
 EntidadBeneficiaria --> "*" Representante
 
-Solicitud --> EstadoSolicitud
+Solicitud --> TipoEstadoSolicitud
 Solicitud --> EntidadBeneficiaria
 Solicitud --> PlazoSolicitud
 Solicitud --> TipoSolicitud
-Solicitud -u-> HistorialEstadoSolicitud
+Solicitud -u-> EstadoSolicitud
 
-Necesidad --> EstadoNecesidad
+Necesidad --> TipoEstadoNecesidad
 Necesidad --> Subcategoria
 Necesidad --> Unidad
 Necesidad --> Solicitud
-Necesidad -r-> HistorialEstadoNecesidad
+Necesidad -r-> EstadoNecesidad
 
 ' ════════════════════════════════
 ' MATCHMAKING

@@ -1,15 +1,17 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers.impl.bienes;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.bien.BienesSegunSubcategoriaResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.bien.subcategoria.SubcategoriaRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.bien.subcategoria.SubcategoriaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.BienesSegunSubcategoriaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.subcategoria.ColeccionSubcategoriasResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.subcategoria.SubcategoriaRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.subcategoria.SubcategoriaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.DonacionesSegmentadasSegunSubcategoriaResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.data.NecesidadesSegunSubcategoriaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.NecesidadesSegunSubcategoriaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.SubcategoriaService;
 import lombok.AllArgsConstructor;
-import org.springframework.http.HttpStatus;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -31,42 +33,46 @@ public class SubcategoriaController{
      * */
 
     @GetMapping
-    public List<SubcategoriaResponse> findAll() {
+    public ColeccionSubcategoriasResponse findAll() {
         return service.findAll();
     }
-    @GetMapping("/{id}")
-    public SubcategoriaResponse findByID(@PathVariable Long id) {
-        return service.findByID(id);
+    @GetMapping("/{subcategoriaResponse}")
+    public SubcategoriaResponse findByID(@PathVariable Long idSubcategoria) {
+        return service.findByID(idSubcategoria);
     }
 
-    @GetMapping("/{id}/bienes")
-    public BienesSegunSubcategoriaResponse findBienes(@PathVariable Long id) {
-        return service.findBienes(id);
+    @GetMapping("/{subcategoriaResponse}/bienes")
+    public BienesSegunSubcategoriaResponse findBienes(@PathVariable Long idSubcategoria) {
+        return service.findBienes(idSubcategoria);
     }
-    @GetMapping("/{id}/necesidades")
-    public NecesidadesSegunSubcategoriaResponse findNecesidades(@PathVariable Long id) {
-        return service.findNecesidades(id);
+    @GetMapping("/{subcategoriaResponse}/necesidades")
+    public NecesidadesSegunSubcategoriaResponse findNecesidades(@PathVariable Long idSubcategoria,
+                                                                @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaInicio,
+                                                                @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin) {
+        return service.findNecesidades(idSubcategoria, fechaInicio, fechaFin);
     }
-    @GetMapping("/{id}/donaciones-segmentadas")
-    public DonacionesSegmentadasSegunSubcategoriaResponse findDonacionesSegmentadas(@PathVariable Long id) {
-        return service.findDonacionesSegmentadas(id);
+    @GetMapping("/{subcategoriaResponse}/donaciones-segmentadas")
+    public DonacionesSegmentadasSegunSubcategoriaResponse findDonacionesSegmentadas(@PathVariable Long idSubcategoria,
+                                                                                    @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaInicio,
+                                                                                    @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin) {
+        return service.findDonacionesSegmentadas(idSubcategoria, fechaInicio, fechaFin);
     }
 
     /*
      * PUT
      * */
 
-    @PutMapping("/{id}")
-    public SubcategoriaResponse update(@PathVariable Long id, @RequestBody SubcategoriaRequest request) {
-        return service.update(id, request);
+    @PutMapping("/{subcategoriaResponse}")
+    public SubcategoriaResponse update(@PathVariable Long idSubcategoria, @RequestBody SubcategoriaRequest request) {
+        return service.update(idSubcategoria, request);
     }
 
     /*
      * DELETE
      * */
 
-    @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
-        service.delete(id);
+    @DeleteMapping("/{subcategoriaResponse}")
+    public void delete(@PathVariable Long idSubcategoria) {
+        service.delete(idSubcategoria);
     }
 }

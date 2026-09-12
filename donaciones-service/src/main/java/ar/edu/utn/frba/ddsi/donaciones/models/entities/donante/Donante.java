@@ -15,8 +15,9 @@ public class Donante {
     private String nombreORazonSocial;
     private Long documentoOCuil;
     private TipoDonante tipoDonante;
+    private LocalDate fechaRegistro;
     private LocalDate fechaNacimiento;
-    private char genero;
+    private Character genero;
     private String direccion;
     private TipoJuridico tipoJuridico;
     private String rubro;

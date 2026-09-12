@@ -7,13 +7,53 @@ import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 @Repository
 @AllArgsConstructor
 public class DonanteRepositoryImplMemory implements DonanteRepository {
-    private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
+    @Override
+    public List<Donante> findAll(LocalDate fechaInicio, LocalDate fechaFin) {
+        return List.of();
+    }
+
+    @Override
+    public Donante findByID(Long idDonante) {
+        return null;
+    }
+
+    @Override
+    public List<Donante> findByID(List<Long> idsDonantes) {
+        return List.of();
+    }
+
+    @Override
+    public List<Donante> findByTipo(String tipo) {
+        return List.of();
+    }
+
+    @Override
+    public List<Donante> findByTipoJuridico(String tipoJuridico) {
+        return List.of();
+    }
+
+    @Override
+    public Donante save(Donante entidad) {
+        return null;
+    }
+
+    @Override
+    public List<Donante> saveAll(List<Donante> donantes) {
+        return List.of();
+    }
+
+    @Override
+    public void delete(Long idDonante) {
+
+    }
+    /*private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     protected List<Donante> entidades = new ArrayList<>();
 
     protected Long getID(Donante donante) {
@@ -24,7 +64,7 @@ public class DonanteRepositoryImplMemory implements DonanteRepository {
     }
 
     @Override
-    public List<Donante> findAll() {
+    public List<Donante> findAll(LocalDate fechaInicio, LocalDate fechaFin) {
         return new ArrayList<>(entidades);
     }
     @Override
@@ -66,11 +106,10 @@ public class DonanteRepositoryImplMemory implements DonanteRepository {
     public List<Donante> findByTipo(String tipo) {
         return null;
         // TODO: IMPLEMENTAR CON UN SOLO DONANTE
-        /*
         return entidades.stream().filter(donante -> {
             if("humano".equalsIgnoreCase(tipo.trim())) return donante instanceof PersonaHumana;
             if("juridico".equalsIgnoreCase(tipo.trim())) return donante instanceof PersonaJuridica;
             return false;
-        }).toList();*/
-    }
+        }).toList();
+    }*/
 }

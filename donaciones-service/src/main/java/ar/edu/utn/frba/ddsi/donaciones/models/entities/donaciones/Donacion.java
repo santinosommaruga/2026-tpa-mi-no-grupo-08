@@ -13,7 +13,7 @@ import java.util.List;
 public class Donacion {
     private Long id;
     private Donante donante;
-    private LocalDate fecha;
+    private LocalDate fechaRegistro;
     private String descripcion;
     private List<Bien> bienes;
 }

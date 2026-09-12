@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.utils;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.bien.tipoBien.BienesSegunTipoBienRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.tipoBien.BienesSegunTipoBienRequest;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.tipos.TipoBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.tipos.TipoEstadoUso;

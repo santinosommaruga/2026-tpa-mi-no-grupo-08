@@ -15,7 +15,31 @@ import java.util.Optional;
 @Repository
 @AllArgsConstructor
 public class CategoriaRepositoryImplMemory implements CategoriaRepository {
-    private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
+    @Override
+    public List<Categoria> findAll() {
+        return List.of();
+    }
+
+    @Override
+    public List<Categoria> findByID(List<Long> idsCategorias) {
+        return List.of();
+    }
+
+    @Override
+    public Categoria findByID(Long idCategoria) {
+        return null;
+    }
+
+    @Override
+    public Categoria save(Categoria entidad) {
+        return null;
+    }
+
+    @Override
+    public void delete(Long idCategoria) {
+
+    }
+    /*private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     protected List<Categoria> entidades = new ArrayList<>();
 
 
@@ -75,5 +99,5 @@ public class CategoriaRepositoryImplMemory implements CategoriaRepository {
         return this.findAll().stream()
                 .filter(cat -> cat.getNombre().equalsIgnoreCase(nombreNormalizado))
                 .findFirst().orElseThrow(() -> new ResourceNotFoundException("No se encontró la categoría con nombre " + nombreNormalizado + " en el repositorio"));
-    }
+    }*/
 }

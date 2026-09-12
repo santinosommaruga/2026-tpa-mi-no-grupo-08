@@ -1,11 +1,11 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.interfaces;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.data.NecesidadesSegunSolicitudResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.NecesidadesSegunSolicitudResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.*;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.estado.CambioEstadoSolicitudRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.estado.CambioEstadoSolicitudResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.estado.estadoXsolicitud.SolicitudesSegunEstadoResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.estado.solicitudXestado.EstadoSolicitudResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.estado.SolicitudesSegunEstadoResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.estado.EstadoSolicitudResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.historial.HistorialEstadoSolicitudResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.plazo.CambioPlazoSolicitudRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.plazo.CambioPlazoSolicitudResponse;
@@ -23,24 +23,32 @@ public interface SolicitudService{
 
     ColeccionSolicitudesResponse findAll(LocalDate fechaInicio, LocalDate fechaFin);
     SolicitudResponse findByID(Long idSolicitud);
+
+    SolicitudResponse findOrCreate(SolicitudRequest solicitudRequest);
+
     SolicitudesSegunEstadoResponse findByEstado(String estado, LocalDate fechaInicio, LocalDate fechaFin);
-    SolicitudesSegunPlazoResponse findByPlazo(String plazo);
-    SolicitudesSegunTipoResponse findByTipo(String tipo);
+    SolicitudesSegunPlazoResponse findByPlazo(String plazo, LocalDate fechaInicio, LocalDate fechaFin);
+    SolicitudesSegunTipoResponse findByTipo(String tipo, LocalDate fechaInicio, LocalDate fechaFin);
 
     // todo esto lo usa el service de entidades beneficiarias
     SolicitudesSegunEntidadBeneficiariaResponse findByEntidadBeneficiaria(Long idEntidadBeneficiaria, LocalDate fechaInicio, LocalDate fechaFin);
 
-    NecesidadesSegunSolicitudResponse findNecesidades(Long id);
+    NecesidadesSegunSolicitudResponse findNecesidades(Long idSolicitud);
 
     CambioEstadoSolicitudResponse cambioEstadoSolicitud(Long idSolicitud, CambioEstadoSolicitudRequest request);
-    EstadoSolicitudResponse getEstadoSolicitud(Long idSolicitud);
+    EstadoSolicitudResponse getEstadoActualSolicitud(Long idSolicitud);
     HistorialEstadoSolicitudResponse getHistorialEstadosSolicitud(Long idSolicitud);
 
     CambioPlazoSolicitudResponse cambioPlazoSolicitud(Long idSolicitud, CambioPlazoSolicitudRequest request);
 
     CambioTipoSolicitudResponse cambioTipoSolicitud(Long idSolicitud, CambioTipoSolicitudRequest request);
 
+    Solicitud getSolicitud(Long idSolicitud);
+    Solicitud getSolicitud(SolicitudRequest solicitudRequest);
+
     SolicitudResponse toResponse(Solicitud solicitud);
 
     void delete(Long idSolicitud);
+
+    void deleteByEntidadBeneficiaria(Long idEntidadBeneficiaria);
 }

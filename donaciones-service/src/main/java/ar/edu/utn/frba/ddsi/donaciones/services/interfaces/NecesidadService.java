@@ -1,19 +1,18 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.interfaces;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.ColeccionNecesidadesResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.NecesidadResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.data.NecesidadesSegunSolicitudResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.data.NecesidadesSegunSubcategoriaResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.data.estados.CambioEstadoNecesidadRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.data.estados.CambioEstadoNecesidadResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.data.estados.estadoXNecesidad.NecesidadesSegunEstadoResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.data.estados.necesidadXestado.EstadoNecesidadResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.data.historial.HistorialEstadoNecesidadResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.ColeccionNecesidadesResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.NecesidadRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.NecesidadResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.NecesidadesSegunSolicitudResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.NecesidadesSegunSubcategoriaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.estados.CambioEstadoNecesidadRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.estados.CambioEstadoNecesidadResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.estados.NecesidadesSegunEstadoResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.estados.EstadoNecesidadResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.historial.HistorialEstadoNecesidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
 
 import java.time.LocalDate;
-import java.util.List;
 
 public interface NecesidadService{
     NecesidadResponse create(NecesidadRequest request);
@@ -23,16 +22,23 @@ public interface NecesidadService{
     NecesidadResponse findByID(Long id);
     NecesidadesSegunEstadoResponse findByEstado(String estado, LocalDate fechaInicio, LocalDate fechaFin);
 
+    NecesidadResponse findOrCreate(NecesidadRequest necesidadRequest);
+
     // TODO esto lo usa el service de solicitudes
     NecesidadesSegunSolicitudResponse findBySolicitud(Long idSolicitud);
     // TODO esto lo usa el service de subcategorias
     NecesidadesSegunSubcategoriaResponse findBySubcategoria(Long idSubcategoria, LocalDate fechaInicio, LocalDate fechaFin);
 
     CambioEstadoNecesidadResponse cambioEstadoNecesidad(Long idNecesidad, CambioEstadoNecesidadRequest request);
-    EstadoNecesidadResponse getEstadoNecesidad(Long idNecesidad);
+    EstadoNecesidadResponse getEstadoActualNecesidad(Long idNecesidad);
     HistorialEstadoNecesidadResponse getHistorialEstadosNecesidad(Long idNecesidad);
+
+    Necesidad getNecesidad(Long idNecesidad);
+    Necesidad getNecesidad(NecesidadRequest necesidadRequest);
 
     NecesidadResponse toResponse(Necesidad domain);
 
-    void delete(Long id);
+    void delete(Long idNecesidad);
+
+    void deleteBySolicitud(Long idSolicitud);
 }

@@ -1,13 +1,13 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers.impl.solicitudes;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.data.NecesidadesSegunSolicitudResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.NecesidadesSegunSolicitudResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.SolicitudRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.SolicitudResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.ColeccionSolicitudesResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.estado.CambioEstadoSolicitudRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.estado.CambioEstadoSolicitudResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.estado.estadoXsolicitud.SolicitudesSegunEstadoResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.estado.solicitudXestado.EstadoSolicitudResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.estado.SolicitudesSegunEstadoResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.estado.EstadoSolicitudResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.historial.HistorialEstadoSolicitudResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.plazo.CambioPlazoSolicitudRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.plazo.CambioPlazoSolicitudResponse;
@@ -18,7 +18,6 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.tipo.SolicitudesSegu
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.SolicitudService;
 import lombok.AllArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -47,9 +46,9 @@ public class SolicitudController{
                                                 @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin) {
         return service.findAll(fechaInicio, fechaFin);
     }
-    @GetMapping("/{id}")
-    public SolicitudResponse findByID(@PathVariable Long id) {
-        return service.findByID(id);
+    @GetMapping("/{idSolicitud}")
+    public SolicitudResponse findByID(@PathVariable Long idSolicitud) {
+        return service.findByID(idSolicitud);
     }
     @GetMapping("/estados")
     public SolicitudesSegunEstadoResponse findByEstado(@RequestParam(required = true) String estado,
@@ -59,60 +58,64 @@ public class SolicitudController{
     }
 
     @GetMapping("/plazos")
-    public SolicitudesSegunPlazoResponse findByPlazo(@RequestParam(required = true) String plazo) {
-        return service.findByPlazo(plazo);
+    public SolicitudesSegunPlazoResponse findByPlazo(@RequestParam(required = true) String plazo,
+                                                     @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaInicio,
+                                                     @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin) {
+        return service.findByPlazo(plazo, fechaInicio, fechaFin);
     }
     @GetMapping("/tipos")
-    public SolicitudesSegunTipoResponse findByTipo(@RequestParam(required = true) String tipo) {
-        return service.findByTipo(tipo);
+    public SolicitudesSegunTipoResponse findByTipo(@RequestParam(required = true) String tipo,
+                                                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaInicio,
+                                                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin) {
+        return service.findByTipo(tipo, fechaInicio, fechaFin);
     }
-    @GetMapping("/{id}/necesidades")
-    public NecesidadesSegunSolicitudResponse findNecesidades(@PathVariable Long id) {
-        return service.findNecesidades(id);
+    @GetMapping("/{idSolicitud}/necesidades")
+    public NecesidadesSegunSolicitudResponse findNecesidades(@PathVariable Long idSolicitud) {
+        return service.findNecesidades(idSolicitud);
     }
 
     /*
      * PUT
      * */
 
-    @PutMapping("/{id}")
-    public SolicitudResponse update(@PathVariable Long id, @RequestBody SolicitudRequest request) {
-        return service.update(id, request);
+    @PutMapping("/{idSolicitud}")
+    public SolicitudResponse update(@PathVariable Long idSolicitud, @RequestBody SolicitudRequest request) {
+        return service.update(idSolicitud, request);
     }
-    @PutMapping("/{id}/plazo")
-    public CambioPlazoSolicitudResponse updatePlazoSolicitud(@PathVariable Long id, @RequestBody CambioPlazoSolicitudRequest request) {
-        return service.cambioPlazoSolicitud(id, request);
+    @PutMapping("/{idSolicitud}/plazo")
+    public CambioPlazoSolicitudResponse updatePlazoSolicitud(@PathVariable Long idSolicitud, @RequestBody CambioPlazoSolicitudRequest request) {
+        return service.cambioPlazoSolicitud(idSolicitud, request);
     }
-    @PutMapping("/{id}/tipo")
-    public CambioTipoSolicitudResponse updateTipoSolicitud(@PathVariable Long id, @RequestBody CambioTipoSolicitudRequest request) {
-        return service.cambioTipoSolicitud(id, request);
+    @PutMapping("/{idSolicitud}/tipo")
+    public CambioTipoSolicitudResponse updateTipoSolicitud(@PathVariable Long idSolicitud, @RequestBody CambioTipoSolicitudRequest request) {
+        return service.cambioTipoSolicitud(idSolicitud, request);
     }
 
     /*
     * ESTADOS
     * */
 
-    @PostMapping("/{id}/estado")
-    public CambioEstadoSolicitudResponse updateEstadoSolicitud(@PathVariable Long id,
+    @PostMapping("/{idSolicitud}/estado")
+    public CambioEstadoSolicitudResponse updateEstadoSolicitud(@PathVariable Long idSolicitud,
                                                                @RequestBody CambioEstadoSolicitudRequest request) {
-        return service.cambioEstadoSolicitud(id, request);
+        return service.cambioEstadoSolicitud(idSolicitud, request);
     }
-    @GetMapping("/{id}/estado")
-    public EstadoSolicitudResponse getEstadoActual(@PathVariable Long id) {
-        return service.getEstadoSolicitud(id);
+    @GetMapping("/{idSolicitud}/estado")
+    public EstadoSolicitudResponse getEstadoActual(@PathVariable Long idSolicitud) {
+        return service.getEstadoActualSolicitud(idSolicitud);
     }
-    @GetMapping("/{id}/historial-estados")
-    public HistorialEstadoSolicitudResponse getHistorialEstados(@PathVariable Long id) {
-        return service.getHistorialEstadosSolicitud(id);
+    @GetMapping("/{idSolicitud}/historial-estados")
+    public HistorialEstadoSolicitudResponse getHistorialEstados(@PathVariable Long idSolicitud) {
+        return service.getHistorialEstadosSolicitud(idSolicitud);
     }
 
     /*
      * DELETE
      * */
 
-    @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
-        service.delete(id);
+    @DeleteMapping("/{idSolicitud}")
+    public void delete(@PathVariable Long idSolicitud) {
+        service.delete(idSolicitud);
     }
 
 }

@@ -1,12 +1,12 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers.impl.bienes;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.bien.BienRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.bien.BienResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.bien.tipoBien.BienesSegunTipoBienRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.bien.tipoBien.BienesSegunTipoBienResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.BienRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.BienResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.ColeccionBienesResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.tipoBien.BienesSegunTipoBienRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.tipoBien.BienesSegunTipoBienResponse;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.BienService;
 import lombok.AllArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -31,12 +31,12 @@ public class BienController{
      * */
 
     @GetMapping
-    public List<BienResponse> findAll() {
+    public ColeccionBienesResponse findAll() {
         return service.findAll();
     }
-    @GetMapping("/{id}")
-    public BienResponse findByID(@PathVariable Long id) {
-        return service.findByID(id);
+    @GetMapping("/{idBien}")
+    public BienResponse findByID(@PathVariable Long idBien) {
+        return service.findByID(idBien);
     }
     @GetMapping("/tipos")
     public BienesSegunTipoBienResponse findByTipoBien(@RequestBody BienesSegunTipoBienRequest request) {
@@ -47,17 +47,17 @@ public class BienController{
      * PUT
      * */
 
-    @PutMapping("/{id}")
-    public BienResponse update(@PathVariable Long id, @RequestBody BienRequest request) {
-        return service.update(id, request);
+    @PutMapping("/{idBien}")
+    public BienResponse update(@PathVariable Long idBien, @RequestBody BienRequest request) {
+        return service.update(idBien, request);
     }
 
     /*
      * DELETE
      * */
 
-    @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
-        service.delete(id);
+    @DeleteMapping("/{idBien}")
+    public void delete(@PathVariable Long idBien) {
+        service.delete(idBien);
     }
 }

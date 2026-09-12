@@ -1,8 +1,0 @@
-package ar.edu.utn.frba.ddsi.donaciones.dto.necesidad.data.historial;
-
-import java.time.LocalDateTime;
-
-public record HistorialEstadoNecesidadRequest(
-        Long idNecesidad
-) {
-}

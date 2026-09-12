@@ -6,11 +6,12 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public record CambioEstadoDonacionSegmentadaResponse(
+        Long idEstado,
         Long idDonacionSegmentada,
         Long idDonacion,
         String estado,
         LocalDateTime timestamp,
         String descripcionEstado,
-        List<EstadoDonacionSegmentadaResponse> estados
+        HistorialEstadoDonacionSegmentadaResponse estados
 ) {
 }

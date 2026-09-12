@@ -3,14 +3,15 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Unidad;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.EstadoDonacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.HistorialEntregaDonacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.HistorialEstadoDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.TipoEstadoDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.EstadoEntregaDonacionSegmentada;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.EstadoDonacionSegmentada;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
 import java.time.LocalDate;
-import java.util.List;
+import java.util.Stack;
+
 @Data
 @AllArgsConstructor
 public class DonacionSegmentada {
@@ -19,10 +20,14 @@ public class DonacionSegmentada {
   private Subcategoria subcategoria;
   private Donacion donacion;
   private Donante donante;
-  private EstadoDonacion estadoActual;
+  private TipoEstadoDonacion estadoActual;
   private Unidad unidad;
-  private float cantidad;
+  private Float cantidad;
   private LocalDate fechaRegistro;
-  private List<HistorialEntregaDonacion> historialEntregas;
-  private List<HistorialEstadoDonacion> historialEstados;
+  private Stack<EstadoEntregaDonacionSegmentada> historialEntregas;
+  private Stack<EstadoDonacionSegmentada> historialEstados;
+
+  public void agregarEstado(EstadoDonacionSegmentada estadoDonacionSegmentada) {
+    this.historialEstados.push(estadoDonacionSegmentada);
+  }
 }

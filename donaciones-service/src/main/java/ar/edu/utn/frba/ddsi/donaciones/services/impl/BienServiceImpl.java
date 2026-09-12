@@ -1,122 +1,187 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.bien.BienResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.bien.BienRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.bien.BienesSegunCategoriaResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.bien.BienesSegunSubcategoriaResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.bien.tipoBien.BienesSegunTipoBienRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.bien.tipoBien.BienesSegunTipoBienResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.*;
+import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.subcategoria.SubcategoriaRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.subcategoria.SubcategoriaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.tipoBien.BienesSegunTipoBienRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.tipoBien.BienesSegunTipoBienResponse;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.TipoBienEnum;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Categoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Unidad;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.BienRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.CategoriaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.SubcategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.BienService;
+import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.CategoriaService;
+import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.SubcategoriaService;
+import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
 @AllArgsConstructor
 public class BienServiceImpl implements BienService {
-    /*private final BienRepository bienRepository;
-    private final SubcategoriaRepository subcategoriaRepository;
-    private final CategoriaRepository categoriaRepository;
 
+    private final BienRepository bienRepository;
+
+    private final CategoriaService categoriaService;
     private final SubcategoriaService subcategoriaService;
-    private final CategoriaService categoriaService;*/
 
+    private void validateRequest(BienRequest request) {
+        if(request == null) throw new BusinessException("El body de la request no debe ser nulo");
+        if(request.descripcion() == null || request.descripcion().isEmpty()) throw new BusinessException("El Bien debe tener una descripcion");
+        if(request.subcategoriaRequest() == null) throw new BusinessException("El Bien debe tener una Subcategoria");
+        if(request.tipoBien() == null) throw new BusinessException("El Bien debe tener un tipo");
+    }
+    private void validateRequest(BienesSegunTipoBienRequest request) {
+        if(request == null) throw new BusinessException("El body de la request no debe ser nulo");
+        if(request.tipoBien() == null || request.tipoBien().isEmpty()) throw new BusinessException("El Tipo Bien no debe ser nulo");
+    }
+    private TipoBienEnum getTipoBien(String tipoBien) {
+        return EnumHandler.getEnumValueOrThrow(TipoBienEnum.class, tipoBien);
+    }
+    @Override
+    public Bien getBien(Long idBien) {
+        Bien bien = bienRepository.findByID(idBien);
+        if(bien == null) throw new ResourceNotFoundException("El bien con idSolicitud " + idBien + " no se encuentra en el repositorio");
+        return bien;
+    }
+    @Override
+    public Bien getBien(BienRequest bienRequest) {
+        BienResponse bienResponse = this.findOrCreate(bienRequest);
+        Subcategoria subcategoria = this.subcategoriaService.getSubcategoria(bienResponse.subcategoriaResponse().idSubcategoria());
+        TipoBienEnum tipoBien = this.getTipoBien(bienResponse.tipoBien());
+        Bien bien = new Bien(
+                bienResponse.idBien(),
+                subcategoria,
+                bienResponse.descripcion(),
+                bienResponse.path_foto(),
+                tipoBien,
+                bienResponse.usado(),
+                bienResponse.fechaVencimiento()
+        );
+        return bien;
+    }
+    @Override
+    public List<Bien> getBienes(List<BienRequest> bienes) {
+        return bienes
+                .stream()
+                .map(this::getBien)
+                .toList();
+    }
     @Override
     public BienResponse create(BienRequest request) {
-        return null;
-    }
+        this.validateRequest(request);
 
-    @Override
-    public BienResponse update(Long id, BienRequest request) {
-        return null;
-    }
+        TipoBienEnum tipoBien = this.getTipoBien(request.tipoBien());
+        Subcategoria subcategoria = this.subcategoriaService.getSubcategoria(request.subcategoriaRequest());
 
-    @Override
-    public List<BienResponse> findAll() {
-        return List.of();
-    }
-
-    @Override
-    public BienResponse findByID(Long id) {
-        return null;
-    }
-
-    @Override
-    public BienesSegunSubcategoriaResponse findBySubcategoria(Long idSubcategoria) {
-        return null;
-    }
-
-    @Override
-    public BienesSegunCategoriaResponse findByCategoria(Long idCategoria) {
-        return null;
-    }
-
-    @Override
-    public BienesSegunTipoBienResponse findByTipoBien(BienesSegunTipoBienRequest request) {
-        return null;
-    }
-
-    @Override
-    public void delete(Long id) {
-
-    }
-
-    @Override
-    public BienResponse toResponse(Bien domain) {
-        return null;
-    }
-
-    /*@Override
-    public BienResponse create(BienRequest request) {
-        return null;
-        //TODO: REVISAR
-        /*validateRequest(request);
-        Subcategoria subcategoria = this.getSubcategoria(request.subcategoria());
-        TipoBien tipoBien = TipoBienHandler.getTipoBienOrThrow(request.tipoBien(), request.fechaVencimiento(), request.usado());
-        Bien bien = bienRepository.create(subcategoria, request.descripcion(), request.path_foto(), tipoBien);
+        Bien bien = new Bien(
+                null,
+                subcategoria,
+                request.descripcion(),
+                request.path_foto(),
+                tipoBien,
+                request.usado(),
+                request.fechaVencimiento()
+        );
+        bienRepository.save(bien);
         return toResponse(bien);
     }
-    private Subcategoria getSubcategoria(SubcategoriaRequest subReq) {
-        return null;
-        //TODO: REVISAR
-        /*Subcategoria subcategoria = subcategoriaRepository.findByID(subReq.id());
-        if(subcategoria == null) {
 
-            subcategoria = subcategoriaRepository.create(subReq.nombre(),);
-        }
-    }
-    private void validateRequest(BienRequest request) {
-        /*
-        TODO: REVISAR
-        if(request == null) throw new BusinessException("El body de la Necesidad no debe ser nulo");
-        if(request.tipoBien() == null) throw new BusinessException("El Tipo de Bien no debe ser nulo");
-        if(request.subcategoria() == null || request.subcategoria().nombre() == null) throw new BusinessException("La Subcategoria del Bien no debe ser nula");
-        if(request.categoria() == null || request.categoria().nombre() == null) throw new BusinessException("La Subcategoria del Bien no debe ser nula");
-    }
     @Override
     public BienResponse update(Long idBien, BienRequest request) {
-        return null;
-        //TODO: REVISAR
-        /*validateRequest(request);
-        Subcategoria subcategoria = this.getSubcategoria(request.subcategoria());
-        TipoBien tipoBien = TipoBienHandler.getTipoBienOrThrow(request.tipoBien(), request.fechaVencimiento(), request.usado());
-        Bien bien = bienRepository.update(idBien, subcategoria, request.descripcion(), request.path_foto(), tipoBien);
+        this.validateRequest(request);
+        TipoBienEnum tipoBien = getTipoBien(request.tipoBien());
+
+        Subcategoria subcategoria = this.subcategoriaService.getSubcategoria(request.subcategoriaRequest());
+
+        Bien bien = this.getBien(idBien);
+        bien.setSubcategoria(subcategoria);
+        bien.setTipoBien(tipoBien);
+        bien.setDescripcion(request.descripcion());
+        bien.setPath_foto(request.path_foto());
+        bien.setFechaVencimiento(request.fechaVencimiento());
+        bien.setUsado(request.usado());
+
+        bienRepository.save(bien);
+
         return toResponse(bien);
     }
 
     @Override
-    public List<BienResponse> findAll() {
-        return bienRepository.findAll().stream().map(this::toResponse).toList();
+    public ColeccionBienesResponse findAll() {
+        List<BienResponse> bienes = bienRepository.findAll()
+                .stream()
+                .map(this::toResponse)
+                .toList();
+        return new ColeccionBienesResponse(bienes);
     }
 
     @Override
     public BienResponse findByID(Long idBien) {
-        return toResponse(bienRepository.findByID(idBien));
+        Bien bien = this.getBien(idBien);
+        return toResponse(bien);
     }
 
+    @Override
+    public BienResponse findOrCreate(BienRequest bienRequest) {
+        BienResponse bien = this.findByID(bienRequest.idBien());
+        return bien == null? create(bienRequest) : bien;
+    }
+    @Override
+    public BienesSegunSubcategoriaResponse findBySubcategoria(Long idSubcategoria) {
 
+        Subcategoria subcategoria = this.subcategoriaService.getSubcategoria(idSubcategoria);
+        List<BienResponse> bienes = bienRepository.findBySubcategoria(subcategoria.getId())
+                .stream()
+                .map(this::toResponse)
+                .toList();
+        return new BienesSegunSubcategoriaResponse(
+                subcategoria.getId(),
+                subcategoria.getNombre(),
+                bienes
+        );
+    }
+
+    @Override
+    public BienesSegunCategoriaResponse findByCategoria(Long idCategoria) {
+        Categoria categoria = categoriaService.getCategoria(idCategoria);
+        List<Long> subcategorias = subcategoriaService.findByCategoria(idCategoria)
+                .subcategorias()
+                .stream()
+                .map(SubcategoriaResponse::idSubcategoria)
+                .toList();
+        List<Bien> bienesEncontrados = new ArrayList<>();
+        subcategorias.forEach(subcategoria -> bienesEncontrados.addAll(bienRepository.findBySubcategoria(subcategoria)));
+        List<BienResponse> bienes = bienesEncontrados
+                .stream()
+                .map(this::toResponse)
+                .toList();
+        return new BienesSegunCategoriaResponse(
+                categoria.getId(),
+                categoria.getNombre(),
+                bienes
+        );
+    }
+
+    @Override
+    public BienesSegunTipoBienResponse findByTipoBien(BienesSegunTipoBienRequest request) {
+        this.validateRequest(request);
+        TipoBienEnum tipoBien = this.getTipoBien(request.tipoBien());
+        List<BienResponse> bienes = bienRepository.findByTipoBien(tipoBien.name())
+                .stream()
+                .map(this::toResponse)
+                .toList();
+        return new BienesSegunTipoBienResponse(tipoBien.name(), request.fechaVencimiento(), request.nuevo(), bienes);
+    }
 
     @Override
     public void delete(Long idBien) {
@@ -125,20 +190,21 @@ public class BienServiceImpl implements BienService {
 
     @Override
     public BienResponse toResponse(Bien bien) {
-        return null;
-        //TODO: REVISAR
-        /*TipoBienData tipoBien = TipoBienHandler.getTipoBienDataOrThrow(bien.getTipoBien());
-        SubcategoriaResponse subcategoria = subcategoriaService.toResponse(subcategoriaRepository.findByID(bien.getSubcategoria().getId()));
-        CategoriaResponse categoria = categoriaService.toResponse(categoriaRepository.findByID(subcategoria.getCategoria().getId()));
-        return new BienResponse(bien.getId(),
+        return new BienResponse(
+                bien.getId(),
+                subcategoriaService.toResponse(bien.getSubcategoria()),
                 bien.getDescripcion(),
                 bien.getPath_foto(),
-                categoria,
-                subcategoria,
-                tipoBien,
-                tipoBien.fechaVencimiento(),
-                tipoBien.usado());
-    }*/
-
-
+                bien.getTipoBien().name(),
+                bien.getFechaVencimiento(),
+                bien.getUsado()
+        );
+    }
+    @Override
+    public List<BienResponse> toResponse(List<Bien> bienes) {
+        return bienes
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
 }
