@@ -62,8 +62,8 @@ public class EntregaServiceImpl implements EntregaService {
     public void iniciarTraslado(long id, EntregaDTO entregaDTO) {
         Entrega entrega = entregaRepository.findById(id);
         entregaRepository.iniciarTraslado(id, entregaDTO);
-        notificacionService.notificarInicioRuta(entrega);
-        //Lo complete para que me funcione la notificacion, puede que no sea asi.
+        //notificacionService.notificarInicioRuta(entrega); //TODO: arrelgar esto para que se notifique a todas las entregas
+
     }
 
     @Override
