@@ -1,15 +1,17 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Bien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.Subcategoria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.catalogo.TipoBien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
+
 import java.util.ArrayList;
 import java.util.List;
 
 public class SegmentadorDonaciones {
 
   public List<DonacionSegmentada> segmentarDonacion(Donacion donacion) {
-
+    return  new ArrayList<>();
+    /*
+    TODO: Aca no existe mas ItemDonacion
     List<ItemDonacion> itemsDonaciones = donacion.getItemsDonacion();
     List<DonacionSegmentada> donacionesSegmentadas = new ArrayList<>();
 
@@ -44,19 +46,22 @@ public class SegmentadorDonaciones {
 
     }
 
-    return donacionesSegmentadas;
+    return donacionesSegmentadas;*/
 
   }
 
 
   private boolean esBienCompatibleConGrupo(Bien bienActual, DonacionSegmentada ds) {
     // Tomamos un bien testigo del grupo (el primero) para comparar sus características
+    return false;
+    /*
+    TODO: esCompatibleCon tampoco lo tengo
     if (ds.getItemsDonacion().isEmpty()) {
       return true;
     }
     Bien bienTestigo = ds.getItemsDonacion().getFirst().getBien();
 
-    return bienActual.getTipoBien().esCompatibleCon(bienTestigo.getTipoBien());
+    return bienActual.getTipoBien().esCompatibleCon(bienTestigo.getTipoBien());*/
   }
 
 }

@@ -6,17 +6,17 @@ import java.util.Set;
 
 public enum TipoEstadoNecesidad {
     CANCELADA,
-    NO_ASIGNADA,
-    ASIGNADA,
-    PARCIALMENTE_ASIGNADA;
+    NO_CUBIERTA,
+    CUBIERTA,
+    PARCIALMENTE_CUBIERTA;
 
     private Set<TipoEstadoNecesidad> proximosEstados;
 
     static {
         CANCELADA.proximosEstados = Collections.emptySet();
-        NO_ASIGNADA.proximosEstados = EnumSet.of(ASIGNADA, PARCIALMENTE_ASIGNADA, CANCELADA);
-        ASIGNADA.proximosEstados = EnumSet.of(CANCELADA);
-        PARCIALMENTE_ASIGNADA.proximosEstados = EnumSet.of(ASIGNADA, CANCELADA);
+        NO_CUBIERTA.proximosEstados = EnumSet.of(CUBIERTA, PARCIALMENTE_CUBIERTA, CANCELADA);
+        CUBIERTA.proximosEstados = EnumSet.of(CANCELADA);
+        PARCIALMENTE_CUBIERTA.proximosEstados = EnumSet.of(CUBIERTA, CANCELADA);
     }
 
     public Set<TipoEstadoNecesidad> proximosEstadosPermitidos() {

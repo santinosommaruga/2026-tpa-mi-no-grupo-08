@@ -33,7 +33,7 @@ public interface SolicitudService{
     SolicitudesSegunPlazoResponse findByPlazo(String plazo, LocalDate fechaInicio, LocalDate fechaFin);
     SolicitudesSegunTipoResponse findByTipo(String tipo, LocalDate fechaInicio, LocalDate fechaFin);
 
-    // todo esto lo usa el service de entidades beneficiarias
+    // Esto lo usa el service de entidades beneficiarias
     SolicitudesSegunEntidadBeneficiariaResponse findByEntidadBeneficiaria(Long idEntidadBeneficiaria, LocalDate fechaInicio, LocalDate fechaFin);
 
     NecesidadesSegunSolicitudResponse findNecesidades(Long idSolicitud);

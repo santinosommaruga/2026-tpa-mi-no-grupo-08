@@ -20,7 +20,7 @@ public interface SubcategoriaService{
 
     SubcategoriaResponse findOrCreate(SubcategoriaRequest subcategoriaRequest);
 
-    // todo esto lo usa el service de categorias
+    // Esto lo usa el service de categorias
     SubcategoriasSegunCategoriaResponse findByCategoria(Long idCategoria);
 
     NecesidadesSegunSubcategoriaResponse findNecesidades(Long idSubcategoria, LocalDate fechaInicio, LocalDate fechaFin);

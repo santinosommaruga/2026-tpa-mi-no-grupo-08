@@ -24,9 +24,9 @@ public interface NecesidadService{
 
     NecesidadResponse findOrCreate(NecesidadRequest necesidadRequest);
 
-    // TODO esto lo usa el service de solicitudes
+    // Esto lo usa el service de solicitudes
     NecesidadesSegunSolicitudResponse findBySolicitud(Long idSolicitud);
-    // TODO esto lo usa el service de subcategorias
+    // Esto lo usa el service de subcategorias
     NecesidadesSegunSubcategoriaResponse findBySubcategoria(Long idSubcategoria, LocalDate fechaInicio, LocalDate fechaFin);
 
     CambioEstadoNecesidadResponse cambioEstadoNecesidad(Long idNecesidad, CambioEstadoNecesidadRequest request);

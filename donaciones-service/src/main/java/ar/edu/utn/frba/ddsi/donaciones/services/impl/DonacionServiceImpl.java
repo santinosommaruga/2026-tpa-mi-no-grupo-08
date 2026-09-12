@@ -8,7 +8,6 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.asignaciones.PropuestaCruce;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.itemDonacion.ItemDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteRequest;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.EstadoDonacionSegmentada;
@@ -183,8 +182,8 @@ public class DonacionServiceImpl implements DonacionService {
     @Override
     @Transactional
     public void procesoMatchmaking(){
-        List<DonacionSegmentada> donacionesPendientes = donacionSegmentadaRepository.findByEstado(EstadoDonacionSegmentada.EN_DEPOSITO);
-        List<Necesidad> necesidadesActivas = necesidadRepository.findNecesidadesActivas();
+        List<DonacionSegmentada> donacionesPendientes = new ArrayList<>(); //TODO: revisar donacionSegmentadaRepository.findByEstado(EstadoDonacionSegmentada.EN_DEPOSITO);
+        List<Necesidad> necesidadesActivas = new ArrayList<>();//TODO: revisar necesidadRepository.findNecesidadesActivas();
 
         for (DonacionSegmentada donacion : donacionesPendientes) {
             List<List<PropuestaCruce>> rankingsPorAlgoritmo = new ArrayList<>();

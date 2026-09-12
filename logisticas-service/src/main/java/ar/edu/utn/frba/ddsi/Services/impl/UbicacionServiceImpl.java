@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.Services.impl;
 
 import ar.edu.utn.frba.ddsi.DTOs.EntregaDTO;
-import ar.edu.utn.frba.ddsi.Exceptions.NotFound;
+import ar.edu.utn.frba.ddsi.Exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.Services.EntregaService;
 import ar.edu.utn.frba.ddsi.Services.UbicacionService;
 import ar.edu.utn.frba.ddsi.dto.UbicacionCamionMessage;
@@ -35,19 +35,21 @@ public class UbicacionServiceImpl implements UbicacionService {
         List<Entrega> entregas = entregaService.obtenerEntregas();
         Entrega entregaBuscada = entregas
                 .stream()
-                .filter(entrega -> entrega.getEstadoEntrega().equals(EstadoEntrega.EN_TRANSLADO))
+                // TODO: Revisar .filter(entrega -> entrega.getEstadoEntrega().equals(EstadoEntrega.EN_TRANSLADO))
                 .filter(entrega -> entrega.getCamion().getId().equals(message.camionId()))
                 .findAny()
                 .orElse(null);
 
+        /*
+        // TODO: Revisar, al parecer entregaService no conoce toDTO
         if (entregaBuscada != null) {
             Posicion posicionActual = new Posicion(message.latitud(),message.longitud());
             entregaBuscada.getRuta().setPosicionActual(posicionActual);
             EntregaDTO entregaDTO = entregaService.toDTO(entregaBuscada);
             entregaService.actualizarEntrega(entregaBuscada.getId(),  entregaDTO);
         }else{
-            throw new NotFound("No se encontro la entrega en UbicacionesService");
-        }
+            throw new ResourceNotFoundException("No se encontro la entrega en UbicacionesService");
+        }*/
 
 
 

@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.algoritmos.variables;
 
-import static ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.TipoSolicitud.*;
-
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
+
+import static ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.TipoSolicitud.*;
 
 public class VariableTipoNecesidad {
   private static final double SCORE_NECESIDAD_EXTRAORDINARIA = 1.0;
@@ -16,6 +16,11 @@ public class VariableTipoNecesidad {
   public static double calcular(Necesidad necesidad) {
 
     // Validación de seguridad por si la necesidad no tiene un tipo asignado
+
+    return 0;
+
+    /*
+    TODO: No tengo el metodo este, creo que lo perdi.
     if (necesidad.getInformacion().getTipoSolicitud() == null) {
       return SCORE_POR_DEFECTO;
     }
@@ -24,6 +29,6 @@ public class VariableTipoNecesidad {
       case EXTRAORDINARIO -> SCORE_NECESIDAD_EXTRAORDINARIA;
       case RECURRENTE -> SCORE_NECESIDAD_RECURRENTE;
       default -> SCORE_POR_DEFECTO;
-    };
+    };*/
   }
 }

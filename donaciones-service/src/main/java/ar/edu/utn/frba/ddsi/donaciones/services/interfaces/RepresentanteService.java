@@ -15,9 +15,9 @@ public interface RepresentanteService{
     RepresentanteResponse findOrCreate(RepresentanteRequest request);
     List<RepresentanteResponse> createOrUpdate(Long id, String tipoRepresentado, List<RepresentanteRequest> representantes);
 
-    // todo esto lo usa el donante service
+    // Esto lo usa el donante service
     RepresentantesSegunDonanteResponse findByDonante(Long idDonante);
-    // todo esto lo usa el entidad beneficiaria service
+    // Esto lo usa el entidad beneficiaria service
     RepresentantesSegunEntidadBeneficiariaResponse findByEntidadBeneficiaria(Long idEntidadBeneficiaria);
 
     Representante getRepresentante(Long idRepresentante);

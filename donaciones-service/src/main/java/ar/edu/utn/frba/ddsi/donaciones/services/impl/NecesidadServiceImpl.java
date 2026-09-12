@@ -142,7 +142,7 @@ public class NecesidadServiceImpl implements NecesidadService {
         Solicitud solicitud = solicitudService.getSolicitud(request.solicitudRequest());
         Unidad unidad = this.getUnidad(request.unidad());
         LocalDate fechaRegistro = LocalDate.now();
-        TipoEstadoNecesidad estadoInicial = TipoEstadoNecesidad.NO_ASIGNADA;
+        TipoEstadoNecesidad estadoInicial = TipoEstadoNecesidad.NO_CUBIERTA;
 
         Necesidad necesidad = new Necesidad(
                 null,

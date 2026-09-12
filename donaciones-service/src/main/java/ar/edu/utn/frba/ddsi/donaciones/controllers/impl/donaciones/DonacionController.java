@@ -67,13 +67,11 @@ public class DonacionController{
     }
 
     @PostMapping("/propuestas-asignacion")
-    @ResponseStatus(HttpStatus.CREATED)
     public void generarTodasLasPropuestasDeAsignacion() {
         service.procesoMatchmaking();
     }
     
     @PatchMapping("/propuestas-asignacion/{idPropuesta}")
-    @ResponseStatus(HttpStatus.ACCEPTED)
     public void confirmarAsignacion(@PathVariable Long idPropuesta){
         service.asignarDonacionDePropuesta(idPropuesta);
     }

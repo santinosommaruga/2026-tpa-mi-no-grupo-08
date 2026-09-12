@@ -20,9 +20,9 @@ public interface BienService {
     BienResponse findOrCreate(BienRequest request);
 
     BienesSegunTipoBienResponse findByTipoBien(BienesSegunTipoBienRequest request);
-    // todo esto lo usa el subcategoria service
+    // Esto lo usa el subcategoria service
     BienesSegunSubcategoriaResponse findBySubcategoria(Long idSubcategoria);
-    // todo esto lo usa el categoria service
+    // Esto lo usa el categoria service
     BienesSegunCategoriaResponse findByCategoria(Long idCategoria);
 
     DonacionesSegmentadasSegunBienResponse findDonacionesSegmentadas(Long idBien, LocalDate fechaInicio, LocalDate fechaFin);
