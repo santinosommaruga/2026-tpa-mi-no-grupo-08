@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad;
+package ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;

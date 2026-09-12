@@ -21,10 +21,9 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.Solicitud;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.TipoEstadoSolicitud;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.EstadoSolicitud;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.TipoPlazoSolicitud;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.TipoSolicitud;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.trazabilidad.EstadoSolicitud;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.SolicitudRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.EntidadBeneficiariaService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.NecesidadService;
@@ -68,8 +67,8 @@ public class SolicitudServiceImpl implements SolicitudService {
         if(request.estado() == null || request.estado().isEmpty()) throw new BusinessException("El estado no puede estar vacio");
         if(request.descripcionEstado() == null || request.descripcionEstado().isEmpty()) throw new BusinessException("La descripcion del estado no puede estar vacio");
     }
-    private TipoEstadoSolicitud getEstadoSolicitud(String estado) {
-        return EnumHandler.getEnumValueOrThrow(TipoEstadoSolicitud.class, estado);
+    private EstadoSolicitud getEstadoSolicitud(String estado) {
+        return EnumHandler.getEnumValueOrThrow(EstadoSolicitud.class, estado);
     }
     private TipoPlazoSolicitud getPlazo(String plazo) {
         return EnumHandler.getEnumValueOrThrow(TipoPlazoSolicitud.class, plazo);
@@ -77,11 +76,11 @@ public class SolicitudServiceImpl implements SolicitudService {
     private TipoSolicitud getTipoSolicitud(String tipoSolicitud) {
         return EnumHandler.getEnumValueOrThrow(TipoSolicitud.class, tipoSolicitud);
     }
-    private Stack<EstadoSolicitud> getHistorialEstadosSolicitud(List<EstadoSolicitudResponse> historialResponse) {
-        Stack<EstadoSolicitud> historialEstados = new Stack<>();
+    private Stack<ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.trazabilidad.EstadoSolicitud> getHistorialEstadosSolicitud(List<EstadoSolicitudResponse> historialResponse) {
+        Stack<ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.trazabilidad.EstadoSolicitud> historialEstados = new Stack<>();
         historialResponse.reversed().forEach(
                 response ->
-            historialEstados.push(new EstadoSolicitud(
+            historialEstados.push(new ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.trazabilidad.EstadoSolicitud(
                     response.idEstado(),
                     response.idSolicitud(),
                     response.timestamp(),
@@ -102,9 +101,9 @@ public class SolicitudServiceImpl implements SolicitudService {
         SolicitudResponse solicitudResponse = this.findOrCreate(solicitudRequest);
         TipoSolicitud tipoSolicitud = this.getTipoSolicitud(solicitudResponse.tipoSolicitud());
         EntidadBeneficiaria entidadBeneficiaria = entidadBeneficiariaService.getEntidadBeneficiaria(solicitudResponse.idEntidadBeneficiaria());
-        TipoEstadoSolicitud estadoSolicitud = this.getEstadoSolicitud(solicitudResponse.estado());
+        EstadoSolicitud estadoSolicitud = this.getEstadoSolicitud(solicitudResponse.estado());
         TipoPlazoSolicitud plazoSolicitud = this.getPlazo(solicitudResponse.plazo());
-        Stack<EstadoSolicitud> historialEstados = this.getHistorialEstadosSolicitud(solicitudResponse.historialEstados().historialEstados());
+        Stack<ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.trazabilidad.EstadoSolicitud> historialEstados = this.getHistorialEstadosSolicitud(solicitudResponse.historialEstados().historialEstados());
         Solicitud solicitud = new Solicitud(
                 solicitudResponse.idSolicitud(),
                 solicitudResponse.fechaRegistro(),
@@ -116,8 +115,8 @@ public class SolicitudServiceImpl implements SolicitudService {
         );
         return solicitud;
     }
-    private TipoEstadoSolicitud getEstado(String estado) {
-        return EnumHandler.getEnumValueOrThrow(TipoEstadoSolicitud.class, estado);
+    private EstadoSolicitud getEstado(String estado) {
+        return EnumHandler.getEnumValueOrThrow(EstadoSolicitud.class, estado);
     }
     @Override
     public SolicitudResponse toResponse(Solicitud solicitud) {
@@ -131,13 +130,13 @@ public class SolicitudServiceImpl implements SolicitudService {
                 this.toResponse(solicitud.getId(), solicitud.getHistorialEstados())
         );
     }
-    private HistorialEstadoSolicitudResponse toResponse(Long idSolicitud, List<EstadoSolicitud> historialEstados) {
+    private HistorialEstadoSolicitudResponse toResponse(Long idSolicitud, List<ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.trazabilidad.EstadoSolicitud> historialEstados) {
         return new HistorialEstadoSolicitudResponse(
                 idSolicitud,
                 historialEstados.stream().map(this::toResponse).toList()
         );
     }
-    private EstadoSolicitudResponse toResponse(EstadoSolicitud estadoSolicitud) {
+    private EstadoSolicitudResponse toResponse(ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.trazabilidad.EstadoSolicitud estadoSolicitud) {
         return new EstadoSolicitudResponse(
                 estadoSolicitud.getId(),
                 estadoSolicitud.getIdSolicitud(),
@@ -155,7 +154,7 @@ public class SolicitudServiceImpl implements SolicitudService {
         TipoSolicitud tipoSolicitud = this.getTipoSolicitud(request.tipoSolicitud());
         LocalDate fechaRegistro = LocalDate.now();
 
-        TipoEstadoSolicitud estadoInicial = TipoEstadoSolicitud.PENDIENTE;
+        EstadoSolicitud estadoInicial = EstadoSolicitud.PENDIENTE;
 
         Solicitud solicitud = new Solicitud(null,
                 fechaRegistro,
@@ -169,7 +168,7 @@ public class SolicitudServiceImpl implements SolicitudService {
 
         LocalDateTime timestamp = LocalDateTime.now();
 
-        EstadoSolicitud estadoSolicitud = new EstadoSolicitud(
+        ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.trazabilidad.EstadoSolicitud estadoSolicitud = new ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.trazabilidad.EstadoSolicitud(
                 null,
                 solicitud.getId(),
                 timestamp,
@@ -220,7 +219,7 @@ public class SolicitudServiceImpl implements SolicitudService {
     }
     @Override
     public SolicitudesSegunEstadoResponse findByEstado(String estado, LocalDate fechaInicio, LocalDate fechaFin) {
-        TipoEstadoSolicitud estadoSolicitud = this.getEstadoSolicitud(estado);
+        EstadoSolicitud estadoSolicitud = this.getEstadoSolicitud(estado);
         List<SolicitudResponse> solicitudes = solicitudRepository.findByEstado(estadoSolicitud.name(), fechaInicio, fechaFin)
                                                 .stream()
                                                 .map(this::toResponse)
@@ -297,12 +296,12 @@ public class SolicitudServiceImpl implements SolicitudService {
     public CambioEstadoSolicitudResponse cambioEstadoSolicitud(Long idSolicitud, CambioEstadoSolicitudRequest request) {
         this.validateRequest(request);
         Solicitud solicitud = this.getSolicitud(idSolicitud);
-        TipoEstadoSolicitud proximoEstado = this.getEstado(request.estado());
+        EstadoSolicitud proximoEstado = this.getEstado(request.estado());
         if (!solicitud.getEstadoSolicitud().puedeTransicionarA(proximoEstado)) {
             throw new ConflictException("No se puede transicionar del estado " + solicitud.getEstadoSolicitud() + " al estado " + proximoEstado);
         }
         LocalDateTime timestamp = LocalDateTime.now();
-        EstadoSolicitud nuevoEstado = new EstadoSolicitud(
+        ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.trazabilidad.EstadoSolicitud nuevoEstado = new ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.trazabilidad.EstadoSolicitud(
                 null,
                 solicitud.getId(),
                 timestamp,
@@ -324,7 +323,7 @@ public class SolicitudServiceImpl implements SolicitudService {
     @Override
     public EstadoSolicitudResponse getEstadoActualSolicitud(Long idSolicitud) {
         Solicitud solicitud = this.getSolicitud(idSolicitud);
-        EstadoSolicitud estado = solicitud.getHistorialEstados().peek();
+        ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.trazabilidad.EstadoSolicitud estado = solicitud.getHistorialEstados().peek();
         return new EstadoSolicitudResponse(
                 solicitud.getId(),
                 estado.getId(),

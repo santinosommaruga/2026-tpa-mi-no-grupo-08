@@ -22,7 +22,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.EstadoDonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.EstadoEntregaDonacionSegmentada;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.TipoEstadoDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.TipoEstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonacionSegmentadaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.*;

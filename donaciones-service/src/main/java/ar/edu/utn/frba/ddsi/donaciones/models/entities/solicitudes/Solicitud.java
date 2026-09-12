@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.trazabilidad.EstadoSolicitud;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -15,10 +14,10 @@ public class Solicitud {
     private LocalDate fechaRegistro;
     private TipoSolicitud tipoSolicitud;
     private EntidadBeneficiaria entidadSolicitante;
-    private TipoEstadoSolicitud estadoSolicitud;
+    private EstadoSolicitud estadoSolicitud;
     private TipoPlazoSolicitud tipoPlazoSolicitud;
-    private Stack<EstadoSolicitud> historialEstados;
-    public void agregarEstado(EstadoSolicitud estado) {
+    private Stack<ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.trazabilidad.EstadoSolicitud> historialEstados;
+    public void agregarEstado(ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.trazabilidad.EstadoSolicitud estado) {
         historialEstados.push(estado);
     }
 }

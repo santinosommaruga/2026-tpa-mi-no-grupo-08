@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.trazabilidad;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.TipoEstadoSolicitud;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -12,6 +11,6 @@ public class EstadoSolicitud {
     private Long id;
     private Long idSolicitud;
     private LocalDateTime timestamp;
-    private TipoEstadoSolicitud estadoSolicitud;
+    private ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.EstadoSolicitud estadoSolicitud;
     private String descripcion;
 }

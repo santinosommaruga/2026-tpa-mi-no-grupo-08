@@ -2,7 +2,6 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Unidad;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.Solicitud;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -20,13 +19,13 @@ public class Necesidad {
     private Solicitud solicitud;
     private int cantidad;
     private Unidad unidad;
-    private TipoEstadoNecesidad estadoNecesidad;
-    private Stack<EstadoNecesidad> historialEstados;
+    private EstadoNecesidad estadoNecesidad;
+    private Stack<ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad> historialEstados;
 
-    public void agregarEstado(EstadoNecesidad nuevoEstado) {
+    public void agregarEstado(ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad nuevoEstado) {
         this.historialEstados.push(nuevoEstado);
     }
     public void marcarComoCubierta(){
-        this.estadoNecesidad = TipoEstadoNecesidad.CUBIERTA;
+        this.estadoNecesidad = EstadoNecesidad.CUBIERTA;
     }
 }

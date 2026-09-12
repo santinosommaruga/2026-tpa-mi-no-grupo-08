@@ -4,8 +4,8 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.asignaciones.PropuestaCruce;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.TipoEstadoNecesidad;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.TipoEstadoSolicitud;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.EstadoNecesidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.EstadoSolicitud;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -28,7 +28,7 @@ public class AlgoritmoPrioridadSubAtendidos implements AlgoritmoMatchmaking {
     List<Necesidad> necesidadesFiltradas = necesidades.stream()
             // Solo solicitudes pendientes
             .filter(necesidad ->
-                    necesidad.getSolicitud().getEstadoSolicitud() == TipoEstadoSolicitud.PENDIENTE
+                    necesidad.getSolicitud().getEstadoSolicitud() == EstadoSolicitud.PENDIENTE
             )
 
             // Que tengan al menos un item matcheable
@@ -74,7 +74,7 @@ public class AlgoritmoPrioridadSubAtendidos implements AlgoritmoMatchmaking {
               necesidad.getSolicitud().getEntidadSolicitante().equals(entidadSolicitanteActual);
 
       boolean entregada =
-              necesidad.getSolicitud().getEstadoSolicitud().equals(TipoEstadoSolicitud.ENTREGADA);
+              necesidad.getSolicitud().getEstadoSolicitud().equals(EstadoSolicitud.ENTREGADA);
 
       boolean dentroDelTrimestre =
               !necesidad.getSolicitud().getFechaRegistro().isBefore(haceTresMeses);
@@ -89,7 +89,7 @@ public class AlgoritmoPrioridadSubAtendidos implements AlgoritmoMatchmaking {
 
   private boolean matcheaCon(Necesidad necesidad, DonacionSegmentada donacion){
     boolean mismaSubcategoria = necesidad.getSubcategoria().equals(donacion.getSubcategoria());
-    boolean necesitaAlgo = necesidad.getEstadoNecesidad() == TipoEstadoNecesidad.NO_CUBIERTA || necesidad.getEstadoNecesidad() == TipoEstadoNecesidad.PARCIALMENTE_CUBIERTA;
+    boolean necesitaAlgo = necesidad.getEstadoNecesidad() == EstadoNecesidad.NO_CUBIERTA || necesidad.getEstadoNecesidad() == EstadoNecesidad.PARCIALMENTE_CUBIERTA;
     return mismaSubcategoria && necesitaAlgo;
   }
 }
