@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Repository
 @AllArgsConstructor
@@ -17,32 +18,93 @@ public class DonacionRepositoryImplMemory implements DonacionRepository {
     protected List<Donacion> entidades = new ArrayList<>();
     @Override
     public List<Donacion> findAll(LocalDate fechaInicio, LocalDate fechaFin) {
-        return List.of();
+        if (entidades == null || entidades.isEmpty()) {
+            return List.of();
+        }
+        return entidades.stream()
+                .filter(donacion -> {
+                    LocalDate fecha = donacion.getFechaRegistro();
+                    if (fechaInicio != null && fechaFin != null) {
+                        return !fecha.isBefore(fechaInicio) && !fecha.isAfter(fechaFin);
+                    } else if (fechaInicio != null) {
+                        return !fecha.isBefore(fechaInicio);
+                    } else if (fechaFin != null) {
+                        return !fecha.isAfter(fechaFin);
+                    }
+                    return true;
+                })
+                .toList();
     }
 
     @Override
     public Donacion findByID(Long idDonacion) {
-        return null;
+        return entidades.stream().filter(entidad -> entidad.getId().equals(idDonacion)).findFirst().orElse(null);
     }
 
     @Override
     public List<Donacion> findByID(List<Long> idsDonaciones) {
-        return List.of();
+        List<Donacion> entidadesEncontradas = new ArrayList<>();
+        idsDonaciones.forEach(id -> {
+            Donacion entidad = findByID(id);
+            entidadesEncontradas.add(entidad);
+        });
+        return entidadesEncontradas;
     }
 
     @Override
     public List<Donacion> findByBien(Long idBien, LocalDate fechaInicio, LocalDate fechaFin) {
-        return List.of();
+        if (entidades == null || entidades.isEmpty()) {
+            return List.of();
+        }
+        return entidades.stream()
+                .filter(donacion ->
+                        donacion.getBienes()
+                        .stream().anyMatch(bien -> bien.getId().equals(idBien)))
+                .filter(donacion -> {
+                    LocalDate fecha = donacion.getFechaRegistro();
+                    if (fechaInicio != null && fechaFin != null) {
+                        return !fecha.isBefore(fechaInicio) && !fecha.isAfter(fechaFin);
+                    } else if (fechaInicio != null) {
+                        return !fecha.isBefore(fechaInicio);
+                    } else if (fechaFin != null) {
+                        return !fecha.isAfter(fechaFin);
+                    }
+                    return true;
+                })
+                .toList();
     }
 
     @Override
     public List<Donacion> findByDonante(Long idDonante, LocalDate fechaInicio, LocalDate fechaFin) {
-        return List.of();
+        if (entidades == null || entidades.isEmpty()) {
+            return List.of();
+        }
+        return entidades.stream()
+                .filter(donacion -> Objects.equals(donacion.getDonante().getId(), idDonante))
+                .filter(donacion -> {
+                    LocalDate fecha = donacion.getFechaRegistro();
+                    if (fechaInicio != null && fechaFin != null) {
+                        return !fecha.isBefore(fechaInicio) && !fecha.isAfter(fechaFin);
+                    } else if (fechaInicio != null) {
+                        return !fecha.isBefore(fechaInicio);
+                    } else if (fechaFin != null) {
+                        return !fecha.isAfter(fechaFin);
+                    }
+                    return true;
+                })
+                .toList();
     }
 
     @Override
     public Donacion save(Donacion entidad) {
-        return null;
+        if(entidad.getId() == null) {
+            entidad.setId(generadorId.siguiente());
+            entidades.add(entidad);
+            return entidad;
+        }
+        delete(entidad.getId());
+        entidades.add(entidad);
+        return entidad;
     }
 
     @Override
@@ -51,48 +113,4 @@ public class DonacionRepositoryImplMemory implements DonacionRepository {
         entidades.remove(entidad);
 
     }
-    /*private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
-    protected List<Donacion> entidades = new ArrayList<>();
-
-    protected Long getID(Donacion donacion) {
-        return donacion.getId();
-    }
-    protected void setID(Donacion donacion, Long id) {
-        donacion.setId(id);
-    }
-
-    @Override
-    public List<Donacion> findAll() {
-        return new ArrayList<>(entidades);
-    }
-    @Override
-    public Donacion findByID(Long id) {
-        return entidades.stream().filter(entidad -> this.getID(entidad).equals(id)).findFirst().orElseThrow(() -> new ResourceNotFoundException("No se encontró el ID " + id + " en el repositorio"));
-    }
-    @Override
-    public List<Donacion> findByID(List<Long> ids) {
-        List<Donacion> entidadesEncontradas = new ArrayList<>();
-        if(ids == null || ids.isEmpty()) return entidadesEncontradas;
-        ids.forEach(id -> {
-            Donacion entidad = findByID(id);
-            entidadesEncontradas.add(entidad);
-        });
-        return entidadesEncontradas;
-    }
-    @Override
-    public Donacion save(Donacion entidad) {
-        if(getID(entidad) == null) {
-            setID(entidad, generadorId.siguiente());
-            entidades.add(entidad);
-            return entidad;
-        }
-        delete(getID(entidad));
-        entidades.add(entidad);
-        return entidad;
-    }
-    @Override
-    public void delete(Long id) {
-        Donacion entidad = findByID(id);
-        entidades.remove(entidad);
-    }*/
 }

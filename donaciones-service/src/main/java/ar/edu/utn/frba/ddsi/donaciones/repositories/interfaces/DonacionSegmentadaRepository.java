@@ -14,14 +14,15 @@ public interface DonacionSegmentadaRepository {
     List<DonacionSegmentada> findAll(LocalDate fechaInicio, LocalDate fechaFin);
 
     DonacionSegmentada findByID(Long idDonacionSegmentada);
+    List<DonacionSegmentada> findByID(List<Long> idsDonacionesSegmentadas);
 
     List<DonacionSegmentada> findByDonante(Long idDonante, LocalDate fechaInicio, LocalDate fechaFin);
-    List<DonacionSegmentada>  findBySubcategoria(Long idDonante, LocalDate fechaInicio, LocalDate fechaFin);
-    List<DonacionSegmentada>  findByDonacion(Long id);
-    List<DonacionSegmentada> findByBien(Long id, LocalDate fechaInicio, LocalDate fechaFin);
+    List<DonacionSegmentada>  findBySubcategoria(Long idSubcategoria, LocalDate fechaInicio, LocalDate fechaFin);
+    List<DonacionSegmentada>  findByDonacion(Long idDonacion);
+    List<DonacionSegmentada> findByBien(Long idBien, LocalDate fechaInicio, LocalDate fechaFin);
 
-    List<DonacionSegmentada> findByEstado(String name, LocalDate fechaInicio, LocalDate fechaFin);
-    List<DonacionSegmentada> findByEstadoEntrega(String name, LocalDate fechaInicio, LocalDate fechaFin);
+    List<DonacionSegmentada> findByEstado(String estado, LocalDate fechaInicio, LocalDate fechaFin);
+    List<DonacionSegmentada> findByEstadoEntrega(String estado, LocalDate fechaInicio, LocalDate fechaFin);
 
     EstadoDonacionSegmentada actualizarEstado(EstadoDonacionSegmentada nuevoEstado);
     EstadoEntregaDonacionSegmentada actualizarEstadoEntrega(EstadoEntregaDonacionSegmentada nuevoEstado);

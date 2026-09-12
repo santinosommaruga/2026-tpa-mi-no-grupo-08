@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Repository
 @AllArgsConstructor
@@ -16,64 +17,35 @@ public class SubcategoriaRepositoryImplMemory implements SubcategoriaRepository 
     protected List<Subcategoria> entidades = new ArrayList<>();
     @Override
     public List<Subcategoria> findAll() {
-        return List.of();
+        return new ArrayList<>(entidades);
     }
 
     @Override
     public Subcategoria findByID(Long idSubcategoria) {
-        return null;
+        return entidades.stream().filter(entidad -> entidad.getId().equals(idSubcategoria)).findFirst().orElse(null);
     }
 
     @Override
     public List<Subcategoria> findByID(List<Long> idsSubcategorias) {
-        return List.of();
-    }
-
-    @Override
-    public List<Subcategoria> findByCategoria(Long idCategoria) {
-        return List.of();
-    }
-
-    @Override
-    public Subcategoria save(Subcategoria entidad) {
-        return null;
-    }
-
-    @Override
-    public void delete(Long idSubcategoria) {
-        Subcategoria entidad = findByID(idSubcategoria);
-        entidades.remove(entidad);
-    }
-    /*private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
-    protected List<Subcategoria> entidades = new ArrayList<>();
-
-
-    @Override
-    public Subcategoria create(String nombre, Categoria categoria, Unidad unidad) {
-        return null;
-    }
-    @Override
-    public Subcategoria update(Long id, String nombre, Categoria categoria, Unidad unidad) {
-        return null;
-    }
-    @Override
-    public List<Subcategoria> findAll() {
-        return new ArrayList<>(entidades);
-    }
-    @Override
-    public Subcategoria findByID(Long id) {
-        return entidades.stream().filter(entidad -> entidad.getId().equals(id)).findFirst().orElseThrow(() -> new ResourceNotFoundException("No se encontró el ID " + id + " en el repositorio"));
-    }
-    @Override
-    public List<Subcategoria> findByID(List<Long> ids) {
         List<Subcategoria> entidadesEncontradas = new ArrayList<>();
-        if(ids == null || ids.isEmpty()) return entidadesEncontradas;
-        ids.forEach(id -> {
+        if(idsSubcategorias == null || idsSubcategorias.isEmpty()) return entidadesEncontradas;
+        idsSubcategorias.forEach(id -> {
             Subcategoria entidad = findByID(id);
             entidadesEncontradas.add(entidad);
         });
         return entidadesEncontradas;
     }
+
+    @Override
+    public List<Subcategoria> findByCategoria(Long idCategoria) {
+        if (entidades == null || entidades.isEmpty()) {
+            return List.of();
+        }
+        return entidades.stream()
+                .filter(subcategoria -> Objects.equals(subcategoria.getCategoria().getId(), idCategoria))
+                .toList();
+    }
+
     @Override
     public Subcategoria save(Subcategoria entidad) {
         if(entidad.getId() == null) {
@@ -85,17 +57,10 @@ public class SubcategoriaRepositoryImplMemory implements SubcategoriaRepository 
         entidades.add(entidad);
         return entidad;
     }
+
     @Override
-    public void delete(Long id) {
-        Subcategoria entidad = findByID(id);
+    public void delete(Long idSubcategoria) {
+        Subcategoria entidad = findByID(idSubcategoria);
         entidades.remove(entidad);
     }
-    @Override
-    public Subcategoria findByName(String nombre) {
-        String subcategoriaNormalizada = Normalizer.normalize(nombre, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
-        return this.findAll().stream()
-                .filter(subcategoria -> subcategoria.getNombre().equalsIgnoreCase(subcategoriaNormalizada))
-                .findFirst()
-                .orElseThrow(() -> new ResourceNotFoundException("No se encontró la subcategoria con nombre " + subcategoriaNormalizada + " en el repositorio"));
-    }*/
 }

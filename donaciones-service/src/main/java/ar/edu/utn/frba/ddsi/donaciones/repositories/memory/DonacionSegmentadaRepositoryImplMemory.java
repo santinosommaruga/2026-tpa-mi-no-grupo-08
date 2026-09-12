@@ -11,6 +11,8 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Stack;
 
 @Repository
 @AllArgsConstructor
@@ -19,57 +21,190 @@ public class DonacionSegmentadaRepositoryImplMemory implements DonacionSegmentad
     protected List<DonacionSegmentada> entidades = new ArrayList<>();
     @Override
     public List<DonacionSegmentada> findAll(LocalDate fechaInicio, LocalDate fechaFin) {
-        return List.of();
+        if (entidades == null || entidades.isEmpty()) {
+            return List.of();
+        }
+        return entidades.stream()
+                .filter(donacion -> {
+                    LocalDate fecha = donacion.getFechaRegistro();
+                    if (fechaInicio != null && fechaFin != null) {
+                        return !fecha.isBefore(fechaInicio) && !fecha.isAfter(fechaFin);
+                    } else if (fechaInicio != null) {
+                        return !fecha.isBefore(fechaInicio);
+                    } else if (fechaFin != null) {
+                        return !fecha.isAfter(fechaFin);
+                    }
+                    return true;
+                })
+                .toList();
     }
 
     @Override
     public DonacionSegmentada findByID(Long idDonacionSegmentada) {
-        return null;
+        return entidades.stream().filter(entidad -> entidad.getId().equals(idDonacionSegmentada)).findFirst().orElse(null);
+    }
+
+    @Override
+    public List<DonacionSegmentada> findByID(List<Long> idsDonacionesSegmentadas) {
+        List<DonacionSegmentada> entidadesEncontradas = new ArrayList<>();
+        if(idsDonacionesSegmentadas == null || idsDonacionesSegmentadas.isEmpty()) return entidadesEncontradas;
+        idsDonacionesSegmentadas.forEach(solicitudResponse -> {
+            DonacionSegmentada entidad = findByID(solicitudResponse);
+            entidadesEncontradas.add(entidad);
+        });
+        return entidadesEncontradas;
     }
 
     @Override
     public List<DonacionSegmentada> findByDonante(Long idDonante, LocalDate fechaInicio, LocalDate fechaFin) {
-        return List.of();
+        if (entidades == null || entidades.isEmpty()) {
+            return List.of();
+        }
+        return entidades.stream()
+                .filter(donacionSegmentada -> Objects.equals(donacionSegmentada.getDonante().getId(), idDonante))
+                .filter(donacion -> {
+                    LocalDate fecha = donacion.getFechaRegistro();
+                    if (fechaInicio != null && fechaFin != null) {
+                        return !fecha.isBefore(fechaInicio) && !fecha.isAfter(fechaFin);
+                    } else if (fechaInicio != null) {
+                        return !fecha.isBefore(fechaInicio);
+                    } else if (fechaFin != null) {
+                        return !fecha.isAfter(fechaFin);
+                    }
+                    return true;
+                })
+                .toList();
     }
 
     @Override
-    public List<DonacionSegmentada> findBySubcategoria(Long idDonante, LocalDate fechaInicio, LocalDate fechaFin) {
-        return List.of();
+    public List<DonacionSegmentada> findBySubcategoria(Long idSubcategoria, LocalDate fechaInicio, LocalDate fechaFin) {
+        if (entidades == null || entidades.isEmpty()) {
+            return List.of();
+        }
+        return entidades.stream()
+                .filter(donacionSegmentada -> Objects.equals(donacionSegmentada.getSubcategoria().getId(), idSubcategoria))
+                .filter(donacion -> {
+                    LocalDate fecha = donacion.getFechaRegistro();
+                    if (fechaInicio != null && fechaFin != null) {
+                        return !fecha.isBefore(fechaInicio) && !fecha.isAfter(fechaFin);
+                    } else if (fechaInicio != null) {
+                        return !fecha.isBefore(fechaInicio);
+                    } else if (fechaFin != null) {
+                        return !fecha.isAfter(fechaFin);
+                    }
+                    return true;
+                })
+                .toList();
     }
 
     @Override
-    public List<DonacionSegmentada> findByDonacion(Long id) {
-        return List.of();
+    public List<DonacionSegmentada> findByDonacion(Long idDonacion) {
+        if (entidades == null || entidades.isEmpty()) {
+            return List.of();
+        }
+        return entidades.stream()
+                .filter(donacionSegmentada -> Objects.equals(donacionSegmentada.getDonacion().getId(), idDonacion))
+                .toList();
     }
 
     @Override
-    public List<DonacionSegmentada> findByBien(Long id, LocalDate fechaInicio, LocalDate fechaFin) {
-        return List.of();
+    public List<DonacionSegmentada> findByBien(Long idBien, LocalDate fechaInicio, LocalDate fechaFin) {
+        if (entidades == null || entidades.isEmpty()) {
+            return List.of();
+        }
+        return entidades.stream()
+                .filter(donacion -> Objects.equals(donacion.getBien().getId(), idBien))
+                .filter(donacion -> {
+                    LocalDate fecha = donacion.getFechaRegistro();
+                    if (fechaInicio != null && fechaFin != null) {
+                        return !fecha.isBefore(fechaInicio) && !fecha.isAfter(fechaFin);
+                    } else if (fechaInicio != null) {
+                        return !fecha.isBefore(fechaInicio);
+                    } else if (fechaFin != null) {
+                        return !fecha.isAfter(fechaFin);
+                    }
+                    return true;
+                })
+                .toList();
+    }
+    @Override
+    public List<DonacionSegmentada> findByEstado(String estado, LocalDate fechaInicio, LocalDate fechaFin) {
+        if (entidades == null || entidades.isEmpty()) {
+            return List.of();
+        }
+        return entidades.stream()
+                .filter(donacion -> Objects.equals(donacion.getEstadoActual().name(), estado))
+                .filter(donacion -> {
+                    LocalDate fecha = donacion.getFechaRegistro();
+                    if (fechaInicio != null && fechaFin != null) {
+                        return !fecha.isBefore(fechaInicio) && !fecha.isAfter(fechaFin);
+                    } else if (fechaInicio != null) {
+                        return !fecha.isBefore(fechaInicio);
+                    } else if (fechaFin != null) {
+                        return !fecha.isAfter(fechaFin);
+                    }
+                    return true;
+                })
+                .toList();
     }
 
     @Override
-    public List<DonacionSegmentada> findByEstado(String name, LocalDate fechaInicio, LocalDate fechaFin) {
-        return List.of();
-    }
+    public List<DonacionSegmentada> findByEstadoEntrega(String estado, LocalDate fechaInicio, LocalDate fechaFin) {
+        if (entidades == null || entidades.isEmpty()) {
+            return List.of();
+        }
+        return entidades.stream()
+                .filter(donacion -> {
+                    Stack<EstadoEntregaDonacionSegmentada> historial = donacion.getHistorialEntregas();
 
-    @Override
-    public List<DonacionSegmentada> findByEstadoEntrega(String name, LocalDate fechaInicio, LocalDate fechaFin) {
-        return List.of();
+                    if (historial == null || historial.isEmpty()) {
+                        return false;
+                    }
+                    EstadoEntregaDonacionSegmentada entregaActual = historial.peek();
+                    return Objects.equals(entregaActual.getEstado().name(), estado);
+                })
+                .filter(donacion -> {
+                    LocalDate fecha = donacion.getFechaRegistro();
+                    if (fechaInicio != null && fechaFin != null) {
+                        return !fecha.isBefore(fechaInicio) && !fecha.isAfter(fechaFin);
+                    } else if (fechaInicio != null) {
+                        return !fecha.isBefore(fechaInicio);
+                    } else if (fechaFin != null) {
+                        return !fecha.isAfter(fechaFin);
+                    }
+                    return true;
+                })
+                .toList();
     }
 
     @Override
     public EstadoDonacionSegmentada actualizarEstado(EstadoDonacionSegmentada nuevoEstado) {
-        return null;
+        if(nuevoEstado.getId() == null) nuevoEstado.setId(generadorId.siguiente());
+        DonacionSegmentada entidad = findByID(nuevoEstado.getIdDonacionSegmentada());
+        entidad.setEstadoActual(nuevoEstado.getEstado());
+        entidad.agregarEstado(nuevoEstado);
+        return nuevoEstado;
     }
 
     @Override
     public EstadoEntregaDonacionSegmentada actualizarEstadoEntrega(EstadoEntregaDonacionSegmentada nuevoEstado) {
-        return null;
+        if(nuevoEstado.getId() == null) nuevoEstado.setId(generadorId.siguiente());
+        DonacionSegmentada entidad = findByID(nuevoEstado.getIdDonacionSegmentada());
+        entidad.setEstadoActual(nuevoEstado.getEstado());
+        entidad.agregarEstadoEntrega(nuevoEstado);
+        return nuevoEstado;
     }
 
     @Override
-    public DonacionSegmentada save(DonacionSegmentada donacionSegmentada) {
-        return null;
+    public DonacionSegmentada save(DonacionSegmentada entidad) {
+        if(entidad.getId() == null) {
+            entidad.setId(generadorId.siguiente());
+            entidades.add(entidad);
+            return entidad;
+        }
+        delete(entidad.getId());
+        entidades.add(entidad);
+        return entidad;
     }
 
     @Override
@@ -77,56 +212,4 @@ public class DonacionSegmentadaRepositoryImplMemory implements DonacionSegmentad
         DonacionSegmentada entidad = findByID(idDonacionSegmentada);
         entidades.remove(entidad);
     }
-    /*private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
-    protected List<ItemDonacion> entidades = new ArrayList<>();
-
-    protected Long getID(ItemDonacion itemDonacion) {
-        return itemDonacion.getId();
-    }
-    protected void setID(ItemDonacion itemDonacion, Long solicitudResponse) {
-        itemDonacion.setId(solicitudResponse);
-    }
-
-    @Override
-    public List<ItemDonacion> findAll() {
-        return new ArrayList<>(entidades);
-    }
-    @Override
-    public ItemDonacion findByID(Long solicitudResponse) {
-        return entidades.stream().filter(entidad -> this.getID(entidad).equals(solicitudResponse)).findFirst().orElseThrow(() -> new ResourceNotFoundException("No se encontró el ID " + solicitudResponse + " en el repositorio"));
-    }
-    @Override
-    public List<ItemDonacion> findByID(List<Long> ids) {
-        List<ItemDonacion> entidadesEncontradas = new ArrayList<>();
-        if(ids == null || ids.isEmpty()) return entidadesEncontradas;
-        ids.forEach(solicitudResponse -> {
-            ItemDonacion entidad = findByID(solicitudResponse);
-            entidadesEncontradas.add(entidad);
-        });
-        return entidadesEncontradas;
-    }
-    @Override
-    public ItemDonacion save(ItemDonacion entidad) {
-        if(getID(entidad) == null) {
-            setID(entidad, generadorId.siguiente());
-            entidades.add(entidad);
-            return entidad;
-        }
-        delete(getID(entidad));
-        entidades.add(entidad);
-        return entidad;
-    }
-    @Override
-    public void delete(Long solicitudResponse) {
-        ItemDonacion entidad = findByID(solicitudResponse);
-        entidades.remove(entidad);
-    }
-    @Override
-    public void deleteByDonacionId(Long idDonacion) {
-        List<Long> idsAEliminar = this.findAll().stream()
-                .filter(item -> idDonacion.equals(item.getIdDonacion()))
-                .map(this::getID)
-                .toList();
-        idsAEliminar.forEach(this::delete);
-    }*/
 }

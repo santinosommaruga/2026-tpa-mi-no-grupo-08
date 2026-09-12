@@ -10,7 +10,7 @@ public interface SolicitudRepository{
     List<Solicitud> findAll(LocalDate fechaInicio, LocalDate fechaFin);
 
     Solicitud findByID(Long idSolicitud);
-    Solicitud findByID(List<Long> idsSolicitudes);
+    List<Solicitud> findByID(List<Long> idsSolicitudes);
 
     List<Solicitud> findByEstado(String estado, LocalDate fechaInicio, LocalDate fechaFin);
     List<Solicitud> findByPlazo(String plazo, LocalDate fechaInicio, LocalDate fechaFin);

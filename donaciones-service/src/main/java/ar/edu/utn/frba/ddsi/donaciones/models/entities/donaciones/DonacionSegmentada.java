@@ -31,4 +31,7 @@ public class DonacionSegmentada {
   public void agregarEstado(EstadoDonacionSegmentada estadoDonacionSegmentada) {
     this.historialEstados.push(estadoDonacionSegmentada);
   }
+  public void agregarEstadoEntrega(EstadoEntregaDonacionSegmentada estadoEntregaDonacionSegmentada) {
+    this.historialEntregas.push(estadoEntregaDonacionSegmentada);
+  }
 }

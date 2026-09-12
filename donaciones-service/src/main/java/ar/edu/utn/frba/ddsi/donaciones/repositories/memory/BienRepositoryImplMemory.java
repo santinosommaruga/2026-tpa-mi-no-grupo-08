@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Repository
 @AllArgsConstructor
@@ -16,61 +17,44 @@ public class BienRepositoryImplMemory implements BienRepository {
     protected List<Bien> entidades = new ArrayList<>();
     @Override
     public List<Bien> findAll() {
-        return List.of();
+        return new ArrayList<>(entidades);
     }
 
     @Override
     public List<Bien> findByID(List<Long> idsBienes) {
-        return List.of();
-    }
-
-    @Override
-    public Bien findByID(Long idBien) {
-        return null;
-    }
-
-    @Override
-    public List<Bien> findBySubcategoria(Long idSubcategoria) {
-        return List.of();
-    }
-
-    @Override
-    public List<Bien> findByTipoBien(String tipoBien) {
-        return List.of();
-    }
-
-    @Override
-    public Bien save(Bien entidad) {
-        return null;
-    }
-
-    @Override
-    public void delete(Long idBien) {
-        Bien entidad = findByID(idBien);
-        entidades.remove(entidad);
-
-    }
-    /*private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
-    protected List<Bien> entidades = new ArrayList<>();
-
-    @Override
-    public List<Bien> findAll() {
-        return new ArrayList<>(entidades);
-    }
-    @Override
-    public Bien findByID(Long id) {
-        return entidades.stream().filter(entidad -> entidad.getId().equals(id)).findFirst().orElseThrow(() -> new ResourceNotFoundException("No se encontró el ID " + id + " en el repositorio"));
-    }
-    @Override
-    public List<Bien> findByID(List<Long> ids) {
         List<Bien> entidadesEncontradas = new ArrayList<>();
-        if(ids == null || ids.isEmpty()) return entidadesEncontradas;
-        ids.forEach(id -> {
+        idsBienes.forEach(id -> {
             Bien entidad = findByID(id);
             entidadesEncontradas.add(entidad);
         });
         return entidadesEncontradas;
     }
+
+    @Override
+    public Bien findByID(Long idBien) {
+        return entidades.stream().filter(entidad -> entidad.getId().equals(idBien)).findFirst().orElse(null);
+    }
+
+    @Override
+    public List<Bien> findBySubcategoria(Long idSubcategoria) {
+        if (entidades == null || entidades.isEmpty()) {
+            return List.of();
+        }
+        return entidades.stream()
+                .filter(bien -> Objects.equals(bien.getSubcategoria().getId(), idSubcategoria))
+                .toList();
+    }
+
+    @Override
+    public List<Bien> findByTipoBien(String tipoBien) {
+        if (entidades == null || entidades.isEmpty()) {
+            return List.of();
+        }
+        return entidades.stream()
+                .filter(bien -> Objects.equals(bien.getTipoBien().name(), tipoBien))
+                .toList();
+    }
+
     @Override
     public Bien save(Bien entidad) {
         if(entidad.getId() == null) {
@@ -82,9 +66,11 @@ public class BienRepositoryImplMemory implements BienRepository {
         entidades.add(entidad);
         return entidad;
     }
+
     @Override
-    public void delete(Long id) {
-        Bien entidad = findByID(id);
+    public void delete(Long idBien) {
+        Bien entidad = findByID(idBien);
         entidades.remove(entidad);
-    }*/
+
+    }
 }

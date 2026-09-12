@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.memory;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.TipoRepresentado;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.RepresentanteRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
 import lombok.AllArgsConstructor;
@@ -8,6 +9,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Repository
 @AllArgsConstructor
@@ -16,32 +18,58 @@ public class RepresentanteRepositoryImplMemory implements RepresentanteRepositor
     protected List<Representante> entidades = new ArrayList<>();
     @Override
     public List<Representante> findAll() {
-        return List.of();
+        return new ArrayList<>(entidades);
     }
 
     @Override
     public List<Representante> findByID(List<Long> idsRepresentantes) {
-        return List.of();
+        List<Representante> entidadesEncontradas = new ArrayList<>();
+        if(idsRepresentantes == null || idsRepresentantes.isEmpty()) return entidadesEncontradas;
+        idsRepresentantes.forEach(id -> {
+            Representante entidad = findByID(id);
+            entidadesEncontradas.add(entidad);
+        });
+        return entidadesEncontradas;
+
     }
 
     @Override
     public Representante findByID(Long idRepresentante) {
-        return null;
+        return entidades.stream().filter(entidad -> entidad.getId().equals(idRepresentante)).findFirst().orElse(null);
     }
 
     @Override
     public List<Representante> findByDonante(Long idDonante) {
-        return List.of();
+        if (entidades == null || entidades.isEmpty()) {
+            return List.of();
+        }
+        return entidades.stream()
+                .filter(representante -> representante.getTipoRepresentado() == TipoRepresentado.DONANTE_JURIDICO)
+                .filter(representante -> Objects.equals(representante.getIdRepresentado(), idDonante))
+                .toList();
     }
 
     @Override
     public List<Representante> findByEntidadBeneficiaria(Long idEntidadBeneficiaria) {
-        return List.of();
+        if (entidades == null || entidades.isEmpty()) {
+            return List.of();
+        }
+        return entidades.stream()
+                .filter(representante -> representante.getTipoRepresentado() == TipoRepresentado.ENTIDAD_BENEFICIARIA)
+                .filter(representante -> Objects.equals(representante.getIdRepresentado(), idEntidadBeneficiaria))
+                .toList();
     }
 
     @Override
     public Representante save(Representante entidad) {
-        return null;
+        if(entidad.getId() == null) {
+            entidad.setId(generadorId.siguiente());
+            entidades.add(entidad);
+            return entidad;
+        }
+        delete(entidad.getId());
+        entidades.add(entidad);
+        return entidad;
     }
 
     @Override
@@ -49,47 +77,4 @@ public class RepresentanteRepositoryImplMemory implements RepresentanteRepositor
         Representante entidad = findByID(idRepresentante);
         entidades.remove(entidad);
     }
-    /*private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
-    protected List<Representante> entidades = new ArrayList<>();
-
-    protected Long getID(Representante representante) {
-        return representante.getId();
-    }
-    protected void setID(Representante representante, Long id) {
-        representante.setId(id);
-    }
-    @Override
-    public List<Representante> findAll() {
-        return new ArrayList<>(entidades);
-    }
-    @Override
-    public Representante findByID(Long id) {
-        return entidades.stream().filter(entidad -> this.getID(entidad).equals(id)).findFirst().orElseThrow(() -> new ResourceNotFoundException("No se encontró el ID " + id + " en el repositorio"));
-    }
-    @Override
-    public List<Representante> findByID(List<Long> ids) {
-        List<Representante> entidadesEncontradas = new ArrayList<>();
-        if(ids == null || ids.isEmpty()) return entidadesEncontradas;
-        ids.forEach(id -> {
-            Representante entidad = findByID(id);
-            entidadesEncontradas.add(entidad);
-        });
-        return entidadesEncontradas;
-    }
-    @Override
-    public Representante save(Representante entidad) {
-        if(getID(entidad) == null) {
-            setID(entidad, generadorId.siguiente());
-            entidades.add(entidad);
-            return entidad;
-        }
-        delete(getID(entidad));
-        entidades.add(entidad);
-        return entidad;
-    }
-    @Override
-    public void delete(Long id) {
-        Representante entidad = findByID(id);
-        entidades.remove(entidad);
-    }*/
 }
