@@ -15,7 +15,7 @@ public abstract class Mision {
     @Id @GeneratedValue
     private Long id;
 
-    @OneToOne
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "mision_id", referencedColumnName = "id")
     private Insignia insignia;
 

@@ -12,7 +12,7 @@ public class SubcategoriaBien {
     @Column(name = "nombre")
     private String nombre;
 
-    @OneToOne
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "subcategoria_bien_id", referencedColumnName = "id")
     private CategoriaBien categoria;
 }
