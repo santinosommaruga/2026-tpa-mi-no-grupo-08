@@ -9,16 +9,26 @@ import ar.edu.utn.frba.ddsi.models.entities.Ruta.Ruta;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
+import org.springframework.data.mongodb.core.mapping.MongoId;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Document(collection = "entrega")
 public class Entrega {
+    @MongoId
     private Long id;
     private EstadoEntrega estadoEntrega;
+
+    @Field("camion_id")
     private Camion camion;
+    @Field("chofer_id")
     private Chofer chofer;
     private Donacion donacion;
+    @Field("entidad_beneficiaria_id")
     private EntidadBeneficiaria entidadBeneficiaria;
     private Ruta ruta;
     private String fotos;
