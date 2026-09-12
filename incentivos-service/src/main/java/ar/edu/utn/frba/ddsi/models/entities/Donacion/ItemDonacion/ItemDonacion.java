@@ -10,9 +10,11 @@ import lombok.Data;
 public class ItemDonacion {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(name = "bien")
+
     @OneToOne
+    @JoinColumn(name = "item_id", referencedColumnName = "id")
     private Bien bien;
+
     @Column(name = "cantidad")
     private Long cantidad;
 

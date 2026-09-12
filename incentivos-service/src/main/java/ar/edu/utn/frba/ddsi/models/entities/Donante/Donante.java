@@ -18,13 +18,16 @@ import java.util.List;
 public class Donante {
     @Id @GeneratedValue(strategy = GenerationType.UUID)
     private Long id;
-    @Column(name = "categoria")
+
     @OneToMany
+    @JoinColumn(name = "donante_id", referencedColumnName = "id") //TODO: ACA ME MAREE NO SE SI VA DE ESTE LADO O DEL OTRO
     private List<Categoria> categorias;
     private Boolean insigniasVisibles;
-    @Column(name = "donacion")
+
     @OneToMany
+    @JoinColumn(name = "donante_id", referencedColumnName = "uuid")
     private List<Donacion> donaciones;
+
     @Column(name = "nombre_usuario")
     private String nombreUsuario;
     private String contacto;

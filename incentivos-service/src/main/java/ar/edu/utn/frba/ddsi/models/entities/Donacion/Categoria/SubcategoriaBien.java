@@ -11,7 +11,8 @@ public class SubcategoriaBien {
     private Long id;
     @Column(name = "nombre")
     private String nombre;
-    @Column(name = "categoria_bien")
+
     @OneToOne
+    @JoinColumn(name = "subcategoria_bien_id", referencedColumnName = "id")
     private CategoriaBien categoria;
 }

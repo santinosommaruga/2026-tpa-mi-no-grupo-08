@@ -15,15 +15,16 @@ public class Categoria {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     public Long id;
 
-    @Column(name = "mision")
     @OneToMany
+    @JoinColumn(name = "categoria_id", referencedColumnName = "id")
     public List<Mision> misiones;
 
-    @Column(name = "estado_categoria")
+    @Enumerated(value = EnumType.STRING)
+    @Column(name = "estado_categoria", nullable = false)
     public EstadoCategoria estado;
 
-    @Column(name = "tipo_categoria")
-    //TODO: ver tema de los ENUM
+    @Enumerated(value = EnumType.STRING)
+    @Column(name = "tipo_categoria", nullable = false)
     public TipoCategoria tipoCategoria;
 
     @Column(name = "fecha_inicio")

@@ -15,7 +15,9 @@ public class Donacion {
     private Long uuid;
     @Column(name = "fecha")
     private LocalDate fecha;
-    @Column(name = "item_donacion")
+
+    @OneToMany
+    @JoinColumn(name = "donacion_id", referencedColumnName = "id")
     private List<ItemDonacion> itemsDonacion;
 
     @Enumerated(EnumType.STRING)

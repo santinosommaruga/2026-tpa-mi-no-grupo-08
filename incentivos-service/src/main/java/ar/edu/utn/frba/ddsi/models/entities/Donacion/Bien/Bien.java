@@ -12,7 +12,7 @@ public class Bien {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "subcategoria_bien")
     @OneToOne
+    @JoinColumn(name = "bien_id", referencedColumnName = "id")
     private SubcategoriaBien subcategoria;
 }
