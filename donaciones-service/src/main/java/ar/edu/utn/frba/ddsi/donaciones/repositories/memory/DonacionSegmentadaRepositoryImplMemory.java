@@ -9,11 +9,14 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Repository
 @AllArgsConstructor
 public class DonacionSegmentadaRepositoryImplMemory implements DonacionSegmentadaRepository {
+    private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
+    protected List<DonacionSegmentada> entidades = new ArrayList<>();
     @Override
     public List<DonacionSegmentada> findAll(LocalDate fechaInicio, LocalDate fechaFin) {
         return List.of();
@@ -36,6 +39,11 @@ public class DonacionSegmentadaRepositoryImplMemory implements DonacionSegmentad
 
     @Override
     public List<DonacionSegmentada> findByDonacion(Long id) {
+        return List.of();
+    }
+
+    @Override
+    public List<DonacionSegmentada> findByBien(Long id, LocalDate fechaInicio, LocalDate fechaFin) {
         return List.of();
     }
 
@@ -66,7 +74,8 @@ public class DonacionSegmentadaRepositoryImplMemory implements DonacionSegmentad
 
     @Override
     public void delete(Long idDonacionSegmentada) {
-
+        DonacionSegmentada entidad = findByID(idDonacionSegmentada);
+        entidades.remove(entidad);
     }
     /*private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     protected List<ItemDonacion> entidades = new ArrayList<>();

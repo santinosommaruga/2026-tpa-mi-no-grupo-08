@@ -5,11 +5,14 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.BienResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.ColeccionBienesResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.tipoBien.BienesSegunTipoBienRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.tipoBien.BienesSegunTipoBienResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionesSegunBienResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.DonacionesSegmentadasSegunBienResponse;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.BienService;
 import lombok.AllArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/bienes")
@@ -38,11 +41,22 @@ public class BienController{
     public BienResponse findByID(@PathVariable Long idBien) {
         return service.findByID(idBien);
     }
+    @GetMapping("/{idBien}/donaciones")
+    public DonacionesSegunBienResponse findDonaciones(@PathVariable Long idBien,
+                                                      @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaInicio,
+                                                      @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin) {
+        return service.findDonaciones(idBien, fechaInicio, fechaFin);
+    }
+    @GetMapping("/{idBien}/donaciones-segmentadas")
+    public DonacionesSegmentadasSegunBienResponse findDonacionesSegmentadas(@PathVariable Long idBien,
+                                                                            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaInicio,
+                                                                            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin) {
+        return service.findDonacionesSegmentadas(idBien, fechaInicio, fechaFin);
+    }
     @GetMapping("/tipos")
     public BienesSegunTipoBienResponse findByTipoBien(@RequestBody BienesSegunTipoBienRequest request) {
         return service.findByTipoBien(request);
     }
-
     /*
      * PUT
      * */

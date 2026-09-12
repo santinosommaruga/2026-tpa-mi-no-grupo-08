@@ -1,13 +1,13 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers.impl.solicitudes;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.NecesidadesSegunSolicitudResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.ColeccionSolicitudesResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.SolicitudRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.SolicitudResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.ColeccionSolicitudesResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.estado.CambioEstadoSolicitudRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.estado.CambioEstadoSolicitudResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.estado.SolicitudesSegunEstadoResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.estado.EstadoSolicitudResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.estado.SolicitudesSegunEstadoResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.historial.HistorialEstadoSolicitudResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.plazo.CambioPlazoSolicitudRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.data.plazo.CambioPlazoSolicitudResponse;

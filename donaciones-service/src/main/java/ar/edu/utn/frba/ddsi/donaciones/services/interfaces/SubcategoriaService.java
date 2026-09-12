@@ -10,7 +10,6 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.NecesidadesSegunSubc
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
 
 import java.time.LocalDate;
-import java.util.List;
 
 public interface SubcategoriaService{
     SubcategoriaResponse create(SubcategoriaRequest request);

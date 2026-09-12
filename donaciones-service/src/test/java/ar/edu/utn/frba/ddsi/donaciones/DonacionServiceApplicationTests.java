@@ -1,12 +1,13 @@
 package ar.edu.utn.frba.ddsi.donaciones;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Categoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.Contacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.TipoContactoEnum;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.*;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.Solicitud;
 import ar.edu.utn.frba.ddsi.donaciones.utils.ImportadorDonantesUtil;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,7 +21,6 @@ import org.springframework.web.context.WebApplicationContext;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;

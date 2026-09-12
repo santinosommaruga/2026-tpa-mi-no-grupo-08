@@ -2,7 +2,6 @@ package ar.edu.utn.frba.ddsi.repositories;
 
 import ar.edu.utn.frba.ddsi.models.entities.Insignia.Insignia;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 

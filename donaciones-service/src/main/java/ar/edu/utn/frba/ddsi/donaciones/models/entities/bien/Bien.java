@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.bien;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.tipos.TipoBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
 import lombok.AllArgsConstructor;
 import lombok.Data;

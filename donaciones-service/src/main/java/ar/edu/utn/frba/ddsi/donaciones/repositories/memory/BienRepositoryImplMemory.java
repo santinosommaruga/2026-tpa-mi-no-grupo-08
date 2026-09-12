@@ -1,9 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.memory;
 
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.tipos.TipoBien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.BienRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
 import lombok.AllArgsConstructor;
@@ -15,6 +12,8 @@ import java.util.List;
 @Repository
 @AllArgsConstructor
 public class BienRepositoryImplMemory implements BienRepository {
+    private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
+    protected List<Bien> entidades = new ArrayList<>();
     @Override
     public List<Bien> findAll() {
         return List.of();
@@ -47,6 +46,8 @@ public class BienRepositoryImplMemory implements BienRepository {
 
     @Override
     public void delete(Long idBien) {
+        Bien entidad = findByID(idBien);
+        entidades.remove(entidad);
 
     }
     /*private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();

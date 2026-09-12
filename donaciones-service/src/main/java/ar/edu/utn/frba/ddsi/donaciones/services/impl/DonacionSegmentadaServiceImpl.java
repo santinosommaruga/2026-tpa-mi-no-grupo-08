@@ -1,10 +1,10 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.ColeccionDonacionSegmentadaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.DonacionSegmentadaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.DonacionSegmentadaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.*;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.entregas.CambioEstadoEntregaDonacionSegmentadaRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.DonacionSegmentadaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.entregas.CambioEstadoEntregaDonacionSegmentadaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.entregas.HistorialEstadoEntregaDonacionSegmentadaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.entregas.donacionXentrega.EstadoEntregaDonacionSegmentadaResponse;
@@ -273,6 +273,21 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
     }
 
     @Override
+    public DonacionesSegmentadasSegunBienResponse findByBien(Long idBien, LocalDate fechaInicio, LocalDate fechaFin) {
+        Bien bien = bienService.getBien(idBien);
+        List<DonacionSegmentadaResponse> donaciones = donacionSegmentadaRepository.findByBien(bien.getId(), fechaInicio, fechaFin)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+        return new DonacionesSegmentadasSegunBienResponse(
+                bien.getId(),
+                fechaInicio,
+                fechaFin,
+                donaciones
+        );
+    }
+
+    @Override
     public CambioEstadoDonacionSegmentadaResponse cambioEstadoDonacionSegmentada(Long idDonacionSegmentada, CambioEstadoDonacionSegmentadaRequest request) {
         this.validateRequest(request);
         DonacionSegmentada donacionSegmentada = this.getDonacionSegmentada(idDonacionSegmentada);
@@ -435,6 +450,14 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
             .stream()
             .map(DonacionSegmentadaResponse::idDonacionSegmentada)
             .forEach(this::delete);
+    }
+    @Override
+    public void deleteByBien(Long idBien) {
+        this.findByBien(idBien, null, null)
+                .donacionesSegmentadas()
+                .stream()
+                .map(DonacionSegmentadaResponse::idDonacionSegmentada)
+                .forEach(this::delete);
     }
 
     @Override

@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donante;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.Contacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 

@@ -9,8 +9,6 @@ import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.CategoriaService;
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/categorias")
 @AllArgsConstructor

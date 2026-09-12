@@ -5,9 +5,7 @@ import ar.edu.utn.frba.ddsi.DTOs.EntregaDTO;
 import ar.edu.utn.frba.ddsi.Repositories.EntregaRepository;
 import ar.edu.utn.frba.ddsi.Services.EntregaService;
 import ar.edu.utn.frba.ddsi.Services.NotificacionLogisticaService;
-import ar.edu.utn.frba.ddsi.Services.NotificacionService;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
-import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

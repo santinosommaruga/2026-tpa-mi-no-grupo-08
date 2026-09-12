@@ -7,8 +7,8 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.NecesidadesSegunSoli
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.NecesidadesSegunSubcategoriaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.estados.CambioEstadoNecesidadRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.estados.CambioEstadoNecesidadResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.estados.NecesidadesSegunEstadoResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.estados.EstadoNecesidadResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.estados.NecesidadesSegunEstadoResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.historial.HistorialEstadoNecesidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
 
@@ -41,4 +41,5 @@ public interface NecesidadService{
     void delete(Long idNecesidad);
 
     void deleteBySolicitud(Long idSolicitud);
+    void deleteBySubcategoria(Long idSubcategoria);
 }

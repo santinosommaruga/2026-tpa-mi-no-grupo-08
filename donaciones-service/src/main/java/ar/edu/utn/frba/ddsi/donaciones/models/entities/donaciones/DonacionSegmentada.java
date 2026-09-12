@@ -1,11 +1,12 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
+
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Unidad;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.TipoEstadoDonacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.EstadoEntregaDonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.EstadoDonacionSegmentada;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.EstadoEntregaDonacionSegmentada;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.TipoEstadoDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 

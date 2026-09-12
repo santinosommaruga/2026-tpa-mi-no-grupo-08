@@ -1,8 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.tipos.TipoBien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
 
 import java.util.List;
 

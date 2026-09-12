@@ -1,27 +1,24 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.*;
-import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.subcategoria.SubcategoriaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.subcategoria.SubcategoriaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.tipoBien.BienesSegunTipoBienRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.tipoBien.BienesSegunTipoBienResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionesSegunBienResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.DonacionesSegmentadasSegunBienResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.TipoBienEnum;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Categoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.BienRepository;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.CategoriaRepository;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.SubcategoriaRepository;
-import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.BienService;
-import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.CategoriaService;
-import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.SubcategoriaService;
+import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.*;
 import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -33,6 +30,8 @@ public class BienServiceImpl implements BienService {
 
     private final CategoriaService categoriaService;
     private final SubcategoriaService subcategoriaService;
+    private final DonacionSegmentadaService donacionSegmentadaService;
+    private final DonacionService donacionService;
 
     private void validateRequest(BienRequest request) {
         if(request == null) throw new BusinessException("El body de la request no debe ser nulo");
@@ -136,6 +135,16 @@ public class BienServiceImpl implements BienService {
         BienResponse bien = this.findByID(bienRequest.idBien());
         return bien == null? create(bienRequest) : bien;
     }
+
+    @Override
+    public DonacionesSegunBienResponse findDonaciones(Long idBien, LocalDate fechaInicio, LocalDate fechaFin) {
+        return donacionService.findByBien(idBien, fechaInicio, fechaFin);
+    }
+    @Override
+    public DonacionesSegmentadasSegunBienResponse findDonacionesSegmentadas(Long idBien, LocalDate fechaInicio, LocalDate fechaFin) {
+        return donacionSegmentadaService.findByBien(idBien, fechaInicio, fechaFin);
+    }
+
     @Override
     public BienesSegunSubcategoriaResponse findBySubcategoria(Long idSubcategoria) {
 
@@ -185,7 +194,16 @@ public class BienServiceImpl implements BienService {
 
     @Override
     public void delete(Long idBien) {
+        donacionSegmentadaService.deleteByBien(idBien);
         bienRepository.delete(idBien);
+    }
+    @Override
+    public void deleteBySubcategoria(Long idSubcategoria) {
+        this.findBySubcategoria(idSubcategoria)
+                .bienes()
+                .stream()
+                .map(BienResponse::idBien)
+                .forEach(this::delete);
     }
 
     @Override

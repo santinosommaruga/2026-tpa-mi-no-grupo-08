@@ -1,9 +1,7 @@
 package ar.edu.utn.frba.ddsi.Controllers;
 
 import ar.edu.utn.frba.ddsi.DTOs.EntregaDTO;
-import ar.edu.utn.frba.ddsi.DTOs.RutaDTO;
 import ar.edu.utn.frba.ddsi.Services.EntregaService;
-import ar.edu.utn.frba.ddsi.Services.impl.RutaServiceImpl;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

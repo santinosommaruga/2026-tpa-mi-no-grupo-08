@@ -1,12 +1,13 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.interfaces;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.*;
-import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.subcategoria.SubcategoriaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.tipoBien.BienesSegunTipoBienRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.tipoBien.BienesSegunTipoBienResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionesSegunBienResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.DonacionesSegmentadasSegunBienResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public interface BienService {
@@ -24,6 +25,9 @@ public interface BienService {
     // todo esto lo usa el categoria service
     BienesSegunCategoriaResponse findByCategoria(Long idCategoria);
 
+    DonacionesSegmentadasSegunBienResponse findDonacionesSegmentadas(Long idBien, LocalDate fechaInicio, LocalDate fechaFin);
+    DonacionesSegunBienResponse findDonaciones(Long idBien, LocalDate fechaInicio, LocalDate fechaFin);
+
     Bien getBien(Long idBien);
 
     Bien getBien(BienRequest bienRequest);
@@ -33,5 +37,5 @@ public interface BienService {
     List<BienResponse> toResponse(List<Bien> bienes);
 
     void delete(Long idBien);
-
+    void deleteBySubcategoria(Long idSubcategoria);
 }

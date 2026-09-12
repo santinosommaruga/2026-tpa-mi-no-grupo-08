@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.memory;
 
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
@@ -14,6 +13,8 @@ import java.util.List;
 @Repository
 @AllArgsConstructor
 public class DonacionRepositoryImplMemory implements DonacionRepository {
+    private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
+    protected List<Donacion> entidades = new ArrayList<>();
     @Override
     public List<Donacion> findAll(LocalDate fechaInicio, LocalDate fechaFin) {
         return List.of();
@@ -30,6 +31,11 @@ public class DonacionRepositoryImplMemory implements DonacionRepository {
     }
 
     @Override
+    public List<Donacion> findByBien(Long idBien, LocalDate fechaInicio, LocalDate fechaFin) {
+        return List.of();
+    }
+
+    @Override
     public List<Donacion> findByDonante(Long idDonante, LocalDate fechaInicio, LocalDate fechaFin) {
         return List.of();
     }
@@ -41,6 +47,8 @@ public class DonacionRepositoryImplMemory implements DonacionRepository {
 
     @Override
     public void delete(Long idDonacion) {
+        Donacion entidad = findByID(idDonacion);
+        entidades.remove(entidad);
 
     }
     /*private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();

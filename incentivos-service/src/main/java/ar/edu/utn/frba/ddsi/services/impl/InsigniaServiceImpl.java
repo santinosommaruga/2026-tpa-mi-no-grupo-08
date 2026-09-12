@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.services.impl;
 
-import ar.edu.utn.frba.ddsi.models.entities.Categoria.Categoria;
 import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
 import ar.edu.utn.frba.ddsi.models.entities.Insignia.Insignia;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.EstadoMision;
@@ -16,7 +15,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class InsigniaServiceImpl implements InsigniaService {

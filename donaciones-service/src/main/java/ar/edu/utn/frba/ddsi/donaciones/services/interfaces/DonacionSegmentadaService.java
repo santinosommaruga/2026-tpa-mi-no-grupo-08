@@ -1,10 +1,10 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.interfaces;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.ColeccionDonacionSegmentadaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.DonacionSegmentadaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.DonacionSegmentadaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.*;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.entregas.CambioEstadoEntregaDonacionSegmentadaRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.DonacionSegmentadaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.entregas.CambioEstadoEntregaDonacionSegmentadaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.entregas.HistorialEstadoEntregaDonacionSegmentadaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.entregas.donacionXentrega.EstadoEntregaDonacionSegmentadaResponse;
@@ -15,7 +15,6 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.estados.dona
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.DonacionSegmentada;
 
 import java.time.LocalDate;
-import java.util.List;
 
 public interface DonacionSegmentadaService {
     DonacionSegmentadaResponse create(DonacionSegmentadaRequest request);
@@ -27,12 +26,14 @@ public interface DonacionSegmentadaService {
 
     DonacionSegmentadaResponse findOrCreate(DonacionSegmentadaRequest request);
 
-    // todo esto lo usa donacion service
+    // Esto lo usa donacion service
     DonacionesSegmentadasSegunDonacionResponse findByDonacion(Long idDonacion);
-    // todo esto lo usa subcategoria service
+    // Esto lo usa subcategoria service
     DonacionesSegmentadasSegunSubcategoriaResponse findBySubcategoria(Long idSubcategoria, LocalDate fechaInicio, LocalDate fechaFin);
-    // todo esto lo usa donante service
+    // Esto lo usa donante service
     DonacionesSegmentadasSegunDonanteResponse findByDonante(Long idDonante, LocalDate fechaInicio, LocalDate fechaFin);
+    // Esto lo usa bien service
+    DonacionesSegmentadasSegunBienResponse findByBien(Long idBien, LocalDate fechaInicio, LocalDate fechaFin);
 
     CambioEstadoDonacionSegmentadaResponse cambioEstadoDonacionSegmentada(Long idDonacionSegmentada, CambioEstadoDonacionSegmentadaRequest request);
     EstadoDonacionSegmentadaResponse getEstadoActualDonacionSegmentada(Long idDonacionSegmentada);
@@ -47,7 +48,7 @@ public interface DonacionSegmentadaService {
 
     DonacionSegmentadaResponse toResponse(DonacionSegmentada donacionSegmentada);
 
-    /*TODO: esto deberia existir?*/void deleteByDonacion(Long idDonacion);
     void delete(Long idDonacionSegmentada);
-
+    void deleteByDonacion(Long idDonacion);
+    void deleteByBien(Long idBien);
 }

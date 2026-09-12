@@ -1,8 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.BienesSegunSubcategoriaResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.categoria.CategoriaRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.categoria.CategoriaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.subcategoria.ColeccionSubcategoriasResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.subcategoria.SubcategoriaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.subcategoria.SubcategoriaResponse;
@@ -14,7 +12,6 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Categoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Unidad;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.CategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.SubcategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.*;
 import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
@@ -23,6 +20,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
+
 @Service
 @AllArgsConstructor
 public class SubcategoriaServiceImpl implements SubcategoriaService {
@@ -141,6 +139,8 @@ public class SubcategoriaServiceImpl implements SubcategoriaService {
 
     @Override
     public void delete(Long idSubcategoria) {
+        necesidadService.deleteBySubcategoria(idSubcategoria);
+        bienService.deleteBySubcategoria(idSubcategoria);
         subcategoriaRepository.delete(idSubcategoria);
     }
     @Override

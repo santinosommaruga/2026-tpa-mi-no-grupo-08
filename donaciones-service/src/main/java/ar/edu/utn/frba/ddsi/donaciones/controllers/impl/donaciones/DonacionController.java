@@ -7,11 +7,9 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.DonacionesSe
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.DonacionService;
 import lombok.AllArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.util.List;
 
 @RestController
 @RequestMapping("/donaciones")

@@ -3,11 +3,10 @@ package ar.edu.utn.frba.ddsi.models.entities.Donante;
 import ar.edu.utn.frba.ddsi.models.entities.Categoria.Categoria;
 import ar.edu.utn.frba.ddsi.models.entities.Categoria.EstadoCategoria;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
-import ar.edu.utn.frba.ddsi.models.entities.Insignia.Insignia;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.EstadoMision;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.Mision;
 import ar.edu.utn.frba.ddsi.models.entities.Notificacion.MedioNotificacion;
-import lombok.*;
+import lombok.Data;
 
 import java.time.YearMonth;
 import java.util.List;

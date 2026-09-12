@@ -2,9 +2,7 @@ package ar.edu.utn.frba.ddsi.repositories;
 
 import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 public interface DonanteRepository {
 

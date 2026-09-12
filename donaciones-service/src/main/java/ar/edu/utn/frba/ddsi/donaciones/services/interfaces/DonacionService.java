@@ -1,9 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.interfaces;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.ColeccionDonacionesResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionesSegunDonanteResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.DonacionesSegmentadasSegunDonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 
@@ -19,8 +16,10 @@ public interface DonacionService{
     DonacionResponse findOrCreate(DonacionRequest donacionRequest);
 
     DonacionesSegmentadasSegunDonacionResponse findDonacionesSegmentadas(Long idDonacion);
-    // todo esto lo usa el donante service
+    // Esto lo usa el donante service
     DonacionesSegunDonanteResponse findByDonante(Long idDonante, LocalDate fechaInicio, LocalDate fechaFin);
+    // Esto lo usa el bien service
+    DonacionesSegunBienResponse findByBien(Long idBien, LocalDate fechaInicio, LocalDate fechaFin);
 
     Donacion getDonacion(Long idDonacion);
     Donacion getDonacion(DonacionRequest donacionRequest);

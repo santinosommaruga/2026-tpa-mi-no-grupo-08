@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.ddsi.Controllers;
 
 import ar.edu.utn.frba.ddsi.DTOs.RutaDTO;
-import ar.edu.utn.frba.ddsi.DTOs.planificacionRutas.request.PlanificacionRutaRequest;
 import ar.edu.utn.frba.ddsi.DTOs.planificacionRutas.response.PlanificacionRutaResponse;
 import ar.edu.utn.frba.ddsi.Services.RutaService;
 import ar.edu.utn.frba.ddsi.Services.impl.RutaServiceImpl;

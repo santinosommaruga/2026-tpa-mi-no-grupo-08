@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.ddsi.logisticas;
 
+import ar.edu.utn.frba.ddsi.Repositories.CamionRepository;
+import ar.edu.utn.frba.ddsi.Repositories.EntregaRepository;
 import ar.edu.utn.frba.ddsi.Services.PlanificacionExternaService;
-import ar.edu.utn.frba.ddsi.Repositories.*;
-import ar.edu.utn.frba.ddsi.DTOs.*;
 import ar.edu.utn.frba.ddsi.models.entities.Camion;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Dimensiones;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
@@ -21,21 +21,17 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.WebApplicationContext;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
-
-import org.springframework.test.web.client.match.MockRestRequestMatchers;
-
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.*;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.web.servlet.function.RequestPredicates.contentType;
 
 @SpringBootTest
 @TestPropertySource(properties = {

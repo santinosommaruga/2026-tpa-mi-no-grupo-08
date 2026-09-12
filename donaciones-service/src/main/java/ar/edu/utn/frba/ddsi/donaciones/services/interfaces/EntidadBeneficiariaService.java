@@ -8,7 +8,6 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.SolicitudesSegunEntidadBe
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 
 import java.time.LocalDate;
-import java.util.List;
 
 public interface EntidadBeneficiariaService{
     EntidadBeneficiariaResponse create(EntidadBeneficiariaRequest request);

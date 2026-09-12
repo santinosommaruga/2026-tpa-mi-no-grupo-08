@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.memory;
 
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
@@ -13,6 +12,8 @@ import java.util.List;
 @Repository
 @AllArgsConstructor
 public class EntidadBeneficiariaRepositoryImplMemory implements EntidadBeneficiariaRepository {
+    private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
+    protected List<EntidadBeneficiaria> entidades = new ArrayList<>();
     @Override
     public List<EntidadBeneficiaria> findAll() {
         return List.of();
@@ -35,7 +36,8 @@ public class EntidadBeneficiariaRepositoryImplMemory implements EntidadBeneficia
 
     @Override
     public void delete(Long idEntidadBeneficiaria) {
-
+        EntidadBeneficiaria entidad = findByID(idEntidadBeneficiaria);
+        entidades.remove(entidad);
     }
     /*private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     protected List<EntidadBeneficiaria> entidades = new ArrayList<>();

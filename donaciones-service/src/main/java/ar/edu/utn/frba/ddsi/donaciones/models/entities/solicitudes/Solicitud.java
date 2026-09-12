@@ -4,8 +4,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.Entid
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.trazabilidad.EstadoSolicitud;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Stack;
 
 @Data

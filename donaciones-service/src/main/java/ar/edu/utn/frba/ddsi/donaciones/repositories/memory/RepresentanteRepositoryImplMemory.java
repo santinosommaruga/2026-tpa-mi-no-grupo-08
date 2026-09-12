@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.memory;
 
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.RepresentanteRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
@@ -13,6 +12,8 @@ import java.util.List;
 @Repository
 @AllArgsConstructor
 public class RepresentanteRepositoryImplMemory implements RepresentanteRepository {
+    private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
+    protected List<Representante> entidades = new ArrayList<>();
     @Override
     public List<Representante> findAll() {
         return List.of();
@@ -45,7 +46,8 @@ public class RepresentanteRepositoryImplMemory implements RepresentanteRepositor
 
     @Override
     public void delete(Long idRepresentante) {
-
+        Representante entidad = findByID(idRepresentante);
+        entidades.remove(entidad);
     }
     /*private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     protected List<Representante> entidades = new ArrayList<>();

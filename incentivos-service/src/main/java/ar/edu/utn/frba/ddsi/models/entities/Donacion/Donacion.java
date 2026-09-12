@@ -1,11 +1,10 @@
 package ar.edu.utn.frba.ddsi.models.entities.Donacion;
 
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.ItemDonacion.ItemDonacion;
-import lombok.*;
+import lombok.Data;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.UUID;
 
 @Data
 public class Donacion {

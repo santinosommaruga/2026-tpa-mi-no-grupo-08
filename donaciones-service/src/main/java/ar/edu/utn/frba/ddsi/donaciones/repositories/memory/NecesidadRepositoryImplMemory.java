@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.memory;
 
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.NecesidadRepository;
@@ -15,6 +14,8 @@ import java.util.List;
 @Repository
 @AllArgsConstructor
 public class NecesidadRepositoryImplMemory implements NecesidadRepository {
+    private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
+    protected List<Necesidad> entidades = new ArrayList<>();
     @Override
     public List<Necesidad> findAll(LocalDate fechaInicio, LocalDate fechaFin) {
         return List.of();
@@ -57,12 +58,8 @@ public class NecesidadRepositoryImplMemory implements NecesidadRepository {
 
     @Override
     public void delete(Long idNecesidad) {
-
-    }
-
-    @Override
-    public void deleteBySolicitud(Long idSolicitud) {
-
+        Necesidad entidad = findByID(idNecesidad);
+        entidades.remove(entidad);
     }
     /*private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     protected List<Necesidad> entidades = new ArrayList<>();

@@ -1,22 +1,19 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.memory;
 
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Categoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.SubcategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Repository;
 
-import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 @Repository
 @AllArgsConstructor
 public class SubcategoriaRepositoryImplMemory implements SubcategoriaRepository {
+    private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
+    protected List<Subcategoria> entidades = new ArrayList<>();
     @Override
     public List<Subcategoria> findAll() {
         return List.of();
@@ -44,7 +41,8 @@ public class SubcategoriaRepositoryImplMemory implements SubcategoriaRepository 
 
     @Override
     public void delete(Long idSubcategoria) {
-
+        Subcategoria entidad = findByID(idSubcategoria);
+        entidades.remove(entidad);
     }
     /*private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     protected List<Subcategoria> entidades = new ArrayList<>();

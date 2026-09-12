@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.bienes;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.subcategoria.SubcategoriaResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.tipoBien.BienesSegunTipoBienResponse;
 
 import java.time.LocalDate;
 

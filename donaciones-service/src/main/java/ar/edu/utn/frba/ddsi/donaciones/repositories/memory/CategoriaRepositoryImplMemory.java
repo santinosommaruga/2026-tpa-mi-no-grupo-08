@@ -1,20 +1,19 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.memory;
 
-import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Categoria;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.CategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Repository;
 
-import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Repository
 @AllArgsConstructor
 public class CategoriaRepositoryImplMemory implements CategoriaRepository {
+    private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
+    protected List<Categoria> entidades = new ArrayList<>();
     @Override
     public List<Categoria> findAll() {
         return List.of();
@@ -37,7 +36,8 @@ public class CategoriaRepositoryImplMemory implements CategoriaRepository {
 
     @Override
     public void delete(Long idCategoria) {
-
+        Categoria entidad = findByID(idCategoria);
+        entidades.remove(entidad);
     }
     /*private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     protected List<Categoria> entidades = new ArrayList<>();

@@ -1,13 +1,9 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.SolicitudResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.Solicitud;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.TipoEstadoSolicitud;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.trazabilidad.EstadoSolicitud;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.Collection;
 import java.util.List;
 
 public interface SolicitudRepository{

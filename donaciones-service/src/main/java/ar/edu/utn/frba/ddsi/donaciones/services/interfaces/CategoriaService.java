@@ -7,8 +7,6 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.categoria.ColeccionCategoriasR
 import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.subcategoria.data.SubcategoriasSegunCategoriaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Categoria;
 
-import java.util.List;
-
 public interface CategoriaService
 {
     CategoriaResponse create(CategoriaRequest request);

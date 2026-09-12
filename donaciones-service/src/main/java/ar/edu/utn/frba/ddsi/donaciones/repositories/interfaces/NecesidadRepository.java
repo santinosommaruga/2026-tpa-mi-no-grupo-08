@@ -21,5 +21,4 @@ public interface NecesidadRepository{
     Necesidad save(Necesidad entidad);
 
     void delete(Long idNecesidad);
-    void deleteBySolicitud(Long idSolicitud);
 }

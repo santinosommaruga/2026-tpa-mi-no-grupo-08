@@ -18,6 +18,7 @@ public interface DonacionSegmentadaRepository {
     List<DonacionSegmentada> findByDonante(Long idDonante, LocalDate fechaInicio, LocalDate fechaFin);
     List<DonacionSegmentada>  findBySubcategoria(Long idDonante, LocalDate fechaInicio, LocalDate fechaFin);
     List<DonacionSegmentada>  findByDonacion(Long id);
+    List<DonacionSegmentada> findByBien(Long id, LocalDate fechaInicio, LocalDate fechaFin);
 
     List<DonacionSegmentada> findByEstado(String name, LocalDate fechaInicio, LocalDate fechaFin);
     List<DonacionSegmentada> findByEstadoEntrega(String name, LocalDate fechaInicio, LocalDate fechaFin);
@@ -28,4 +29,5 @@ public interface DonacionSegmentadaRepository {
     DonacionSegmentada save(DonacionSegmentada donacionSegmentada);
 
     void delete(Long idDonacionSegmentada);
+
 }

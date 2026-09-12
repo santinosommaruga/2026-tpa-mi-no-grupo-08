@@ -7,8 +7,8 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.NecesidadesSegunSoli
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.NecesidadesSegunSubcategoriaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.estados.CambioEstadoNecesidadRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.estados.CambioEstadoNecesidadResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.estados.NecesidadesSegunEstadoResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.estados.EstadoNecesidadResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.estados.NecesidadesSegunEstadoResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.historial.HistorialEstadoNecesidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
@@ -259,8 +259,21 @@ public class NecesidadServiceImpl implements NecesidadService {
     }
     @Override
     public void deleteBySolicitud(Long idSolicitud) {
-        necesidadRepository.deleteBySolicitud(idSolicitud);
+        this.findBySolicitud(idSolicitud)
+                .necesidades()
+                .stream()
+                .map(NecesidadResponse::idNecesidad)
+                .forEach(this::delete);
     }
+    @Override
+    public void deleteBySubcategoria(Long idSubcategoria) {
+        this.findBySubcategoria(idSubcategoria, null, null)
+                .necesidades()
+                .stream()
+                .map(NecesidadResponse::idNecesidad)
+                .forEach(this::delete);
+    }
+
     @Override
     public CambioEstadoNecesidadResponse cambioEstadoNecesidad(Long idNecesidad, CambioEstadoNecesidadRequest request) {
         this.validateRequest(request);
