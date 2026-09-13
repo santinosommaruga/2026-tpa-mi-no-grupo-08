@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.Services.impl;
 
+import ar.edu.utn.frba.ddsi.Clients.DonacionesClient;
 import ar.edu.utn.frba.ddsi.Clients.IncentivosClient;
 import ar.edu.utn.frba.ddsi.DTOs.EntregaDTO;
 import ar.edu.utn.frba.ddsi.Repositories.EntregaRepository;
@@ -14,16 +15,20 @@ import java.util.List;
 @Service
 public class EntregaServiceImpl implements EntregaService {
 
-    private EntregaRepository entregaRepository;
-    private NotificacionLogisticaService notificacionService;
-    private IncentivosClient incentivosClient;
+    private final EntregaRepository entregaRepository;
+    private final NotificacionLogisticaService notificacionService;
+    private final IncentivosClient incentivosClient;
+    private final DonacionesClient donacionesClient;
+
     @Autowired
     public EntregaServiceImpl(EntregaRepository entregaRepository,
                               NotificacionLogisticaService notificacionService,
-                              IncentivosClient incentivosClient) {
+                              IncentivosClient incentivosClient,
+                              DonacionesClient donacionesClient) {
         this.entregaRepository = entregaRepository;
         this.notificacionService = notificacionService;
         this.incentivosClient = incentivosClient;
+        this.donacionesClient = donacionesClient;
     }
 
     @Override
@@ -63,7 +68,6 @@ public class EntregaServiceImpl implements EntregaService {
         Entrega entrega = entregaRepository.findById(id);
         entregaRepository.iniciarTraslado(id, entregaDTO);
         notificacionService.notificarInicioRuta(entrega);
-        //Lo complete para que me funcione la notificacion, puede que no sea asi.
     }
 
     @Override
