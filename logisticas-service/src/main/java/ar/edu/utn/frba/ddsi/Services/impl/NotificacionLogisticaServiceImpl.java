@@ -5,6 +5,9 @@ import ar.edu.utn.frba.ddsi.Services.NotificacionLogisticaService;
 import ar.edu.utn.frba.ddsi.events.NotificacionPublisher;
 import ar.edu.utn.frba.ddsi.models.entities.Contacto;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -20,17 +23,14 @@ public class NotificacionLogisticaServiceImpl implements NotificacionLogisticaSe
 
   @Override
   public void notificarInicioRuta(Entrega entrega) {
-    String mensaje = "Tu donación está en camino. Camión: " + entrega.getCamion().getId()
-        + ". Seguí la entrega en: http://donatrack.com/mapa/" + entrega.getId();
+    String mensaje = "Tu donación está en camino. Seguí la entrega en: http://donatrack.com/mapa/" + entrega.getId();
 
-    // Notificar a la entidad beneficiaria
     entrega.getEntidadBeneficiaria().getContactos().stream()
         .filter(Contacto::isPreferido)
         .findFirst()
         .ifPresent(c -> notificacionPublisher.publicar(new NotificacionRequest(
             c.getValor(), mensaje, c.getTipo().name())));
 
-    // Notificar al donante
     entrega.getDonacion().getDonante().getContactos().stream()
         .filter(Contacto::isPreferido)
         .findFirst()
@@ -42,7 +42,9 @@ public class NotificacionLogisticaServiceImpl implements NotificacionLogisticaSe
   public void notificarEntregaExitosa(Entrega entrega) {
     String mensaje = "La donación fue entregada exitosamente. "
         + "Camión: " + entrega.getCamion().getId()
-        + ". Fecha: " + LocalDate.now();
+        + ". Fecha: " + LocalDate.now()
+        + ". Hora: " + LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"))
+        + ". Comprobante de entrega N°: " + entrega.getId();
 
     entrega.getEntidadBeneficiaria().getContactos().stream()
         .filter(Contacto::isPreferido)

@@ -3,18 +3,34 @@ package ar.edu.utn.frba.ddsi.models.entities.Categoria;
 import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.EstadoMision;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.Mision;
+import jakarta.persistence.*;
 import lombok.Data;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
+@Entity @Table(name = "categoria")
 public class Categoria {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     public Long id;
+
+    @OneToMany
+    @JoinColumn(name = "categoria_id", referencedColumnName = "id")
     public List<Mision> misiones;
+
+    @Enumerated(value = EnumType.STRING)
+    @Column(name = "estado_categoria", nullable = false)
     public EstadoCategoria estado;
+
+    @Enumerated(value = EnumType.STRING)
+    @Column(name = "tipo_categoria", nullable = false)
     public TipoCategoria tipoCategoria;
+
+    @Column(name = "fecha_inicio")
     public LocalDateTime fechaInicio;
+
+    @Column(name = "fecha_completada")
     public LocalDateTime fechaCompletada;
 
     public void agregarMisiones(List<Mision> misiones){

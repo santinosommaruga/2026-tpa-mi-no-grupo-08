@@ -23,12 +23,14 @@ public class DonanteBuilder {
     private Long documentoOCuil;
     private TipoDonante tipoDonante;
     private LocalDate fechaNacimiento;
-    private char genero;
+    private Character genero;
     private String direccion;
     private TipoJuridico tipoJuridico;
     private String rubro;
-    private Contacto[] contactos = new Contacto[TipoContactoEnum.values().length];
+
+    private List<Contacto> contactos = new ArrayList<>();
     private List<Representante> representantes = new ArrayList<>();
+
     private static final Map<Pattern, TipoJuridico> tiposJuridicos = new LinkedHashMap<>() {{
         put(Pattern.compile("\\b(S\\.?A\\.?|S\\.?R\\.?L\\.?|S\\.?A\\.?S\\.?|(COOP(ERATIVA)?\\.?))\\b", Pattern.CASE_INSENSITIVE), TipoJuridico.EMPRESA);
         put(Pattern.compile("\\b(FUNDACION|ASOCIACION\\.?\\s?CIVIL|A\\.?\\s?CIVIL)\\b",
@@ -36,60 +38,69 @@ public class DonanteBuilder {
     }};
 
     public DonanteBuilder conId(Long id) {
-        if(id != null) this.id = id;
+        if (id != null) this.id = id;
         return this;
     }
+
     public DonanteBuilder conNombreORazonSocial(String nombreORazonSocial) {
-        if(nombreORazonSocial != null && !nombreORazonSocial.isEmpty()) this.nombreORazonSocial = nombreORazonSocial.trim();
+        if (nombreORazonSocial != null && !nombreORazonSocial.isEmpty()) this.nombreORazonSocial = nombreORazonSocial.trim();
         return this;
     }
+
     public DonanteBuilder conDocumento(Long documento) {
-        if(documento != null) this.documentoOCuil = documento;
+        if (documento != null) this.documentoOCuil = documento;
         return this;
     }
+
     public DonanteBuilder conDocumento(String documento) {
-        if(documento != null) this.documentoOCuil = Long.parseLong(documento.trim());
+        if (documento != null) this.documentoOCuil = Long.parseLong(documento.trim());
         return this;
     }
+
     public DonanteBuilder conCuil(String cuil) {
-        if(cuil != null && !cuil.isEmpty()) this.documentoOCuil = Long.parseLong(cuil.replace(" ", "").replace("-",""));
+        if (cuil != null && !cuil.isEmpty()) this.documentoOCuil = Long.parseLong(cuil.replace(" ", "").replace("-", ""));
         return this;
     }
+
     public DonanteBuilder conTipoDonante(TipoDonante tipoDonante) {
         this.tipoDonante = tipoDonante;
         return this;
     }
+
     public DonanteBuilder conFechaNacimiento(String fechaNacimiento) {
-        if(fechaNacimiento != null && !fechaNacimiento.isEmpty()) {
+        if (fechaNacimiento != null && !fechaNacimiento.isEmpty()) {
             this.fechaNacimiento = LocalDate.parse(fechaNacimiento);
         }
         return this;
     }
+
     public DonanteBuilder conFechaNacimiento(LocalDate fechaNacimiento) {
-        if(fechaNacimiento != null) {
+        if (fechaNacimiento != null) {
             this.fechaNacimiento = fechaNacimiento;
         }
         return this;
     }
+
     public DonanteBuilder conGenero(Character genero) {
-        if(genero != null) {
+        if (genero != null) {
             this.genero = genero;
         }
         return this;
     }
+
     public DonanteBuilder conDireccion(String direccion) {
-        if(direccion != null && !direccion.isEmpty()) {
+        if (direccion != null && !direccion.isEmpty()) {
             this.direccion = direccion.trim();
         }
         return this;
     }
+
     public DonanteBuilder conTipoJuridico(String tipoJuridico) {
         if (tipoJuridico == null || tipoJuridico.trim().isEmpty()) {
             if (nombreORazonSocial == null || nombreORazonSocial.trim().isEmpty()) {
                 return this;
             }
-            // Esto lo saque de https://stackoverflow.com/questions/3322152/is-there-a-way-to-get-rid-of-accents-and-convert-a-whole-string-to-regular-lette
-            String razonSocial_temp = Normalizer.normalize(nombreORazonSocial, Normalizer.Form.NFD).replaceAll("\\p{M}", "");;
+            String razonSocial_temp = Normalizer.normalize(nombreORazonSocial, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
             for (var entry : tiposJuridicos.entrySet()) {
                 if (entry.getKey().matcher(razonSocial_temp).find()) {
                     this.tipoJuridico = entry.getValue();
@@ -101,42 +112,64 @@ public class DonanteBuilder {
         this.tipoJuridico = this.parseTipoJuridico(tipoJuridico);
         return this;
     }
+
     public DonanteBuilder conRubro(String rubro) {
-        if(rubro != null && !rubro.isEmpty()) this.rubro = rubro;
+        if (rubro != null && !rubro.isEmpty()) this.rubro = rubro;
         return this;
     }
+
     public DonanteBuilder conRepresentantes(List<Representante> representantes) {
-        if(representantes != null) this.representantes.addAll(representantes);
+        if (representantes != null) this.representantes.addAll(representantes);
         return this;
     }
+
+
     public DonanteBuilder conContacto(TipoContactoEnum tipoContacto, String contacto) {
-        if(contacto != null && !contacto.isEmpty()) {
-            contacto = contacto.replace("-", "").replace(" ", "");
-            this.contactos[tipoContacto.ordinal()] = new Contacto(tipoContacto, contacto);
+        if (contacto != null && !contacto.isEmpty()) {
+            String contactoLimpio = contacto.replace("-", "").replace(" ", "");
+            this.contactos.add(new Contacto(tipoContacto, contactoLimpio));
         }
         return this;
     }
+
+    public DonanteBuilder conContactos(List<Contacto> contactos) {
+        if (contactos != null) {
+            this.contactos.addAll(contactos);
+        }
+        return this;
+    }
+
     public DonanteBuilder conContactoPreferido(String tipoContactoPreferido) {
         if (tipoContactoPreferido == null || tipoContactoPreferido.trim().isEmpty()) {
-            if (contactos[TipoContactoEnum.MAIL.ordinal()] != null) {
-                contactos[TipoContactoEnum.MAIL.ordinal()].setPreferido(true);
-            }
+            this.contactos.stream()
+                    .filter(c -> c.getTipoContactoEnum() == TipoContactoEnum.MAIL)
+                    .findFirst()
+                    .ifPresent(c -> c.setPreferido(true));
             return this;
         }
-        TipoContactoEnum contactoPreferido = this.parseContactoPreferido(tipoContactoPreferido);
-        if(contactos[contactoPreferido.ordinal()] == null) throw new ConflictException("Se listó el TipoContactoPreferido como " + tipoContactoPreferido + " pero el contacto es nulo");
-        contactos[contactoPreferido.ordinal()].setPreferido(true);
+
+        TipoContactoEnum contactoPreferidoEnum = this.parseContactoPreferido(tipoContactoPreferido);
+
+        Contacto contactoEncontrado = this.contactos.stream()
+                .filter(c -> c.getTipoContactoEnum() == contactoPreferidoEnum)
+                .findFirst()
+                .orElseThrow(() -> new ConflictException("Se listó el TipoContactoPreferido como " + tipoContactoPreferido + " pero el contacto es nulo"));
+
+        contactoEncontrado.setPreferido(true);
         return this;
     }
+
     private TipoContactoEnum parseContactoPreferido(String tipoContactoPreferido) {
         return EnumHandler.getEnumValueOrThrow(TipoContactoEnum.class, tipoContactoPreferido);
     }
+
     private TipoJuridico parseTipoJuridico(String tipoJuridico) {
         return EnumHandler.getEnumValueOrThrow(TipoJuridico.class, tipoJuridico);
     }
 
     public Donante build() {
-        return new Donante(this.id,
+        return new Donante(
+                this.id,
                 this.nombreORazonSocial,
                 this.documentoOCuil,
                 this.tipoDonante,
@@ -147,6 +180,7 @@ public class DonanteBuilder {
                 this.tipoJuridico,
                 this.rubro,
                 this.contactos,
-                this.representantes);
+                this.representantes
+        );
     }
 }

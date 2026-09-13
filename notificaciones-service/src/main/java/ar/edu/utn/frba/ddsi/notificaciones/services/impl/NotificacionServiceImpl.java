@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.notificaciones.dto.notificacion.NotificacionRequest;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Notificacion;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.adapters.NotificacionAdapter;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.adapters.NotificacionAdapterFactory;
+import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.NotificacionRepository;
 import ar.edu.utn.frba.ddsi.notificaciones.services.NotificacionService;
 import org.springframework.stereotype.Service;
 
@@ -11,9 +12,12 @@ import org.springframework.stereotype.Service;
 public class NotificacionServiceImpl implements NotificacionService {
 
   private final NotificacionAdapterFactory notificacionAdapterFactory;
+  private final NotificacionRepository notificacionRepository;
 
-  public NotificacionServiceImpl(NotificacionAdapterFactory notificacionAdapterFactory) {
+  public NotificacionServiceImpl(NotificacionAdapterFactory notificacionAdapterFactory,
+                                 NotificacionRepository notificacionRepository) {
     this.notificacionAdapterFactory = notificacionAdapterFactory;
+    this.notificacionRepository = notificacionRepository;
   }
 
   @Override
@@ -25,5 +29,6 @@ public class NotificacionServiceImpl implements NotificacionService {
     );
     NotificacionAdapter adapter = notificacionAdapterFactory.create(request.medioNotificacion());
     adapter.enviar(notificacion);
+    notificacionRepository.save(notificacion);
   }
 }

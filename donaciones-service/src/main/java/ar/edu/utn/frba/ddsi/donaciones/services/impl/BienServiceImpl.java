@@ -16,6 +16,7 @@ import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.BienRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.*;
 import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
 import lombok.AllArgsConstructor;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -23,15 +24,28 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
-@AllArgsConstructor
 public class BienServiceImpl implements BienService {
-
-    private final BienRepository bienRepository;
 
     private final CategoriaService categoriaService;
     private final SubcategoriaService subcategoriaService;
     private final DonacionSegmentadaService donacionSegmentadaService;
     private final DonacionService donacionService;
+
+    private final BienRepository bienRepository;
+
+    public BienServiceImpl(
+            @Lazy CategoriaService categoriaService,
+            @Lazy SubcategoriaService subcategoriaService,
+            @Lazy DonacionSegmentadaService donacionSegmentadaService,
+            @Lazy DonacionService donacionService,
+            BienRepository bienRepository
+    ) {
+        this.categoriaService = categoriaService;
+        this.subcategoriaService = subcategoriaService;
+        this.donacionSegmentadaService = donacionSegmentadaService;
+        this.donacionService = donacionService;
+        this.bienRepository = bienRepository;
+    }
 
     private void validateRequest(BienRequest request) {
         if(request == null) throw new BusinessException("El body de la request no debe ser nulo");

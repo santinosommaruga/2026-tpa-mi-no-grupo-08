@@ -1,21 +1,23 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.memory;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.DonacionSegmentada;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.TipoEstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.EstadoDonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.EstadoEntregaDonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonacionSegmentadaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
 import lombok.AllArgsConstructor;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Stack;
 
 @Repository
 @AllArgsConstructor
+@Profile("test")
 public class DonacionSegmentadaRepositoryImplMemory implements DonacionSegmentadaRepository {
     private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     protected List<DonacionSegmentada> entidades = new ArrayList<>();
@@ -128,12 +130,12 @@ public class DonacionSegmentadaRepositoryImplMemory implements DonacionSegmentad
                 .toList();
     }
     @Override
-    public List<DonacionSegmentada> findByEstado(String estado, LocalDate fechaInicio, LocalDate fechaFin) {
+    public List<DonacionSegmentada> findByEstado(TipoEstadoDonacion estado, LocalDate fechaInicio, LocalDate fechaFin) {
         if (entidades == null || entidades.isEmpty()) {
             return List.of();
         }
         return entidades.stream()
-                .filter(donacion -> Objects.equals(donacion.getEstadoActual().name(), estado))
+                .filter(donacion -> Objects.equals(donacion.getEstadoActual().name(), estado.name()))
                 .filter(donacion -> {
                     LocalDate fecha = donacion.getFechaRegistro();
                     if (fechaInicio != null && fechaFin != null) {
@@ -149,19 +151,19 @@ public class DonacionSegmentadaRepositoryImplMemory implements DonacionSegmentad
     }
 
     @Override
-    public List<DonacionSegmentada> findByEstadoEntrega(String estado, LocalDate fechaInicio, LocalDate fechaFin) {
+    public List<DonacionSegmentada> findByEstadoEntrega(TipoEstadoDonacion estado, LocalDate fechaInicio, LocalDate fechaFin) {
         if (entidades == null || entidades.isEmpty()) {
             return List.of();
         }
         return entidades.stream()
                 .filter(donacion -> {
-                    Stack<EstadoEntregaDonacionSegmentada> historial = donacion.getHistorialEntregas();
+                    List<EstadoEntregaDonacionSegmentada> historial = donacion.getHistorialEntregas();
 
                     if (historial == null || historial.isEmpty()) {
                         return false;
                     }
-                    EstadoEntregaDonacionSegmentada entregaActual = historial.peek();
-                    return Objects.equals(entregaActual.getEstado().name(), estado);
+                    EstadoEntregaDonacionSegmentada entregaActual = historial.getLast();
+                    return Objects.equals(entregaActual.getEstado().name(), estado.name());
                 })
                 .filter(donacion -> {
                     LocalDate fecha = donacion.getFechaRegistro();

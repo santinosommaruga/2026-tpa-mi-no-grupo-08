@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
 import lombok.AllArgsConstructor;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
@@ -14,6 +15,7 @@ import java.util.Objects;
 
 @Repository
 @AllArgsConstructor
+@Profile("test")
 public class NecesidadRepositoryImplMemory implements NecesidadRepository {
     private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     protected List<Necesidad> entidades = new ArrayList<>();
@@ -69,7 +71,7 @@ public class NecesidadRepositoryImplMemory implements NecesidadRepository {
             return List.of();
         }
         return entidades.stream()
-                .filter(necesidad -> Objects.equals(necesidad.getEstadoNecesidad().name(), estado))
+                .filter(necesidad -> Objects.equals(necesidad.getTipoEstadoNecesidad().name(), estado))
                 .filter(necesidad -> {
                     LocalDate fecha = necesidad.getFechaRegistro();
                     if (fechaInicio != null && fechaFin != null) {
@@ -109,7 +111,7 @@ public class NecesidadRepositoryImplMemory implements NecesidadRepository {
     public EstadoNecesidad actualizarEstado(EstadoNecesidad estadoNecesidad) {
         if(estadoNecesidad.getId() == null) estadoNecesidad.setId(generadorId.siguiente());
         Necesidad entidad = findByID(estadoNecesidad.getIdNecesidad());
-        entidad.setEstadoNecesidad(estadoNecesidad.getEstadoNecesidad());
+        entidad.setTipoEstadoNecesidad(estadoNecesidad.getTipoEstadoNecesidad());
         entidad.agregarEstado(estadoNecesidad);
         return estadoNecesidad;
     }

@@ -15,8 +15,9 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Unidad;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.EstadoNecesidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.TipoEstadoNecesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.Solicitud;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.NecesidadService;
@@ -24,6 +25,7 @@ import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.SolicitudService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.SubcategoriaService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
 import lombok.AllArgsConstructor;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -32,13 +34,22 @@ import java.util.List;
 import java.util.Stack;
 
 @Service
-@AllArgsConstructor
 public class NecesidadServiceImpl implements NecesidadService {
 
     private final SubcategoriaService subcategoriaService;
     private final SolicitudService solicitudService;
 
     private final NecesidadRepository necesidadRepository;
+
+    public NecesidadServiceImpl(
+            SubcategoriaService subcategoriaService,
+            @Lazy SolicitudService solicitudService,
+            NecesidadRepository necesidadRepository
+    ) {
+        this.subcategoriaService = subcategoriaService;
+        this.solicitudService = solicitudService;
+        this.necesidadRepository = necesidadRepository;
+    }
 
     // TODO Implementar esto bien
     private String mensaje_solicitud = "La Necesidad aun no se encuentra asignada";
@@ -72,7 +83,7 @@ public class NecesidadServiceImpl implements NecesidadService {
         Subcategoria subcategoria = subcategoriaService.getSubcategoria(necesidadResponse.subcategoriaResponse().idSubcategoria());
         Solicitud solicitud = solicitudService.getSolicitud(necesidadResponse.solicitudResponse().idSolicitud());
         Unidad unidad = this.getUnidad(necesidadResponse.unidad());
-        EstadoNecesidad estadoNecesidad = this.getEstado(necesidadResponse.estado());
+        TipoEstadoNecesidad tipoEstadoNecesidad = this.getEstado(necesidadResponse.estado());
         Stack<ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad> historialEstados = this.getHistorialEstadosNecesidad(necesidadResponse.historialEstados().historialEstados());
         Necesidad necesidad = new Necesidad(
                 necesidadResponse.idNecesidad(),
@@ -82,7 +93,7 @@ public class NecesidadServiceImpl implements NecesidadService {
                 solicitud,
                 necesidadResponse.cantidad(),
                 unidad,
-                estadoNecesidad,
+                tipoEstadoNecesidad,
                 historialEstados
         );
         return necesidad;
@@ -101,8 +112,8 @@ public class NecesidadServiceImpl implements NecesidadService {
         );
         return historialEstados;
     }
-    private EstadoNecesidad getEstado(String estado) {
-        return EnumHandler.getEnumValueOrThrow(EstadoNecesidad.class, estado);
+    private TipoEstadoNecesidad getEstado(String estado) {
+        return EnumHandler.getEnumValueOrThrow(TipoEstadoNecesidad.class, estado);
     }
     @Override
     public NecesidadResponse toResponse(Necesidad necesidad) {
@@ -114,7 +125,7 @@ public class NecesidadServiceImpl implements NecesidadService {
                 necesidad.getDescripcion(),
                 necesidad.getCantidad(),
                 necesidad.getUnidad().name(),
-                necesidad.getEstadoNecesidad().name(),
+                necesidad.getTipoEstadoNecesidad().name(),
                 this.toResponse(necesidad.getId(), necesidad.getHistorialEstados())
         );
     }
@@ -129,7 +140,7 @@ public class NecesidadServiceImpl implements NecesidadService {
                 estadoNecesidad.getId(),
                 estadoNecesidad.getIdNecesidad(),
                 estadoNecesidad.getTimestamp(),
-                estadoNecesidad.getEstadoNecesidad().name(),
+                estadoNecesidad.getTipoEstadoNecesidad().name(),
                 estadoNecesidad.getDescripcion()
         );
     }
@@ -141,7 +152,7 @@ public class NecesidadServiceImpl implements NecesidadService {
         Solicitud solicitud = solicitudService.getSolicitud(request.solicitudRequest());
         Unidad unidad = this.getUnidad(request.unidad());
         LocalDate fechaRegistro = LocalDate.now();
-        EstadoNecesidad estadoInicial = EstadoNecesidad.NO_CUBIERTA;
+        TipoEstadoNecesidad estadoInicial = TipoEstadoNecesidad.NO_CUBIERTA;
 
         Necesidad necesidad = new Necesidad(
                 null,
@@ -223,8 +234,8 @@ public class NecesidadServiceImpl implements NecesidadService {
 
     @Override
     public NecesidadesSegunEstadoResponse findByEstado(String estado, LocalDate fechaInicio, LocalDate fechaFin) {
-        EstadoNecesidad estadoNecesidad = this.getEstado(estado);
-        List<NecesidadResponse> necesidades = necesidadRepository.findByEstado(estadoNecesidad.name(), fechaInicio, fechaFin)
+        TipoEstadoNecesidad tipoEstadoNecesidad = this.getEstado(estado);
+        List<NecesidadResponse> necesidades = necesidadRepository.findByEstado(tipoEstadoNecesidad.name(), fechaInicio, fechaFin)
                                                 .stream()
                                                 .map(this::toResponse)
                                                 .toList();
@@ -278,9 +289,9 @@ public class NecesidadServiceImpl implements NecesidadService {
         this.validateRequest(request);
 
         Necesidad necesidad = this.getNecesidad(idNecesidad);
-        EstadoNecesidad proximoEstado = this.getEstado(request.estado());
-        if (!necesidad.getEstadoNecesidad().puedeTransicionarA(proximoEstado)) {
-            throw new ConflictException("No se puede transicionar del estado " + necesidad.getEstadoNecesidad() + " al estado " + proximoEstado);
+        TipoEstadoNecesidad proximoEstado = this.getEstado(request.estado());
+        if (!necesidad.getTipoEstadoNecesidad().puedeTransicionarA(proximoEstado)) {
+            throw new ConflictException("No se puede transicionar del estado " + necesidad.getTipoEstadoNecesidad() + " al estado " + proximoEstado);
         }
         LocalDateTime timestamp = LocalDateTime.now();
         ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad nuevoEstado = new ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad(
@@ -304,12 +315,12 @@ public class NecesidadServiceImpl implements NecesidadService {
     @Override
     public EstadoNecesidadResponse getEstadoActualNecesidad(Long idNecesidad) {
         Necesidad necesidad = this.getNecesidad(idNecesidad);
-        ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad estado = necesidad.getHistorialEstados().peek();
+        EstadoNecesidad estado = necesidad.getHistorialEstados().getLast();
         return new EstadoNecesidadResponse(
                 necesidad.getId(),
                 estado.getId(),
                 estado.getTimestamp(),
-                estado.getEstadoNecesidad().name(),
+                estado.getTipoEstadoNecesidad().name(),
                 estado.getDescripcion()
         );
     }

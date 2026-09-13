@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.TipoReprese
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.RepresentanteRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
 import lombok.AllArgsConstructor;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -13,6 +14,7 @@ import java.util.Objects;
 
 @Repository
 @AllArgsConstructor
+@Profile("test")
 public class RepresentanteRepositoryImplMemory implements RepresentanteRepository {
     private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     protected List<Representante> entidades = new ArrayList<>();

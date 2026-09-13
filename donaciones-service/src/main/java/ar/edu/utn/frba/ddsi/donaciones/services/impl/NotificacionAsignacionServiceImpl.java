@@ -13,8 +13,6 @@ import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.RepresentanteRepo
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.NotificacionAsignacionService;
 import org.springframework.stereotype.Service;
 
-import java.util.Arrays;
-
 @Service
 public class NotificacionAsignacionServiceImpl implements NotificacionAsignacionService {
 
@@ -37,10 +35,13 @@ public class NotificacionAsignacionServiceImpl implements NotificacionAsignacion
         .findFirst()
         .orElseThrow(() -> new RuntimeException("La entidad no tiene representantes"));
     Representante representante = representanteRepository.findByID(representanteId);
-    Contacto contacto = Arrays.stream(representante.getContactos())
+    // TODO: Dejá esta versión con el stream, porque ahora es un List<Contacto> y sino no lo puedo meter en el ORM
+    Contacto contacto = representante.getContactos()
+        .stream()
         .filter(c -> c != null && c.isPreferido())
         .findFirst()
-        .orElseGet(() -> Arrays.stream(representante.getContactos())
+        .orElseGet(() -> representante.getContactos()
+            .stream()
             .filter(c -> c != null)
             .findFirst()
             .orElseThrow(() -> new RuntimeException("El representante no tiene contactos")));
@@ -54,10 +55,13 @@ public class NotificacionAsignacionServiceImpl implements NotificacionAsignacion
   @Override
   public void notificarDonante(Donacion donacion, EntidadBeneficiaria entidad) {
     Donante donante = donanteRepository.findByID(donacion.getDonante().getId());
-    Contacto contacto = Arrays.stream(donante.getContactos())
+    // TODO: Dejá esta versión con el stream, porque ahora es un List<Contacto> y sino no lo puedo meter en el ORM
+    Contacto contacto = donante.getContactos()
+        .stream()
         .filter(c -> c != null && c.isPreferido())
         .findFirst()
-        .orElseGet(() -> Arrays.stream(donante.getContactos())
+        .orElseGet(() -> donante.getContactos()
+            .stream()
             .filter(c -> c != null)
             .findFirst()
             .orElseThrow(() -> new RuntimeException("El donante no tiene contactos")));

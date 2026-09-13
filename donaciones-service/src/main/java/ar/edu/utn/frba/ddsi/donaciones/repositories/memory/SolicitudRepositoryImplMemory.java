@@ -1,10 +1,14 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.memory;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.Solicitud;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.TipoEstadoSolicitud;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.TipoPlazoSolicitud;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.TipoSolicitud;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.trazabilidad.EstadoSolicitud;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.SolicitudRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
 import lombok.AllArgsConstructor;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
@@ -14,6 +18,7 @@ import java.util.Objects;
 
 @Repository
 @AllArgsConstructor
+@Profile("test")
 public class SolicitudRepositoryImplMemory implements SolicitudRepository {
     private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     protected List<Solicitud> entidades = new ArrayList<>();
@@ -54,12 +59,12 @@ public class SolicitudRepositoryImplMemory implements SolicitudRepository {
     }
 
     @Override
-    public List<Solicitud> findByEstado(String estado, LocalDate fechaInicio, LocalDate fechaFin) {
+    public List<Solicitud> findByEstado(TipoEstadoSolicitud estado, LocalDate fechaInicio, LocalDate fechaFin) {
         if (entidades == null || entidades.isEmpty()) {
             return List.of();
         }
         return entidades.stream()
-                .filter(solicitud -> Objects.equals(solicitud.getEstadoSolicitud().name(), estado))
+                .filter(solicitud -> Objects.equals(solicitud.getTipoEstadoSolicitud().name(), estado.name()))
                 .filter(donacion -> {
                     LocalDate fecha = donacion.getFechaRegistro();
                     if (fechaInicio != null && fechaFin != null) {
@@ -75,12 +80,12 @@ public class SolicitudRepositoryImplMemory implements SolicitudRepository {
     }
 
     @Override
-    public List<Solicitud> findByPlazo(String plazo, LocalDate fechaInicio, LocalDate fechaFin) {
+    public List<Solicitud> findByPlazo(TipoPlazoSolicitud plazo, LocalDate fechaInicio, LocalDate fechaFin) {
         if (entidades == null || entidades.isEmpty()) {
             return List.of();
         }
         return entidades.stream()
-                .filter(solicitud -> Objects.equals(solicitud.getTipoPlazoSolicitud().name(), plazo))
+                .filter(solicitud -> Objects.equals(solicitud.getTipoPlazoSolicitud().name(), plazo.name()))
                 .filter(donacion -> {
                     LocalDate fecha = donacion.getFechaRegistro();
                     if (fechaInicio != null && fechaFin != null) {
@@ -96,12 +101,12 @@ public class SolicitudRepositoryImplMemory implements SolicitudRepository {
     }
 
     @Override
-    public List<Solicitud> findByTipo(String tipo, LocalDate fechaInicio, LocalDate fechaFin) {
+    public List<Solicitud> findByTipo(TipoSolicitud tipo, LocalDate fechaInicio, LocalDate fechaFin) {
         if (entidades == null || entidades.isEmpty()) {
             return List.of();
         }
         return entidades.stream()
-                .filter(solicitud -> Objects.equals(solicitud.getTipoSolicitud().name(), tipo))
+                .filter(solicitud -> Objects.equals(solicitud.getTipoSolicitud().name(), tipo.name()))
                 .filter(donacion -> {
                     LocalDate fecha = donacion.getFechaRegistro();
                     if (fechaInicio != null && fechaFin != null) {
@@ -153,7 +158,7 @@ public class SolicitudRepositoryImplMemory implements SolicitudRepository {
     public EstadoSolicitud actualizarEstado(EstadoSolicitud estadoSolicitud) {
         if(estadoSolicitud.getId() == null) estadoSolicitud.setId(generadorId.siguiente());
         Solicitud entidad = findByID(estadoSolicitud.getIdSolicitud());
-        entidad.setEstadoSolicitud(estadoSolicitud.getEstadoSolicitud());
+        entidad.setTipoEstadoSolicitud(estadoSolicitud.getTipoEstadoSolicitud());
         entidad.agregarEstado(estadoSolicitud);
         return estadoSolicitud;
     }

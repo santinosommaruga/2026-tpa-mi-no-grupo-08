@@ -4,13 +4,13 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
 
-public enum EstadoNecesidad {
+public enum TipoEstadoNecesidad {
     CANCELADA,
     NO_CUBIERTA,
     CUBIERTA,
     PARCIALMENTE_CUBIERTA;
 
-    private Set<EstadoNecesidad> proximosEstados;
+    private Set<TipoEstadoNecesidad> proximosEstados;
 
     static {
         CANCELADA.proximosEstados = Collections.emptySet();
@@ -19,11 +19,11 @@ public enum EstadoNecesidad {
         PARCIALMENTE_CUBIERTA.proximosEstados = EnumSet.of(CUBIERTA, CANCELADA);
     }
 
-    public Set<EstadoNecesidad> proximosEstadosPermitidos() {
+    public Set<TipoEstadoNecesidad> proximosEstadosPermitidos() {
         return Collections.unmodifiableSet(proximosEstados);
     }
 
-    public boolean puedeTransicionarA(EstadoNecesidad proximoEstado) {
+    public boolean puedeTransicionarA(TipoEstadoNecesidad proximoEstado) {
         return this.proximosEstados.contains(proximoEstado);
     }
 }

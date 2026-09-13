@@ -5,13 +5,13 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
 
-public enum EstadoSolicitud {
+public enum TipoEstadoSolicitud {
     CANCELADA,
     ENTREGADA,
     PENDIENTE,
     ASIGNADA;
 
-    private Set<EstadoSolicitud> proximosEstados;
+    private Set<TipoEstadoSolicitud> proximosEstados;
 
     static {
         CANCELADA.proximosEstados = Collections.emptySet();
@@ -20,10 +20,10 @@ public enum EstadoSolicitud {
         ASIGNADA.proximosEstados = EnumSet.of(ENTREGADA, CANCELADA);
     }
 
-    public Set<EstadoSolicitud> proximosEstadosPermitidos() {
+    public Set<TipoEstadoSolicitud> proximosEstadosPermitidos() {
         return Collections.unmodifiableSet(proximosEstados);
     }
-    public boolean puedeTransicionarA(EstadoSolicitud proximoEstado) {
+    public boolean puedeTransicionarA(TipoEstadoSolicitud proximoEstado) {
         return this.proximosEstados.contains(proximoEstado);
     }
 }

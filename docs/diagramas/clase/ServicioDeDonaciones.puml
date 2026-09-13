@@ -132,10 +132,11 @@ class Donante {
     - direccion: String
     - tipo: TipoJuridico
     - rubro: String
-    - mediosDeContacto: Contacto[]
+    - mediosDeContacto: List<Contacto>
     - representantes: Set<Representante>
 }
 class Contacto {
+    - id: Long
     - contacto: String
     - tipoContacto: TipoContacto
     - esPreferido: bool
@@ -144,7 +145,7 @@ class Representante {
     - id: long
     - tipoRepresentado: TipoRepresentado
     - nombre: String
-    - contactos: Contacto[]
+    - contactos: List<Contacto>
 }
 enum TipoRepresentado {
     ENTIDAD_BENEFICIARIA
@@ -262,7 +263,7 @@ Solicitud --> PlazoSolicitud
 Solicitud --> TipoSolicitud
 Solicitud -u-> EstadoSolicitud
 
-Necesidad --> TipoEstadoNecesidad
+EstadoNecesidad --> TipoEstadoNecesidad
 Necesidad --> Subcategoria
 Necesidad --> Unidad
 Necesidad --> Solicitud
@@ -282,4 +283,18 @@ class AlgoritmoCompatibilidadSemántica implements AlgoritmoMatchmaking {
 class AlgoritmoPrioridadSubAtendidos implements AlgoritmoMatchmaking {
     + rankearEntidadesBeneficiarias(List<Necesidad>, DonacionSegmentada): List<PropuestaCruce>
 }
+
+class PropuestaAsignacion {
+    - id: long
+    - donacion: DonacionSegmentada
+    - necesidad: Necesidad
+    - score: double
+    - nombreAlgoritmo: String
+    - coincideConTodos: boolean
+    - asignada: boolean
+    - fechaDeCreacion: LocalDate
+}
+
+PropuestaAsignacion --> DonacionSegmentada
+PropuestaAsignacion --> Necesidad
 @enduml
