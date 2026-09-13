@@ -1,14 +1,9 @@
 package ar.edu.utn.frba.ddsi.repositories;
 
 import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
-import java.util.List;
-
-public interface DonanteRepository {
-
-    public Donante buscarDonante(Long id);
-    public List<Donante> findAll();
-    public Donante findById(Long id);
-    public Donante save(Donante donante);
-    public void delete(Donante donante);
+@Repository
+public interface DonanteRepository extends JpaRepository<Donante, Long> {
 }
