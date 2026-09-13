@@ -1,0 +1,28 @@
+package ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria;
+
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+@Entity
+@Table(name = "Entidad_Beneficiaria")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class EntidadBeneficiaria {
+
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String razonSocial;
+    private String direccion;
+    private String telefono;
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "EntidadBeneficiaria_ID")
+    private List<Representante> representantes;
+}

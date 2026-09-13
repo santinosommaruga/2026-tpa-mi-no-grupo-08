@@ -1,0 +1,171 @@
+@startuml DER_BI
+
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+skinparam classFontSize 11
+skinparam classAttributeFontSize 10
+skinparam shadowing false
+hide circle
+
+skinparam class {
+    BackgroundColor #F5F5F5
+    BorderColor #999999
+    HeaderBackgroundColor #E8E8E8
+}
+
+' ============================================================
+' FILA SUPERIOR: DIMENSIONES
+' ============================================================
+
+together {
+    class "<<Dimension>>\nTipo_Servicio" as Tipo_Servicio {
+        PK Tipo_Servicio_ID : int identity(1,1)
+        --
+        Tipo_Servicio : nvarchar(30)
+    }
+
+    class "<<Dimension>>\nCanal_Venta" as Canal_Venta {
+        PK Canal_Venta_ID : int identity(1,1)
+        --
+        Canal_Venta : nvarchar(30)
+    }
+
+    class "<<Dimension>>\nRango_Etario_Clientes" as Rango_Etario_Clientes {
+        PK Rango_Etario_Cli_ID : int identity(1,1)
+        --
+        Rango_Etario : nvarchar(30)
+    }
+
+    class "<<Dimension>>\nTemporada" as Temporada {
+        PK Temporada_ID : int identity(1,1)
+        --
+        Temporada : nvarchar(30)
+    }
+
+    class "<<Dimension>>\nTiempo" as Tiempo {
+        PK Tiempo_ID : int identity(1,1)
+        --
+        Año : int
+        Cuatrimestre : int
+        Mes : int
+    }
+
+    class "<<Dimension>>\nEstado_Propuesta" as Estado_Propuesta {
+        PK Estado_Propuesta_ID : int identity(1,1)
+        --
+        Estado_Propuesta : nvarchar(30)
+    }
+
+    class "<<Dimension>>\nRango_Etario_Agentes" as Rango_Etario_Agentes {
+        PK Rango_Etario_Ag_ID : int identity(1,1)
+        --
+        Rango_Etario : nvarchar(30)
+    }
+
+    class "<<Dimension>>\nAspecto_Encuesta" as Aspecto_Encuesta {
+        PK Aspecto_Encuesta_ID : int identity(1,1)
+        --
+        Aspecto_Encuesta : nvarchar(30)
+    }
+}
+
+' Orden horizontal de dimensiones (enlaces invisibles)
+Tipo_Servicio -[hidden]right- Canal_Venta
+Canal_Venta -[hidden]right- Rango_Etario_Clientes
+Rango_Etario_Clientes -[hidden]right- Temporada
+Temporada -[hidden]right- Tiempo
+Tiempo -[hidden]right- Estado_Propuesta
+Estado_Propuesta -[hidden]right- Rango_Etario_Agentes
+Rango_Etario_Agentes -[hidden]right- Aspecto_Encuesta
+
+' ============================================================
+' FILA INFERIOR: TABLAS DE HECHOS + AGENTE
+' ============================================================
+
+together {
+    class "<<Facts>>\nVentas" as Ventas {
+        PK, FK Tiempo_ID : int
+        PK, FK Rango_Etario_Cli_ID : int
+        PK, FK Canal_Venta_ID : int
+        PK, FK Tipo_Servicio_ID : int
+        --
+        Cantidad : int
+        Importe_Total : decimal(18,2)
+    }
+
+    class "<<Facts>>\nSolicitudes" as Solicitudes {
+        PK, FK Tiempo_ID : int
+        PK, FK Rango_Etario_Cli_ID : int
+        PK, FK Temporada_ID : int
+        --
+        Cantidad : int
+        Anticipacion_Promedio : int
+    }
+
+    class "<<Facts>>\nPropuestas" as Propuestas {
+        PK, FK Tiempo_ID : int
+        PK, FK Tiempo_Inicio_Viaje_ID : int
+        PK, FK Estado_Propuesta_ID : int
+        PK, FK Temporada_ID : int
+        --
+        Cantidad : int
+        Importe_Promedio : decimal(18,2)
+    }
+
+    class "<<Facts>>\nSolicitudes_X_Propuestas" as Solicitudes_X_Propuestas {
+        PK, FK Tiempo_ID : int
+        PK, FK Rango_Etario_Ag_ID : int
+        --
+        Cantidad : int
+        Tiempo_Promedio_Respuesta : decimal(18,2)
+        Desvio_Presupuesto_Promedio : decimal(18,2)
+    }
+
+    class "<<Facts>>\nEncuestas" as Encuestas {
+        PK, FK Tiempo_ID : int
+        PK, FK Aspecto_Encuesta_ID : int
+        PK, FK Rango_Etario_Ag_ID : int
+        --
+        Puntuacion_Promedio : decimal(18,2)
+    }
+
+    class "<<Dimension>>\nAgente" as Agente {
+        PK Agente_ID : int identity(1,1)
+        FK Rango_Etario_Ag_ID : int
+        --
+        Nombre : nvarchar(510)
+        Apellido : nvarchar(510)
+        DNI : nvarchar(510)
+    }
+}
+
+' Orden horizontal de facts (enlaces invisibles)
+Ventas -[hidden]right- Solicitudes
+Solicitudes -[hidden]right- Propuestas
+Propuestas -[hidden]right- Solicitudes_X_Propuestas
+Solicitudes_X_Propuestas -[hidden]right- Encuestas
+Encuestas -[hidden]right- Agente
+
+' ============================================================
+' RELACIONES
+' ============================================================
+
+Tipo_Servicio ||--o{ Ventas
+Canal_Venta ||--o{ Ventas
+Rango_Etario_Clientes ||--o{ Ventas
+Rango_Etario_Clientes ||--o{ Solicitudes
+Temporada ||--o{ Solicitudes
+Temporada ||--o{ Propuestas
+Tiempo ||--o{ Ventas
+Tiempo ||--o{ Solicitudes
+Tiempo ||--o{ Propuestas : "Tiempo_ID"
+Tiempo ||--o{ Propuestas : "Tiempo_Inicio_Viaje_ID"
+Tiempo ||--o{ Solicitudes_X_Propuestas
+Tiempo ||--o{ Encuestas
+Estado_Propuesta ||--o{ Propuestas
+Rango_Etario_Agentes ||--o{ Solicitudes_X_Propuestas
+Rango_Etario_Agentes ||--o{ Encuestas
+Rango_Etario_Agentes ||--o{ Agente
+Aspecto_Encuesta ||--o{ Encuestas
+
+@enduml

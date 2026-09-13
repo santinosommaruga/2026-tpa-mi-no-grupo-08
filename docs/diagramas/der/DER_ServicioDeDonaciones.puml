@@ -1,0 +1,213 @@
+@startuml
+!define table(name) entity name << (T,#FFAAAA) >>
+hide circle
+skinparam linetype ortho
+
+package "Bienes" #D6E5E3 {
+    table(Categoria) {
+        * ID : BIGINT [PK]
+        --
+        Nombre : VARCHAR
+    }
+
+    table(Subcategoria) {
+        * ID : BIGINT [PK]
+        --
+        Nombre : VARCHAR
+        * Categoria_ID : BIGINT [FK]
+        Unidad : ENUM
+    }
+
+    table(Bien) {
+        * ID : BIGINT [PK]
+        --
+        Descripcion : TEXT
+        Path_Foto : VARCHAR
+        * Subcategoria_ID : BIGINT [FK]
+        Tipo_Bien : ENUM
+        Usado : BOOLEAN
+        Fecha_Vencimiento : DATE
+    }
+}
+
+package "Donantes" #EDF7D2 {
+    table(Donante) {
+        * ID : BIGINT [PK]
+        --
+        Nombre_Razon_Social : VARCHAR
+        Documento_Cuil : BIGINT [UniQue]
+        Tipo_Donante : ENUM
+        Fecha_Nacimiento : DATE
+        Genero : CHAR
+        Direccion : VARCHAR
+        Tipo_Juridico : ENUM
+        Rubro : VARCHAR
+    }
+
+    table(Representante) {
+        * ID : BIGINT [PK]
+        --
+        Nombre : VARCHAR
+        Tipo_Representado : ENUM
+    }
+
+    table(Donante_Representante) {
+        * Donante_ID : BIGINT [PK, FK]
+        * Representante_ID : BIGINT [PK, FK]
+    }
+
+    table(Contacto) {
+        * ID : BIGINT [PK]
+        --
+        Contacto: VARCHAR
+        Tipo_Contacto : ENUM
+        Es_Preferido : BOOLEAN
+        Donante_ID : BIGINT [FK]
+        Representante_ID : BIGINT [FK]
+    }
+}
+
+package "Donaciones" #7CB4B8 {
+    table(Donacion) {
+        * ID : BIGINT [PK]
+        --
+        * Donante_ID : BIGINT [FK]
+        Fecha : DATE
+        Descripcion : TEXT
+    }
+
+    table(Donacion_Bien) {
+        * Donacion_ID : BIGINT [PK, FK]
+        * Bien_ID : BIGINT [PK, FK]
+    }
+
+    table(Donacion_Segmentada) {
+        * ID : BIGINT [PK]
+        --
+        * Bien_ID : BIGINT [FK]
+        * Subcategoria_ID : BIGINT [FK]
+        * Donacion_ID : BIGINT [FK]
+        * Donante_ID : BIGINT [FK]
+        Fecha_Registro : DATE
+        Estado_Actual : ENUM
+        Unidad : ENUM
+        Cantidad : DECIMAL
+    }
+
+    table(Estado_Donacion_Historial) {
+        * ID : BIGINT [PK]
+        --
+        * Donacion_Segmentada_ID : BIGINT [FK]
+        Estado : ENUM
+        Fecha_Hora : DATETIME
+        Descripcion : TEXT
+    }
+
+    table(Estado_Entrega_Donacion) {
+        * ID : BIGINT [PK]
+        --
+        * Donacion_Segmentada_ID : BIGINT [FK]
+        ID_Camion : BIGINT
+        Estado : ENUM
+        Descripcion : TEXT
+        Persona_Que_recibio : VARCHAR
+        Timestamp : DATETIME
+    }
+
+    table(Entrega_Evidencia_Fotos) {
+        * ID : BIGINT [PK]
+        --
+        * Entrega_ID : BIGINT [FK]
+        URL_Foto : VARCHAR
+    }
+}
+
+package "Beneficiarios" #D9BDC5 {
+    table(Entidad_Beneficiaria) {
+        * ID : BIGINT [PK]
+        --
+        Razon_Social : VARCHAR
+        Direccion : VARCHAR
+        Telefono : VARCHAR
+    }
+
+    table(Entidad_Representante) {
+        * Entidad_ID : BIGINT [PK, FK]
+        * Representante_ID : BIGINT [PK, FK]
+    }
+
+    table(Solicitud) {
+        * ID : BIGINT [PK]
+        --
+        * Entidad_ID : BIGINT [FK]
+        Fecha_Registro : DATE
+        Tipo_Solicitud : ENUM
+        Plazo : ENUM
+        Estado_Solicitud : ENUM
+    }
+
+    table(Estado_Solicitud) {
+        * ID : BIGINT [PK]
+        --
+        * Solicitud_ID : BIGINT [FK]
+        Timestamp : DATETIME
+        Estado : ENUM
+        Descripcion : TEXT
+    }
+
+    table(Necesidad) {
+        * ID : BIGINT [PK]
+        --
+        * Subcategoria_ID : BIGINT [FK]
+        * Solicitud_ID : BIGINT [FK]
+        Descripcion : TEXT
+        Fecha_Registro : DATE
+        Cantidad : INT
+        Unidad : ENUM
+        Estado : ENUM
+    }
+
+    table(Estado_Necesidad) {
+        * ID : BIGINT [PK]
+        --
+        * Necesidad_ID : BIGINT [FK]
+        Timestamp : DATETIME
+        Estado : ENUM
+        Descripcion : TEXT
+    }
+}
+
+' RELACIONES
+
+' Catálogo
+Categoria ||--o{ Subcategoria
+Subcategoria ||--o{ Bien
+
+' Donantes
+Donante ||--o{ Donacion
+Donante ||--o{ Donante_Representante
+Representante ||--o{ Donante_Representante
+Donante ||--o{ Contacto
+Representante ||--o{ Contacto
+
+' Donaciones
+Donacion ||--o{ Donacion_Bien
+Bien ||--o{ Donacion_Bien
+Donacion ||--o{ Donacion_Segmentada
+Bien ||--o{ Donacion_Segmentada
+Subcategoria ||--o{ Donacion_Segmentada
+Donante ||--o{ Donacion_Segmentada
+Donacion_Segmentada ||--o{ Estado_Donacion_Historial
+Donacion_Segmentada ||--o{ Estado_Entrega_Donacion
+Estado_Entrega_Donacion ||--o{ Entrega_Evidencia_Fotos
+
+' Beneficiarios
+Entidad_Beneficiaria ||--o{ Entidad_Representante
+Representante ||--o{ Entidad_Representante
+Entidad_Beneficiaria ||--o{ Solicitud
+Solicitud ||--o{ Estado_Solicitud
+Solicitud ||--o{ Necesidad
+Subcategoria ||--o{ Necesidad
+Necesidad ||--o{ Estado_Necesidad
+
+@enduml

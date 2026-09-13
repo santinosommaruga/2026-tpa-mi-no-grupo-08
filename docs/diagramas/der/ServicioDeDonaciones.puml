@@ -1,0 +1,127 @@
+@startuml
+skinparam linetype ortho
+hide circle
+
+entity necesidad {
+    * id: int <<PK>>
+    --
+    * subcategoria: int <<FK>>
+    descripcion: text
+    'Acá en descripcion tengo duda de si pueder ser o no NULL.
+    * solicitud: int <<FK>>
+    * fecha_registro: date
+    * cantidad: int
+    * unidad: enum
+}
+
+entity estado_necesidad {
+    * id: int <<PK>>
+    --
+    * necesidad_id: int <<FK>>
+    * timestamp: datetime
+    * estado: enum
+    descripcion: text
+    * es_actual: boolean
+}
+
+entity solicitud {
+     * id: int <<PK>>
+     --
+     * fecha_registro: date
+     * tipo_solicitud: enum
+     * plazo: enum
+     * cantidad: int
+     * entidad_solicitante: int <<FK>>
+     * estado: enum
+}
+
+entity subcategoria {
+     * id: int <<PK>>
+     --
+     * nombre: varchar(55)
+     * categoria: int <<FK>>
+     * unidad: enum
+}
+
+entity categoria {
+     * id: int <<PK>>
+     --
+     * nombre: varchar(55)
+}
+
+entity entidad_beneficiaria {
+    * id: int <<PK>>
+    --
+    * razon_social: varchar(55)
+    * direccion: varchar(55)
+    * telefono:varchar(55)
+}
+
+entity representante_entidad_beneficiaria {
+    * id: int <<PK>>
+    --
+    * nombre: varchar(55)
+    * tipo_representado: enum
+    * entidad_beneficiaria_id: int <<FK>>
+}
+
+entity contacto_donante_juridico {
+    * id: int <<PK>>
+    --
+    * contacto: varchar(255)
+    * tipo_contacto: enum
+    * es_preferido: boolean
+    * donante_id: int <<FK>>
+}
+
+entity contacto_representante_entidad_benificiaria {
+    * id: int <<PK>>
+    --
+    * contacto: varchar(255)
+    * tipo_contacto: enum
+    * es_preferido: boolean
+    * representante_entidad_beneficiaria_id: int <<FK>>
+}
+
+entity donante {
+    * id: int <<PK>>
+    --
+    * nombre_o_razon_social: varchar(255)
+    * documento_o_cuil: varchar(15)
+    * tipo_donante: enum
+    * fecha_registro: date
+    fecha_nacimiento: date
+    genero: enum
+    direccion: varchar(55)
+    tipo_juridico: enum
+    rubro: varchar(55)
+}
+
+entity representante_donante_juridico {
+    * id: int <<PK>>
+    --
+    * nombre: varchar(55)
+    * tipo_representado: enum
+    * donante_id: int <<FK>>
+}
+
+entity contacto_representante_donante_juridico {
+    * id: int <<PK>>
+    --
+    * contacto: varchar(255)
+    * tipo_contacto: enum
+    * es_preferido: boolean
+    * representante_donante_juridico_id: int <<FK>>
+}
+
+solicitud ||--|{ necesidad
+subcategoria ||--o{ necesidad
+entidad_beneficiaria ||--|{ solicitud
+entidad_beneficiaria ||--|{ representante_entidad_beneficiaria
+representante_entidad_beneficiaria ||--|{ contacto_representante_entidad_benificiaria
+donante ||--|{ contacto_donante_juridico
+necesidad ||--|{ estado_necesidad
+categoria ||--|{ subcategoria
+donante ||--|{ representante_donante_juridico
+representante_donante_juridico ||--|{ contacto_representante_donante_juridico
+@enduml

@@ -1,35 +1,35 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones;
 
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
-import java.util.Arrays;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
+@Entity
+@Table(name = "Donacion")
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class Donacion {
+
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private LocalDateTime fecha;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "Donante_ID", nullable = false)
+    private Donante donante;
+
+    private LocalDate fechaRegistro;
+
     private String descripcion;
-    private List<ItemDonacion> itemsDonacion;
-    private EstadoDonacion estadoDonacion;
 
-    public Donacion(Long id, LocalDateTime fecha, String descripcion, List<ItemDonacion> itemsDonacion, EstadoDonacion estadoDonacion) {
-        this.id = id;
-        this.fecha = fecha;
-        this.descripcion = descripcion;
-        this.itemsDonacion = itemsDonacion;
-        this.estadoDonacion = estadoDonacion;
-    }
-
-    public List<ItemDonacion> agregarItemDonacion(ItemDonacion... items) {
-        this.itemsDonacion.addAll(Arrays.asList(items));
-        return this.itemsDonacion;
-    }
-
-    public List<ItemDonacion> removerItemDonacion(Long... ids) {
-        List<Long> idsABorrar = Arrays.asList(ids);
-        this.itemsDonacion.removeIf(item -> idsABorrar.contains(item.getId()));
-        return this.itemsDonacion;
-    }
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "Donacion_ID")
+    private List<Bien> bienes = new ArrayList<>();
 }

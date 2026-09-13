@@ -1,0 +1,99 @@
+@startuml
+
+' ----- Entidades -----
+
+class Camion{
+    - id: Long
+    - patente: String
+    - capacidadVolumen: Int
+    - altura: Int
+    - capacidadCarga: Int
+}
+
+class Chofer{
+    - id: Long
+}
+
+class EntidadBeneficiaria{
+    - id: Long
+    - direccion: String
+}
+
+class Donacion{
+    - id: Long
+    - peso: Int
+    - dimensiones: Dimensiones
+}
+
+class Dimensiones{
+    - altura: Int
+    - anchura: Int
+    - profundidad: Int
+}
+
+enum EstadoEntrega{
+    PENDIENTE
+    EN_TRASLADO
+    ENTREGADA
+    NO_RECIBIDA
+}
+
+class Entrega{
+    - id: Long
+    - estado: EstadoEntrega
+    - camion: Camion
+    - chofer: Chofer
+    - donacion: Donacion
+    - entidadBeneficiaria: EntidadBeneficiaria
+    - ruta: Ruta
+    - fotos: String
+}
+
+class Ruta{
+    - posicionActual: Posicion
+    - origen: String
+    - destino: String
+    - indicaciones: String
+    - rutaAdapter: RutaAdapter
+
+    + calcularRuta(): String
+}
+
+class Posicion{
+    - latitud: String
+    - longitud: String
+}
+
+' ----- Interfaces -----
+
+interface RutaAdapter{
+    + calcularRuta(String origen,String destino): String
+}
+
+class RutaAdapterConcretoComponenteCalculador implements RutaAdapter{
+    - adaptada: ComponenteCalculador
+
+    + calcularRuta(String origen,String destino): String
+}
+
+class ComponenteCalculador{
+    + calcular(String origen,String destino): String
+}
+
+' ----- Relaciones -----
+
+Entrega -up-> Camion
+Entrega --> Donacion
+Entrega --> Ruta
+Entrega -right-> EstadoEntrega
+Entrega -left-> Chofer
+Entrega -up-> EntidadBeneficiaria
+
+Ruta --> Posicion
+Ruta --> RutaAdapter
+
+RutaAdapterConcretoComponenteCalculador --> ComponenteCalculador
+
+Donacion -left-> Dimensiones
+
+@enduml
