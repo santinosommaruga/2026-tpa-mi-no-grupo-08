@@ -167,8 +167,8 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
                 timestamp,
                 mensaje_donacion
         );
-        estadoDonacionSegmentada = donacionSegmentadaRepository.actualizarEstado(estadoDonacionSegmentada);
         donacionSegmentada.agregarEstado(estadoDonacionSegmentada);
+        donacionSegmentada = donacionSegmentadaRepository.save(donacionSegmentada);
 
         return toResponse(donacionSegmentada);
     }
@@ -285,32 +285,26 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
         );
     }
 
-    @Override
-    public CambioEstadoDonacionSegmentadaResponse cambioEstadoDonacionSegmentada(Long idDonacionSegmentada, CambioEstadoDonacionSegmentadaRequest request) {
+    @Override public CambioEstadoDonacionSegmentadaResponse cambioEstadoDonacionSegmentada(Long idDonacionSegmentada, CambioEstadoDonacionSegmentadaRequest request) {
         this.validateRequest(request);
         DonacionSegmentada donacionSegmentada = this.getDonacionSegmentada(idDonacionSegmentada);
         TipoEstadoDonacion proximoEstado = this.getEstado(request.estado());
-        if (!donacionSegmentada.getEstadoActual().puedeTransicionarA(proximoEstado)) {
+        if (!donacionSegmentada.getEstadoActual().equals(proximoEstado) && !donacionSegmentada.getEstadoActual().puedeTransicionarA(proximoEstado)) {
             throw new ConflictException("No se puede transicionar del estado " + donacionSegmentada.getEstadoActual() + " al estado " + proximoEstado);
         }
         LocalDateTime timestamp = LocalDateTime.now();
-        EstadoDonacionSegmentada nuevoEstado = new EstadoDonacionSegmentada(
-                null,
-                donacionSegmentada.getId(),
-                proximoEstado,
-                timestamp,
-                request.descripcionEstado()
-        );
-        nuevoEstado = donacionSegmentadaRepository.actualizarEstado(nuevoEstado);
-
+        EstadoDonacionSegmentada nuevoEstado = new EstadoDonacionSegmentada( null, donacionSegmentada.getId(), proximoEstado, timestamp, request.descripcionEstado() );
+        donacionSegmentada.setEstadoActual(proximoEstado);
+        donacionSegmentada.agregarEstado(nuevoEstado);
+        donacionSegmentadaRepository.save(donacionSegmentada);
         return new CambioEstadoDonacionSegmentadaResponse(
                 nuevoEstado.getId(),
-                nuevoEstado.getIdDonacionSegmentada(),
+                donacionSegmentada.getId(),
                 donacionSegmentada.getDonacion().getId(),
                 nuevoEstado.getEstado().name(),
                 timestamp,
                 nuevoEstado.getDescripcion(),
-                this.getHistorialEstadosDonacionSegmentada(nuevoEstado.getIdDonacionSegmentada())
+                this.getHistorialEstadosDonacionSegmentada(donacionSegmentada.getId())
         );
     }
 
@@ -338,7 +332,7 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
         this.validateRequest(request);
         DonacionSegmentada donacionSegmentada = this.getDonacionSegmentada(idDonacionSegmentada);
         TipoEstadoDonacion proximoEstado = this.getEstado(request.estado());
-        if (!donacionSegmentada.getEstadoActual().puedeTransicionarA(proximoEstado)) {
+        if (!donacionSegmentada.getEstadoActual().equals(proximoEstado) && !donacionSegmentada.getEstadoActual().puedeTransicionarA(proximoEstado)) {
             throw new ConflictException("No se puede transicionar del estado " + donacionSegmentada.getEstadoActual() + " al estado " + proximoEstado);
         }
         LocalDateTime timestamp = LocalDateTime.now();
@@ -352,7 +346,9 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
                 request.personaQueRecibio(),
                 timestamp
         );
-        nuevoEstado = donacionSegmentadaRepository.actualizarEstadoEntrega(nuevoEstado);
+        donacionSegmentada.setEstadoActual(proximoEstado);
+        donacionSegmentada.agregarEstadoEntrega(nuevoEstado);
+        donacionSegmentadaRepository.save(donacionSegmentada);
 
         return new CambioEstadoEntregaDonacionSegmentadaResponse(
                 nuevoEstado.getId(),
