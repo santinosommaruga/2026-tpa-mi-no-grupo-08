@@ -105,8 +105,12 @@ public class DonacionServiceImpl implements DonacionService {
 
     @Override
     public DonacionResponse findOrCreate(DonacionRequest donacionRequest) {
-        DonacionResponse donacionResponse = this.findByID(donacionRequest.idDonacion());
-        return donacionResponse == null ? create(donacionRequest) : donacionResponse;
+        if (donacionRequest == null) return null;
+        if (donacionRequest.idDonacion() == null) {
+            return create(donacionRequest);
+        }
+        Donacion donacion = donacionRepository.findByID(donacionRequest.idDonacion());
+        return donacion != null ? toResponse(donacion) : create(donacionRequest);
     }
 
     @Override
@@ -143,16 +147,7 @@ public class DonacionServiceImpl implements DonacionService {
     @Override
     public Donacion getDonacion(DonacionRequest donacionRequest) {
         DonacionResponse donacionResponse = this.findOrCreate(donacionRequest);
-        Donante donante = donanteService.getDonante(donacionResponse.idDonante());
-        List<Bien> bienes = donacionResponse.bienes().stream().map(bienResponse -> bienService.getBien(bienResponse.idBien())).toList();
-        Donacion donacion = new Donacion(
-                donacionResponse.idDonacion(),
-                donante,
-                donacionResponse.fechaRegistro(),
-                donacionResponse.descripcion(),
-                bienes
-        );
-        return donacion;
+        return donacionRepository.findByID(donacionResponse.idDonacion());
     }
 
     @Override

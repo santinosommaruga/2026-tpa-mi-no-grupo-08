@@ -14,6 +14,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.representantes.RepresentantesSegunDon
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.TipoContactoEnum;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.TipoDonante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.TipoJuridico;
@@ -184,8 +185,12 @@ public class DonanteServiceImpl implements DonanteService {
     }
     @Override
     public DonanteResponse findOrCreate(DonanteRequest donanteRequest) {
-        DonanteResponse donante = this.findByID(donanteRequest.idDonante());
-        return donante == null? create(donanteRequest) : donante;
+        if (donanteRequest == null) return null;
+        if (donanteRequest.idDonante() == null) {
+            return create(donanteRequest);
+        }
+        Donante donante = donanteRepository.findByID(donanteRequest.idDonante());
+        return donante != null ? toResponse(donante) : create(donanteRequest);
     }
 
     @Override
@@ -233,27 +238,7 @@ public class DonanteServiceImpl implements DonanteService {
     @Override
     public Donante getDonante(DonanteRequest donanteRequest) {
         DonanteResponse donanteResponse = this.findOrCreate(donanteRequest);
-        List<Representante> representantes = donanteResponse.representantes()
-                .stream()
-                .map(representanteResponse -> representanteService.getRepresentante(representanteResponse.idRepresentante()))
-                .toList();
-        TipoDonante tipoDonante = this.getTipoDonante(donanteResponse.tipoDonante());
-
-        Donante donante = new Donante(
-                donanteResponse.idDonante(),
-                donanteResponse.nombreORazonSocial(),
-                donanteResponse.numeroDocumentoOCuil(),
-                tipoDonante,
-                donanteResponse.fechaRegistro(),
-                donanteResponse.fechaDeNacimiento(),
-                donanteResponse.genero(),
-                donanteResponse.direccion(),
-                tipoDonante == TipoDonante.JURIDICO ? this.getTipoJuridico(donanteResponse.tipoJuridico()) : null,
-                donanteResponse.rubro(),
-                contactoHandler.getContactosOrThrow(donanteResponse.tipoContactoPreferido(), donanteResponse.mail(),donanteResponse.telefono(), donanteResponse.whatsapp()),
-                representantes
-        );
-        return donante;
+        return donanteRepository.findByID(donanteResponse.idDonante());
     }
 
     @Override

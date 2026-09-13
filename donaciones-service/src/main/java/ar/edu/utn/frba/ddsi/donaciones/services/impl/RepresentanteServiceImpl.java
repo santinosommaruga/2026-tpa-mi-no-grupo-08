@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.Contacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.TipoContactoEnum;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.TipoRepresentado;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.RepresentanteRepository;
@@ -32,21 +33,7 @@ public class RepresentanteServiceImpl implements RepresentanteService {
     @Override
     public Representante getRepresentante(RepresentanteRequest representanteRequest) {
         RepresentanteResponse representanteResponse = this.findOrCreate(representanteRequest);
-        List<Contacto> contactos = this.getContactos(
-                representanteResponse.tipoContactoPreferido(),
-                representanteResponse.mail(),
-                representanteResponse.telefono(),
-                representanteResponse.whatsapp()
-        );
-        TipoRepresentado tipoRepresentado = this.getTipoRepresentado(representanteResponse.tipoRepresentado());
-
-        return new Representante(
-                representanteResponse.idRepresentante(),
-                representanteResponse.idRepresentado(),
-                tipoRepresentado,
-                representanteResponse.nombre(),
-                contactos
-        );
+        return representanteRepository.findByID(representanteResponse.idRepresentante());
     }
     private TipoRepresentado getTipoRepresentado(String tipo) {
         return EnumHandler.getEnumValueOrThrow(TipoRepresentado.class, tipo);
@@ -109,8 +96,12 @@ public class RepresentanteServiceImpl implements RepresentanteService {
 
     @Override
     public RepresentanteResponse findOrCreate(RepresentanteRequest representanteRequest) {
-        RepresentanteResponse representanteResponse = this.findByID(representanteRequest.getIdRepresentante());
-        return representanteResponse == null ? create(representanteRequest) : representanteResponse;
+        if (representanteRequest == null) return null;
+        if (representanteRequest.getIdRepresentante() == null) {
+            return create(representanteRequest);
+        }
+        Representante representante = representanteRepository.findByID(representanteRequest.getIdRepresentante());
+        return representante != null ? toResponse(representante) : create(representanteRequest);
     }
 
     @Override

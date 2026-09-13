@@ -7,6 +7,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.categoria.ColeccionCategoriasR
 import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.subcategoria.data.SubcategoriasSegunCategoriaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Categoria;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.CategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.BienService;
@@ -47,9 +48,7 @@ public class CategoriaServiceImpl implements CategoriaService {
     @Override
     public Categoria getCategoria(CategoriaRequest categoriaRequest) {
         CategoriaResponse categoriaResponse = this.findOrCreate(categoriaRequest);
-        if(categoriaResponse == null) throw new ResourceNotFoundException("La Categoría con idSolicitud " + categoriaRequest.idCategoria() + " no se encuentra en el repositorio");
-        Categoria categoria = new Categoria(categoriaResponse.idCategoria(), categoriaResponse.nombre());
-        return categoria;
+        return categoriaRepository.findByID(categoriaResponse.idCategoria());
     }
     @Override
     public CategoriaResponse create(CategoriaRequest request) {
@@ -82,8 +81,12 @@ public class CategoriaServiceImpl implements CategoriaService {
 
     @Override
     public CategoriaResponse findOrCreate(CategoriaRequest categoriaRequest) {
-        CategoriaResponse categoria = this.findByID(categoriaRequest.idCategoria());
-        return categoria == null? create(categoriaRequest) : categoria;
+        if (categoriaRequest == null) return null;
+        if (categoriaRequest.idCategoria() == null) {
+            return create(categoriaRequest);
+        }
+        Categoria categoria = categoriaRepository.findByID(categoriaRequest.idCategoria());
+        return categoria != null ? toResponse(categoria) : create(categoriaRequest);
     }
 
     @Override

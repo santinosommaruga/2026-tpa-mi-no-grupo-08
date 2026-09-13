@@ -20,6 +20,7 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.TipoEstadoSolicitud;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.Solicitud;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.TipoPlazoSolicitud;
@@ -100,21 +101,7 @@ public class SolicitudServiceImpl implements SolicitudService {
     @Override
     public Solicitud getSolicitud(SolicitudRequest solicitudRequest) {
         SolicitudResponse solicitudResponse = this.findOrCreate(solicitudRequest);
-        TipoSolicitud tipoSolicitud = this.getTipoSolicitud(solicitudResponse.tipoSolicitud());
-        EntidadBeneficiaria entidadBeneficiaria = entidadBeneficiariaService.getEntidadBeneficiaria(solicitudResponse.idEntidadBeneficiaria());
-        TipoEstadoSolicitud tipoEstadoSolicitud = this.getEstadoSolicitud(solicitudResponse.estado());
-        TipoPlazoSolicitud plazoSolicitud = this.getPlazo(solicitudResponse.plazo());
-        List<EstadoSolicitud> historialEstados = this.getHistorialEstadosSolicitud(solicitudResponse.historialEstados().historialEstados());
-        Solicitud solicitud = new Solicitud(
-                solicitudResponse.idSolicitud(),
-                solicitudResponse.fechaRegistro(),
-                tipoSolicitud,
-                entidadBeneficiaria,
-                tipoEstadoSolicitud,
-                plazoSolicitud,
-                historialEstados
-        );
-        return solicitud;
+        return solicitudRepository.findByID(solicitudResponse.idSolicitud());
     }
     private TipoEstadoSolicitud getEstado(String estado) {
         return EnumHandler.getEnumValueOrThrow(TipoEstadoSolicitud.class, estado);
@@ -216,8 +203,12 @@ public class SolicitudServiceImpl implements SolicitudService {
     }
     @Override
     public SolicitudResponse findOrCreate(SolicitudRequest solicitudRequest) {
-        SolicitudResponse subcategoria = this.findByID(solicitudRequest.idSolicitud());
-        return subcategoria == null? create(solicitudRequest) : subcategoria;
+        if (solicitudRequest == null) return null;
+        if (solicitudRequest.idSolicitud() == null) {
+            return create(solicitudRequest);
+        }
+        Solicitud solicitud = solicitudRepository.findByID(solicitudRequest.idSolicitud());
+        return solicitud != null ? toResponse(solicitud) : create(solicitudRequest);
     }
     @Override
     public SolicitudesSegunEstadoResponse findByEstado(String estado, LocalDate fechaInicio, LocalDate fechaFin) {

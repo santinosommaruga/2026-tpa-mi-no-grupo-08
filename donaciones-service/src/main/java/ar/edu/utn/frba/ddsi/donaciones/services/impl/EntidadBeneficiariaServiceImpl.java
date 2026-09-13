@@ -8,6 +8,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.representantes.RepresentantesSegunEnt
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.SolicitudesSegunEntidadBeneficiariaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.TipoRepresentado;
@@ -57,18 +58,7 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     @Override
     public EntidadBeneficiaria getEntidadBeneficiaria(EntidadBeneficiariaRequest entidadBeneficiariaRequest) {
         EntidadBeneficiariaResponse entidadBeneficiariaResponse = this.findOrCreate(entidadBeneficiariaRequest);
-        List<Representante> representantes = entidadBeneficiariaResponse.representantes()
-                .stream()
-                .map(representanteResponse -> representanteService.getRepresentante(representanteResponse.idRepresentante()))
-                .toList();
-        EntidadBeneficiaria entidadBeneficiaria = new EntidadBeneficiaria(
-                entidadBeneficiariaResponse.idEntidadBeneficiaria(),
-                entidadBeneficiariaResponse.razonSocial(),
-                entidadBeneficiariaResponse.direccion(),
-                entidadBeneficiariaResponse.telefono(),
-                representantes
-        );
-        return entidadBeneficiaria;
+        return entidadBeneficiariaRepository.findByID(entidadBeneficiariaResponse.idEntidadBeneficiaria());
     }
     @Override
     public EntidadBeneficiariaResponse create(EntidadBeneficiariaRequest request) {
@@ -148,8 +138,12 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
 
     @Override
     public EntidadBeneficiariaResponse findOrCreate(EntidadBeneficiariaRequest entidadBeneficiariaRequest) {
-        EntidadBeneficiariaResponse entidadBeneficiariaResponse = this.findByID(entidadBeneficiariaRequest.idEntidadBeneficiaria());
-        return entidadBeneficiariaResponse == null ? create(entidadBeneficiariaRequest) : entidadBeneficiariaResponse;
+        if (entidadBeneficiariaRequest == null) return null;
+        if (entidadBeneficiariaRequest.idEntidadBeneficiaria() == null) {
+            return create(entidadBeneficiariaRequest);
+        }
+        EntidadBeneficiaria entidadBeneficiaria = entidadBeneficiariaRepository.findByID(entidadBeneficiariaRequest.idEntidadBeneficiaria());
+        return entidadBeneficiaria != null ? toResponse(entidadBeneficiaria) : create(entidadBeneficiariaRequest);
     }
 
     @Override

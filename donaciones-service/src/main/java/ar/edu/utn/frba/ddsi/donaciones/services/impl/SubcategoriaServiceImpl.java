@@ -12,6 +12,7 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Categoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Unidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.Solicitud;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.SubcategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.*;
 import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
@@ -59,10 +60,7 @@ public class SubcategoriaServiceImpl implements SubcategoriaService {
     @Override
     public Subcategoria getSubcategoria(SubcategoriaRequest subcategoriaRequest) {
         SubcategoriaResponse subcategoriaResponse = this.findOrCreate(subcategoriaRequest);
-        Categoria categoria = categoriaService.getCategoria(subcategoriaResponse.categoriaResponse().idCategoria());
-        Unidad unidad = this.getUnidad(subcategoriaResponse.unidad());
-        Subcategoria subcategoria = new Subcategoria(subcategoriaResponse.idSubcategoria(), subcategoriaResponse.nombre(), categoria, unidad);
-        return subcategoria;
+        return subcategoriaRepository.findByID(subcategoriaResponse.idSubcategoria());
     }
 
     private Unidad getUnidad(String unidad) {
@@ -124,8 +122,12 @@ public class SubcategoriaServiceImpl implements SubcategoriaService {
     }
     @Override
     public SubcategoriaResponse findOrCreate(SubcategoriaRequest subcategoriaRequest) {
-        SubcategoriaResponse subcategoria = this.findByID(subcategoriaRequest.idSubcategoria());
-        return subcategoria == null? create(subcategoriaRequest) : subcategoria;
+        if (subcategoriaRequest == null) return null;
+        if (subcategoriaRequest.idSubcategoria() == null) {
+            return create(subcategoriaRequest);
+        }
+        Subcategoria subcategoria = subcategoriaRepository.findByID(subcategoriaRequest.idSubcategoria());
+        return subcategoria != null ? toResponse(subcategoria) : create(subcategoriaRequest);
     }
 
     @Override

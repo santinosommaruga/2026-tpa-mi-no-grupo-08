@@ -15,6 +15,7 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Unidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.TipoEstadoNecesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad;
@@ -30,6 +31,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Stack;
 
@@ -80,29 +82,13 @@ public class NecesidadServiceImpl implements NecesidadService {
     @Override
     public Necesidad getNecesidad(NecesidadRequest necesidadRequest) {
         NecesidadResponse necesidadResponse = this.findOrCreate(necesidadRequest);
-        Subcategoria subcategoria = subcategoriaService.getSubcategoria(necesidadResponse.subcategoriaResponse().idSubcategoria());
-        Solicitud solicitud = solicitudService.getSolicitud(necesidadResponse.solicitudResponse().idSolicitud());
-        Unidad unidad = this.getUnidad(necesidadResponse.unidad());
-        TipoEstadoNecesidad tipoEstadoNecesidad = this.getEstado(necesidadResponse.estado());
-        Stack<ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad> historialEstados = this.getHistorialEstadosNecesidad(necesidadResponse.historialEstados().historialEstados());
-        Necesidad necesidad = new Necesidad(
-                necesidadResponse.idNecesidad(),
-                necesidadResponse.fechaRegistro(),
-                subcategoria,
-                necesidadResponse.descripcion(),
-                solicitud,
-                necesidadResponse.cantidad(),
-                unidad,
-                tipoEstadoNecesidad,
-                historialEstados
-        );
-        return necesidad;
+        return necesidadRepository.findByID(necesidadResponse.idNecesidad());
     }
-    private Stack<ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad> getHistorialEstadosNecesidad(List<EstadoNecesidadResponse> historialResponse) {
-        Stack<ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad> historialEstados = new Stack<>();
-        historialResponse.reversed().forEach(
+    private List<EstadoNecesidad> getHistorialEstadosNecesidad(List<EstadoNecesidadResponse> historialResponse) {
+        List<EstadoNecesidad> historialEstados = new ArrayList<>();
+        historialResponse.forEach(
                 response ->
-            historialEstados.push(new ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad(
+            historialEstados.add(new EstadoNecesidad(
                     response.idEstado(),
                     response.idNecesidad(),
                     response.timestamp(),
@@ -129,13 +115,13 @@ public class NecesidadServiceImpl implements NecesidadService {
                 this.toResponse(necesidad.getId(), necesidad.getHistorialEstados())
         );
     }
-    public HistorialEstadoNecesidadResponse toResponse(Long idNecesidad, List<ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad> historialEstados) {
+    public HistorialEstadoNecesidadResponse toResponse(Long idNecesidad, List<EstadoNecesidad> historialEstados) {
         return new HistorialEstadoNecesidadResponse(
                 idNecesidad,
                 historialEstados.stream().map(this::toResponse).toList()
         );
     }
-    public EstadoNecesidadResponse toResponse(ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad estadoNecesidad) {
+    public EstadoNecesidadResponse toResponse(EstadoNecesidad estadoNecesidad) {
         return new EstadoNecesidadResponse(
                 estadoNecesidad.getId(),
                 estadoNecesidad.getIdNecesidad(),
@@ -163,14 +149,14 @@ public class NecesidadServiceImpl implements NecesidadService {
                 request.cantidad(),
                 unidad,
                 estadoInicial,
-                new Stack<>()
+                new ArrayList<>()
         );
 
         necesidad = necesidadRepository.save(necesidad);
 
         LocalDateTime timestamp = LocalDateTime.now();
 
-        ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad estadoNecesidad = new ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad(
+        EstadoNecesidad estadoNecesidad = new EstadoNecesidad(
                 null,
                 necesidad.getId(),
                 timestamp,
@@ -217,8 +203,12 @@ public class NecesidadServiceImpl implements NecesidadService {
     }
     @Override
     public NecesidadResponse findOrCreate(NecesidadRequest necesidadRequest) {
-            NecesidadResponse necesidad = this.findByID(necesidadRequest.idNecesidad());
-            return necesidad == null? create(necesidadRequest) : necesidad;
+        if (necesidadRequest == null) return null;
+        if (necesidadRequest.idNecesidad() == null) {
+            return create(necesidadRequest);
+        }
+        Necesidad necesidad = necesidadRepository.findByID(necesidadRequest.idNecesidad());
+        return necesidad != null ? toResponse(necesidad) : create(necesidadRequest);
     }
     @Override
     public NecesidadesSegunSolicitudResponse findBySolicitud(Long idSolicitud) {
@@ -294,7 +284,7 @@ public class NecesidadServiceImpl implements NecesidadService {
             throw new ConflictException("No se puede transicionar del estado " + necesidad.getTipoEstadoNecesidad() + " al estado " + proximoEstado);
         }
         LocalDateTime timestamp = LocalDateTime.now();
-        ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad nuevoEstado = new ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad(
+        EstadoNecesidad nuevoEstado = new EstadoNecesidad(
                 null,
                 necesidad.getId(),
                 timestamp,

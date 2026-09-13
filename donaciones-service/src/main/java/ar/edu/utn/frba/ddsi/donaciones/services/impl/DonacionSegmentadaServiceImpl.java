@@ -16,6 +16,7 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Categoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
@@ -127,28 +128,7 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
     @Override
     public DonacionSegmentada getDonacionSegmentada(DonacionSegmentadaRequest donacionSegmentadaRequest) {
         DonacionSegmentadaResponse donacionSegmentadaResponse = this.findOrCreate(donacionSegmentadaRequest);
-        Donacion donacion = donacionService.getDonacion(donacionSegmentadaResponse.idDonacion());
-        Donante donante = donanteService.getDonante(donacionSegmentadaResponse.idDonante());
-        Subcategoria subcategoria = subcategoriaService.getSubcategoria(donacionSegmentadaResponse.idSubcategoria());
-        Bien bien = bienService.getBien(donacionSegmentadaResponse.idBien());
-        Unidad unidad = this.getUnidad(donacionSegmentadaResponse.unidad());
-        TipoEstadoDonacion estadoDonacion = this.getEstado(donacionSegmentadaResponse.estado());
-        List<EstadoDonacionSegmentada> historialEstados = this.getHistorialEstadosSolicitud(donacionSegmentadaResponse.historialEstados().historialEstados());
-        List<EstadoEntregaDonacionSegmentada> historialEntregas = this.getHistorialEstadosEntregaDonacionSegmentada(donacionSegmentadaResponse.historialEntregas().historialEstadoEntregas());
-        DonacionSegmentada donacionSegmentada = new DonacionSegmentada(
-                donacionSegmentadaResponse.idDonacionSegmentada(),
-                bien,
-                subcategoria,
-                donacion,
-                donante,
-                estadoDonacion,
-                unidad,
-                donacionSegmentadaResponse.cantidad(),
-                donacionSegmentadaResponse.fechaRegistro(),
-                historialEntregas,
-                historialEstados
-        );
-        return donacionSegmentada;
+        return donacionSegmentadaRepository.findByID(donacionSegmentadaResponse.idDonacionSegmentada());
     }
     @Override
     public DonacionSegmentadaResponse create(DonacionSegmentadaRequest request) {
@@ -209,8 +189,12 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
     }
     @Override
         public DonacionSegmentadaResponse findOrCreate(DonacionSegmentadaRequest donacionSegmentadaRequest) {
-            DonacionSegmentadaResponse donacionSegmentada = this.findByID(donacionSegmentadaRequest.idDonacionSegmentada());
-            return donacionSegmentada == null? create(donacionSegmentadaRequest) : donacionSegmentada;
+            if (donacionSegmentadaRequest == null) return null;
+            if (donacionSegmentadaRequest.idDonacionSegmentada() == null) {
+                return create(donacionSegmentadaRequest);
+            }
+            DonacionSegmentada donacion = donacionSegmentadaRepository.findByID(donacionSegmentadaRequest.idDonacionSegmentada());
+            return donacion != null ? toResponse(donacion) : create(donacionSegmentadaRequest);
     }
     @Override
     public DonacionesSegmentadasSegunEstadoResponse findByEstado(String estado, LocalDate fechaInicio, LocalDate fechaFin) {
