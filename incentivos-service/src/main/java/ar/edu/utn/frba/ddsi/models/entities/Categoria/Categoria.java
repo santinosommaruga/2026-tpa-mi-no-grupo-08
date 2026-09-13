@@ -3,52 +3,66 @@ package ar.edu.utn.frba.ddsi.models.entities.Categoria;
 import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.EstadoMision;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.Mision;
-import jakarta.persistence.*;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderColumn;
+import jakarta.persistence.Table;
 import lombok.Data;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
-@Entity @Table(name = "categoria")
+@Entity
+@Table(name = "categoria")
 public class Categoria {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    public Long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-    @OneToMany
-    @JoinColumn(name = "categoria_id", referencedColumnName = "id")
-    public List<Mision> misiones;
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "categoria_id")
+    @OrderColumn(name = "orden")
+    private List<Mision> misiones;
 
-    @Enumerated(value = EnumType.STRING)
-    @Column(name = "estado_categoria", nullable = false)
-    public EstadoCategoria estado;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estado", nullable = false)
+    private EstadoCategoria estado;
 
-    @Enumerated(value = EnumType.STRING)
-    @Column(name = "tipo_categoria", nullable = false)
-    public TipoCategoria tipoCategoria;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo", nullable = false)
+    private TipoCategoria tipoCategoria;
 
     @Column(name = "fecha_inicio")
-    public LocalDateTime fechaInicio;
+    private LocalDateTime fechaInicio;
 
     @Column(name = "fecha_completada")
-    public LocalDateTime fechaCompletada;
+    private LocalDateTime fechaCompletada;
 
     public void agregarMisiones(List<Mision> misiones){
         this.misiones.addAll(misiones);
     }
 
     public Categoria chequearCategoria(Donante donante) {
-            if(this.misionesDeCategoriaCompletadas()){
-                this.estado = EstadoCategoria.COMPLETADA;
-                return donante.getCategorias().stream()
-                        .filter(categoria -> categoria.getEstado() == EstadoCategoria.BLOQUEADA)
-                        .findFirst()
-                        .map(siguiente -> {
-                            siguiente.esLaActual();
-                            return siguiente;
-                        })
-                        .orElse(this);
-            }
+        if(this.misionesDeCategoriaCompletadas()){
+            this.estado = EstadoCategoria.COMPLETADA;
+            return donante.getCategorias().stream()
+                    .filter(categoria -> categoria.getEstado() == EstadoCategoria.BLOQUEADA)
+                    .findFirst()
+                    .map(siguiente -> {
+                        siguiente.esLaActual();
+                        return siguiente;
+                    })
+                    .orElse(this);
+        }
         return this;
     }
 
@@ -59,9 +73,9 @@ public class Categoria {
 
     public Mision misionActual(){
         return misiones.stream()
-                       .filter(mision -> mision.getEstado() != EstadoMision.COMPLETADA)
-                       .findFirst()
-                       .orElse(null);
+                .filter(mision -> mision.getEstado() != EstadoMision.COMPLETADA)
+                .findFirst()
+                .orElse(null);
 
     }
 
