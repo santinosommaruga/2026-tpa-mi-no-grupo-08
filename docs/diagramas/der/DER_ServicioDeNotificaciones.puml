@@ -1,0 +1,17 @@
+@startuml DER_Notificaciones
+!theme plain
+skinparam linetype ortho
+hide circle
+hide empty members
+
+entity "notificacion" as notificacion {
+  * id : BIGINT <<PK>>
+  --
+  fecha_alta : DATETIME
+  completada : BOOLEAN
+  destinatario : VARCHAR(255)
+  fecha_enviado : DATETIME
+  mensaje : VARCHAR(1000)
+  tipo_notificacion : VARCHAR(20)
+}
+@enduml
