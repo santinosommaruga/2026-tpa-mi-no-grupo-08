@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Importar Donantes (CSV) · DonaTrack</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido principal</a>
+
+<header class="topbar">
+  <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Abrir menú de navegación">☰</button>
+  <a class="brand" href="dashboard.html"><span aria-hidden="true">🤝</span> DonaTrack</a>
+  <span class="role-chip">Administración</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="#" title="Notificaciones" aria-label="Notificaciones: 4 sin leer" data-toast="Centro de notificaciones del administrador (demo del maquetado)." data-toast-type="info"><span aria-hidden="true">🔔</span><span class="badge-dot" aria-hidden="true"></span></a>
+    <a class="user" href="#" title="Mi cuenta" data-toast="Cuenta de la persona administradora (demo del maquetado)." data-toast-type="info"><span class="avatar" aria-hidden="true">AG</span> <span class="user-name">Ana García</span> <span aria-hidden="true">▾</span></a>
+  </div>
+</header>
+
+<div class="app-body">
+  <div class="sidebar-scrim" aria-hidden="true"></div>
+  <nav id="sidebar" class="sidebar" aria-label="Secciones del panel de administración">
+    <div class="sidebar-nav">
+      <ul>
+        <li><a href="dashboard.html"><span class="nav-ico" aria-hidden="true">🏠</span> Dashboard</a></li>
+        <li><a href="registrar-donacion.html"><span class="nav-ico" aria-hidden="true">📝</span> Registrar Donación</a></li>
+        <li><a href="deposito.html"><span class="nav-ico" aria-hidden="true">📦</span> Donaciones en Depósito</a></li>
+        <li><a href="asignacion.html"><span class="nav-ico" aria-hidden="true">🎯</span> Asignación de Donaciones</a></li>
+        <li><a href="camiones.html"><span class="nav-ico" aria-hidden="true">🚚</span> Administración de Entregas</a></li>
+        <li><a href="ranking.html"><span class="nav-ico" aria-hidden="true">🏆</span> Ranking de Donantes</a></li>
+        <li><a href="importar-csv.html" aria-current="page"><span class="nav-ico" aria-hidden="true">📄</span> Importar Donantes (CSV)</a></li>
+        <li><a href="../login.html"><span class="nav-ico" aria-hidden="true">↩</span> Cerrar sesión</a></li>
+      </ul>
+    </div>
+    <div class="help-card">
+      <span class="q" aria-hidden="true">?</span>
+      <span><strong>¿Necesitás ayuda?</strong><br><a href="#" data-toast="Canal de soporte (demo del maquetado)." data-toast-type="info">Contactá al soporte</a></span>
+    </div>
+  </nav>
+
+  <main id="main" class="content">
+    <div class="content-inner" style="max-width:920px">
+      <nav class="breadcrumb" aria-label="Ruta de navegación">
+        <ol>
+          <li><a href="dashboard.html">Inicio</a></li>
+          <li><a href="importar-csv.html" aria-current="page">Importar Donantes (CSV)</a></li>
+        </ol>
+      </nav>
+
+      <div class="page-head">
+        <span class="page-ico" aria-hidden="true">📄</span>
+        <div>
+          <h1>Importar Donantes desde CSV</h1>
+          <p class="sub">Migrá la información histórica de personas donantes de la ONG en forma masiva.</p>
+        </div>
+      </div>
+
+      <!-- REQ 20: importación masiva desde CSV (>10.000 filas) -->
+      <section class="card card-pad" aria-labelledby="csv-title">
+        <h2 id="csv-title" class="section-title" style="font-size:var(--text-lg)"><span aria-hidden="true">📤</span> 1. Seleccionar archivo CSV</h2>
+        <p class="section-sub">Cada línea representa una persona donante (humana o jurídica). Se admiten archivos con más de 10.000 filas.</p>
+
+        <label class="dropzone" style="position:relative">
+          <span class="dz-ico" aria-hidden="true">📄</span>
+          <strong>Arrastrá el archivo CSV o hacé clic para seleccionarlo</strong>
+          <span class="hint">Formato .csv · Columnas: TipoPersona, TipoDoc, Documento, Nombre/Razón Social, Email, Teléfono</span>
+          <input type="file" accept=".csv" data-output="#csv-out" aria-label="Seleccionar archivo CSV de donantes">
+        </label>
+        <p class="hint" id="csv-out" aria-live="polite">Seleccionado: <strong>donantes_historicos.csv</strong> · 20.000 filas detectadas</p>
+
+        <details style="margin-top:var(--space-3)">
+          <summary style="cursor:pointer;min-height:var(--hit-area);display:flex;align-items:center;font-weight:var(--weight-medium);color:var(--color-primary-strong)">Ver formato esperado del archivo</summary>
+          <div class="table-wrap" style="margin-top:var(--space-2)">
+            <table class="table" style="min-width:640px">
+              <caption class="visually-hidden">Formato esperado del archivo CSV</caption>
+              <thead>
+                <tr><th scope="col">TipoPersona</th><th scope="col">TipoDoc</th><th scope="col">Documento</th><th scope="col">Nombre/Razón Social</th><th scope="col">Email</th><th scope="col">Teléfono</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>HUMANA</td><td>DNI</td><td>12345678</td><td>Ana Pérez</td><td>ana@mail.com</td><td>+54 11 5555-5555</td></tr>
+                <tr><td>JURIDICA</td><td>CUIT</td><td>30-12345678-9</td><td>Arcos Plateados S.A.</td><td>contacto@empresa.com</td><td>+54 11 4444-4444</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <section class="card card-pad" style="margin-top:var(--space-5)" aria-labelledby="prev-title" data-skeleton="1100">
+        <h2 id="prev-title" class="section-title" style="font-size:var(--text-lg)"><span aria-hidden="true">🔎</span> 2. Datos importados (vista previa)</h2>
+        <p class="section-sub">Primeras filas del archivo. Si el correo ya existe en el sistema, se actualizará la información; si no, se creará el usuario y se le enviarán sus credenciales.</p>
+
+        <div class="skeleton" hidden aria-hidden="true">
+          <div class="sk-line lg"></div>
+          <div class="sk-line lg"></div>
+          <div class="sk-line lg w-80"></div>
+        </div>
+
+        <div class="lazy-content">
+          <div class="table-wrap">
+            <table class="table" style="min-width:720px">
+              <caption class="visually-hidden">Vista previa de los donantes a importar</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Tipo</th>
+                  <th scope="col">Documento</th>
+                  <th scope="col">Nombre / Razón social</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Teléfono</th>
+                  <th scope="col">Acción prevista</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Humana</td>
+                  <td>DNI 23.456.111</td>
+                  <td class="cell-strong">Ana López</td>
+                  <td>ana.lopez@example.com</td>
+                  <td>+54 9 11 1234-5678</td>
+                  <td><span class="badge badge-success no-dot" title="El correo no existe: se creará el usuario y se enviarán credenciales">Crear usuario</span></td>
+                </tr>
+                <tr>
+                  <td>Humana</td>
+                  <td>DNI 20.987.654</td>
+                  <td class="cell-strong">Pedro Giménez</td>
+                  <td>pedro.gimenez@example.com</td>
+                  <td>+54 9 11 8765-4321</td>
+                  <td><span class="badge badge-info no-dot" title="El correo ya existe: se actualizará su información">Actualizar datos</span></td>
+                </tr>
+                <tr>
+                  <td>Jurídica</td>
+                  <td>CUIT 30-55443322-1</td>
+                  <td class="cell-strong">Laura Fernández e Hijos S.R.L.</td>
+                  <td>laura.fernandez@example.com</td>
+                  <td>+54 9 11 5555-4444</td>
+                  <td><span class="badge badge-success no-dot" title="El correo no existe: se creará el usuario y se enviarán credenciales">Crear usuario</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-small text-muted" style="margin-top:var(--space-3)">…y 19.997 filas más.</p>
+
+          <p class="banner banner-info"><span aria-hidden="true">🕑</span> <span>El archivo se procesa <strong>en segundo plano</strong>: podés seguir usando el sistema y te notificaremos al finalizar la importación.</span></p>
+
+          <div class="form-actions">
+            <a class="btn btn-outline left" href="dashboard.html">Cancelar</a>
+            <button class="btn btn-primary" type="button" data-toast="Importación iniciada: procesando 20.000 filas en segundo plano. Te avisaremos al finalizar." data-spin><span class="spinner" aria-hidden="true"></span> Continuar con la importación</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="../js/app.js"></script>
+</body>
+</html>

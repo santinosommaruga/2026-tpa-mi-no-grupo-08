@@ -4,6 +4,8 @@ import ar.edu.utn.frba.ddsi.models.entities.Ruta.Adapter.RutaAdapter;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.Transient;
+import org.springframework.data.mongodb.core.mapping.MongoId;
 
 @Data
 @AllArgsConstructor
@@ -14,6 +16,10 @@ public class Ruta {
     private String origen;
     private String destino;
     private String indicaciones;
+
+    //TODO: hay que ver que se hace con el adapter por que asi se esta persistiendo
+    // se tiene que poner directo en el service me parece.
+    // le puedo poner Transient para que se guarde como NULL pero despues explotaria todo
     private RutaAdapter rutaAdapter;
 
     public String calcularRuta(){

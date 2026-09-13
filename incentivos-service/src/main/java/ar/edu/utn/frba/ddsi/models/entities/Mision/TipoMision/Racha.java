@@ -4,8 +4,8 @@ import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
 import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.Mision;
 import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
 import lombok.Data;
 
 import java.time.YearMonth;
@@ -13,7 +13,7 @@ import java.util.List;
 
 @Data
 @Entity
-@Table(name = "racha")
+@DiscriminatorValue("RACHA")
 public class Racha extends Mision {
     @Column(name = "cantidad_meses_para_racha")
     private Integer cantidadMesesParaRacha;

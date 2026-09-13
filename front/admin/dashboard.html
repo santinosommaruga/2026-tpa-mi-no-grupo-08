@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · Administración · DonaTrack</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido principal</a>
+
+<header class="topbar">
+  <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Abrir menú de navegación">☰</button>
+  <a class="brand" href="dashboard.html"><span aria-hidden="true">🤝</span> DonaTrack</a>
+  <span class="role-chip">Administración</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="#" title="Notificaciones" aria-label="Notificaciones: 4 sin leer" data-toast="Centro de notificaciones del administrador (demo del maquetado)." data-toast-type="info"><span aria-hidden="true">🔔</span><span class="badge-dot" aria-hidden="true"></span></a>
+    <a class="user" href="#" title="Mi cuenta" data-toast="Cuenta de la persona administradora (demo del maquetado)." data-toast-type="info"><span class="avatar" aria-hidden="true">AG</span> <span class="user-name">Ana García</span> <span aria-hidden="true">▾</span></a>
+  </div>
+</header>
+
+<div class="app-body">
+  <div class="sidebar-scrim" aria-hidden="true"></div>
+  <nav id="sidebar" class="sidebar" aria-label="Secciones del panel de administración">
+    <div class="sidebar-nav">
+      <ul>
+        <li><a href="dashboard.html" aria-current="page"><span class="nav-ico" aria-hidden="true">🏠</span> Dashboard</a></li>
+        <li><a href="registrar-donacion.html"><span class="nav-ico" aria-hidden="true">📝</span> Registrar Donación</a></li>
+        <li><a href="deposito.html"><span class="nav-ico" aria-hidden="true">📦</span> Donaciones en Depósito</a></li>
+        <li><a href="asignacion.html"><span class="nav-ico" aria-hidden="true">🎯</span> Asignación de Donaciones</a></li>
+        <li><a href="camiones.html"><span class="nav-ico" aria-hidden="true">🚚</span> Administración de Entregas</a></li>
+        <li><a href="ranking.html"><span class="nav-ico" aria-hidden="true">🏆</span> Ranking de Donantes</a></li>
+        <li><a href="importar-csv.html"><span class="nav-ico" aria-hidden="true">📄</span> Importar Donantes (CSV)</a></li>
+        <li><a href="../login.html"><span class="nav-ico" aria-hidden="true">↩</span> Cerrar sesión</a></li>
+      </ul>
+    </div>
+    <div class="help-card">
+      <span class="q" aria-hidden="true">?</span>
+      <span><strong>¿Necesitás ayuda?</strong><br><a href="#" data-toast="Canal de soporte (demo del maquetado)." data-toast-type="info">Contactá al soporte</a></span>
+    </div>
+  </nav>
+
+  <main id="main" class="content">
+    <div class="content-inner">
+      <div class="page-head">
+        <span class="page-ico" aria-hidden="true">🏠</span>
+        <div>
+          <h1>Panel de administración</h1>
+          <p class="sub">Resumen operativo del depósito y accesos a las tareas frecuentes.</p>
+        </div>
+      </div>
+
+      <p class="banner banner-warning">
+        <span aria-hidden="true">⚠</span>
+        <span><strong>2 donaciones vencen esta semana.</strong> Revisá el depósito y marcá como vencidas las que corresponda.</span>
+        <span class="b-actions"><a class="btn btn-primary btn-sm" href="deposito.html">Ir al depósito</a></span>
+      </p>
+
+      <div class="grid grid-4" style="margin-top:var(--space-4)">
+        <div class="card stat"><span class="num">12</span><span class="lbl">Donaciones en depósito</span></div>
+        <div class="card stat"><span class="num">4</span><span class="lbl">Pendientes de asignación</span></div>
+        <div class="card stat"><span class="num">3</span><span class="lbl">Camiones disponibles</span></div>
+        <div class="card stat"><span class="num">148</span><span class="lbl">Entregas este mes</span></div>
+      </div>
+
+      <div class="grid grid-3" style="margin-top:var(--space-5)">
+        <article class="card card-pad">
+          <h2 style="font-size:var(--text-base)"><span aria-hidden="true">📝</span> Registrar Donación</h2>
+          <p class="text-small text-muted">Registrá donantes y las donaciones que traen al depósito.</p>
+          <a class="btn btn-primary btn-block" href="registrar-donacion.html">Registrar</a>
+        </article>
+        <article class="card card-pad">
+          <h2 style="font-size:var(--text-base)"><span aria-hidden="true">📦</span> Donaciones en Depósito</h2>
+          <p class="text-small text-muted">Actualizá el estado de las donaciones disponibles y marcá vencidas.</p>
+          <a class="btn btn-outline btn-block" href="deposito.html">Ver depósito</a>
+        </article>
+        <article class="card card-pad">
+          <h2 style="font-size:var(--text-base)"><span aria-hidden="true">🎯</span> Asignación de Donaciones</h2>
+          <p class="text-small text-muted">Seleccioná la entidad final a partir del ranking de los algoritmos.</p>
+          <a class="btn btn-outline btn-block" href="asignacion.html">Asignar</a>
+        </article>
+        <article class="card card-pad">
+          <h2 style="font-size:var(--text-base)"><span aria-hidden="true">🚚</span> Administración de Entregas</h2>
+          <p class="text-small text-muted">Gestioná la flota de camiones y las entregas pendientes.</p>
+          <a class="btn btn-outline btn-block" href="camiones.html">Administrar</a>
+        </article>
+        <article class="card card-pad">
+          <h2 style="font-size:var(--text-base)"><span aria-hidden="true">🏆</span> Ranking de Donantes</h2>
+          <p class="text-small text-muted">Consultá el ranking mensual de donantes más activos y su historial.</p>
+          <a class="btn btn-outline btn-block" href="ranking.html">Ver ranking</a>
+        </article>
+        <article class="card card-pad">
+          <h2 style="font-size:var(--text-base)"><span aria-hidden="true">📄</span> Importar Donantes (CSV)</h2>
+          <p class="text-small text-muted">Migrá donantes históricos desde un archivo CSV de gran volumen.</p>
+          <a class="btn btn-outline btn-block" href="importar-csv.html">Importar</a>
+        </article>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../js/app.js"></script>
+</body>
+</html>
