@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.SubcategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
 import lombok.AllArgsConstructor;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -12,6 +13,7 @@ import java.util.Objects;
 
 @Repository
 @AllArgsConstructor
+@Profile("test")
 public class SubcategoriaRepositoryImplMemory implements SubcategoriaRepository {
     private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     protected List<Subcategoria> entidades = new ArrayList<>();

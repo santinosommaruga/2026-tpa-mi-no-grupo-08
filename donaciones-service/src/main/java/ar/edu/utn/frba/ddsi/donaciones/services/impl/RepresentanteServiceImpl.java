@@ -32,16 +32,21 @@ public class RepresentanteServiceImpl implements RepresentanteService {
     @Override
     public Representante getRepresentante(RepresentanteRequest representanteRequest) {
         RepresentanteResponse representanteResponse = this.findOrCreate(representanteRequest);
-        Contacto[] contactos = this.getContactos(representanteResponse.tipoContactoPreferido(), representanteResponse.mail(), representanteResponse.telefono(), representanteResponse.whatsapp());
+        List<Contacto> contactos = this.getContactos(
+                representanteResponse.tipoContactoPreferido(),
+                representanteResponse.mail(),
+                representanteResponse.telefono(),
+                representanteResponse.whatsapp()
+        );
         TipoRepresentado tipoRepresentado = this.getTipoRepresentado(representanteResponse.tipoRepresentado());
-        Representante representante = new Representante(
+
+        return new Representante(
                 representanteResponse.idRepresentante(),
                 representanteResponse.idRepresentado(),
                 tipoRepresentado,
                 representanteResponse.nombre(),
                 contactos
         );
-        return representante;
     }
     private TipoRepresentado getTipoRepresentado(String tipo) {
         return EnumHandler.getEnumValueOrThrow(TipoRepresentado.class, tipo);
@@ -54,13 +59,13 @@ public class RepresentanteServiceImpl implements RepresentanteService {
         if(request.getIdRepresentado() == null) throw new BusinessException("El Representante debe tener un ID a quien representar");
         if(request.getTipoRepresentado() == null || request.getTipoRepresentado().isEmpty()) throw new BusinessException("El Representante debe tener un tipo a quien representa");
     }
-    private Contacto[] getContactos(String tipoContactoPreferido, String mail, String telefono, String whatsapp) {
+    private List<Contacto> getContactos(String tipoContactoPreferido, String mail, String telefono, String whatsapp) {
         return contactoHandler.getContactosOrThrow(tipoContactoPreferido, mail, telefono, whatsapp);
     }
     @Override
     public RepresentanteResponse create(RepresentanteRequest request) {
         this.validateRequest(request);
-        Contacto[] contactos = this.getContactos(request.getTipoContactoPreferido(), request.getMail(), request.getTelefono(), request.getWhatsapp());
+        List<Contacto> contactos = this.getContactos(request.getTipoContactoPreferido(), request.getMail(), request.getTelefono(), request.getWhatsapp());
         TipoRepresentado tipoRepresentado = this.getTipoRepresentado(request.getTipoRepresentado());
         Representante representante = new Representante(
                 null,
@@ -85,7 +90,7 @@ public class RepresentanteServiceImpl implements RepresentanteService {
     public RepresentanteResponse update(Long idRepresentante, RepresentanteRequest request) {
         Representante representante = this.getRepresentante(idRepresentante);
         this.validateRequest(request);
-        Contacto[] contactos = this.getContactos(request.getTipoContactoPreferido(), request.getMail(), request.getTelefono(), request.getWhatsapp());
+        List<Contacto> contactos = this.getContactos(request.getTipoContactoPreferido(), request.getMail(), request.getTelefono(), request.getWhatsapp());
         representante.setNombre(request.getNombre());
         representante.setContactos(contactos);
         representanteRepository.save(representante);
@@ -119,23 +124,20 @@ public class RepresentanteServiceImpl implements RepresentanteService {
     public RepresentantesSegunDonanteResponse findByDonante(Long idDonante) {
         List<RepresentanteResponse> representantes = representanteRepository.findByDonante(idDonante)
                 .stream()
-                .map(this::toResponse)
+                .map(rep -> this.toResponse(rep, idDonante, TipoRepresentado.DONANTE_JURIDICO))
                 .toList();
-        return new RepresentantesSegunDonanteResponse(
-                idDonante,
-                representantes
-        );
+
+        return new RepresentantesSegunDonanteResponse(idDonante, representantes);
     }
+
     @Override
     public RepresentantesSegunEntidadBeneficiariaResponse findByEntidadBeneficiaria(Long idEntidadBeneficiaria) {
         List<RepresentanteResponse> representantes = representanteRepository.findByEntidadBeneficiaria(idEntidadBeneficiaria)
                 .stream()
-                .map(this::toResponse)
+                .map(rep -> this.toResponse(rep, idEntidadBeneficiaria, TipoRepresentado.ENTIDAD_BENEFICIARIA))
                 .toList();
-        return new RepresentantesSegunEntidadBeneficiariaResponse(
-                idEntidadBeneficiaria,
-                representantes
-        );
+
+        return new RepresentantesSegunEntidadBeneficiariaResponse(idEntidadBeneficiaria, representantes);
     }
     @Override
     public void delete(Long idRepresentante) {
@@ -171,16 +173,26 @@ public class RepresentanteServiceImpl implements RepresentanteService {
     }
     @Override
     public RepresentanteResponse toResponse(Representante representante) {
+        String tipoStr = representante.getTipoRepresentado() != null
+                ? representante.getTipoRepresentado().name()
+                : null;
+
         return new RepresentanteResponse(
                 representante.getId(),
                 representante.getIdRepresentado(),
-                representante.getTipoRepresentado().name(),
+                tipoStr,
                 contactoHandler.getContactoPreferido(representante.getContactos()),
                 representante.getNombre(),
-                representante.getContactos()[TipoContactoEnum.TELEFONO.ordinal()] != null ? representante.getContactos()[TipoContactoEnum.TELEFONO.ordinal()].getContacto() : null,
-                representante.getContactos()[TipoContactoEnum.MAIL.ordinal()] != null ? representante.getContactos()[TipoContactoEnum.MAIL.ordinal()].getContacto() : null,
-                representante.getContactos()[TipoContactoEnum.WHATSAPP.ordinal()] != null ? representante.getContactos()[TipoContactoEnum.WHATSAPP.ordinal()].getContacto() : null
+                contactoHandler.getContacto(representante.getContactos(), TipoContactoEnum.TELEFONO),
+                contactoHandler.getContacto(representante.getContactos(), TipoContactoEnum.MAIL),
+                contactoHandler.getContacto(representante.getContactos(), TipoContactoEnum.WHATSAPP)
         );
+    }
+
+    public RepresentanteResponse toResponse(Representante representante, Long idRepresentado, TipoRepresentado tipo) {
+        representante.setIdRepresentado(idRepresentado);
+        representante.setTipoRepresentado(tipo);
+        return toResponse(representante);
     }
     @Override
     public List<RepresentanteResponse> toResponse(List<Representante> representantes) {

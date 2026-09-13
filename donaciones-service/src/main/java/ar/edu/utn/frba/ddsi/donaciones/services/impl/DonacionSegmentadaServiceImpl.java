@@ -28,6 +28,7 @@ import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonacionSegmentad
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.*;
 import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
 import lombok.AllArgsConstructor;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -36,7 +37,6 @@ import java.util.List;
 import java.util.Stack;
 
 @Service
-@AllArgsConstructor
 public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService {
 
     private final DonanteService donanteService;
@@ -44,10 +44,22 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
     private final DonacionService donacionService;
     private final BienService bienService;
 
+    private final DonacionSegmentadaRepository donacionSegmentadaRepository;
+
     // TODO mejorar
     private String mensaje_donacion = "La donacion segmentada se encuentra en deposito";
 
-    private final DonacionSegmentadaRepository donacionSegmentadaRepository;
+    public DonacionSegmentadaServiceImpl(@Lazy DonanteService donanteService,
+                                         SubcategoriaService subcategoriaService,
+                                         DonacionService donacionService,
+                                         BienService bienService,
+                                         DonacionSegmentadaRepository donacionSegmentadaRepository) {
+        this.donanteService = donanteService;
+        this.subcategoriaService = subcategoriaService;
+        this.donacionService = donacionService;
+        this.bienService = bienService;
+        this.donacionSegmentadaRepository = donacionSegmentadaRepository;
+    }
 
     private TipoEstadoDonacion getEstado(String estado) {
         return EnumHandler.getEnumValueOrThrow(TipoEstadoDonacion.class, estado);
@@ -80,11 +92,12 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
     private Unidad getUnidad(String unidad) {
         return EnumHandler.getEnumValueOrThrow(Unidad.class, unidad);
     }
-    private Stack<EstadoDonacionSegmentada> getHistorialEstadosSolicitud(List<EstadoDonacionSegmentadaResponse> historialResponse) {
+
+    private List<EstadoDonacionSegmentada> getHistorialEstadosSolicitud(List<EstadoDonacionSegmentadaResponse> historialResponse) {
         Stack<EstadoDonacionSegmentada> historialEstados = new Stack<>();
-        historialResponse.reversed().forEach(
+        historialResponse.forEach(
                 response ->
-            historialEstados.push(new EstadoDonacionSegmentada(
+            historialEstados.add(new EstadoDonacionSegmentada(
                     response.idEstadoDonacion(),
                     response.idDonacionSegmentada(),
                     this.getEstado(response.estado()),
@@ -94,11 +107,11 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
         );
         return historialEstados;
     }
-    private Stack<EstadoEntregaDonacionSegmentada> getHistorialEstadosEntregaDonacionSegmentada(List<EstadoEntregaDonacionSegmentadaResponse> historialResponse) {
+    private List<EstadoEntregaDonacionSegmentada> getHistorialEstadosEntregaDonacionSegmentada(List<EstadoEntregaDonacionSegmentadaResponse> historialResponse) {
         Stack<EstadoEntregaDonacionSegmentada> historialEstados = new Stack<>();
-        historialResponse.reversed().forEach(
+        historialResponse.forEach(
                 response ->
-            historialEstados.push(new EstadoEntregaDonacionSegmentada(
+            historialEstados.add(new EstadoEntregaDonacionSegmentada(
                     response.idEstadoEntregaDonacion(),
                     response.idDonacionSegmentada(),
                     response.idCamion(),
@@ -120,8 +133,8 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
         Bien bien = bienService.getBien(donacionSegmentadaResponse.idBien());
         Unidad unidad = this.getUnidad(donacionSegmentadaResponse.unidad());
         TipoEstadoDonacion estadoDonacion = this.getEstado(donacionSegmentadaResponse.estado());
-        Stack<EstadoDonacionSegmentada> historialEstados = this.getHistorialEstadosSolicitud(donacionSegmentadaResponse.historialEstados().historialEstados());
-        Stack<EstadoEntregaDonacionSegmentada> historialEntregas = this.getHistorialEstadosEntregaDonacionSegmentada(donacionSegmentadaResponse.historialEntregas().historialEstadoEntregas());
+        List<EstadoDonacionSegmentada> historialEstados = this.getHistorialEstadosSolicitud(donacionSegmentadaResponse.historialEstados().historialEstados());
+        List<EstadoEntregaDonacionSegmentada> historialEntregas = this.getHistorialEstadosEntregaDonacionSegmentada(donacionSegmentadaResponse.historialEntregas().historialEstadoEntregas());
         DonacionSegmentada donacionSegmentada = new DonacionSegmentada(
                 donacionSegmentadaResponse.idDonacionSegmentada(),
                 bien,
@@ -202,7 +215,7 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
     @Override
     public DonacionesSegmentadasSegunEstadoResponse findByEstado(String estado, LocalDate fechaInicio, LocalDate fechaFin) {
         TipoEstadoDonacion estadoDonacion = this.getEstado(estado);
-        List<DonacionSegmentadaResponse> solicitudes = donacionSegmentadaRepository.findByEstado(estadoDonacion.name(), fechaInicio, fechaFin)
+        List<DonacionSegmentadaResponse> solicitudes = donacionSegmentadaRepository.findByEstado(estadoDonacion, fechaInicio, fechaFin)
                 .stream()
                 .map(this::toResponse)
                 .toList();
@@ -213,13 +226,14 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
                 solicitudes
         );
     }
+
     @Override
     public DonacionesSegmentadasSegunEstadoEntregaResponse findByEstadoEntrega(String estado, LocalDate fechaInicio, LocalDate fechaFin) {
         TipoEstadoDonacion estadoDonacion = this.getEstado(estado);
-        List<DonacionSegmentadaResponse> solicitudes = donacionSegmentadaRepository.findByEstadoEntrega(estadoDonacion.name(), fechaInicio, fechaFin)
-                                                .stream()
-                                                .map(this::toResponse)
-                                                .toList();
+        List<DonacionSegmentadaResponse> solicitudes = donacionSegmentadaRepository.findByEstadoEntrega(estadoDonacion, fechaInicio, fechaFin)
+                .stream()
+                .map(this::toResponse)
+                .toList();
         return new DonacionesSegmentadasSegunEstadoEntregaResponse(
                 estadoDonacion.name(),
                 fechaInicio,
@@ -319,7 +333,7 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
     @Override
     public EstadoDonacionSegmentadaResponse getEstadoActualDonacionSegmentada(Long idDonacionSegmentada) {
         DonacionSegmentada donacionSegmentada = this.getDonacionSegmentada(idDonacionSegmentada);
-        EstadoDonacionSegmentada estado = donacionSegmentada.getHistorialEstados().peek();
+        EstadoDonacionSegmentada estado = donacionSegmentada.getHistorialEstados().getLast();
         return new EstadoDonacionSegmentadaResponse(
                 estado.getId(),
                 donacionSegmentada.getId(),
@@ -373,7 +387,7 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
     @Override
     public EstadoEntregaDonacionSegmentadaResponse getEstadoEntregaActualDonacionSegmentada(Long idDonacionSegmentada) {
         DonacionSegmentada donacionSegmentada = this.getDonacionSegmentada(idDonacionSegmentada);
-        EstadoEntregaDonacionSegmentada estado = donacionSegmentada.getHistorialEntregas().peek();
+        EstadoEntregaDonacionSegmentada estado = donacionSegmentada.getHistorialEntregas().getLast();
         return new EstadoEntregaDonacionSegmentadaResponse(
                 estado.getId(),
                 donacionSegmentada.getId(),

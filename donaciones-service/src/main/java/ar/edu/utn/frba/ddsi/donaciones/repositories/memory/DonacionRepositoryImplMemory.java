@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
 import lombok.AllArgsConstructor;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
@@ -13,6 +14,7 @@ import java.util.Objects;
 
 @Repository
 @AllArgsConstructor
+@Profile("test")
 public class DonacionRepositoryImplMemory implements DonacionRepository {
     private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     protected List<Donacion> entidades = new ArrayList<>();

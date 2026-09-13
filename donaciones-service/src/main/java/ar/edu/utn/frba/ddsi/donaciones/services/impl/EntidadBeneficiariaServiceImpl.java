@@ -16,6 +16,7 @@ import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.EntidadBeneficiariaSe
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.RepresentanteService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.SolicitudService;
 import lombok.AllArgsConstructor;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -23,13 +24,22 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
-@AllArgsConstructor
 public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaService {
 
     private final RepresentanteService representanteService;
     private final SolicitudService solicitudService;
 
     private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
+
+    public EntidadBeneficiariaServiceImpl(
+            RepresentanteService representanteService,
+            @Lazy SolicitudService solicitudService,
+            EntidadBeneficiariaRepository entidadBeneficiariaRepository
+    ) {
+        this.representanteService = representanteService;
+        this.solicitudService = solicitudService;
+        this.entidadBeneficiariaRepository= entidadBeneficiariaRepository;
+    }
 
     private void validateRequest(EntidadBeneficiariaRequest request) {
         if(request == null) throw new BusinessException("El body de la request no debe ser nulo");

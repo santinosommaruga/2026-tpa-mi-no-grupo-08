@@ -1,0 +1,30 @@
+package ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.spring;
+
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.TipoDonante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.TipoJuridico;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@Repository
+public interface DonanteRepositorySpringData extends JpaRepository<Donante, Long> {
+
+    List<Donante> findByIdIn(List<Long> ids);
+
+    @Query("SELECT d FROM Donante d WHERE " +
+            "(:fechaInicio IS NULL OR d.fechaRegistro >= :fechaInicio) AND " +
+            "(:fechaFin IS NULL OR d.fechaRegistro <= :fechaFin)")
+    List<Donante> findAllByRangoFechas(@Param("fechaInicio") LocalDate fechaInicio,
+                                       @Param("fechaFin") LocalDate fechaFin);
+
+    @Query("SELECT d FROM Donante d WHERE d.tipoDonante = :tipo")
+    List<Donante> findByTipoNombre(@Param("tipo") TipoDonante tipo);
+
+    @Query("SELECT d FROM Donante d WHERE d.tipoJuridico = :tipoJuridico")
+    List<Donante> findByTipoJuridicoNombre(@Param("tipoJuridico") TipoJuridico tipoJuridico);
+}

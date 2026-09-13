@@ -2,9 +2,11 @@ package ar.edu.utn.frba.ddsi.donaciones.repositories.memory;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.TipoDonante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.TipoJuridico;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonanteRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIDSecuencial;
 import lombok.AllArgsConstructor;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
@@ -14,6 +16,7 @@ import java.util.Objects;
 
 @Repository
 @AllArgsConstructor
+@Profile("test")
 public class DonanteRepositoryImplMemory implements DonanteRepository {
     private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     protected List<Donante> entidades = new ArrayList<>();
@@ -54,23 +57,23 @@ public class DonanteRepositoryImplMemory implements DonanteRepository {
     }
 
     @Override
-    public List<Donante> findByTipo(String tipo) {
+    public List<Donante> findByTipo(TipoDonante tipo) {
         if (entidades == null || entidades.isEmpty()) {
             return List.of();
         }
         return entidades.stream()
-                .filter(donante -> Objects.equals(donante.getTipoDonante().name(), tipo))
+                .filter(donante -> Objects.equals(donante.getTipoDonante().name(), tipo.name()))
                 .toList();
     }
 
     @Override
-    public List<Donante> findByTipoJuridico(String tipoJuridico) {
+    public List<Donante> findByTipoJuridico(TipoJuridico tipoJuridico) {
         if (entidades == null || entidades.isEmpty()) {
             return List.of();
         }
         return entidades.stream()
                 .filter(donante -> donante.getTipoDonante() == TipoDonante.JURIDICO)
-                .filter(donante -> Objects.equals(donante.getTipoJuridico().name(), tipoJuridico))
+                .filter(donante -> Objects.equals(donante.getTipoJuridico().name(), tipoJuridico.name()))
                 .toList();
     }
 

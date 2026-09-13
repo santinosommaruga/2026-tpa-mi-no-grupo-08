@@ -16,13 +16,13 @@ import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.SubcategoriaRepos
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.*;
 import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
 import lombok.AllArgsConstructor;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
 
 @Service
-@AllArgsConstructor
 public class SubcategoriaServiceImpl implements SubcategoriaService {
 
     private final NecesidadService necesidadService;
@@ -31,6 +31,19 @@ public class SubcategoriaServiceImpl implements SubcategoriaService {
     private final CategoriaService categoriaService;
 
     private final SubcategoriaRepository subcategoriaRepository;
+
+    public SubcategoriaServiceImpl(
+            @Lazy NecesidadService necesidadService,
+            @Lazy DonacionSegmentadaService donacionSegmentadaService,
+            @Lazy BienService bienService,
+            @Lazy CategoriaService categoriaService,
+            SubcategoriaRepository subcategoriaRepository) {
+        this.necesidadService = necesidadService;
+        this.donacionSegmentadaService = donacionSegmentadaService;
+        this.bienService = bienService;
+        this.categoriaService = categoriaService;
+        this.subcategoriaRepository = subcategoriaRepository;
+    }
 
     private void validateRequest(SubcategoriaRequest request) {
         if(request == null) throw new BusinessException("El body de la request no debe ser nulo");

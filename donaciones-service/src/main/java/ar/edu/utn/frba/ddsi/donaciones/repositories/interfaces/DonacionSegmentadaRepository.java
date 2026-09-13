@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces;
 
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.DonacionSegmentada;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.TipoEstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.EstadoDonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.EstadoEntregaDonacionSegmentada;
 
@@ -20,8 +21,8 @@ public interface DonacionSegmentadaRepository {
     List<DonacionSegmentada>  findByDonacion(Long idDonacion);
     List<DonacionSegmentada> findByBien(Long idBien, LocalDate fechaInicio, LocalDate fechaFin);
 
-    List<DonacionSegmentada> findByEstado(String estado, LocalDate fechaInicio, LocalDate fechaFin);
-    List<DonacionSegmentada> findByEstadoEntrega(String estado, LocalDate fechaInicio, LocalDate fechaFin);
+    List<DonacionSegmentada> findByEstado(TipoEstadoDonacion estado, LocalDate fechaInicio, LocalDate fechaFin);
+    List<DonacionSegmentada> findByEstadoEntrega(TipoEstadoDonacion estado, LocalDate fechaInicio, LocalDate fechaFin);
 
     EstadoDonacionSegmentada actualizarEstado(EstadoDonacionSegmentada nuevoEstado);
     EstadoEntregaDonacionSegmentada actualizarEstadoEntrega(EstadoEntregaDonacionSegmentada nuevoEstado);

@@ -13,17 +13,25 @@ import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.BienService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.CategoriaService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.SubcategoriaService;
 import lombok.AllArgsConstructor;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 @Service
-@AllArgsConstructor
 public class CategoriaServiceImpl implements CategoriaService {
 
     private final SubcategoriaService subcategoriaService;
     private final BienService bienService;
 
     private final CategoriaRepository categoriaRepository;
+
+    public CategoriaServiceImpl(@Lazy SubcategoriaService subcategoriaService,
+                                @Lazy BienService bienService,
+                                CategoriaRepository categoriaRepository) {
+        this.subcategoriaService = subcategoriaService;
+        this.bienService = bienService;
+        this.categoriaRepository = categoriaRepository;
+    }
 
     private void validateRequest(CategoriaRequest request) {
 

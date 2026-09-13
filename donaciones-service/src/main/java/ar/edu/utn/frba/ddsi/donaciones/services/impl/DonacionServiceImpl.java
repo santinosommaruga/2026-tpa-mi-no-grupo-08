@@ -19,6 +19,7 @@ import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.DonacionSegmentadaSer
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.DonacionService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.DonanteService;
 import lombok.AllArgsConstructor;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,7 +28,6 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
-@AllArgsConstructor
 public class DonacionServiceImpl implements DonacionService {
 
     private final DonanteService donanteService;
@@ -36,8 +36,22 @@ public class DonacionServiceImpl implements DonacionService {
 
     private final DonacionRepository donacionRepository;
 
-    private final PropuestaAsignacionRepository propuestaAsignacionRepository;
-    private final List<AlgoritmoMatchmaking> algoritmosMatchmaking;
+    /*private final PropuestaAsignacionRepository propuestaAsignacionRepository;
+    private final List<AlgoritmoMatchmaking> algoritmosMatchmaking;*/
+
+    public DonacionServiceImpl(@Lazy DonanteService donanteService,
+                               @Lazy DonacionSegmentadaService donacionSegmentadaService,
+                               @Lazy BienService bienService,
+                               DonacionRepository donacionRepository/*,
+                               PropuestaAsignacionRepository propuestaAsignacionRepository,
+                               List<AlgoritmoMatchmaking> algoritmosMatchmaking*/) {
+        this.donanteService = donanteService;
+        this.donacionSegmentadaService = donacionSegmentadaService;
+        this.bienService = bienService;
+        this.donacionRepository = donacionRepository;
+        /*this.propuestaAsignacionRepository = propuestaAsignacionRepository;
+        this.algoritmosMatchmaking = algoritmosMatchmaking == null? new ArrayList<>() : algoritmosMatchmaking;*/
+    }
 
     private void validateRequest(DonacionRequest request) {
 
@@ -169,7 +183,7 @@ public class DonacionServiceImpl implements DonacionService {
     @Override
     @Transactional
     public void procesoMatchmaking(){
-        List<DonacionSegmentada> donacionesPendientes = new ArrayList<>(); //TODO: revisar donacionSegmentadaRepository.findByEstado(EstadoDonacionSegmentada.EN_DEPOSITO);
+        /*List<DonacionSegmentada> donacionesPendientes = new ArrayList<>(); //TODO: revisar donacionSegmentadaRepository.findByEstado(EstadoDonacionSegmentada.EN_DEPOSITO);
         List<Necesidad> necesidadesActivas = new ArrayList<>();//TODO: revisar necesidadRepository.findNecesidadesActivas();
 
         for (DonacionSegmentada donacion : donacionesPendientes) {
@@ -178,12 +192,12 @@ public class DonacionServiceImpl implements DonacionService {
                 rankingsPorAlgoritmo.add(algoritmo.generarRanking(necesidadesActivas, donacion));
             }
             buscarCoincidenciasYPersistir(donacion, rankingsPorAlgoritmo);
-        }
+        }*/
     }
     @Override
     @Transactional
     public void asignarDonacionDePropuesta(Long idPropuesta) {
-        PropuestaAsignacion asignacion = propuestaAsignacionRepository.findById(idPropuesta);
+        /*PropuestaAsignacion asignacion = propuestaAsignacionRepository.findById(idPropuesta);
         DonacionSegmentada donacion = asignacion.getDonacion();
         Necesidad necesidad = asignacion.getNecesidad();
 
@@ -192,7 +206,7 @@ public class DonacionServiceImpl implements DonacionService {
         necesidad.marcarComoCubierta();
 
         propuestaAsignacionRepository.save(asignacion);
-
+*/
     }
 
     private void buscarCoincidenciasYPersistir(
@@ -233,7 +247,7 @@ public class DonacionServiceImpl implements DonacionService {
         Set<Long> idsComunesATodos,
         DonacionSegmentada donacion
     ) {
-        for (PropuestaCruce propuesta : propuestas) {
+        /*for (PropuestaCruce propuesta : propuestas) {
             boolean apareceEnTodos = idsComunesATodos.contains(propuesta.necesidad().getId());
 
             PropuestaAsignacion propuestaAPersistir = new PropuestaAsignacion(
@@ -247,6 +261,6 @@ public class DonacionServiceImpl implements DonacionService {
                 LocalDate.now()
             );
             propuestaAsignacionRepository.save(propuestaAPersistir);
-        }
+        }*/
     }
 }

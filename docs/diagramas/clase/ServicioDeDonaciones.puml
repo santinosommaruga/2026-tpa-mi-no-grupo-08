@@ -132,10 +132,11 @@ class Donante {
     - direccion: String
     - tipo: TipoJuridico
     - rubro: String
-    - mediosDeContacto: Contacto[]
+    - mediosDeContacto: List<Contacto>
     - representantes: Set<Representante>
 }
 class Contacto {
+    - id: Long
     - contacto: String
     - tipoContacto: TipoContacto
     - esPreferido: bool
@@ -144,7 +145,7 @@ class Representante {
     - id: long
     - tipoRepresentado: TipoRepresentado
     - nombre: String
-    - contactos: Contacto[]
+    - contactos: List<Contacto>
 }
 enum TipoRepresentado {
     ENTIDAD_BENEFICIARIA

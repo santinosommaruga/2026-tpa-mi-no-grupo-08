@@ -191,7 +191,7 @@ public class DonanteServiceImpl implements DonanteService {
     @Override
     public DonantesSegunTipoResponse findByTipo(String tipo) {
         TipoDonante tipoDonante = this.getTipoDonante(tipo);
-        List<DonanteResponse> donantes = donanteRepository.findByTipo(tipoDonante.name())
+        List<DonanteResponse> donantes = donanteRepository.findByTipo(tipoDonante)
                 .stream()
                 .map(this::toResponse)
                 .toList();
@@ -201,7 +201,7 @@ public class DonanteServiceImpl implements DonanteService {
     @Override
     public DonantesSegunTipoJuridicoResponse findByTipoJuridico(String tipo) {
         TipoJuridico tipoJuridico = this.getTipoJuridico(tipo);
-        List<DonanteResponse> donantes = donanteRepository.findByTipoJuridico(tipoJuridico.name())
+        List<DonanteResponse> donantes = donanteRepository.findByTipoJuridico(tipoJuridico)
                 .stream()
                 .map(this::toResponse)
                 .toList();
@@ -270,9 +270,9 @@ public class DonanteServiceImpl implements DonanteService {
                 donante.getGenero() != null ? donante.getGenero() : null,
                 donante.getDireccion(),
                 contactoHandler.getContactoPreferido(donante.getContactos()),
-                donante.getContactos()[TipoContactoEnum.TELEFONO.ordinal()] != null ? donante.getContactos()[TipoContactoEnum.TELEFONO.ordinal()].getContacto() : null,
-                donante.getContactos()[TipoContactoEnum.MAIL.ordinal()] != null ? donante.getContactos()[TipoContactoEnum.MAIL.ordinal()].getContacto() : null,
-                donante.getContactos()[TipoContactoEnum.WHATSAPP.ordinal()] != null ? donante.getContactos()[TipoContactoEnum.WHATSAPP.ordinal()].getContacto() : null,
+                contactoHandler.getContacto(donante.getContactos(), TipoContactoEnum.TELEFONO),
+                contactoHandler.getContacto(donante.getContactos(), TipoContactoEnum.MAIL),
+                contactoHandler.getContacto(donante.getContactos(), TipoContactoEnum.WHATSAPP),
                 donante.getRepresentantes() != null ? representanteService.toResponse(donante.getRepresentantes()) : null
         );
     }
