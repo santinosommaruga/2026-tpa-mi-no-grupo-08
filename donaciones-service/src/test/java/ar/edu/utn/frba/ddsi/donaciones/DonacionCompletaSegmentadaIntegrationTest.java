@@ -98,7 +98,7 @@ public class DonacionCompletaSegmentadaIntegrationTest {
     @Test
     @DisplayName("Flujo Completo: Crear Donación -> Segmentar Bienes -> Transicionar Estados e Historial de Entregas -> Validar Controllers y DB")
     @Transactional
-    @Rollback(value = false)
+    // Descomentar esto si se quiere probar en la db @Rollback(value = false)
     void testFlujoCompleto_DonacionYSegmentadasConEstadosYEntregas() throws Exception {
         // =========================================================================
         // PASO 1: Presiembra y Creación de Donación Padre (POST /donaciones)
