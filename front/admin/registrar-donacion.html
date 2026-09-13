@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registro de Donantes y Donaciones · DonaTrack</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido principal</a>
+
+<header class="topbar">
+  <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Abrir menú de navegación">☰</button>
+  <a class="brand" href="dashboard.html"><span aria-hidden="true">🤝</span> DonaTrack</a>
+  <span class="role-chip">Administración</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="#" title="Notificaciones" aria-label="Notificaciones: 4 sin leer" data-toast="Centro de notificaciones del administrador (demo del maquetado)." data-toast-type="info"><span aria-hidden="true">🔔</span><span class="badge-dot" aria-hidden="true"></span></a>
+    <a class="user" href="#" title="Mi cuenta" data-toast="Cuenta de la persona administradora (demo del maquetado)." data-toast-type="info"><span class="avatar" aria-hidden="true">AG</span> <span class="user-name">Ana García</span> <span aria-hidden="true">▾</span></a>
+  </div>
+</header>
+
+<div class="app-body">
+  <div class="sidebar-scrim" aria-hidden="true"></div>
+  <nav id="sidebar" class="sidebar" aria-label="Secciones del panel de administración">
+    <div class="sidebar-nav">
+      <ul>
+        <li><a href="dashboard.html"><span class="nav-ico" aria-hidden="true">🏠</span> Dashboard</a></li>
+        <li><a href="registrar-donacion.html" aria-current="page"><span class="nav-ico" aria-hidden="true">📝</span> Registrar Donación</a></li>
+        <li><a href="deposito.html"><span class="nav-ico" aria-hidden="true">📦</span> Donaciones en Depósito</a></li>
+        <li><a href="asignacion.html"><span class="nav-ico" aria-hidden="true">🎯</span> Asignación de Donaciones</a></li>
+        <li><a href="camiones.html"><span class="nav-ico" aria-hidden="true">🚚</span> Administración de Entregas</a></li>
+        <li><a href="ranking.html"><span class="nav-ico" aria-hidden="true">🏆</span> Ranking de Donantes</a></li>
+        <li><a href="importar-csv.html"><span class="nav-ico" aria-hidden="true">📄</span> Importar Donantes (CSV)</a></li>
+        <li><a href="../login.html"><span class="nav-ico" aria-hidden="true">↩</span> Cerrar sesión</a></li>
+      </ul>
+    </div>
+    <div class="help-card">
+      <span class="q" aria-hidden="true">?</span>
+      <span><strong>¿Necesitás ayuda?</strong><br><a href="#" data-toast="Canal de soporte (demo del maquetado)." data-toast-type="info">Contactá al soporte</a></span>
+    </div>
+  </nav>
+
+  <main id="main" class="content">
+    <div class="content-inner" style="max-width:980px">
+      <nav class="breadcrumb" aria-label="Ruta de navegación">
+        <ol>
+          <li><a href="dashboard.html">Inicio</a></li>
+          <li><a href="registrar-donacion.html" aria-current="page">Registrar Donación</a></li>
+        </ol>
+      </nav>
+
+      <div class="page-head">
+        <span class="page-ico" aria-hidden="true">📝</span>
+        <div>
+          <h1>Registro de Donantes y Donaciones</h1>
+          <p class="sub">Completá los datos para registrar un nuevo donante y su donación en el depósito.</p>
+        </div>
+      </div>
+
+      <!-- REQ 15 (parte 1): registrar / buscar donante -->
+      <section class="card card-pad" aria-labelledby="reg-donante-title">
+        <h2 id="reg-donante-title" class="section-title"><span aria-hidden="true">👤</span> Registrar donante</h2>
+        <p class="section-sub">Buscá si ya existe o completá los datos para registrar uno nuevo.</p>
+
+        <p class="banner banner-info"><span aria-hidden="true">ℹ️</span> Si la persona ya tiene usuario, buscala por email o documento para registrar la donación a su nombre.</p>
+
+        <div class="field" style="margin:var(--space-4) 0">
+          <label for="buscar-donante">Buscar donante existente</label>
+          <div class="input-icon-wrap">
+            <span class="in-ico" aria-hidden="true">🔍</span>
+            <input class="input" id="buscar-donante" type="search" placeholder="Ingresá email o número de documento…">
+          </div>
+        </div>
+
+        <div class="found-box" role="status">
+          <span class="avatar" aria-hidden="true">AP</span>
+          <div class="f-body">
+            <strong>Ana Pérez</strong> <span class="badge badge-success no-dot">Colaboradora</span><br>
+            <span class="text-muted">DNI 12.345.678 · ana@mail.com · +54 11 5555-5555</span>
+          </div>
+          <button class="btn btn-ghost btn-sm" type="button" data-toast="Podés buscar otra persona donante." data-toast-type="info">Cambiar</button>
+        </div>
+
+        <p style="text-align:center;margin:var(--space-4) 0;color:var(--color-text-3);font-size:var(--text-xs);letter-spacing:1px;font-weight:var(--weight-medium)">— O REGISTRAR NUEVO DONANTE —</p>
+
+        <fieldset style="margin-bottom:var(--space-4)">
+          <legend class="visually-hidden">Tipo de persona donante</legend>
+          <div class="segmented">
+            <label class="seg"><input type="radio" name="tipo-persona" checked data-show="#adm-humana" data-hide="#adm-juridica"><span>Persona Humana</span></label>
+            <label class="seg"><input type="radio" name="tipo-persona" data-show="#adm-juridica" data-hide="#adm-humana"><span>Persona Jurídica</span></label>
+          </div>
+        </fieldset>
+
+        <div id="adm-humana">
+          <div class="form-grid">
+            <div class="field">
+              <label for="rd-nombre">Nombre <span class="req" aria-hidden="true">*</span></label>
+              <input class="input" id="rd-nombre" type="text" placeholder="Ej: Ana">
+            </div>
+            <div class="field">
+              <label for="rd-apellido">Apellido <span class="req" aria-hidden="true">*</span></label>
+              <input class="input" id="rd-apellido" type="text" placeholder="Ej: García">
+            </div>
+            <div class="field">
+              <label for="rd-edad">Edad <span class="req" aria-hidden="true">*</span></label>
+              <input class="input" id="rd-edad" type="number" min="18" max="120" placeholder="Ej: 26">
+            </div>
+            <div class="field">
+              <label for="rd-doc">Nro. Documento <span class="req" aria-hidden="true">*</span></label>
+              <input class="input" id="rd-doc" type="text" inputmode="numeric" placeholder="Ej: 12 345 678">
+            </div>
+            <div class="field">
+              <label for="rd-genero">Género <span class="req" aria-hidden="true">*</span></label>
+              <select class="input" id="rd-genero">
+                <option value="">No seleccionado</option>
+                <option>Femenino</option>
+                <option>Masculino</option>
+                <option>No binario</option>
+                <option>Prefiero no decirlo</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rd-dir">Dirección <span class="req" aria-hidden="true">*</span></label>
+              <input class="input" id="rd-dir" type="text" placeholder="Ej: Av. Corrientes 1234">
+            </div>
+            <div class="field">
+              <label for="rd-email">Correo electrónico <span class="req" aria-hidden="true">*</span></label>
+              <input class="input" id="rd-email" type="email" placeholder="Ej: ana@email.com">
+            </div>
+            <div class="field">
+              <label for="rd-tel">Teléfono <span class="text-muted">(Opcional)</span></label>
+              <input class="input" id="rd-tel" type="tel" placeholder="Ej: +54 9 11 1234-5678">
+            </div>
+          </div>
+        </div>
+
+        <div id="adm-juridica" hidden>
+          <div class="form-grid">
+            <div class="field">
+              <label for="rj-razon">Razón social <span class="req" aria-hidden="true">*</span></label>
+              <input class="input" id="rj-razon" type="text" placeholder="Ej: Pastas del Sur S.A.">
+            </div>
+            <div class="field">
+              <label for="rj-cuit">CUIT <span class="req" aria-hidden="true">*</span></label>
+              <input class="input" id="rj-cuit" type="text" placeholder="Ej: 30-12345678-9">
+            </div>
+            <div class="field">
+              <label for="rj-tipo">Tipo <span class="req" aria-hidden="true">*</span></label>
+              <select class="input" id="rj-tipo">
+                <option value="">No seleccionado</option>
+                <option>Gubernamental</option>
+                <option>ONG</option>
+                <option>Empresa</option>
+                <option>Institución</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rj-rubro">Rubro <span class="req" aria-hidden="true">*</span></label>
+              <input class="input" id="rj-rubro" type="text" placeholder="Ej: Alimenticio">
+            </div>
+            <div class="field">
+              <label for="rj-email">Correo electrónico <span class="req" aria-hidden="true">*</span></label>
+              <input class="input" id="rj-email" type="email" placeholder="Ej: contacto@empresa.com">
+            </div>
+            <div class="field">
+              <label for="rj-repr">Persona representante <span class="req" aria-hidden="true">*</span></label>
+              <input class="input" id="rj-repr" type="text" placeholder="Ej: Ana García (DNI 12.345.678)">
+            </div>
+          </div>
+        </div>
+
+        <fieldset style="margin-top:var(--space-4)">
+          <legend>Medio de contacto preferido <span class="req" aria-hidden="true">*</span></legend>
+          <div class="segmented">
+            <label class="seg"><input type="radio" name="rd-medio" checked><span class="soft"><span aria-hidden="true">📧</span> Email</span></label>
+            <label class="seg"><input type="radio" name="rd-medio"><span class="soft"><span aria-hidden="true">📞</span> Teléfono</span></label>
+            <label class="seg"><input type="radio" name="rd-medio"><span class="soft"><span aria-hidden="true">💬</span> WhatsApp</span></label>
+          </div>
+          <p class="hint">Se enviará un email de bienvenida con las credenciales al registrar.</p>
+        </fieldset>
+
+        <div class="form-actions" style="justify-content:flex-start">
+          <button class="btn btn-primary" type="button" data-toast="Donante registrado. Se envió el correo de bienvenida con sus credenciales." data-spin><span class="spinner" aria-hidden="true"></span> ＋ Registrar donante</button>
+        </div>
+      </section>
+
+      <!-- REQ 15 (parte 2): registrar la donación asociada -->
+      <section class="card card-pad" style="margin-top:var(--space-5)" aria-labelledby="reg-donacion-title">
+        <h2 id="reg-donacion-title" class="section-title"><span aria-hidden="true">🎁</span> Registrar donación</h2>
+        <p class="section-sub">Completá los bienes que el donante está entregando en el depósito.</p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="don-persona">Persona donante <span class="req" aria-hidden="true">*</span></label>
+            <select class="input" id="don-persona" required>
+              <option selected>Ana Pérez — DNI 12.345.678</option>
+              <option>Pastas del Sur S.A. — CUIT 30-12345678-9</option>
+              <option>Carlos Ruiz — DNI 23.456.789</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="don-desc">Descripción general</label>
+            <input class="input" id="don-desc" type="text" placeholder="Ej: 10 kg de arroz, 5 pares de zapatillas talle 38…">
+          </div>
+        </div>
+
+        <div id="lista-bienes" style="margin-top:var(--space-4)">
+        <div class="bien-block">
+          <div class="bien-head"><h3>Bien 1</h3></div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="b1-desc">Descripción <span class="req" aria-hidden="true">*</span></label>
+              <input class="input" id="b1-desc" type="text" placeholder="Ej: Fideos Don Vicente 500 g">
+            </div>
+            <div class="field">
+              <label for="b1-img">Adjuntar imagen <span class="text-muted">(Opcional)</span></label>
+              <label class="dropzone" style="padding:var(--space-3);position:relative">
+                <strong style="font-size:var(--text-sm)"><span aria-hidden="true">📎</span> Adjuntar imagen</strong>
+                <span class="hint">JPG, PNG · hasta 5 MB</span>
+                <input id="b1-img" type="file" accept=".jpg,.jpeg,.png" data-output="#b1-img-out">
+              </label>
+              <p class="hint" id="b1-img-out" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="b1-cat">Categoría <span class="req" aria-hidden="true">*</span></label>
+              <select class="input" id="b1-cat">
+                <option value="">No seleccionado</option>
+                <option>Alimentos</option>
+                <option>Vestimenta</option>
+                <option>Mobiliario</option>
+                <option>Juguetes</option>
+                <option>Libros</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="b1-sub">Subcategoría <span class="req" aria-hidden="true">*</span></label>
+              <select class="input" id="b1-sub">
+                <option value="">No seleccionado</option>
+                <option>Fideos secos</option>
+                <option>Arroz</option>
+                <option>Legumbres secas</option>
+                <option>Ropa de abrigo</option>
+                <option>Sillas</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="b1-cant">Cantidad <span class="req" aria-hidden="true">*</span></label>
+              <input class="input" id="b1-cant" type="number" min="1" value="1">
+            </div>
+            <div class="field">
+              <label for="b1-unidad">Unidad <span class="req" aria-hidden="true">*</span></label>
+              <select class="input" id="b1-unidad">
+                <option>Unidades</option>
+                <option>Kilogramos</option>
+                <option>Litros</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="b1-estado">Estado del bien</label>
+              <select class="input" id="b1-estado" aria-describedby="hint-estado">
+                <option>No aplica</option>
+                <option>Nuevo</option>
+                <option>Usado</option>
+              </select>
+              <p class="hint" id="hint-estado">Obligatorio para mobiliario o vestimenta.</p>
+            </div>
+            <div class="field">
+              <label for="b1-vto">Fecha de vencimiento</label>
+              <input class="input" id="b1-vto" type="date" aria-describedby="hint-vto">
+              <p class="hint" id="hint-vto">Solo para bienes perecederos.</p>
+            </div>
+          </div>
+        </div>
+
+        </div>
+
+        <p style="margin-top:var(--space-3)">
+          <button class="btn btn-ghost" type="button" data-add-bien="#lista-bienes">＋ Agregar bien</button>
+        </p>
+
+        <p class="banner banner-info"><span aria-hidden="true">🧩</span> <span>Al registrar, el sistema segmentará automáticamente la carga en <strong>posibles donaciones independientes agrupadas por subcategoría</strong> (y por fecha de vencimiento en el caso de perecederos).</span></p>
+
+        <div class="form-actions">
+          <a class="btn btn-outline left" href="dashboard.html">Cancelar</a>
+          <button class="btn btn-primary" type="button" data-toast="Donación registrada: quedó En depósito y ya puede ser asignada." data-spin><span class="spinner" aria-hidden="true"></span> ✓ Registrar donación</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="../js/app.js"></script>
+<script>
+  document.querySelectorAll('input[name="tipo-persona"]').forEach(function (radio) {
+    radio.addEventListener('change', function () {
+      var show = document.querySelector(radio.getAttribute('data-show'));
+      var hide = document.querySelector(radio.getAttribute('data-hide'));
+      if (show) show.hidden = false;
+      if (hide) hide.hidden = true;
+    });
+  });
+</script>
+</body>
+</html>

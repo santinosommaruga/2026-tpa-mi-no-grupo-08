@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incentivos · DonaTrack</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido principal</a>
+
+<header class="topbar">
+  <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Abrir menú de navegación">☰</button>
+  <a class="brand" href="dashboard.html"><span aria-hidden="true">🤝</span> DonaTrack</a>
+  <span class="role-chip">Donante</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="notificaciones.html" title="Notificaciones" aria-label="Notificaciones: 3 sin leer"><span aria-hidden="true">🔔</span><span class="badge-dot" aria-hidden="true"></span></a>
+    <a class="user" href="perfil.html" title="Ver mi perfil"><span class="avatar" aria-hidden="true">AG</span> <span class="user-name">Ana García</span> <span aria-hidden="true">▾</span></a>
+  </div>
+</header>
+
+<div class="app-body">
+  <div class="sidebar-scrim" aria-hidden="true"></div>
+  <nav id="sidebar" class="sidebar" aria-label="Secciones del panel de donante">
+    <div class="sidebar-nav">
+      <ul>
+        <li><a href="dashboard.html"><span class="nav-ico" aria-hidden="true">🏠</span> Dashboard</a></li>
+        <li><a href="mis-donaciones.html"><span class="nav-ico" aria-hidden="true">📦</span> Mis Donaciones</a></li>
+        <li><a href="entidades.html"><span class="nav-ico" aria-hidden="true">🏢</span> Entidades Beneficiarias</a></li>
+        <li><a href="incentivos.html" aria-current="page"><span class="nav-ico" aria-hidden="true">🏆</span> Incentivos</a></li>
+        <li><a href="perfil.html"><span class="nav-ico" aria-hidden="true">👤</span> Perfil</a></li>
+        <li><a href="notificaciones.html"><span class="nav-ico" aria-hidden="true">🔔</span> Notificaciones</a></li>
+        <li><a href="seguimiento.html"><span class="nav-ico" aria-hidden="true">🚚</span> Seguimiento de Entregas</a></li>
+        <li><a href="../login.html"><span class="nav-ico" aria-hidden="true">↩</span> Cerrar sesión</a></li>
+      </ul>
+    </div>
+    <div class="help-card">
+      <span class="q" aria-hidden="true">?</span>
+      <span><strong>¿Necesitás ayuda?</strong><br><a href="#" data-toast="Canal de soporte (demo del maquetado)." data-toast-type="info">Contactá al soporte</a></span>
+    </div>
+  </nav>
+
+  <main id="main" class="content">
+    <div class="content-inner">
+      <nav class="breadcrumb" aria-label="Ruta de navegación">
+        <ol>
+          <li><a href="dashboard.html">Inicio</a></li>
+          <li><a href="incentivos.html" aria-current="page">Incentivos</a></li>
+        </ol>
+      </nav>
+
+      <div class="page-head">
+        <span class="page-ico" aria-hidden="true">🏆</span>
+        <div>
+          <h1>Incentivos</h1>
+          <p class="sub">Consultá tus misiones, tu progreso y las insignias obtenidas.</p>
+        </div>
+      </div>
+
+      <!-- REQ 7: categoría actual y progreso -->
+      <section class="card card-pad" aria-labelledby="cat-title">
+        <div style="display:flex;gap:var(--space-4);align-items:center;flex-wrap:wrap">
+          <span class="page-ico" style="background:var(--gradient-hero);color:#fff" aria-hidden="true">🏆</span>
+          <div style="flex:1;min-width:220px">
+            <h2 id="cat-title" style="margin-bottom:2px;font-size:var(--text-lg)">Tu categoría actual: Colaborador</h2>
+            <p class="text-small text-muted" style="margin:0">¡Seguí así para convertirte en <strong>Sostenedor</strong>! Completá las misiones en orden secuencial para subir de categoría.</p>
+          </div>
+          <span class="badge badge-info" title="Las categorías posibles son Colaborador, Sostenedor y Transformador">Colaborador → Sostenedor</span>
+        </div>
+        <div style="margin-top:var(--space-4)">
+          <div class="progress" role="progressbar" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso hacia la categoría Sostenedor" style="--p:30%">
+            <div class="bar"></div>
+          </div>
+          <div class="progress-lbl"><span>Misiones de la categoría: 1 de 3 completadas</span><span>Progreso: 30%</span></div>
+        </div>
+      </section>
+
+      <div class="grid grid-2" style="margin-top:var(--space-5);align-items:start">
+        <!-- Misiones activas -->
+        <section aria-labelledby="misiones-title">
+          <h2 id="misiones-title">Misiones activas</h2>
+          <div class="grid" style="grid-template-columns:1fr">
+            <article class="card card-pad">
+              <div style="display:flex;gap:var(--space-3);align-items:center;margin-bottom:var(--space-3)">
+                <span class="n-ico" aria-hidden="true">📅</span>
+                <div>
+                  <h3 style="margin:0;font-size:var(--text-base)">Racha de Donaciones</h3>
+                  <p class="text-small text-muted" style="margin:0">Doná 3 meses consecutivos.</p>
+                </div>
+              </div>
+              <div class="progress" role="progressbar" aria-valuenow="2" aria-valuemin="0" aria-valuemax="3" aria-label="Progreso de la misión Racha de Donaciones" style="--p:66%"><div class="bar"></div></div>
+              <div class="progress-lbl"><span title="Si no realizás donaciones durante un mes completo, la racha se reinicia">⚠ La racha se pierde si pasás un mes sin donar</span><span>Progreso: 2 de 3 meses</span></div>
+            </article>
+
+            <article class="card card-pad">
+              <div style="display:flex;gap:var(--space-3);align-items:center;margin-bottom:var(--space-3)">
+                <span class="n-ico" aria-hidden="true">🧰</span>
+                <div>
+                  <h3 style="margin:0;font-size:var(--text-base)">Donante Versátil</h3>
+                  <p class="text-small text-muted" style="margin:0">Doná en 3 categorías diferentes.</p>
+                </div>
+              </div>
+              <div class="progress" role="progressbar" aria-valuenow="1" aria-valuemin="0" aria-valuemax="3" aria-label="Progreso de la misión Donante Versátil" style="--p:33%"><div class="bar"></div></div>
+              <div class="progress-lbl"><span>Categorías: Alimentos ✓</span><span>Progreso: 1 de 3 categorías</span></div>
+            </article>
+
+            <article class="card card-pad">
+              <div style="display:flex;gap:var(--space-3);align-items:center;margin-bottom:var(--space-3)">
+                <span class="n-ico" aria-hidden="true">🎯</span>
+                <div>
+                  <h3 style="margin:0;font-size:var(--text-base)">Gran Impacto</h3>
+                  <p class="text-small text-muted" style="margin:0">Realizá una donación de gran volumen (50 bienes o más).</p>
+                </div>
+              </div>
+              <div class="progress" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="1" aria-label="Progreso de la misión Gran Impacto" style="--p:0%"><div class="bar"></div></div>
+              <div class="progress-lbl"><span>Todavía no registrás avances</span><span>Progreso: 0%</span></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Insignias + próximas misiones -->
+        <section aria-labelledby="insignias-title">
+          <h2 id="insignias-title">Insignias obtenidas</h2>
+          <div class="card card-pad">
+            <ul style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--space-3)">
+              <li class="insignia">
+                <span class="medal" aria-hidden="true">🎖️</span>
+                <span class="i-name">Donante Inicial</span>
+                <span class="i-date">10 Oct 2026</span>
+              </li>
+              <li class="insignia">
+                <span class="medal" aria-hidden="true">🔥</span>
+                <span class="i-name">Racha Solidaria</span>
+                <span class="i-date">15 Oct 2026</span>
+              </li>
+              <li class="insignia">
+                <span class="medal" aria-hidden="true">💜</span>
+                <span class="i-name">Donante Versátil</span>
+                <span class="i-date">20 Oct 2026</span>
+              </li>
+              <li class="insignia locked" title="Insignia bloqueada: completá la misión correspondiente para obtenerla">
+                <span class="medal" aria-hidden="true">🌱</span>
+                <span class="i-name">Futuro Solidario</span>
+                <span class="i-date">🔒 Bloqueada</span>
+              </li>
+              <li class="insignia locked" title="Insignia sorpresa: se revela al desbloquear la misión anterior">
+                <span class="medal" aria-hidden="true">🏆</span>
+                <span class="i-name">???</span>
+                <span class="i-date">🔒 Bloqueada</span>
+              </li>
+            </ul>
+            <p class="hint" style="margin-top:var(--space-3)">Podés configurar qué insignias se muestran públicamente desde tu <a href="perfil.html">perfil</a>.</p>
+          </div>
+
+          <h2 style="margin-top:var(--space-5)">Próximas misiones</h2>
+          <div class="card">
+            <ul style="list-style:none;margin:0;padding:var(--space-3);display:grid;gap:var(--space-2)">
+              <li style="display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3);border-radius:var(--radius-md);background:var(--color-surface-2)">
+                <span class="n-ico" aria-hidden="true">⭐</span>
+                <div style="flex:1"><strong class="text-small">Gran Impacto</strong><br><span class="text-small text-muted">0/1 donaciones de gran volumen</span></div>
+                <span class="badge no-dot" title="Se desbloquea al completar la misión anterior">🔒 0/1</span>
+              </li>
+              <li style="display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3);border-radius:var(--radius-md);background:var(--color-surface-2)">
+                <span class="n-ico" aria-hidden="true">🏅</span>
+                <div style="flex:1"><strong class="text-small">Héroe Solidario</strong><br><span class="text-small text-muted">0/5 donaciones recibidas con éxito</span></div>
+                <span class="badge no-dot" title="Se desbloquea al completar la misión anterior">🔒 0/5</span>
+              </li>
+              <li style="display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3);border-radius:var(--radius-md);background:var(--color-surface-2)">
+                <span class="n-ico" aria-hidden="true">❓</span>
+                <div style="flex:1"><strong class="text-small">???</strong><br><span class="text-small text-muted">Misión sorpresa</span></div>
+                <span class="badge no-dot" title="Se revela al desbloquear la misión anterior">🔒 0/3</span>
+              </li>
+            </ul>
+            <p class="hint" style="padding:0 var(--space-4) var(--space-4);margin:0">Las misiones se completan en orden secuencial dentro de cada categoría: al completar una misión, se desbloquea la siguiente.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../js/app.js"></script>
+</body>
+</html>
