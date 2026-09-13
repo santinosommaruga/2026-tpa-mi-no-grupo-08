@@ -57,7 +57,6 @@ NotificacionAdapter ..> Notificacion : <<usa>>
 
 NotificacionAdapterFactory --> SendGridAdapter
 NotificacionAdapterFactory --> TwilioWhatsAppAdapter
-NotificacionAdapterFactory --> TwilioSMSAdapter
 NotificacionAdapterFactory --> SMSSimuladoAdapter
 NotificacionAdapterFactory ..> MedioNotificacion
 

@@ -22,24 +22,20 @@ public class NotificacionLogisticaServiceImpl implements NotificacionLogisticaSe
   }
 
   @Override
-  public void notificarInicioRuta(List<Entrega> entregas) {
-    String mensaje = "Tu donación está en camino. Seguí la entrega en: http://donatrack.com/mapa/";
+  public void notificarInicioRuta(Entrega entrega) {
+    String mensaje = "Tu donación está en camino. Seguí la entrega en: http://donatrack.com/mapa/" + entrega.getId();
 
-    entregas.forEach(entrega -> {
-      // Notificar a la entidad beneficiaria
-      entrega.getEntidadBeneficiaria().getContactos().stream()
-          .filter(Contacto::isPreferido)
-          .findFirst()
-          .ifPresent(c -> notificacionPublisher.publicar(new NotificacionRequest(
-              c.getValor(), mensaje + entrega.getId(), c.getTipo().name())));
+    entrega.getEntidadBeneficiaria().getContactos().stream()
+        .filter(Contacto::isPreferido)
+        .findFirst()
+        .ifPresent(c -> notificacionPublisher.publicar(new NotificacionRequest(
+            c.getValor(), mensaje, c.getTipo().name())));
 
-      // Notificar al donante
-      entrega.getDonacion().getDonante().getContactos().stream()
-          .filter(Contacto::isPreferido)
-          .findFirst()
-          .ifPresent(c -> notificacionPublisher.publicar(new NotificacionRequest(
-              c.getValor(), mensaje + entrega.getId(), c.getTipo().name())));
-    });
+    entrega.getDonacion().getDonante().getContactos().stream()
+        .filter(Contacto::isPreferido)
+        .findFirst()
+        .ifPresent(c -> notificacionPublisher.publicar(new NotificacionRequest(
+            c.getValor(), mensaje, c.getTipo().name())));
   }
 
   @Override
