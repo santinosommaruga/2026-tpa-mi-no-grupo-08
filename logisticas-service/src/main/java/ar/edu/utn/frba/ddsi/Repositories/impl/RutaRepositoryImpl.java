@@ -4,7 +4,7 @@ import ar.edu.utn.frba.ddsi.DTOs.RutaDTO;
 import ar.edu.utn.frba.ddsi.Exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.Repositories.RutaRepository;
 import ar.edu.utn.frba.ddsi.models.entities.Ruta.Ruta;
-import ar.edu.utn.frba.ddsi.utils.GeneradorIDSecuencial;
+import org.bson.types.ObjectId;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -12,7 +12,6 @@ import java.util.List;
 
 @Repository
 public class RutaRepositoryImpl implements RutaRepository {
-    private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     List<Ruta> rutas = new ArrayList<>();
     @Override
     public List<Ruta> traerRutas() {
@@ -20,7 +19,7 @@ public class RutaRepositoryImpl implements RutaRepository {
     }
 
     @Override
-    public RutaDTO traerRuta(long id) {
+    public RutaDTO traerRuta(String id) {
 
         return null;
         //TODO
@@ -33,24 +32,24 @@ public class RutaRepositoryImpl implements RutaRepository {
     }
 
     @Override
-    public void modifcarRuta(long id, RutaDTO ruta) {
+    public void modifcarRuta(String id, RutaDTO ruta) {
 
     }
 
     @Override
-    public void iniciarRuta(long id, RutaDTO ruta) {
+    public void iniciarRuta(String id, RutaDTO ruta) {
 
     }
 
     @Override
-    public Ruta findById(long id) {
+    public Ruta findById(String id) {
         return rutas.stream().filter(entidad -> entidad.getId().equals(id)).findFirst().orElseThrow(() -> new ResourceNotFoundException("No se encontró el ID " + id + " en el repositorio"));
     }
 
     @Override
     public Ruta save(Ruta ruta) {
         if(ruta.getId() == null) {
-            ruta.setId(generadorId.siguiente());
+            ruta.setId(new ObjectId().toHexString());
             rutas.add(ruta);
             return ruta;
         }
@@ -59,7 +58,7 @@ public class RutaRepositoryImpl implements RutaRepository {
         return ruta;
     }
     @Override
-    public void delete(Long id) {
+    public void delete(String id) {
         Ruta ruta = findById(id);
         rutas.remove(ruta);
     }

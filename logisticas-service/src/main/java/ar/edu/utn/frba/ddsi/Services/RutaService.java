@@ -8,10 +8,10 @@ import java.util.List;
 
 public interface RutaService {
     List<Ruta> traerRutas();
-    RutaDTO traerRuta(long id);
+    RutaDTO traerRuta(String id);
     void crearRuta(Ruta ruta);
-    void modificarRuta(long id, RutaDTO ruta);
-    void iniciarRuta(long id, RutaDTO rutaDTO);
+    void modificarRuta(String id, RutaDTO ruta);
+    void iniciarRuta(String id, RutaDTO rutaDTO);
     void planificar(PlanificacionRutaResponse response);
-    void planificarPorLotes(List<Long> idsEntregas);
+    void planificarPorLotes(List<String> idsEntregas);
 }

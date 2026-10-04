@@ -5,13 +5,12 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Transient;
-import org.springframework.data.mongodb.core.mapping.MongoId;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class Ruta {
-    Long id;
+    private String id;
     private Posicion posicionActual;
     private String origen;
     private String destino;

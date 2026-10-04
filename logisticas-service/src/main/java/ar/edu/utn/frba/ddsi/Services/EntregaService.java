@@ -9,19 +9,19 @@ public interface EntregaService {
 
     List<Entrega> obtenerEntregas();
 
-    Entrega obtenerEntrega(Long id);
+    Entrega obtenerEntrega(String id);
 
-    void modificarEntrega(long id, EntregaDTO entregaDTO);
+    void modificarEntrega(String id, EntregaDTO entregaDTO);
 
-    void marcarNoRecibida(Long id);
+    void marcarNoRecibida(String id);
 
-    void marcarEntregada(Long id, String fotos);
+    void marcarEntregada(String id, String fotos);
 
-    void iniciarTraslado(long id, EntregaDTO entregaDTO);
+    void iniciarTraslado(String id, EntregaDTO entregaDTO);
 
-    void completarEntrega(long id, EntregaDTO entregaDTO);
+    void completarEntrega(String id, EntregaDTO entregaDTO);
 
-    void noRecibida(long id, EntregaDTO entregaDTO);
+    void noRecibida(String id, EntregaDTO entregaDTO);
 
-    void vueltaDeposito(long id, EntregaDTO entregaDTO);
+    void vueltaDeposito(String id, EntregaDTO entregaDTO);
 }

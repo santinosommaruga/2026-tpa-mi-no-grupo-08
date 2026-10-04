@@ -42,7 +42,7 @@ public class PlanificacionExternaServiceImpl implements PlanificacionExternaServ
 
 
     @Override
-    public void planificarEntregas(List<Long> idsEntregas) {
+    public void planificarEntregas(List<String> idsEntregas) {
         PlanificacionRutaRequest request = this.armarRequestPlanificacion(idsEntregas);
         http.post()
             .uri(uriBuilder ->
@@ -59,7 +59,7 @@ public class PlanificacionExternaServiceImpl implements PlanificacionExternaServ
             .toBodilessEntity();
     }
 
-    private PlanificacionRutaRequest armarRequestPlanificacion(List<Long> idsEntregas) {
+    private PlanificacionRutaRequest armarRequestPlanificacion(List<String> idsEntregas) {
         this.validarEntregas(idsEntregas);
         List<EntregaRequest> dataEntregas = this.armarDataEntregas(idsEntregas);
         List<CamionRequest> camiones = this.armarDataCamiones();
@@ -75,12 +75,12 @@ public class PlanificacionExternaServiceImpl implements PlanificacionExternaServ
         );
     }
 
-    private void validarEntregas(List<Long> idsEntregas) {
+    private void validarEntregas(List<String> idsEntregas) {
         if (idsEntregas == null || idsEntregas.isEmpty()) {
             throw new ErrorAPIException("La lista de IDs de entregas no puede estar vacía");
         }
     }
-    private List<EntregaRequest> armarDataEntregas(List<Long> idsEntregas) {
+    private List<EntregaRequest> armarDataEntregas(List<String> idsEntregas) {
         return idsEntregas.stream()
                 .map(entregaRepository::findById)
                 .map(entrega -> new EntregaRequest(

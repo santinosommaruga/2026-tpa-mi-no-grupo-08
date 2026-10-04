@@ -3,7 +3,7 @@ package ar.edu.utn.frba.ddsi.Repositories.impl;
 import ar.edu.utn.frba.ddsi.Exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.Repositories.CamionRepository;
 import ar.edu.utn.frba.ddsi.models.entities.Camion;
-import ar.edu.utn.frba.ddsi.utils.GeneradorIDSecuencial;
+import org.bson.types.ObjectId;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -11,11 +11,10 @@ import java.util.List;
 
 @Repository
 public class CamionRepositoryImpl implements CamionRepository {
-    private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     List<Camion> camiones = new ArrayList<>();
 
     @Override
-    public Camion findById(Long id) {
+    public Camion findById(String id) {
         return camiones.stream().filter(entidad -> entidad.getId().equals(id)).findFirst().orElseThrow(() -> new ResourceNotFoundException("No se encontró el ID " + id + " en el repositorio"));
     }
 
@@ -35,7 +34,7 @@ public class CamionRepositoryImpl implements CamionRepository {
     @Override
     public Camion save(Camion camion) {
         if(camion.getId() == null) {
-            camion.setId(generadorId.siguiente());
+            camion.setId(new ObjectId().toHexString());
             camiones.add(camion);
             return camion;
         }
@@ -44,7 +43,7 @@ public class CamionRepositoryImpl implements CamionRepository {
         return camion;
     }
     @Override
-    public void delete(Long id) {
+    public void delete(String id) {
         Camion camion = findById(id);
         camiones.remove(camion);
     }

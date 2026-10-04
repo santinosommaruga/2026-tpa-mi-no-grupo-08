@@ -24,39 +24,39 @@ public class EntregaController {
     }
 
     @GetMapping("/{id}")
-    public EntregaDTO obtenerEntrega(@PathVariable long id){
+    public EntregaDTO obtenerEntrega(@PathVariable String id){
         return toDTO(entregaService.obtenerEntrega(id));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<EntregaDTO> modificarEntrega(@PathVariable long id, @RequestBody EntregaDTO entregaDTO){
+    public ResponseEntity<EntregaDTO> modificarEntrega(@PathVariable String id, @RequestBody EntregaDTO entregaDTO){
         entregaService.modificarEntrega(id, entregaDTO);
 
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(entregaDTO);
     }
 
     @PostMapping("/{id}/marcar-no-recibida")
-    public void noRecibida(@PathVariable Long id) {
+    public void noRecibida(@PathVariable String id) {
         entregaService.marcarNoRecibida(id);
     }
     @PostMapping("/{id}/no-recibida")
-    public void noRecibida(@PathVariable long id, @RequestBody EntregaDTO entregaDTO){
+    public void noRecibida(@PathVariable String id, @RequestBody EntregaDTO entregaDTO){
         entregaService.noRecibida(id, entregaDTO);
     }
     @PostMapping("/{id}/inicio-traslado")
-    public void inicioTraslado(@PathVariable long id, @RequestBody EntregaDTO entregaDTO){
+    public void inicioTraslado(@PathVariable String id, @RequestBody EntregaDTO entregaDTO){
         entregaService.iniciarTraslado(id, entregaDTO);
     }
 
     @PostMapping("/{id}/entrega-completada")
-    public void completarEntrega(@PathVariable long id, @RequestBody EntregaDTO entregaDTO){
+    public void completarEntrega(@PathVariable String id, @RequestBody EntregaDTO entregaDTO){
         entregaService.completarEntrega(id, entregaDTO);
     }
 
 
 
     @PostMapping("/{id}/vuelta-deposito")
-    public void vueltaDeposito(@PathVariable long id, @RequestBody EntregaDTO entregaDTO){
+    public void vueltaDeposito(@PathVariable String id, @RequestBody EntregaDTO entregaDTO){
         entregaService.vueltaDeposito(id, entregaDTO);
     }
 

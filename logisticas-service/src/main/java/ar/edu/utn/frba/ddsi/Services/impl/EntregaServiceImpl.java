@@ -37,17 +37,17 @@ public class EntregaServiceImpl implements EntregaService {
     }
 
     @Override
-    public Entrega obtenerEntrega(Long id) {
+    public Entrega obtenerEntrega(String id) {
         return entregaRepository.obtenerEntrega(id);
     }
 
     @Override
-    public void modificarEntrega(long id, EntregaDTO entregaDTO) {
+    public void modificarEntrega(String id, EntregaDTO entregaDTO) {
         // TODO: lógica para cuando se modifica el estado
     }
 
     @Override
-    public void marcarNoRecibida(Long id) {
+    public void marcarNoRecibida(String id) {
         Entrega e = entregaRepository.findById(id);
         e.marcarNoRecibida();
         entregaRepository.save(e);
@@ -55,7 +55,7 @@ public class EntregaServiceImpl implements EntregaService {
     }
 
     @Override
-    public void marcarEntregada(Long id, String fotos) {
+    public void marcarEntregada(String id, String fotos) {
         Entrega e = entregaRepository.findById(id);
         e.marcarEntregada(fotos);
         entregaRepository.save(e);
@@ -64,24 +64,24 @@ public class EntregaServiceImpl implements EntregaService {
     }
 
     @Override
-    public void iniciarTraslado(long id, EntregaDTO entregaDTO) {
+    public void iniciarTraslado(String id, EntregaDTO entregaDTO) {
         Entrega entrega = entregaRepository.findById(id);
         entregaRepository.iniciarTraslado(id, entregaDTO);
         notificacionService.notificarInicioRuta(entrega);
     }
 
     @Override
-    public void completarEntrega(long id, EntregaDTO entregaDTO) {
+    public void completarEntrega(String id, EntregaDTO entregaDTO) {
         entregaRepository.completarEntrega(id, entregaDTO);
     }
 
     @Override
-    public void noRecibida(long id, EntregaDTO entregaDTO) {
+    public void noRecibida(String id, EntregaDTO entregaDTO) {
         entregaRepository.noRecibida(id, entregaDTO);
     }
 
     @Override
-    public void vueltaDeposito(long id, EntregaDTO entregaDTO) {
+    public void vueltaDeposito(String id, EntregaDTO entregaDTO) {
         entregaRepository.vueltaDeposito(id, entregaDTO);
     }
 }

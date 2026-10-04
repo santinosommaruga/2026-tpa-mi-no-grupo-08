@@ -6,15 +6,15 @@ import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
 import java.util.List;
 
 public interface EntregaRepository {
-    Entrega findById(Long id);
+    Entrega findById(String id);
     Entrega findByCodigo(String codigo);
     List<Entrega> findAll();
     void save(Entrega entrega);
-    void delete(Long id);
-    void iniciarTraslado(long id, EntregaDTO entregaDTO);
-    void completarEntrega(long id, EntregaDTO entregaDTO);
-    void noRecibida(long id, EntregaDTO entregaDTO);
-    void vueltaDeposito(long id, EntregaDTO entregaDTO);
+    void delete(String id);
+    void iniciarTraslado(String id, EntregaDTO entregaDTO);
+    void completarEntrega(String id, EntregaDTO entregaDTO);
+    void noRecibida(String id, EntregaDTO entregaDTO);
+    void vueltaDeposito(String id, EntregaDTO entregaDTO);
     List<Entrega> obtenerEntregas();
-    Entrega obtenerEntrega(Long id);
+    Entrega obtenerEntrega(String id);
 }

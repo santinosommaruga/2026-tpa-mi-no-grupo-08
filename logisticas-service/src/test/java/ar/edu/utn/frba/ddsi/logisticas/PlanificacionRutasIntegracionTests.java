@@ -101,7 +101,7 @@ public class PlanificacionRutasIntegracionTests {
         accionesEsperadas.andExpect(jsonPath("$.warehouse.address").value("Av. Corrientes 1234, CABA"));
         accionesEsperadas.andExpect(jsonPath("$.trucks[0].truckId").value("CAMION-CHICO"));
         accionesEsperadas.andRespond(withSuccess());
-        assertDoesNotThrow(() -> planificacionExternaService.planificarEntregas(List.of(1L)));
+        assertDoesNotThrow(() -> planificacionExternaService.planificarEntregas(List.of(entregaRepository.findByCodigo("DEL-001").getId())));
         mockServer.verify();
     }
 

@@ -47,7 +47,7 @@ public class RutaServiceImpl implements RutaService {
     }
 
     @Override
-    public RutaDTO traerRuta(long id) {
+    public RutaDTO traerRuta(String id) {
         return rutaRepository.traerRuta(id);
     }
 
@@ -57,13 +57,13 @@ public class RutaServiceImpl implements RutaService {
     }
 
     @Override
-    public void modificarRuta(long id, RutaDTO ruta) {
+    public void modificarRuta(String id, RutaDTO ruta) {
         rutaRepository.modifcarRuta(id, ruta);
         //TODO: Llamar al EntregaService y poner las entregas en "En traslado"; CREO QUE ESTA FUNC VUELA CON LA DE ABAJO
     }
 
     @Override
-    public void iniciarRuta(long id, RutaDTO rutaDTO) {
+    public void iniciarRuta(String id, RutaDTO rutaDTO) {
         Ruta ruta = rutaRepository.findById(id);
         if(ruta == null) throw new RutaInexistenteException("la ruta con este id no existe");
         ponerEnTrasladoEntregas(ruta);
@@ -105,7 +105,7 @@ public class RutaServiceImpl implements RutaService {
     private void gestionarEntregasNoAsignadas(PlanificacionRutaResponse response) {
         List<String> codigosNoAsignados = response.data().entregasNoAsignadas();
         if (codigosNoAsignados == null || codigosNoAsignados.isEmpty()) return;
-        List<Long> idsNoAsignados = new ArrayList<>();
+        List<String> idsNoAsignados = new ArrayList<>();
         codigosNoAsignados.forEach(codigo -> {
             Entrega entrega = entregaRepository.findByCodigo(codigo);
             idsNoAsignados.add(entrega.getId());
@@ -127,10 +127,10 @@ public class RutaServiceImpl implements RutaService {
     }
 
     @Override
-    public void planificarPorLotes(List<Long> idsEntregasTotales) {
+    public void planificarPorLotes(List<String> idsEntregasTotales) {
         for (int index = 0; index < idsEntregasTotales.size(); index += PLANIFICACION_CANT_MAX) {
             // por si esto no se entiende, genero una lista que va desde el index hasta el minimo entre la cantidad maxima y lo que quede del tamaño
-            List<Long> loteIds = idsEntregasTotales.subList(index, Math.min(index + PLANIFICACION_CANT_MAX, idsEntregasTotales.size()));
+            List<String> loteIds = idsEntregasTotales.subList(index, Math.min(index + PLANIFICACION_CANT_MAX, idsEntregasTotales.size()));
             planificacionExternaService.planificarEntregas(loteIds);
         }
     }

@@ -27,7 +27,7 @@ public class RutaController {
     }
 
     @GetMapping("/{id}")
-    public RutaDTO traerRuta(@PathVariable long id){
+    public RutaDTO traerRuta(@PathVariable String id){
         return rutaService.traerRuta(id);
     }
 
@@ -40,14 +40,14 @@ public class RutaController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<RutaDTO> modificarRuta(@PathVariable long id, @RequestBody RutaDTO rutaDTO){
+    public ResponseEntity<RutaDTO> modificarRuta(@PathVariable String id, @RequestBody RutaDTO rutaDTO){
        rutaService.modificarRuta(id, rutaDTO);
 
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(rutaDTO);
     }
 
     @PostMapping("/{id}/inicio")
-    public void iniciarRuta(@PathVariable long id, @RequestBody RutaDTO rutaDTO){
+    public void iniciarRuta(@PathVariable String id, @RequestBody RutaDTO rutaDTO){
         rutaService.iniciarRuta(id, rutaDTO);
     }
 

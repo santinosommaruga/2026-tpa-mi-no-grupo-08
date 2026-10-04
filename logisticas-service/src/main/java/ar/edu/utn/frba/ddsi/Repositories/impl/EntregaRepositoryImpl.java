@@ -4,7 +4,7 @@ import ar.edu.utn.frba.ddsi.DTOs.EntregaDTO;
 import ar.edu.utn.frba.ddsi.Exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.Repositories.EntregaRepository;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
-import ar.edu.utn.frba.ddsi.utils.GeneradorIDSecuencial;
+import org.bson.types.ObjectId;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -12,13 +12,12 @@ import java.util.List;
 
 @Repository
 public class EntregaRepositoryImpl implements EntregaRepository {
-    private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     List<Entrega> entregas = new ArrayList<>();
     //TODO: hacer implementacion memoria
 
 
     @Override
-    public Entrega findById(Long id) {
+    public Entrega findById(String id) {
         return entregas.stream().filter(entidad -> entidad.getId().equals(id)).findFirst().orElseThrow(() -> new ResourceNotFoundException("No se encontró el ID " + id + " en el repositorio"));
     }
 
@@ -36,26 +35,26 @@ public class EntregaRepositoryImpl implements EntregaRepository {
     @Override
     public void save(Entrega entrega) {
         if(entrega.getId() == null) {
-            entrega.setId(generadorId.siguiente());
+            entrega.setId(new ObjectId().toHexString());
             entregas.add(entrega);
         }
         delete(entrega.getId());
         entregas.add(entrega);
     }
     @Override
-    public void delete(Long id) {
+    public void delete(String id) {
         Entrega entrega = findById(id);
         entregas.remove(entrega);
     }
 
     @Override
-    public void iniciarTraslado(long id, EntregaDTO entregaDTO) {
+    public void iniciarTraslado(String id, EntregaDTO entregaDTO) {
         Entrega entrega = this.findById(entregaDTO.id());
         entrega.iniciarTraslado();
     }
 
     @Override
-    public void completarEntrega(long id, EntregaDTO entregaDTO) {
+    public void completarEntrega(String id, EntregaDTO entregaDTO) {
         String fotos = "hola";
         Entrega entrega = this.findById(entregaDTO.id());
 
@@ -63,14 +62,14 @@ public class EntregaRepositoryImpl implements EntregaRepository {
     }
 
     @Override
-    public void noRecibida(long id, EntregaDTO entregaDTO) {
+    public void noRecibida(String id, EntregaDTO entregaDTO) {
         Entrega entrega = this.findById(entregaDTO.id());
 
         entrega.marcarNoRecibida();
     }
 
     @Override
-    public void vueltaDeposito(long id, EntregaDTO entregaDTO) {
+    public void vueltaDeposito(String id, EntregaDTO entregaDTO) {
         Entrega entrega = this.findById(entregaDTO.id());
 
         entrega.regresarADeposito();
@@ -82,7 +81,7 @@ public class EntregaRepositoryImpl implements EntregaRepository {
     }
 
     @Override
-    public Entrega obtenerEntrega(Long id) {
+    public Entrega obtenerEntrega(String id) {
         return findById(id);
     }
 }

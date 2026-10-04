@@ -157,6 +157,11 @@ class DonacionesExitosas extends Mision{
     + distanciaAObjetivo(Donante): Int
 }
 
+class Ranking{
+    - donantes: List<Donante>
+    - fechaRanking: YearMonth
+}
+
 
 ' ==========================================
 '  MAQUETACIÓN Y RELACIONES (ORDEN VISUAL)
@@ -189,5 +194,7 @@ Mision .right.> EstadoMision
 Racha -[hidden]right-> Completitud
 Completitud -[hidden]right-> HabilDonador
 HabilDonador -[hidden]right-> DonacionesExitosas
+
+Ranking -->"*" Donante
 
 @enduml
