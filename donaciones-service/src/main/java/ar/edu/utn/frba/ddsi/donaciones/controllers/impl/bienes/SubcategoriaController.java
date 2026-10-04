@@ -35,22 +35,22 @@ public class SubcategoriaController{
     public ColeccionSubcategoriasResponse findAll() {
         return service.findAll();
     }
-    @GetMapping("/{subcategoriaResponse}")
+    @GetMapping("/{idSubcategoria}")
     public SubcategoriaResponse findByID(@PathVariable Long idSubcategoria) {
         return service.findByID(idSubcategoria);
     }
 
-    @GetMapping("/{subcategoriaResponse}/bienes")
+    @GetMapping("/{idSubcategoria}/bienes")
     public BienesSegunSubcategoriaResponse findBienes(@PathVariable Long idSubcategoria) {
         return service.findBienes(idSubcategoria);
     }
-    @GetMapping("/{subcategoriaResponse}/necesidades")
+    @GetMapping("/{idSubcategoria}/necesidades")
     public NecesidadesSegunSubcategoriaResponse findNecesidades(@PathVariable Long idSubcategoria,
                                                                 @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaInicio,
                                                                 @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin) {
         return service.findNecesidades(idSubcategoria, fechaInicio, fechaFin);
     }
-    @GetMapping("/{subcategoriaResponse}/donaciones-segmentadas")
+    @GetMapping("/{idSubcategoria}/donaciones-segmentadas")
     public DonacionesSegmentadasSegunSubcategoriaResponse findDonacionesSegmentadas(@PathVariable Long idSubcategoria,
                                                                                     @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaInicio,
                                                                                     @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin) {
@@ -61,7 +61,7 @@ public class SubcategoriaController{
      * PUT
      * */
 
-    @PutMapping("/{subcategoriaResponse}")
+    @PutMapping("/{idSubcategoria}")
     public SubcategoriaResponse update(@PathVariable Long idSubcategoria, @RequestBody SubcategoriaRequest request) {
         return service.update(idSubcategoria, request);
     }
@@ -70,7 +70,7 @@ public class SubcategoriaController{
      * DELETE
      * */
 
-    @DeleteMapping("/{subcategoriaResponse}")
+    @DeleteMapping("/{idSubcategoria}")
     public void delete(@PathVariable Long idSubcategoria) {
         service.delete(idSubcategoria);
     }

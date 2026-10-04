@@ -69,18 +69,7 @@ public class BienServiceImpl implements BienService {
     @Override
     public Bien getBien(BienRequest bienRequest) {
         BienResponse bienResponse = this.findOrCreate(bienRequest);
-        Subcategoria subcategoria = this.subcategoriaService.getSubcategoria(bienResponse.subcategoriaResponse().idSubcategoria());
-        TipoBienEnum tipoBien = this.getTipoBien(bienResponse.tipoBien());
-        Bien bien = new Bien(
-                bienResponse.idBien(),
-                subcategoria,
-                bienResponse.descripcion(),
-                bienResponse.path_foto(),
-                tipoBien,
-                bienResponse.usado(),
-                bienResponse.fechaVencimiento()
-        );
-        return bien;
+        return bienRepository.findByID(bienResponse.idBien());
     }
     @Override
     public List<Bien> getBienes(List<BienRequest> bienes) {
@@ -144,10 +133,13 @@ public class BienServiceImpl implements BienService {
         return toResponse(bien);
     }
 
-    @Override
-    public BienResponse findOrCreate(BienRequest bienRequest) {
-        BienResponse bien = this.findByID(bienRequest.idBien());
-        return bien == null? create(bienRequest) : bien;
+    @Override public BienResponse findOrCreate(BienRequest bienRequest) {
+        if (bienRequest == null) return null;
+        if (bienRequest.idBien() == null) {
+            return create(bienRequest);
+        }
+        Bien bien = bienRepository.findByID(bienRequest.idBien());
+        return bien != null ? toResponse(bien) : create(bienRequest);
     }
 
     @Override

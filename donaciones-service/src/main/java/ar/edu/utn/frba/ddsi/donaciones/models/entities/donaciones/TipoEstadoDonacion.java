@@ -18,7 +18,7 @@ public enum TipoEstadoDonacion {
     static {
         EN_DEPOSITO.proximosEstados = EnumSet.of(ASIGNADA, VENCIDA, CANCELADA);
         ASIGNADA.proximosEstados = EnumSet.of(LISTA, CANCELADA);
-        LISTA.proximosEstados = EnumSet.of(EN_CAMINO, CANCELADA);
+        LISTA.proximosEstados = EnumSet.of(ENTREGADA, EN_CAMINO, CANCELADA);
         EN_CAMINO.proximosEstados = EnumSet.of(ENTREGADA, ENTREGA_FALLIDA, CANCELADA);
         ENTREGA_FALLIDA.proximosEstados = EnumSet.of(EN_DEPOSITO, CANCELADA);
         CANCELADA.proximosEstados = Collections.emptySet();
