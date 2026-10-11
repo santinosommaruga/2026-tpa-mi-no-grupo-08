@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -8,22 +9,19 @@ import java.util.List;
 public class SegmentadorDonaciones {
 
   public List<DonacionSegmentada> segmentarDonacion(Donacion donacion) {
-    return  new ArrayList<>();
-    /*
-    TODO: Aca no existe mas ItemDonacion
-    List<ItemDonacion> itemsDonaciones = donacion.getItemsDonacion();
+
+    List<Bien> bienes = donacion.getBienes();
     List<DonacionSegmentada> donacionesSegmentadas = new ArrayList<>();
 
-    for (ItemDonacion item : itemsDonaciones) {
-      Bien bienActual = item.getBien();
-      Subcategoria subcategoria = bienActual.getSubcategoria();
+    for (Bien bien : bienes) {
+      Subcategoria subcategoria = bien.getSubcategoria();
       DonacionSegmentada existente = null;
 
       // Buscar si ya existe una DonacionSegmentada con esa subcategoria
       for (DonacionSegmentada ds : donacionesSegmentadas) {
         if (ds.getSubcategoria().equals(subcategoria)) {
-
-          if (esBienCompatibleConGrupo(bienActual, ds)) {
+          // TODO: Acá tengo que cambiar la lógica (esBienCompatibleConGrupo), ya los TipoBien no son un objeto, es un enum.
+          if (esBienCompatibleConGrupo(bien, ds)) {
             existente = ds;
             break;
           }
@@ -32,20 +30,21 @@ public class SegmentadorDonaciones {
 
       if (existente != null) {
         // Ya existe: agregar item y actualizar cantidad
+        // TODO: hay que modificar la DonacionSegmentada (tiene que tener una lista de Bienes)
         existente.agregarItemDonacion(item);
         // -------- ACA FALTARIA UN CONVERSOR A LA UNIDAD CON LA QUE ESTEMOS TRABAJANDO
-        existente.setCantidad(existente.getCantidad() + item.getCantidad());
+        existente.setCantidad(existente.getCantidad() + bien.getCantidad());
 
       } else {
         // No existe: crear nueva
-        DonacionSegmentada nueva = new DonacionSegmentada(subcategoria,item.getUnidad(),item.getCantidad());
-        nueva.agregarItemDonacion(item);
+        DonacionSegmentada nueva = new DonacionSegmentada(subcategoria,bien.getSubcategoria().getUnidad(), bien.getCantidad());
+        nueva.agregarBien(bien);
         donacionesSegmentadas.add(nueva);
       }
 
     }
 
-    return donacionesSegmentadas;*/
+    return donacionesSegmentadas;
 
   }
 
@@ -54,7 +53,7 @@ public class SegmentadorDonaciones {
     // Tomamos un bien testigo del grupo (el primero) para comparar sus características
     return false;
     /*
-    TODO: esCompatibleCon tampoco lo tengo
+    TODO: esCompatibleCon hay que agregarlo al Bien (tiene que verificar, pasandole otro bien, si son compatibles, es decir si tienen la misma subcategoria y condiciones (vencimiento, estado de uso, etc.))
     if (ds.getItemsDonacion().isEmpty()) {
       return true;
     }

@@ -4,7 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import java.time.LocalDate;
-
+// TODO: Falta persistirlo.
 @AllArgsConstructor
 @Data
 public class PropuestaAsignacion {
