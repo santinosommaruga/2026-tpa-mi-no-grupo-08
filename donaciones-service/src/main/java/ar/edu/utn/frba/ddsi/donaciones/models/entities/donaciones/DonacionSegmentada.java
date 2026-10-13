@@ -45,6 +45,10 @@ public class DonacionSegmentada {
   @Enumerated(EnumType.STRING)
   private Unidad unidad;
   private Float cantidad;
+  // Datos físicos del bulto, necesarios para planificar las rutas en Logística
+  private Double peso; // kg
+  @Embedded
+  private Dimensiones dimensiones;
   private LocalDate fechaRegistro;
 
   @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)

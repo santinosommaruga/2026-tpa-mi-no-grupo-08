@@ -11,5 +11,7 @@ public record EntidadBeneficiariaRequest
     String razonSocial,
     String direccion,
     String telefono,
+    Double latitud,
+    Double longitud,
     List<RepresentanteRequest> representantes
 ) {}
