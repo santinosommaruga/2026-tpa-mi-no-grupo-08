@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Ocurrió un error en DonaTrack">
+    <title th:text="${status != null ? 'Error ' + status + ' · DonaTrack' : 'Error · DonaTrack'}">Error · DonaTrack</title>
+    <link rel="icon" href="data:image/svg+xml,<svg viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+    <link rel="stylesheet" href="/css/tokens.css" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" href="/css/styles.css" th:href="@{/css/styles.css}">
+</head>
+<body style="display:flex;flex-direction:column;min-height:100vh">
+<a class="skip-link" href="#main">Saltar al contenido principal</a>
+
+<header class="public-topbar">
+    <a class="brand" href="/" th:href="@{/}"><span aria-hidden="true">🤝</span> DonaTrack</a>
+    <nav aria-label="Navegación principal">
+        <ul>
+            <li><a href="/" th:href="@{/}">← Volver al inicio</a></li>
+            <li><a class="cta" href="/login" th:href="@{/login}">Iniciar sesión</a></li>
+        </ul>
+    </nav>
+</header>
+
+<main id="main" style="flex:1;display:flex;align-items:center;justify-content:center;padding:var(--space-6) var(--space-4)">
+    <div class="card card-pad" style="max-width:560px;width:100%;text-align:center">
+        <div style="font-size:4rem;margin-bottom:var(--space-3)" aria-hidden="true">⚠️</div>
+
+        <span class="chip" style="margin-bottom:var(--space-2);background:#fee2e2;color:#991b1b"
+              th:text="${status != null ? 'Error ' + status : 'Error inesperado'}">Error</span>
+
+        <h1 style="font-size:var(--text-2xl);margin-top:var(--space-2);margin-bottom:var(--space-2)">
+            ¡Uy! Ocurrió un inconveniente
+        </h1>
+
+        <p class="text-muted" style="margin-bottom:var(--space-4)"
+           th:text="${message != null && !message.isEmpty() ? message : 'No pudimos procesar tu solicitud o el recurso no se encuentra disponible.'}">
+            No pudimos procesar tu solicitud.
+        </p>
+
+        <div th:if="${path != null}" style="margin-bottom:var(--space-4);background:var(--color-bg-subtle, #f8fafc);padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);font-family:monospace;font-size:0.85rem;color:var(--color-text-muted, #64748b);text-align:left;overflow-x:auto">
+            <div><strong>Ruta:</strong> <span th:text="${path}">/ruta</span></div>
+            <div th:if="${error != null}"><strong>Tipo:</strong> <span th:text="${error}">Not Found</span></div>
+        </div>
+
+        <div style="display:flex;gap:var(--space-3);justify-content:center;flex-wrap:wrap">
+            <a class="btn btn-primary" href="/" th:href="@{/}">← Volver al inicio</a>
+            <a class="btn btn-outline" href="/login" th:href="@{/login}">Iniciar sesión</a>
+        </div>
+    </div>
+</main>
+
+<footer class="public-footer">
+    <div class="landing-inner">
+        <p style="margin:0">© 2026 DonaTrack · UTN Solidaria · FRBA</p>
+    </div>
+</footer>
+
+<script src="/js/app.js" th:src="@{/js/app.js}"></script>
+</body>
+</html>

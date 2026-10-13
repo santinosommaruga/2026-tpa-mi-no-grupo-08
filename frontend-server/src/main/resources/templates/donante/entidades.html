@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entidades Beneficiarias · DonaTrack</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+  <link rel="stylesheet" href="/css/tokens.css"
+        th:href="@{/css/tokens.css}">
+  <link rel="stylesheet" href="/css/styles.css"
+        th:href="@{/css/styles.css}">
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido principal</a>
+
+<header class="topbar">
+  <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Abrir menú de navegación">☰</button>
+  <a class="brand" href="dashboard.html"><span aria-hidden="true">🤝</span> DonaTrack</a>
+  <span class="role-chip">Donante</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="notificaciones.html" title="Notificaciones" aria-label="Notificaciones: 3 sin leer"><span aria-hidden="true">🔔</span><span class="badge-dot" aria-hidden="true"></span></a>
+    <a class="user" href="perfil.html" title="Ver mi perfil"><span class="avatar" aria-hidden="true">AG</span> <span class="user-name">Ana García</span> <span aria-hidden="true">▾</span></a>
+  </div>
+</header>
+
+<div class="app-body">
+  <div class="sidebar-scrim" aria-hidden="true"></div>
+  <nav id="sidebar" class="sidebar" aria-label="Secciones del panel de donante">
+    <div class="sidebar-nav">
+      <ul>
+        <li><a href="dashboard.html"><span class="nav-ico" aria-hidden="true">🏠</span> Dashboard</a></li>
+        <li><a href="mis-donaciones.html"><span class="nav-ico" aria-hidden="true">📦</span> Mis Donaciones</a></li>
+        <li><a href="entidades.html" aria-current="page"><span class="nav-ico" aria-hidden="true">🏢</span> Entidades Beneficiarias</a></li>
+        <li><a href="incentivos.html"><span class="nav-ico" aria-hidden="true">🏆</span> Incentivos</a></li>
+        <li><a href="perfil.html"><span class="nav-ico" aria-hidden="true">👤</span> Perfil</a></li>
+        <li><a href="notificaciones.html"><span class="nav-ico" aria-hidden="true">🔔</span> Notificaciones</a></li>
+        <li><a href="seguimiento.html"><span class="nav-ico" aria-hidden="true">🚚</span> Seguimiento de Entregas</a></li>
+        <li><a href="../login.html"><span class="nav-ico" aria-hidden="true">↩</span> Cerrar sesión</a></li>
+      </ul>
+    </div>
+    <div class="help-card">
+      <span class="q" aria-hidden="true">?</span>
+      <span><strong>¿Necesitás ayuda?</strong><br><a href="#" data-toast="Canal de soporte (demo del maquetado)." data-toast-type="info">Contactá al soporte</a></span>
+    </div>
+  </nav>
+
+  <main id="main" class="content">
+    <div class="content-inner">
+      <nav class="breadcrumb" aria-label="Ruta de navegación">
+        <ol>
+          <li><a href="dashboard.html">Inicio</a></li>
+          <li><a href="entidades.html" aria-current="page">Entidades Beneficiarias</a></li>
+        </ol>
+      </nav>
+
+      <div class="page-head">
+        <span class="page-ico" aria-hidden="true">🏢</span>
+        <div>
+          <h1>Entidades Beneficiarias Registradas</h1>
+          <p class="sub">Conocé las organizaciones que reciben donaciones y sus necesidades actuales.</p>
+        </div>
+      </div>
+
+      <!-- REQ 6: navegación por entidades registradas -->
+      <form class="card card-pad" aria-label="Búsqueda y filtros de entidades">
+        <div class="filters filters-search">
+          <div class="field">
+            <label class="visually-hidden" for="buscar-entidad">Buscar entidades</label>
+            <div class="input-icon-wrap">
+              <span class="in-ico" aria-hidden="true">🔍</span>
+              <input class="input" id="buscar-entidad" type="search" placeholder="Buscar entidades…">
+            </div>
+          </div>
+          <div class="field">
+            <label class="visually-hidden" for="tipo-entidad">Tipo de entidad</label>
+            <select class="input" id="tipo-entidad">
+              <option>Tipo de entidad</option>
+              <option>Escuela</option>
+              <option>Comedor</option>
+              <option>Hogar</option>
+              <option>ONG</option>
+              <option>Centro comunitario</option>
+              <option>Fundación</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="visually-hidden" for="ubicacion">Ubicación</label>
+            <select class="input" id="ubicacion">
+              <option>Ubicación</option>
+              <option>CABA</option>
+              <option>GBA Norte</option>
+              <option>GBA Oeste</option>
+              <option>GBA Sur</option>
+              <option>Interior</option>
+            </select>
+          </div>
+          <div class="filter-actions">
+            <button class="btn btn-primary" type="button" data-toast="Filtros aplicados: se actualizaron las entidades." data-spin><span class="spinner" aria-hidden="true"></span> Filtrar</button>
+          </div>
+        </div>
+      </form>
+
+      <section style="margin-top:var(--space-5)" aria-label="Listado de entidades beneficiarias" data-skeleton="1000">
+        <div class="skeleton grid grid-3" hidden aria-hidden="true">
+          <div class="sk-line" style="height:180px;border-radius:var(--radius-lg)"></div>
+          <div class="sk-line" style="height:180px;border-radius:var(--radius-lg)"></div>
+          <div class="sk-line" style="height:180px;border-radius:var(--radius-lg)"></div>
+        </div>
+
+        <div class="lazy-content">
+          <div class="grid grid-3">
+            <article class="card entity-card">
+              <div class="e-head">
+                <span class="e-ico" aria-hidden="true">🏫</span>
+                <div><h3>Escuela Rural “El Sol”</h3><span class="e-type">Escuela</span></div>
+              </div>
+              <p class="text-small" style="margin:0"><strong>Dirección:</strong> Camino Vecinal S/N, La Esperanza</p>
+              <div><span class="chip"><span aria-hidden="true">🟢</span> Activa</span> <span class="chip">2 necesidades abiertas</span></div>
+              <p class="text-small text-muted" style="margin:0"><strong>Necesidades:</strong> material escolar, libros de cuentos, ropa de abrigo para niños.</p>
+              <div class="e-foot"><button class="btn btn-primary btn-sm" type="button" data-modal-open="#modal-entidad" data-fill-nombre="Escuela Rural “El Sol”" data-fill-tipo="Escuela" data-fill-direccion="Camino Vecinal S/N, La Esperanza" data-fill-abiertas="2 necesidades abiertas" data-fill-necesidades="Material escolar, libros de cuentos y ropa de abrigo para niños.">Ver detalle</button></div>
+            </article>
+
+            <article class="card entity-card">
+              <div class="e-head">
+                <span class="e-ico" aria-hidden="true">🍲</span>
+                <div><h3>Comedor Solidario “Manos Amigas”</h3><span class="e-type">Comedor</span></div>
+              </div>
+              <p class="text-small" style="margin:0"><strong>Dirección:</strong> Calle Principal 456, Barrio Centro</p>
+              <div><span class="chip"><span aria-hidden="true">🟢</span> Activa</span> <span class="chip">1 necesidad abierta</span></div>
+              <p class="text-small text-muted" style="margin:0"><strong>Necesidades:</strong> alimentos no perecederos, utensilios de cocina, productos de limpieza.</p>
+              <div class="e-foot"><button class="btn btn-primary btn-sm" type="button" data-modal-open="#modal-entidad" data-fill-nombre="Comedor Solidario “Manos Amigas”" data-fill-tipo="Comedor" data-fill-direccion="Calle Principal 456, Barrio Centro" data-fill-abiertas="1 necesidad abierta" data-fill-necesidades="Alimentos no perecederos, utensilios de cocina y productos de limpieza.">Ver detalle</button></div>
+            </article>
+
+            <article class="card entity-card">
+              <div class="e-head">
+                <span class="e-ico" aria-hidden="true">🏠</span>
+                <div><h3>Hogar de Ancianos “Dulce Morada”</h3><span class="e-type">Hogar</span></div>
+              </div>
+              <p class="text-small" style="margin:0"><strong>Dirección:</strong> Avenida de los Sauces 789, Villa Serena</p>
+              <div><span class="chip"><span aria-hidden="true">🟢</span> Activa</span> <span class="chip">1 necesidad abierta</span></div>
+              <p class="text-small text-muted" style="margin:0"><strong>Necesidades:</strong> pañales para adultos, medicamentos básicos, ropa de cama.</p>
+              <div class="e-foot"><button class="btn btn-primary btn-sm" type="button" data-modal-open="#modal-entidad" data-fill-nombre="Hogar de Ancianos “Dulce Morada”" data-fill-tipo="Hogar" data-fill-direccion="Avenida de los Sauces 789, Villa Serena" data-fill-abiertas="1 necesidad abierta" data-fill-necesidades="Pañales para adultos, medicamentos básicos y ropa de cama.">Ver detalle</button></div>
+            </article>
+
+            <article class="card entity-card">
+              <div class="e-head">
+                <span class="e-ico" aria-hidden="true">🐾</span>
+                <div><h3>Refugio Animal “Patitas Felices”</h3><span class="e-type">ONG</span></div>
+              </div>
+              <p class="text-small" style="margin:0"><strong>Dirección:</strong> Ruta Provincial 10 Km 4, Sauce Alegre</p>
+              <div><span class="chip"><span aria-hidden="true">🟢</span> Activa</span> <span class="chip">3 necesidades abiertas</span></div>
+              <p class="text-small text-muted" style="margin:0"><strong>Necesidades:</strong> alimento para perros y gatos, mantas, insumos veterinarios.</p>
+              <div class="e-foot"><button class="btn btn-primary btn-sm" type="button" data-modal-open="#modal-entidad" data-fill-nombre="Refugio Animal “Patitas Felices”" data-fill-tipo="ONG" data-fill-direccion="Ruta Provincial 10 Km 4, Sauce Alegre" data-fill-abiertas="3 necesidades abiertas" data-fill-necesidades="Alimento para perros y gatos, mantas e insumos veterinarios.">Ver detalle</button></div>
+            </article>
+
+            <article class="card entity-card">
+              <div class="e-head">
+                <span class="e-ico" aria-hidden="true">🏘️</span>
+                <div><h3>Centro Comunitario “Unión Vecinal”</h3><span class="e-type">Centro comunitario</span></div>
+              </div>
+              <p class="text-small" style="margin:0"><strong>Dirección:</strong> Pasaje Las Flores 101, Barrio Nuevo</p>
+              <div><span class="chip"><span aria-hidden="true">🟢</span> Activa</span> <span class="chip">2 necesidades abiertas</span></div>
+              <p class="text-small text-muted" style="margin:0"><strong>Necesidades:</strong> materiales para talleres (pinturas, telas), computadoras usadas, sillas.</p>
+              <div class="e-foot"><button class="btn btn-primary btn-sm" type="button" data-modal-open="#modal-entidad" data-fill-nombre="Centro Comunitario “Unión Vecinal”" data-fill-tipo="Centro comunitario" data-fill-direccion="Pasaje Las Flores 101, Barrio Nuevo" data-fill-abiertas="2 necesidades abiertas" data-fill-necesidades="Materiales para talleres (pinturas, telas), computadoras usadas y sillas.">Ver detalle</button></div>
+            </article>
+
+            <article class="card entity-card">
+              <div class="e-head">
+                <span class="e-ico" aria-hidden="true">🌈</span>
+                <div><h3>Fundación para Niños “Sonrisas del Mañana”</h3><span class="e-type">Fundación</span></div>
+              </div>
+              <p class="text-small" style="margin:0"><strong>Dirección:</strong> Calle de la Alegría 222, Ciudad Jardín</p>
+              <div><span class="chip"><span aria-hidden="true">🟢</span> Activa</span> <span class="chip">1 necesidad abierta</span></div>
+              <p class="text-small text-muted" style="margin:0"><strong>Necesidades:</strong> juguetes didácticos, ropa para bebés, leche en polvo.</p>
+              <div class="e-foot"><button class="btn btn-primary btn-sm" type="button" data-modal-open="#modal-entidad" data-fill-nombre="Fundación para Niños “Sonrisas del Mañana”" data-fill-tipo="Fundación" data-fill-direccion="Calle de la Alegría 222, Ciudad Jardín" data-fill-abiertas="1 necesidad abierta" data-fill-necesidades="Juguetes didácticos, ropa para bebés y leche en polvo.">Ver detalle</button></div>
+            </article>
+          </div>
+
+          <div class="table-foot">
+            <p style="margin:0">Mostrando 1–6 de 18 entidades beneficiarias</p>
+            <nav class="pagination" aria-label="Paginación de entidades">
+              <span class="page disabled" aria-hidden="true">‹</span>
+              <a href="#" aria-current="page">1</a>
+              <a href="#" data-toast="Página 2 (demo del maquetado)." data-toast-type="info">2</a>
+              <a href="#" data-toast="Página 3 (demo del maquetado)." data-toast-type="info">3</a>
+              <a href="#" aria-label="Página siguiente" data-toast="Página 2 (demo del maquetado)." data-toast-type="info">›</a>
+            </nav>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Modal: detalle de una entidad beneficiaria (contenido dinámico) -->
+<div class="modal-backdrop" id="modal-entidad">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ment-title">
+    <span class="modal-ico ok" aria-hidden="true">🏢</span>
+    <h2 id="ment-title" style="font-size:var(--text-xl)"><span data-slot="nombre">Entidad</span></h2>
+    <p class="text-small text-muted"><span data-slot="tipo">—</span> · <span class="badge badge-success no-dot">Activa</span></p>
+    <dl class="kv-box">
+      <div class="kv"><dt>Dirección</dt><dd data-slot="direccion">—</dd></div>
+      <div class="kv"><dt>Necesidades abiertas</dt><dd data-slot="abiertas">—</dd></div>
+      <div class="kv"><dt>Qué necesita</dt><dd data-slot="necesidades" style="text-align:right;max-width:60%">—</dd></div>
+    </dl>
+    <p class="hint">¿Querés ayudar? Acercá tu donación al depósito de UTN Solidaria: el sistema la vincula automáticamente con las necesidades compatibles por subcategoría.</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" type="button" data-modal-close data-autofocus>Cerrar</button>
+      <a class="btn btn-primary" href="mis-donaciones.html">Ver mis donaciones</a>
+    </div>
+  </div>
+</div>
+
+<script src="/js/app.js" th:src="@{/js/app.js}"></script>
+</body>
+</html>
