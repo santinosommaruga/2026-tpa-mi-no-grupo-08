@@ -11,13 +11,17 @@ import ar.edu.utn.frba.ddsi.repositories.MisionRepository;
 import ar.edu.utn.frba.ddsi.services.InsigniaService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
 
 import java.util.List;
 
 @Service
 public class InsigniaServiceImpl implements InsigniaService {
+    private static final Logger LOGGER = LoggerFactory.getLogger(InsigniaServiceImpl.class);
     private InsigniaRepository insigniaRepository;
     private MisionRepository misionRepository;
     private DonanteRepository donanteRepository;
@@ -37,6 +41,8 @@ public class InsigniaServiceImpl implements InsigniaService {
     }
 
     @Override
+
+    @Transactional(readOnly = true)
     public List<Insignia> buscarInsigniasObtenidas(Long id){
         Donante donante = donanteRepository.findById(id);
         List<Mision> misiones = donante.getCategorias().stream().flatMap(categoria -> categoria.getMisiones().stream()).toList();
@@ -56,7 +62,7 @@ public class InsigniaServiceImpl implements InsigniaService {
                     .retrieve()
                     .toBodilessEntity();
         } catch (Exception e) {
-            System.err.println("Error publicando insignia: " + e.getMessage());
+            LOGGER.warn("Error publicando insignia: {}", e.getMessage());
         }
     }
 

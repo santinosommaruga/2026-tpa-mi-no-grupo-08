@@ -21,7 +21,7 @@ public class DonacionesExitosas extends Mision {
 
     public void setCantidadDonacionesExitosasNecesarias(int cantidadDonacionesExitosasNecesarias) {
         if (cantidadDonacionesExitosasNecesarias <= 0) {
-            throw new RuntimeException("La cantidad de donaciones exitosas necesarias deben ser mayor que 0");
+            throw new IllegalArgumentException("La cantidad de donaciones exitosas necesarias deben ser mayor que 0");
         }
         this.cantidadDonacionesExitosasNecesarias = cantidadDonacionesExitosasNecesarias;
     }

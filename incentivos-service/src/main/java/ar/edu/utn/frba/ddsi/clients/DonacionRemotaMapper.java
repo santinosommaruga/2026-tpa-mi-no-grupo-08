@@ -16,7 +16,7 @@ public class DonacionRemotaMapper {
 
     public Donacion aDominio(DonacionRemotaDTO dto) {
         Donacion donacion = new Donacion();
-        donacion.setUuid(dto.id());
+        donacion.setId(dto.id());
         donacion.setFecha(dto.fecha() == null ? null : dto.fecha().toLocalDate());
         donacion.setEstado(mapEstado(dto.estadoDonacion()));
         donacion.setItemsDonacion(

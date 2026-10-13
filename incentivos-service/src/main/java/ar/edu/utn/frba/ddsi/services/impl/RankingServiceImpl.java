@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.repositories.DonanteRepository;
 import ar.edu.utn.frba.ddsi.repositories.RankingRepository;
 import ar.edu.utn.frba.ddsi.services.RankingService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.YearMonth;
 import java.util.Comparator;
@@ -22,11 +23,15 @@ public class RankingServiceImpl implements RankingService {
     }
 
     @Override
+
+    @Transactional(readOnly = true)
     public Ranking obtenerRankingMensual(YearMonth fecha) {
         return rankingRepository.obtenerRankingMes(fecha);
     }
 
     @Override
+
+    @Transactional
     public Ranking calcularRankingMensual() {
         YearMonth mes = YearMonth.now();
         List<Donante> donantesDesordenados = donanteRepository.findAll();
@@ -42,6 +47,8 @@ public class RankingServiceImpl implements RankingService {
     }
 
     @Override
+
+    @Transactional(readOnly = true)
     public Ranking obtenerTopTres(YearMonth fecha) {
 
         List<Donante> top3Donantes = rankingRepository.obtenerRankingMes(fecha).getDonantes().stream().limit(3).toList();

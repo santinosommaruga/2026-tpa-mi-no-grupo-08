@@ -15,8 +15,9 @@ public class Categoria {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     public Long id;
 
-    @OneToMany
-    @JoinColumn(name = "categoria_id", referencedColumnName = "id")
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "categoria_id")
+    @OrderColumn(name = "orden")
     public List<Mision> misiones;
 
     @Enumerated(value = EnumType.STRING)

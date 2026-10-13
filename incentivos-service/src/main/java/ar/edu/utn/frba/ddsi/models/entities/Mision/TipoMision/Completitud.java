@@ -9,6 +9,7 @@ import jakarta.persistence.Entity;
 import lombok.Data;
 
 import java.util.List;
+import java.util.Objects;
 
 @Data
 @Entity
@@ -16,12 +17,12 @@ import java.util.List;
 public class Completitud extends Mision {
 
     @Column(name = "cantidad_categorias_necesarias")
-    private int cantidadCategoriasNecesarias;
+    private Integer cantidadCategoriasNecesarias;
 
     public void setCantidadCategoriasNecesarias(int cantidadCategoriasNecesarias) {
 
         if(cantidadCategoriasNecesarias <= 0){
-            throw new RuntimeException("La cantidad de categorias necesarias debe ser mayor que 0");
+            throw new IllegalArgumentException("La cantidad de categorias necesarias debe ser mayor que 0");
         }
 
         this.cantidadCategoriasNecesarias = cantidadCategoriasNecesarias;
@@ -38,7 +39,9 @@ public class Completitud extends Mision {
 
         long cantidadCategorias = donacionesDonante.stream()
                 .flatMap(donacion -> donacion.getItemsDonacion().stream())
+                .filter(item -> item.getBien() != null && item.getBien().getSubcategoria() != null)
                 .map(item -> item.getBien().getSubcategoria().getCategoria())
+                .filter(Objects::nonNull)
                 .distinct()
                 .count();
 

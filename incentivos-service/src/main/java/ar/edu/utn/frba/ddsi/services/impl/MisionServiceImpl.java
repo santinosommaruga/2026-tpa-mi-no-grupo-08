@@ -8,6 +8,7 @@ import ar.edu.utn.frba.ddsi.repositories.DonanteRepository;
 import ar.edu.utn.frba.ddsi.repositories.MisionRepository;
 import ar.edu.utn.frba.ddsi.services.MisionService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -24,6 +25,8 @@ public class MisionServiceImpl implements MisionService {
     }
 
     @Override
+
+    @Transactional(readOnly = true)
     public List<Mision> buscarMisionesCompletadas(Long id){
         Donante donante = donanteRepository.buscarDonante(id);
         List <Mision> misiones = donante.getCategorias().stream().flatMap(categoria -> categoria.getMisiones().stream()).toList();

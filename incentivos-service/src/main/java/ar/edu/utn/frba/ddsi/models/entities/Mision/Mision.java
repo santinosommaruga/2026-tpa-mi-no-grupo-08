@@ -32,7 +32,9 @@ public abstract class Mision {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    // EAGER: los controllers mapean la insignia a DTO fuera de la transacción
+
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "insignia_id")
     private Insignia insignia;
 

@@ -16,21 +16,24 @@ import java.util.List;
 @Entity
 @Table(name = "donante")
 public class Donante {
-    @Id @GeneratedValue(strategy = GenerationType.UUID)
+    @Id // mismo id que el donante en el servicio de Donaciones
     private Long id;
 
-    @OneToMany
-    @JoinColumn(name = "donante_id", referencedColumnName = "id") //TODO: ACA ME MAREE NO SE SI VA DE ESTE LADO O DEL OTRO
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "donante_id")
+    @OrderColumn(name = "orden")
     private List<Categoria> categorias;
     private Boolean insigniasVisibles;
 
     @OneToMany
-    @JoinColumn(name = "donante_id", referencedColumnName = "uuid")
+    @JoinColumn(name = "donante_id")
     private List<Donacion> donaciones;
 
     @Column(name = "nombre_usuario")
     private String nombreUsuario;
     private String contacto;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "medio_notificacion")
     private MedioNotificacion medioNotificacion;
     //TODO: hay que agregarlo al diagrama de clases, habria que persistira?
 
