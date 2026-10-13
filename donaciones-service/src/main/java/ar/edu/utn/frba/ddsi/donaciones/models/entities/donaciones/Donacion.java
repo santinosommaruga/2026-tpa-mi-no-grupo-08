@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -18,7 +17,8 @@ import java.util.List;
 @AllArgsConstructor
 public class Donacion {
 
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -31,5 +31,5 @@ public class Donacion {
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "Donacion_ID")
-    private List<Bien> bienes = new ArrayList<>();
+    private List<ItemDonacion> itemsADonar = new ArrayList<>();
 }

@@ -55,7 +55,8 @@ public class DonacionRepositoryImplMemory implements DonacionRepository {
 
     @Override
     public List<Donacion> findByBien(Long idBien, LocalDate fechaInicio, LocalDate fechaFin) {
-        if (entidades == null || entidades.isEmpty()) {
+        return List.of();
+        /*if (entidades == null || entidades.isEmpty()) {
             return List.of();
         }
         return entidades.stream()
@@ -73,7 +74,7 @@ public class DonacionRepositoryImplMemory implements DonacionRepository {
                     }
                     return true;
                 })
-                .toList();
+                .toList();*/
     }
 
     @Override

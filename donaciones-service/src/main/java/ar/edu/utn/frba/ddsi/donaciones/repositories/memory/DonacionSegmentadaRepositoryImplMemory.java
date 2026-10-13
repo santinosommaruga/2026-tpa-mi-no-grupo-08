@@ -111,7 +111,8 @@ public class DonacionSegmentadaRepositoryImplMemory implements DonacionSegmentad
 
     @Override
     public List<DonacionSegmentada> findByBien(Long idBien, LocalDate fechaInicio, LocalDate fechaFin) {
-        if (entidades == null || entidades.isEmpty()) {
+        return List.of();
+        /*if (entidades == null || entidades.isEmpty()) {
             return List.of();
         }
         return entidades.stream()
@@ -127,7 +128,7 @@ public class DonacionSegmentadaRepositoryImplMemory implements DonacionSegmentad
                     }
                     return true;
                 })
-                .toList();
+                .toList();*/
     }
     @Override
     public List<DonacionSegmentada> findByEstado(TipoEstadoDonacion estado, LocalDate fechaInicio, LocalDate fechaFin) {

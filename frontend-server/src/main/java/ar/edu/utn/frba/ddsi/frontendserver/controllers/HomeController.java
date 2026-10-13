@@ -12,7 +12,6 @@ public class HomeController {
         return "index";
     }
 
-
     @GetMapping("/404")
     public String notFound(Model model) {
         model.addAttribute("titulo", "Página no encontrada");
