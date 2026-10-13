@@ -108,6 +108,7 @@ public class RutaServiceImpl implements RutaService {
         List<String> idsNoAsignados = new ArrayList<>();
         codigosNoAsignados.forEach(codigo -> {
             Entrega entrega = entregaRepository.findByCodigo(codigo);
+            this.validarEntrega(entrega, codigo);
             idsNoAsignados.add(entrega.getId());
         });
         this.planificarPorLotes(idsNoAsignados);

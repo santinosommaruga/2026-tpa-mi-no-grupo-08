@@ -32,7 +32,9 @@ public class UbicacionServiceImpl implements UbicacionService {
         Entrega entregaBuscada = entregas
                 .stream()
                 // TODO: Revisar .filter(entrega -> entrega.getEstadoEntrega().equals(EstadoEntrega.EN_TRANSLADO))
-                .filter(entrega -> entrega.getCamion().getId().equals(message.camionId()))
+                // las entregas PENDIENTE todavía no tienen camión asignado
+                .filter(entrega -> entrega.getCamion() != null && message.camionId() != null
+                        && message.camionId().equals(entrega.getCamion().getId()))
                 .findAny()
                 .orElse(null);
 

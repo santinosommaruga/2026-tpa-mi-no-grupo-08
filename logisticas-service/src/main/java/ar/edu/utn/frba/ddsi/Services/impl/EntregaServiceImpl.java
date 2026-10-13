@@ -60,7 +60,9 @@ public class EntregaServiceImpl implements EntregaService {
         e.marcarEntregada(fotos);
         entregaRepository.save(e);
         notificacionService.notificarEntregaExitosa(e);
-        incentivosClient.donacionEntregada(e.getDonacion().getId());
+        if (e.getDonacion() != null) {
+            incentivosClient.donacionEntregada(e.getDonacion().getId());
+        }
     }
 
     @Override

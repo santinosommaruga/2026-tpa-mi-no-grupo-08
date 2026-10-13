@@ -5,10 +5,12 @@ import ar.edu.utn.frba.ddsi.Exceptions.ErrorAPIException;
 import ar.edu.utn.frba.ddsi.Repositories.CamionRepository;
 import ar.edu.utn.frba.ddsi.Repositories.EntregaRepository;
 import ar.edu.utn.frba.ddsi.Services.PlanificacionExternaService;
+import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 import java.util.List;
 
@@ -44,19 +46,24 @@ public class PlanificacionExternaServiceImpl implements PlanificacionExternaServ
     @Override
     public void planificarEntregas(List<String> idsEntregas) {
         PlanificacionRutaRequest request = this.armarRequestPlanificacion(idsEntregas);
-        http.post()
-            .uri(uriBuilder ->
-                    uriBuilder.path(URI_PLANIFICACION)
-                    .queryParam("callbackUrl", LINK_CALLBACK)
-                    .build())
-            .contentType(MediaType.APPLICATION_JSON)
-            .body(request)
-            .retrieve()
-            .onStatus(status -> status.is4xxClientError() || status.is5xxServerError(),
-                (req, res) -> {
-                    throw new ErrorAPIException("La API de Planificacion tuvo un error: " + res.getStatusCode());
-                })
-            .toBodilessEntity();
+        try {
+            http.post()
+                .uri(uriBuilder ->
+                        uriBuilder.path(URI_PLANIFICACION)
+                        .queryParam("callbackUrl", LINK_CALLBACK)
+                        .build())
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(request)
+                .retrieve()
+                .onStatus(status -> status.is4xxClientError() || status.is5xxServerError(),
+                    (req, res) -> {
+                        throw new ErrorAPIException("La API de Planificacion tuvo un error: " + res.getStatusCode());
+                    })
+                .toBodilessEntity();
+        } catch (RestClientException e) {
+            // API caída, timeout o respuesta ilegible
+            throw new ErrorAPIException("No se pudo contactar a la API de Planificacion: " + e.getMessage());
+        }
     }
 
     private PlanificacionRutaRequest armarRequestPlanificacion(List<String> idsEntregas) {
@@ -83,6 +90,7 @@ public class PlanificacionExternaServiceImpl implements PlanificacionExternaServ
     private List<EntregaRequest> armarDataEntregas(List<String> idsEntregas) {
         return idsEntregas.stream()
                 .map(entregaRepository::findById)
+                .peek(this::validarDatosParaPlanificar)
                 .map(entrega -> new EntregaRequest(
                         entrega.getCodigo(),
                         entrega.getEntidadBeneficiaria().getLatitud(),
@@ -93,6 +101,15 @@ public class PlanificacionExternaServiceImpl implements PlanificacionExternaServ
                 ))
                 .toList();
     }
+    // Sin estos datos el armado de la request tiraba NullPointerException (500)
+    private void validarDatosParaPlanificar(Entrega entrega) {
+        if (entrega.getEntidadBeneficiaria() == null || entrega.getDonacion() == null
+                || entrega.getDonacion().getPeso() == null || entrega.getDonacion().getDimensiones() == null) {
+            throw new IllegalArgumentException("La entrega " + entrega.getId()
+                    + " no tiene entidad beneficiaria o datos de la donación para planificar");
+        }
+    }
+
     private List<CamionRequest> armarDataCamiones() {
         return camionRepository.findAll().stream()
                 .map(camion -> new CamionRequest(
