@@ -38,7 +38,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @TestPropertySource(properties = {
-        "spring.data.mongodb.uri=mongodb://localhost:27017/logisticas_test",
+        "spring.mongodb.uri=mongodb://localhost:27017/logisticas_test",
         "planificacion_base_url=https://api-ddsi-route-generator.dds.apps.disilab.ar",
         "planificacion_uri=/api/v1/plan-route",
         "planificacion_callback=https://wimp-exploit-germicide.ngrok-free.dev/logisticas-service/rutas/planificacion",
