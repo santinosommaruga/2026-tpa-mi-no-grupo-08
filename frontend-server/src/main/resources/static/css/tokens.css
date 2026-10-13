@@ -1,45 +1,46 @@
 /* ============================================================
    DonaTrack · Design Tokens
-   Entrega 4 – Maquetado de Interfaz de Usuario
-   Sistema de tokens que garantiza coherencia visual:
-   colores, tipografías, espaciados, bordes, sombras y motion.
+   Archivo: resources/static/css/tokens.css
+   Paleta: Teal / Emerald / Océano (Accesible y Profesional)
+   Soporte: Modo Claro y Modo Oscuro ([data-theme="dark"])
    ============================================================ */
 
 :root {
-  /* ---------- Color: marca ---------- */
-  --color-primary:        #6d28d9; /* violeta principal (AA sobre blanco) */
-  --color-primary-strong: #5b21b6;
-  --color-primary-soft:   #ede9fe; /* fondos suaves */
-  --color-primary-softer: #f5f3ff;
-  --color-primary-hover:  #7c3aed;
+  /* ---------- Color: Marca (Teal / Esmeralda / Océano) ---------- */
+  --color-primary:        #0d9488; /* Teal 600 */
+  --color-primary-strong: #0f766e; /* Teal 700 */
+  --color-primary-soft:   #ccfbf1; /* Teal 100 */
+  --color-primary-softer: #f0fdf4; /* Esmeralda / Menta suave */
+  --color-primary-hover:  #14b8a6; /* Teal 500 */
   --color-on-primary:     #ffffff;
-  --gradient-hero: linear-gradient(135deg, #5b21b6 0%, #7c3aed 100%);
+  --gradient-hero: linear-gradient(135deg, #0f766e 0%, #0284c7 100%);
+  --auth-aside-overlay: linear-gradient(135deg, rgba(15, 23, 42, 0.75) 0%, rgba(15, 118, 110, 0.82) 100%);
 
-  /* ---------- Color: neutrales ---------- */
-  --color-bg:        #f6f5fb;  /* fondo general de la app */
-  --color-surface:   #ffffff;  /* cards y paneles */
-  --color-surface-2: #faf9ff;  /* superficies alternas */
-  --color-border:    #e4e2f0;
-  --color-border-strong: #c9c5e0;
-  --color-text:      #201b3d;  /* texto principal */
-  --color-text-2:    #4b4763;  /* texto secundario (AA) */
-  --color-text-3:    #6a6684;  /* texto terciario / hints (AA large) */
+  /* ---------- Color: Neutrales (Modo Claro) ---------- */
+  --color-bg:            #f8fafc;  /* Slate 50 */
+  --color-surface:       #ffffff;  /* Superficies y tarjetas */
+  --color-surface-2:     #f1f5f9;  /* Fondos alternados */
+  --color-border:        #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-text:          #0f172a;  /* Slate 900 */
+  --color-text-2:        #334155;  /* Slate 700 */
+  --color-text-3:        #64748b;  /* Slate 500 */
 
-  /* ---------- Color: estados semánticos ---------- */
-  --color-success:      #15803d;
+  /* ---------- Color: Estados Semánticos ---------- */
+  --color-success:      #16a34a;
   --color-success-bg:   #dcfce7;
-  --color-success-text: #166534;
-  --color-warning:      #b45309;
+  --color-success-text: #15803d;
+  --color-warning:      #d97706;
   --color-warning-bg:   #fef3c7;
-  --color-warning-text: #92400e;
-  --color-danger:       #b91c1c;
+  --color-warning-text: #b45309;
+  --color-danger:       #dc2626;
   --color-danger-bg:    #fee2e2;
-  --color-danger-text:  #991b1b;
-  --color-info:         #1d4ed8;
-  --color-info-bg:      #dbeafe;
-  --color-info-text:    #1e40af;
-  --color-neutral-bg:   #eceafb;
-  --color-neutral-text: #3f3b5b;
+  --color-danger-text:  #b91c1c;
+  --color-info:         #0284c7;
+  --color-info-bg:      #e0f2fe;
+  --color-info-text:    #0369a1;
+  --color-neutral-bg:   #f1f5f9;
+  --color-neutral-text: #334155;
 
   /* Estados del ciclo de vida de una donación */
   --state-deposito-bg:   var(--color-warning-bg);
@@ -54,11 +55,11 @@
   --state-entregada-text:var(--color-success-text);
   --state-fallida-bg:    var(--color-danger-bg);
   --state-fallida-text:  var(--color-danger-text);
-  --state-vencida-bg:    #f3f4f6;
-  --state-vencida-text:  #374151;
+  --state-vencida-bg:    #f1f5f9;
+  --state-vencida-text:  #475569;
 
   /* ---------- Tipografía ---------- */
-  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-xs:   0.75rem;   /* 12px */
   --text-sm:   0.875rem;  /* 14px */
   --text-base: 1rem;      /* 16px */
@@ -71,7 +72,7 @@
   --weight-medium:  600;
   --weight-bold:    700;
 
-  /* ---------- Espaciado (escala de 4px) ---------- */
+  /* ---------- Espaciado ---------- */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -81,7 +82,7 @@
   --space-7: 3rem;
   --space-8: 4rem;
 
-  /* ---------- Bordes y radios ---------- */
+  /* ---------- Bordes y Radios ---------- */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -89,24 +90,87 @@
   --border-w: 1px;
 
   /* ---------- Sombras ---------- */
-  --shadow-sm: 0 1px 2px rgba(32, 27, 61, 0.06);
-  --shadow-md: 0 4px 14px rgba(32, 27, 61, 0.08);
-  --shadow-lg: 0 12px 32px rgba(32, 27, 61, 0.16);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
 
-  /* ---------- Accesibilidad / interacción ---------- */
-  --hit-area: 48px;              /* área táctil mínima (WCAG / táctil) */
-  --focus-ring: 3px solid #4338ca;
+  /* ---------- Accesibilidad / Foco ---------- */
+  --hit-area: 48px;
+  --focus-ring: 3px solid #0284c7;
   --focus-offset: 2px;
 
-  /* ---------- Motion ---------- */
+  /* ---------- Transiciones ---------- */
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --dur-fast: 120ms;
   --dur-med: 220ms;
 
-  /* ---------- Layout ---------- */
+  /* ---------- Dimensiones de Layout ---------- */
   --sidebar-w: 264px;
   --topbar-h: 64px;
   --content-max: 1200px;
+
+  /* ---------- Tokens Hero adaptables al tema (Modo Claro) ---------- */
+  --hero-overlay:         linear-gradient(135deg, rgba(248, 250, 252, 0.65) 0%, rgba(241, 245, 249, 0.78) 100%);
+  --hero-card-bg:         rgba(255, 255, 255, 0.90);
+  --hero-card-border:     rgba(226, 232, 240, 0.95);
+  --hero-card-title:      #0f172a;
+  --hero-card-desc:       #334155;
+  --hero-card-shadow:     0 12px 32px rgba(15, 23, 42, 0.12);
+  --hero-text-shadow:     none;
+  --hero-btn-sec-bg:      rgba(255, 255, 255, 0.92);
+  --hero-btn-sec-text:    #0f766e;
+  --hero-btn-sec-border:  #cbd5e1;
+}
+
+/* ============================================================
+   Tokens en Modo Oscuro ([data-theme="dark"])
+   ============================================================ */
+[data-theme="dark"] {
+  --color-primary:        #14b8a6; /* Teal 500 */
+  --color-primary-strong: #2dd4bf;
+  --color-primary-soft:   #134e4a;
+  --color-primary-softer: #042f2e;
+  --color-primary-hover:  #5eead4;
+  --color-on-primary:     #0f172a;
+  --gradient-hero: linear-gradient(135deg, #0f766e 0%, #0369a1 100%);
+  --auth-aside-overlay: linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(13, 78, 74, 0.92) 100%);
+
+  --color-bg:            #0f172a; /* Slate 900 */
+  --color-surface:       #1e293b; /* Slate 800 */
+  --color-surface-2:     #334155; /* Slate 700 */
+  --color-border:        #334155;
+  --color-border-strong: #475569;
+  --color-text:          #f8fafc; /* Slate 50 */
+  --color-text-2:        #cbd5e1; /* Slate 300 */
+  --color-text-3:        #94a3b8; /* Slate 400 */
+
+  --color-neutral-bg:   #334155;
+  --color-neutral-text: #e2e8f0;
+
+  --color-success-bg:   #064e3b;
+  --color-success-text: #6ee7b7;
+  --color-warning-bg:   #78350f;
+  --color-warning-text: #fcd34d;
+  --color-danger-bg:    #7f1d1d;
+  --color-danger-text:  #fca5a5;
+  --color-info-bg:      #0c4a6e;
+  --color-info-text:    #7dd3fc;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+
+  /* ---------- Tokens Hero adaptables al tema (Modo Oscuro) ---------- */
+  --hero-overlay:         linear-gradient(135deg, rgba(15, 23, 42, 0.75) 0%, rgba(15, 23, 42, 0.90) 100%);
+  --hero-card-bg:         rgba(15, 23, 42, 0.85);
+  --hero-card-border:     rgba(255, 255, 255, 0.18);
+  --hero-card-title:      #ffffff;
+  --hero-card-desc:       #e2e8f0;
+  --hero-card-shadow:     0 12px 36px rgba(0, 0, 0, 0.55);
+  --hero-text-shadow:     0 2px 6px rgba(0, 0, 0, 0.7);
+  --hero-btn-sec-bg:      rgba(255, 255, 255, 0.14);
+  --hero-btn-sec-text:    #ffffff;
+  --hero-btn-sec-border:  rgba(255, 255, 255, 0.45);
 }
 
 @media (prefers-reduced-motion: reduce) {

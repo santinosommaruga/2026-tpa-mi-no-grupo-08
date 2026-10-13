@@ -1,50 +1,161 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="DonaTrack: plataforma de UTN Solidaria para gestionar, rastrear y dar transparencia a las donaciones.">
-<title>DonaTrack · Conectamos donaciones con quienes más lo necesitan</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
-<link rel="stylesheet" href="/css/tokens.css"
-th:href="@{/css/tokens.css}">
-<link rel="stylesheet" href="/css/styles.css"
-th:href="@{/css/styles.css}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DonaTrack: plataforma de UTN Solidaria para gestionar, rastrear y dar transparencia a las donaciones.">
+  <title>DonaTrack · Conectamos donaciones con quienes más lo necesitan</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+  <link rel="stylesheet" href="/css/tokens.css"
+        th:href="@{/css/tokens.css}">
+  <link rel="stylesheet" href="/css/styles.css"
+        th:href="@{/css/styles.css}">
+  <style>
+    .public-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-5);
+      min-height: var(--topbar-h);
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: var(--shadow-sm);
+    }
+    .topbar-left { display: flex; align-items: center; flex: 1; }
+    .topbar-center { display: flex; align-items: center; justify-content: center; flex: 2; }
+    .topbar-center ul { display: flex; align-items: center; gap: var(--space-4); list-style: none; margin: 0; padding: 0; }
+    .topbar-right { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); flex: 1; }
+
+    .topbar-center a.cta {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      font-weight: var(--weight-medium);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--dur-fast) var(--ease);
+    }
+    .topbar-center a.cta:hover {
+      background: var(--color-primary-hover);
+      color: var(--color-on-primary);
+    }
+
+
+    .lang-dropdown { position: relative; }
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 100;
+      min-width: 150px;
+      padding: var(--space-1);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+    }
+    .dropdown-menu.is-open {
+      display: block !important;
+    }
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      width: 100%;
+      padding: var(--space-2) var(--space-3);
+      border: none;
+      background: transparent;
+      color: var(--color-text);
+      font: inherit;
+      font-size: var(--text-sm);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-align: left;
+    }
+    .dropdown-item:hover {
+      background: var(--color-primary-soft);
+      color: var(--color-primary-strong);
+    }
+  </style>
 </head>
 <body style="display:flex;flex-direction:column;min-height:100vh">
 <a class="skip-link" href="#main">Saltar al contenido principal</a>
 
 <header class="public-topbar">
-  <a class="brand" href="/"><span aria-hidden="true">🤝</span> DonaTrack</a>
-  <nav aria-label="Navegación principal">
+  <div class="topbar-left">
+    <a class="brand" href="/" th:href="@{/}"><span aria-hidden="true">🤝</span> DonaTrack</a>
+  </div>
+
+  <nav class="topbar-center" aria-label="Navegación principal" data-i18n-aria="nav_main_aria">
     <ul>
-      <li><a href="mapa-donaciones.html">Ver donaciones entregadas</a></li>
-      <li><a href="registro.html">Registrarse</a></li>
-      <li><a class="cta" href="login.html">Iniciar sesión</a></li>
+      <li><a class="cta" href="mapa-donaciones.html" th:href="@{/mapa-donaciones.html}" data-i18n="nav_donations_on_way">Ver donaciones en camino</a></li>
+      <li><a class="cta" href="registro.html" th:href="@{/registro.html}" data-i18n="nav_register">Registrarse</a></li>
+      <li><a class="cta" href="login.html" th:href="@{/login}" data-i18n="nav_login">Iniciar sesión</a></li>
     </ul>
   </nav>
+
+  <div class="topbar-right">
+    <div class="lang-dropdown">
+      <button id="lang-btn" class="icon-btn btn-ghost" aria-expanded="false" aria-haspopup="true" aria-label="Seleccionar idioma" data-i18n-aria="lang_btn_aria" onclick="toggleLangMenu(event)" style="display:inline-flex;align-items:center;gap:6px;width:auto;padding:0 10px;">
+        <span id="current-flag"><svg class="flag-icon" viewBox="0 0 60 40" width="20" height="14" aria-hidden="true" style="border-radius:2px;vertical-align:middle;box-shadow:0 0 1px rgba(0,0,0,0.35);display:inline-block"><rect width="60" height="40" rx="2" fill="#74acdf"/><rect y="13.33" width="60" height="13.33" fill="#ffffff"/><circle cx="30" cy="20" r="4.5" fill="#f6b40e"/><circle cx="30" cy="20" r="2.5" fill="#855416"/></svg></span> <span id="current-lang-code" class="text-small" style="font-weight:var(--weight-bold)">ES</span> ▾
+      </button>
+      <div id="lang-menu" class="dropdown-menu" role="menu">
+        <button class="dropdown-item" data-lang="es" onclick="setLanguage('es')" role="menuitem">
+          <span class="flag"><svg class="flag-icon" viewBox="0 0 60 40" width="20" height="14" aria-hidden="true" style="border-radius:2px;vertical-align:middle;box-shadow:0 0 1px rgba(0,0,0,0.35);display:inline-block"><rect width="60" height="40" rx="2" fill="#74acdf"/><rect y="13.33" width="60" height="13.33" fill="#ffffff"/><circle cx="30" cy="20" r="4.5" fill="#f6b40e"/><circle cx="30" cy="20" r="2.5" fill="#855416"/></svg></span> Español
+        </button>
+        <button class="dropdown-item" data-lang="en" onclick="setLanguage('en')" role="menuitem">
+          <span class="flag"><svg class="flag-icon" viewBox="0 0 60 40" width="20" height="14" aria-hidden="true" style="border-radius:2px;vertical-align:middle;box-shadow:0 0 1px rgba(0,0,0,0.35);display:inline-block"><clipPath id="uk-clip-menu"><rect width="60" height="40" rx="2"/></clipPath><g clip-path="url(#uk-clip-menu)"><path d="M0,0 v40 h60 v-40 z" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#c8102e" stroke-width="4"/><path d="M30,0 v40 M0,20 h60" stroke="#fff" stroke-width="12"/><path d="M30,0 v40 M0,20 h60" stroke="#c8102e" stroke-width="7"/></g></svg></span> English
+        </button>
+      </div>
+    </div>
+
+    <button id="theme-toggle" class="icon-btn btn-ghost" aria-label="Cambiar modo oscuro o claro" data-i18n-aria="theme_toggle_aria" onclick="toggleTheme(event)">
+      <span id="theme-icon" aria-hidden="true">🌙</span>
+    </button>
+  </div>
 </header>
 
 <main id="main">
 
-  <!-- REQ 1: propósito y objetivos de DonaTrack -->
-  <section class="hero" aria-labelledby="hero-title">
-    <h1 id="hero-title">Conectamos donaciones con quienes más lo necesitan</h1>
-    <p>DonaTrack es la plataforma de UTN Solidaria para gestionar, rastrear y dar transparencia a cada donación, desde el depósito hasta la entidad beneficiaria.</p>
-    <div class="hero-ctas">
-      <a class="btn btn-on-dark" href="registro.html"><span aria-hidden="true">＋</span> Registrarme como donante</a>
-      <a class="btn btn-outline-on-dark" href="registro.html#entidad"><span aria-hidden="true">🏢</span> Soy una entidad beneficiaria</a>
-      <a class="btn btn-outline-on-dark" href="mapa-donaciones.html"><span aria-hidden="true">📦</span> Ver donaciones entregadas</a>
+  <!-- Propósito y objetivos de DonaTrack con foto de fondo y caja oscura -->
+  <section class="hero" aria-labelledby="hero-title"
+           th:style="|--hero-bg-img: url('@{/img/landing-foto.jpg}');|">
+    <div class="hero-inner">
+      <div class="hero-text-card">
+        <h1 id="hero-title" data-i18n="hero_title">Conectamos donaciones con quienes más lo necesitan</h1>
+        <p data-i18n="hero_desc">DonaTrack es la plataforma de UTN Solidaria para gestionar, rastrear y dar transparencia a cada donación, desde el depósito hasta la entidad beneficiaria.</p>
+      </div>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="registro.html" th:href="@{/registro.html}"><span aria-hidden="true">＋</span> <span data-i18n="hero_btn_donor">Registrarme como donante</span></a>
+        <a class="btn btn-hero-secondary" href="registro.html#entidad" th:href="@{/registro.html#entidad}"><span aria-hidden="true">🏢</span> <span data-i18n="hero_btn_entity">Soy una entidad beneficiaria</span></a>
+        <a class="btn btn-primary" href="mapa-donaciones.html" th:href="@{/mapa-donaciones.html}"><span aria-hidden="true">📦</span> <span data-i18n="hero_btn_map">Ver donaciones en camino</span></a>
+      </div>
     </div>
   </section>
 
   <!-- Métricas de impacto -->
-  <section class="stats-band" aria-label="Impacto de la plataforma">
+  <section class="stats-band" aria-label="Impacto de la plataforma" data-i18n-aria="stats_section_aria">
     <div class="landing-inner">
-      <div class="stat"><span class="num">1.240</span><span class="lbl">Donaciones entregadas</span></div>
-      <div class="stat"><span class="num">87</span><span class="lbl">Entidades beneficiarias</span></div>
-      <div class="stat"><span class="num">342</span><span class="lbl">Donantes activos</span></div>
-      <div class="stat"><span class="num">148</span><span class="lbl">Donaciones este mes</span></div>
+      <div class="stat">
+        <span class="num" th:text="${donacionesEntregadasCount != null ? #numbers.formatInteger(donacionesEntregadasCount, 1, 'POINT') : '0'}">0</span>
+        <span class="lbl" data-i18n="stat_delivered">Donaciones entregadas</span>
+      </div>
+      <div class="stat">
+        <span class="num" th:text="${entidadesCount != null ? #numbers.formatInteger(entidadesCount, 1, 'POINT') : '0'}">0</span>
+        <span class="lbl" data-i18n="stat_entities">Entidades beneficiarias</span>
+      </div>
+      <div class="stat">
+        <span class="num" th:text="${donantesActivosCount != null ? #numbers.formatInteger(donantesActivosCount, 1, 'POINT') : '0'}">0</span>
+        <span class="lbl" data-i18n="stat_donors">Donantes activos</span>
+      </div>
+      <div class="stat">
+        <span class="num" th:text="${donacionesEsteMesCount != null ? #numbers.formatInteger(donacionesEsteMesCount, 1, 'POINT') : '0'}">0</span>
+        <span class="lbl" data-i18n="stat_this_month">Donaciones este mes</span>
+      </div>
     </div>
   </section>
 
@@ -89,28 +200,39 @@ th:href="@{/css/styles.css}">
     </div>
   </section>
 
-  <!-- REQ 1 / REQ 2: acceso al mapa sin login -->
+  <!-- REQ 1 / REQ 2: acceso al mapa de donaciones en camino sin login -->
   <section class="landing-section" style="padding-top:0" aria-labelledby="mapa-title">
     <div class="landing-inner">
-      <h2 id="mapa-title" class="section-title"><span aria-hidden="true">🗺️</span> Donaciones entregadas en el mapa</h2>
-      <p class="section-sub">Visualizá dónde se entregaron las donaciones, sin necesidad de iniciar sesión. Hacé clic en un marcador para ver los detalles.</p>
+      <h2 id="mapa-title" class="section-title"><span aria-hidden="true">🗺️</span> <span data-i18n="map_title">Donaciones en camino</span></h2>
+      <p class="section-sub" data-i18n="map_sub">Visualizá dónde se encuentran las donaciones en camino en tiempo real. Hacé clic en un marcador para ver los detalles.</p>
 
       <div class="card">
-        <a href="mapa-donaciones.html" style="display:block;text-decoration:none;color:inherit" aria-label="Abrir el mapa interactivo de donaciones entregadas">
-          <div class="map-frame" style="min-height:300px;border-radius:var(--radius-lg) var(--radius-lg) 0 0;border:none;background:#39619c url('../static/img/mapa-gta.jpg') center/cover no-repeat">
-            <span class="map-marker" style="left:28%;top:44%"><span class="pin"></span></span>
-            <span class="map-marker" style="left:52%;top:70%"><span class="pin"></span></span>
-            <span class="map-marker" style="left:70%;top:44%"><span class="pin"></span></span>
-            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(246,245,251,0.55)">
-              <span style="font-size:2rem" aria-hidden="true">🗺️</span>
-              <strong style="color:var(--color-primary-strong)">Mapa interactivo de donaciones entregadas</strong>
-              <span class="text-small text-muted">Cada marcador representa una entrega realizada</span>
-            </div>
-          </div>
-          <p style="margin:0;padding:var(--space-4);font-weight:var(--weight-medium);color:var(--color-primary-strong)">
-            <span aria-hidden="true">🔍</span> Ver mapa completo sin iniciar sesión →
-          </p>
-        </a>
+        <div class="map-frame" id="map-frame-container">
+          <!-- Mapa interactivo de Google centrado y zoomeado en Argentina (zoom 5) -->
+          <iframe
+                  id="google-map-iframe"
+                  src="https://www.openstreetmap.org/export/embed.html?bbox=-58.80%2C-34.75%2C-58.25%2C-34.48&amp;layer=mapnik"
+                  width="100%"
+                  height="380"
+                  style="border:0;display:block;"
+                  allowfullscreen=""
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                  title="Mapa de Google de Donaciones en Camino en Buenos Aires y alrededores">
+          </iframe>
+
+          <!-- Capa overlay vacía: lista para que actualizarPosicionCamion() cree la viñeta cuando haya camiones en camino -->
+          <div id="map-truck-overlay" style="position:absolute;inset:0;pointer-events:none;z-index:5;"></div>
+        </div>
+
+        <!-- Enlace 'Ver mapa completo' centrado -->
+        <div class="map-footer-bar">
+          <a href="mapa-donaciones.html" th:href="@{/mapa-donaciones.html}" aria-label="Ver mapa completo" data-i18n-aria="aria_map_link">
+            <span aria-hidden="true">🔍</span>
+            <span data-i18n="map_full">Ver mapa completo</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
       </div>
     </div>
   </section>
@@ -138,7 +260,7 @@ th:href="@{/css/styles.css}">
           <p style="font-size:2rem;margin-bottom:var(--space-2)" aria-hidden="true">🔑</p>
           <h3>Ya tengo cuenta</h3>
           <p class="text-small text-muted">Iniciá sesión como donante, entidad beneficiaria o administrador del sistema.</p>
-          <a class="btn btn-outline btn-block" href="login.html">Iniciar sesión</a>
+          <a class="btn btn-primary btn-block" href="login.html" data-i18n="role_account_btn">Iniciar sesión</a>
         </article>
       </div>
     </div>

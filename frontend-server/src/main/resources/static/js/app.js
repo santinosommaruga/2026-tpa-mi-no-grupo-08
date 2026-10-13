@@ -1,580 +1,485 @@
 /* ============================================================
-   DonaTrack · Interacciones del maquetado (Entrega 4)
-   - Drawer de navegación en móvil
-   - Modales accesibles (Escape, click en backdrop, foco)
-   - Toasts no intrusivos (aria-live)
-   - Tabs WAI-ARIA
-   - Skeleton screens / spinners para latencias simuladas (>300 ms)
-   - Ayudas menores de formularios (demo de maquetado, sin backend)
+   DonaTrack · Script de Internacionalización (i18n), Tema y Telemetría
+   Archivo: resources/static/js/app.js
    ============================================================ */
-(function () {
-  "use strict";
-  document.documentElement.classList.add("js");
 
-  /* ---------- Drawer móvil ---------- */
-  var toggle = document.querySelector(".menu-toggle");
-  var sidebar = document.querySelector(".sidebar");
-  var scrim = document.querySelector(".sidebar-scrim");
+(function (window, document) {
+  'use strict';
 
-  function closeSidebar() {
-    if (!sidebar) return;
-    sidebar.classList.remove("is-open");
-    if (scrim) scrim.classList.remove("is-open");
-    if (toggle) toggle.setAttribute("aria-expanded", "false");
-  }
-  if (toggle && sidebar) {
-    toggle.addEventListener("click", function () {
-      var open = sidebar.classList.toggle("is-open");
-      if (scrim) scrim.classList.toggle("is-open", open);
-      toggle.setAttribute("aria-expanded", String(open));
-    });
-    if (scrim) scrim.addEventListener("click", closeSidebar);
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") closeSidebar();
-    });
-  }
+  // ============================================================
+  // 1. DICCIONARIO BILINGÜE COMPLETO (Español / Inglés)
+  // ============================================================
+  var translations = {
+    es: {
+      skip_link: "Saltar al contenido principal",
+      nav_delivered: "Ver donaciones entregadas",
+      nav_donations_on_way: "Ver donaciones en camino",
+      nav_register: "Registrarse",
+      nav_login: "Iniciar sesión",
+      nav_main_aria: "Navegación principal",
+      aria_main_nav: "Navegación principal",
+      lang_btn_aria: "Seleccionar idioma de la aplicación",
+      aria_lang_btn: "Seleccionar idioma de la aplicación",
+      theme_toggle_aria: "Cambiar modo oscuro o claro",
+      aria_theme_toggle: "Cambiar modo oscuro o claro",
 
-  /* ---------- Toasts ---------- */
-  var region = document.querySelector(".toast-region");
-  if (!region) {
-    region = document.createElement("div");
-    region.className = "toast-region";
-    region.setAttribute("aria-live", "polite");
-    document.body.appendChild(region);
-  }
+      hero_title: "Conectamos donaciones con quienes más lo necesitan",
+      hero_desc: "DonaTrack es la plataforma de UTN Solidaria para gestionar, rastrear y dar transparencia a cada donación, desde el depósito hasta la entidad beneficiaria.",
+      hero_sub: "DonaTrack es la plataforma de UTN Solidaria para gestionar, rastrear y dar transparencia a cada donación, desde el depósito hasta la entidad beneficiaria.",
+      hero_btn_donor: "Registrarme como donante",
+      hero_btn_entity: "Soy una entidad beneficiaria",
+      hero_btn_map: "Ver donaciones en camino",
 
-  window.showToast = function (message, type) {
-    var toast = document.createElement("div");
-    toast.className = "toast " + (type || "success");
-    toast.setAttribute("role", "status");
-    var icons = { success: "✓", error: "⚠", info: "ℹ" };
-    toast.innerHTML =
-      '<span aria-hidden="true">' + (icons[type] || icons.success) + "</span>" +
-      "<p style=\"margin:0\">" + message + "</p>" +
-      '<button type="button" class="t-close" aria-label="Cerrar notificación">✕</button>';
-    toast.querySelector(".t-close").addEventListener("click", function () {
-      toast.remove();
-    });
-    region.appendChild(toast);
-    window.setTimeout(function () { toast.remove(); }, 6000);
+      stats_section_aria: "Impacto de la plataforma",
+      stat_delivered: "Donaciones entregadas",
+      stat_entities: "Entidades beneficiarias",
+      stat_donors: "Donantes activos",
+      stat_this_month: "Donaciones este mes",
+
+      featured_title: "Donaciones destacadas del último mes",
+      featured_sub: "Estas son algunas de las donaciones entregadas recientemente. Hacé clic en “Ver fotos” para ver más detalles.",
+      card_view_photos: "Ver fotos",
+      aria_card_photos: "Abre el mapa con el detalle de esta entrega",
+
+      map_title: "Donaciones en camino",
+      map_sub: "Visualizá dónde se encuentran las donaciones en camino en tiempo real. Hacé clic en un marcador para ver los detalles.",
+      map_interactive_title: "Mapa interactivo de donaciones entregadas",
+      map_interactive_hint: "Cada marcador representa una entrega realizada",
+      map_full: "Ver mapa completo",
+      map_link_full: "Ver mapa completo →",
+      aria_map_link: "Abrir el mapa interactivo de donaciones en camino",
+      truck_in_transit: "Camión en camino",
+
+      participate_title: "¿Cómo querés participar?",
+      participate_sub: "Accedé según tu rol en la plataforma.",
+      role_donor_title: "Soy donante",
+      role_donor_desc: "Registrate para hacer donaciones, seguir su estado y ver tu impacto en la comunidad.",
+      role_donor_btn: "Registrarme como donante",
+      role_entity_title: "Soy entidad beneficiaria",
+      role_entity_desc: "Registrá tu organización para recibir donaciones y declarar tus necesidades materiales.",
+      role_entity_btn: "Registrar mi organización",
+      role_account_title: "Ya tengo cuenta",
+      role_account_desc: "Iniciá sesión como donante, entidad beneficiaria o administrador del sistema.",
+      role_account_btn: "Iniciar sesión",
+
+      footer_copy: "© 2026 DonaTrack · UTN Solidaria · FRBA",
+      login_back_home: "← Volver al inicio",
+      auth_welcome_title: "Bienvenido/a<br>de vuelta a DonaTrack",
+      auth_welcome_desc: "Tu participación hace la diferencia. Iniciá sesión para ver el estado de tus donaciones, seguir las entregas en el mapa y mucho más.",
+      login_title: "Iniciar sesión",
+      login_subtitle: "Seleccioná tu perfil para acceder",
+      profile_donor: "Donante",
+      profile_entity: "Entidad",
+      profile_admin: "Admin",
+      profile_legend: "Perfil de acceso",
+      login_label_user: "Usuario / Correo electrónico",
+      login_label_pass: "Contraseña",
+      login_remember: "Recordarme",
+      login_forgot: "¿Olvidaste tu contraseña?",
+      login_btn: "Iniciar sesión →",
+      login_or_continue: "O continuar con",
+      login_no_account: "¿No tenés cuenta?",
+      alert_bad_credentials: "Usuario o contraseña incorrectos.",
+      alert_unauthorized: "Iniciá sesión para acceder a este recurso.",
+      alert_logout: "Ha cerrado sesión correctamente.",
+      footer_legal: "Información legal",
+      footer_privacy: "Política de privacidad",
+      footer_terms: "Términos de uso",
+      aria_footer_nav: "Información legal y términos"
+    },
+
+    en: {
+      skip_link: "Skip to main content",
+      nav_delivered: "View delivered donations",
+      nav_donations_on_way: "View donations on the way",
+      nav_register: "Register",
+      nav_login: "Log in",
+      nav_main_aria: "Main navigation",
+      aria_main_nav: "Main navigation",
+      lang_btn_aria: "Select application language",
+      aria_lang_btn: "Select application language",
+      theme_toggle_aria: "Toggle dark or light mode",
+      aria_theme_toggle: "Toggle dark or light mode",
+
+      hero_title: "Connecting donations with those who need them most",
+      hero_desc: "DonaTrack is UTN Solidaria's platform to manage, track, and bring transparency to every donation, from warehouse to beneficiary organization.",
+      hero_sub: "DonaTrack is UTN Solidaria's platform to manage, track, and bring transparency to every donation, from warehouse to beneficiary organization.",
+      hero_btn_donor: "Register as a donor",
+      hero_btn_entity: "I am a beneficiary organization",
+      hero_btn_map: "View donations on the way",
+
+      stats_section_aria: "Platform impact metrics",
+      stat_delivered: "Donations delivered",
+      stat_entities: "Beneficiary entities",
+      stat_donors: "Active donors",
+      stat_this_month: "Donations this month",
+
+      featured_title: "Featured donations of the last month",
+      featured_sub: "These are some of the recently delivered donations. Click “View photos” to see more details.",
+      card_view_photos: "View photos",
+      aria_card_photos: "Opens the map with details of this delivery",
+
+      map_title: "Donations on the way",
+      map_sub: "See where donations on the way are located in real time. Click on a marker to view details.",
+      map_interactive_title: "Interactive map of donations on the way",
+      map_interactive_hint: "Each marker represents an active delivery in transit",
+      map_full: "View full map",
+      map_link_full: "View full map →",
+      aria_map_link: "Open the full interactive map of donations on the way",
+      truck_in_transit: "Truck on the way",
+
+      participate_title: "How would you like to participate?",
+      participate_sub: "Access according to your role on the platform.",
+      role_donor_title: "I am a donor",
+      role_donor_desc: "Register to make donations, track their status, and see your community impact.",
+      role_donor_btn: "Register as a donor",
+      role_entity_title: "I am a beneficiary organization",
+      role_entity_desc: "Register your organization to receive donations and state your material needs.",
+      role_entity_btn: "Register my organization",
+      role_account_title: "I already have an account",
+      role_account_desc: "Log in as a donor, beneficiary organization, or system administrator.",
+      role_account_btn: "Log in",
+
+      footer_copy: "© 2026 DonaTrack · UTN Solidaria · FRBA",
+      login_back_home: "← Back to home",
+      auth_welcome_title: "Welcome back<br>to DonaTrack",
+      auth_welcome_desc: "Your involvement makes a difference. Log in to track your donations, follow deliveries on the map, and more.",
+      login_title: "Log in",
+      login_subtitle: "Select your profile to continue",
+      profile_donor: "Donor",
+      profile_entity: "Entity",
+      profile_admin: "Admin",
+      profile_legend: "Access profile",
+      login_label_user: "Username / Email",
+      login_label_pass: "Password",
+      login_remember: "Remember me",
+      login_forgot: "Forgot your password?",
+      login_btn: "Log in →",
+      login_or_continue: "Or continue with",
+      login_no_account: "Don't have an account?",
+      alert_bad_credentials: "Invalid username or password.",
+      alert_unauthorized: "Please log in to access this resource.",
+      alert_logout: "You have been logged out successfully.",
+      footer_legal: "Legal information",
+      footer_privacy: "Privacy policy",
+      footer_terms: "Terms of use",
+      aria_footer_nav: "Legal information and terms"
+    }
   };
 
-  /* Disparadores declarativos: data-toast="mensaje" data-toast-type="success" */
-  document.addEventListener("click", function (e) {
-    var el = e.target.closest("[data-toast]");
-    if (!el) return;
-    if (el.tagName === "A" && el.getAttribute("href") === "#") e.preventDefault();
-    var spin = el.hasAttribute("data-spin");
-    if (spin && el.classList.contains("btn")) {
-      el.classList.add("is-loading");
-      el.setAttribute("aria-busy", "true");
-      window.setTimeout(function () {
-        el.classList.remove("is-loading");
-        el.removeAttribute("aria-busy");
-        window.showToast(el.getAttribute("data-toast"), el.getAttribute("data-toast-type") || "success");
-      }, 700);
-    } else {
-      window.showToast(el.getAttribute("data-toast"), el.getAttribute("data-toast-type") || "success");
+  // Banderas vectoriales en SVG (Evita que Windows muestre letras AR o GB en vez de banderas)
+  var SVG_FLAG_ES = '<svg class="flag-icon" viewBox="0 0 60 40" width="20" height="14" aria-hidden="true" style="border-radius:2px;vertical-align:middle;box-shadow:0 0 1px rgba(0,0,0,0.4);display:inline-block"><rect width="60" height="40" rx="2" fill="#74acdf"/><rect y="13.33" width="60" height="13.33" fill="#ffffff"/><circle cx="30" cy="20" r="4.5" fill="#f6b40e"/><circle cx="30" cy="20" r="2.5" fill="#855416"/></svg>';
+
+  var SVG_FLAG_EN = '<svg class="flag-icon" viewBox="0 0 60 40" width="20" height="14" aria-hidden="true" style="border-radius:2px;vertical-align:middle;box-shadow:0 0 1px rgba(0,0,0,0.4);display:inline-block"><clipPath id="uk-clip-global"><rect width="60" height="40" rx="2"/></clipPath><g clip-path="url(#uk-clip-global)"><path d="M0,0 v40 h60 v-40 z" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#c8102e" stroke-width="4"/><path d="M30,0 v40 M0,20 h60" stroke="#fff" stroke-width="12"/><path d="M30,0 v40 M0,20 h60" stroke="#c8102e" stroke-width="7"/></g></svg>';
+
+  // ============================================================
+  // 2. GESTIÓN DE IDIOMA (i18n)
+  // ============================================================
+  function getStoredLang() {
+    try {
+      return localStorage.getItem('dt-lang') || 'es';
+    } catch (e) {
+      return 'es';
     }
-  });
-
-  /* ---------- Modales ---------- */
-  var lastTrigger = null;
-
-  function openModal(backdrop, trigger) {
-    lastTrigger = trigger || null;
-    backdrop.classList.add("is-open");
-    var dialog = backdrop.querySelector(".modal");
-    var focusable = dialog.querySelector("[data-autofocus]") ||
-      dialog.querySelector("button, a[href], input, select, textarea");
-    if (focusable) focusable.focus();
-    document.body.style.overflow = "hidden";
-  }
-  function closeModal(backdrop) {
-    backdrop.classList.remove("is-open");
-    document.body.style.overflow = "";
-    if (lastTrigger) { lastTrigger.focus(); lastTrigger = null; }
   }
 
-  /* Relleno dinámico de modales: data-fill-<clave> en el disparador
-     completa el elemento [data-slot="<clave>"] dentro del modal.
-     En inputs/selects asigna value; en el resto, texto. data-badge
-     actualiza la clase del slot marcado con data-slot-badge. */
-  function fillSlots(modal, opener) {
-    Array.prototype.forEach.call(opener.attributes, function (attr) {
-      if (attr.name.indexOf("data-fill-") !== 0) return;
-      var key = attr.name.slice("data-fill-".length);
-      var slot = modal.querySelector('[data-slot="' + key + '"]');
-      if (!slot) return;
-      if (slot.tagName === "INPUT" || slot.tagName === "SELECT" || slot.tagName === "TEXTAREA") {
-        slot.value = attr.value;
+  var currentLang = getStoredLang();
+
+  function applyLanguage(lang) {
+    if (!translations[lang]) return;
+    currentLang = lang;
+    try {
+      localStorage.setItem('dt-lang', lang);
+    } catch (e) {}
+
+    document.documentElement.lang = lang;
+
+    // Traducir textos con data-i18n
+    var i18nElements = document.querySelectorAll('[data-i18n]');
+    i18nElements.forEach(function (el) {
+      var key = el.getAttribute('data-i18n');
+      if (translations[lang] && translations[lang][key]) {
+        el.textContent = translations[lang][key];
+      }
+    });
+
+    // Traducir aria-labels con data-i18n-aria
+    var ariaElements = document.querySelectorAll('[data-i18n-aria]');
+    ariaElements.forEach(function (el) {
+      var key = el.getAttribute('data-i18n-aria');
+      if (translations[lang] && translations[lang][key]) {
+        el.setAttribute('aria-label', translations[lang][key]);
+      }
+    });
+
+    // Actualizar bandera gráfica e inicial en el botón principal
+    var flagEl = document.getElementById('current-flag');
+    var langCodeEl = document.getElementById('current-lang-code');
+    var langNameEl = document.getElementById('current-lang-name');
+
+    if (flagEl) {
+      flagEl.innerHTML = (lang === 'en') ? SVG_FLAG_EN : SVG_FLAG_ES;
+    }
+    if (langCodeEl) {
+      langCodeEl.textContent = (lang === 'en') ? 'EN' : 'ES';
+    }
+    if (langNameEl) {
+      langNameEl.textContent = (lang === 'en') ? 'English' : 'Español';
+    }
+
+    // Actualizar estilos activos en los items del dropdown
+    var options = document.querySelectorAll('.dropdown-item[data-lang], .lang-option');
+    options.forEach(function (opt) {
+      if (opt.getAttribute('data-lang') === lang) {
+        opt.classList.add('is-active');
       } else {
-        slot.textContent = attr.value;
-      }
-      if (slot.hasAttribute("data-slot-badge") && opener.hasAttribute("data-badge")) {
-        slot.className = "badge " + opener.getAttribute("data-badge");
+        opt.classList.remove('is-active');
       }
     });
   }
 
-  document.addEventListener("click", function (e) {
-    var opener = e.target.closest("[data-modal-open]");
-    if (opener) {
-      var target = document.querySelector(opener.getAttribute("data-modal-open"));
-      if (target) { e.preventDefault(); fillSlots(target, opener); openModal(target, opener); }
+  function setLanguage(lang, event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    applyLanguage(lang);
+    var langMenu = document.getElementById('lang-menu');
+    var langBtn = document.getElementById('lang-btn');
+    if (langMenu) {
+      langMenu.classList.remove('is-open');
+      langMenu.hidden = true;
+    }
+    if (langBtn) {
+      langBtn.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  function toggleLangMenu(event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    var langMenu = document.getElementById('lang-menu');
+    var langBtn = document.getElementById('lang-btn');
+    if (!langMenu) return;
+
+    var isOpen = langMenu.classList.contains('is-open');
+    if (isOpen) {
+      langMenu.classList.remove('is-open');
+      langMenu.hidden = true;
+      if (langBtn) langBtn.setAttribute('aria-expanded', 'false');
+    } else {
+      langMenu.classList.add('is-open');
+      langMenu.hidden = false;
+      if (langBtn) langBtn.setAttribute('aria-expanded', 'true');
+    }
+  }
+
+  // ============================================================
+  // 3. GESTIÓN DE TEMA (Claro / Oscuro)
+  // ============================================================
+  function getSystemThemePreference() {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        return 'dark';
+      }
+    } catch (e) {}
+    return 'light';
+  }
+
+  function getStoredTheme() {
+    try {
+      return localStorage.getItem('dt-theme') || getSystemThemePreference();
+    } catch (e) {
+      return getSystemThemePreference();
+    }
+  }
+
+  var currentTheme = getStoredTheme();
+
+  function applyTheme(theme) {
+    currentTheme = theme;
+    document.documentElement.setAttribute('data-theme', theme);
+    if (document.body) {
+      document.body.setAttribute('data-theme', theme);
+    }
+    try {
+      localStorage.setItem('dt-theme', theme);
+    } catch (e) {}
+
+    var themeIcon = document.getElementById('theme-icon');
+    if (themeIcon) {
+      themeIcon.textContent = (theme === 'dark') ? '☀️' : '🌙';
+    }
+  }
+
+  function toggleTheme(event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    var newTheme = (currentTheme === 'dark') ? 'light' : 'dark';
+    applyTheme(newTheme);
+  }
+
+  // Escuchar cambios de preferencia en el sistema operativo si no hay elección manual
+  try {
+    if (window.matchMedia) {
+      var mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      var handler = function (e) {
+        try {
+          if (!localStorage.getItem('dt-theme')) {
+            applyTheme(e.matches ? 'dark' : 'light');
+          }
+        } catch (err) {}
+      };
+      if (mediaQuery.addEventListener) {
+        mediaQuery.addEventListener('change', handler);
+      } else if (mediaQuery.addListener) {
+        mediaQuery.addListener(handler);
+      }
+    }
+  } catch (e) {}
+
+  // ============================================================
+  // 4. TELEMETRÍA Y VIÑETA DINÁMICA DEL CAMIÓN (Coordenadas Lat / Lng)
+  // ============================================================
+  /**
+   * Proyecta latitud y longitud geográfica al viewport del mapa de Argentina.
+   * Límites geográficos aproximados de Argentina (zoom 5):
+   * Norte: -21.8° (Jujuy) | Sur: -55.0° (Tierra del Fuego)
+   * Oeste: -74.0° (Cordillera) | Este: -53.5° (Misiones)
+   */
+  /**
+   * Proyecta latitud y longitud geográfica al viewport del mapa centrado en Buenos Aires y AMBA.
+   * Límites geográficos de la vista (según mapa_final.png):
+   * Norte: -34.48° (Villa Adelina, José C. Paz, San Fernando)
+   * Sur:   -34.75° (Isidro Casanova, Wilde, Lanús Este)
+   * Oeste: -58.80° (Moreno, Merlo)
+   * Este:  -58.25° (Costa y Río de la Plata frente a CABA)
+   */
+  function calcularPorcentajeBuenosAires(lat, lng) {
+    var minLat = -34.75; // Sur
+    var maxLat = -34.48; // Norte
+    var minLng = -58.80; // Oeste
+    var maxLng = -58.25; // Este
+
+    var boundedLat = Math.max(minLat, Math.min(maxLat, lat));
+    var boundedLng = Math.max(minLng, Math.min(maxLng, lng));
+
+    var topPct = ((maxLat - boundedLat) / (maxLat - minLat)) * 100;
+    var leftPct = ((boundedLng - minLng) / (maxLng - minLng)) * 100;
+
+    return {
+      top: Math.round(Math.max(6, Math.min(94, topPct))) + '%',
+      left: Math.round(Math.max(6, Math.min(94, leftPct))) + '%'
+    };
+  }
+  var calcularPorcentajeArgentina = calcularPorcentajeBuenosAires;
+
+  /**
+   * Crea o actualiza la viñeta del camión en el mapa dinámicamente cuando llegan coordenadas reales.
+   * Si no se invoca esta función, la viñeta NO se muestra en el mapa.
+   * @param {number} lat - Latitud decimal (ej: -34.6037 para Buenos Aires)
+   * @param {number} lng - Longitud decimal (ej: -58.3816 para Buenos Aires)
+   * @param {string} [textoOpcional] - Etiqueta informativa (ej: 'Camión #1042 · En viaje')
+   * @param {boolean} [centrarMapaIframe=false] - Recentra el iframe de Google Maps en el camión
+   */
+  function actualizarPosicionCamion(lat, lng, textoOpcional, centrarMapaIframe) {
+    if (typeof lat !== 'number' || typeof lng !== 'number') {
+      console.warn('[DonaTrack] actualizarPosicionCamion requiere latitud y longitud numéricas.');
       return;
     }
-    var closer = e.target.closest("[data-modal-close]");
-    if (closer) {
-      var bd = closer.closest(".modal-backdrop");
-      if (bd) closeModal(bd);
-      return;
-    }
-    if (e.target.classList && e.target.classList.contains("modal-backdrop")) {
-      closeModal(e.target);
-    }
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key !== "Escape") return;
-    var open = document.querySelector(".modal-backdrop.is-open");
-    if (open) closeModal(open);
-  });
 
-  /* Confirmación dentro de modal: cierra + toast */
-  document.addEventListener("click", function (e) {
-    var btn = e.target.closest("[data-modal-confirm]");
-    if (!btn) return;
-    var bd = btn.closest(".modal-backdrop");
-    btn.classList.add("is-loading");
-    btn.setAttribute("aria-busy", "true");
-    window.setTimeout(function () {
-      btn.classList.remove("is-loading");
-      btn.removeAttribute("aria-busy");
-      if (bd) closeModal(bd);
-      window.showToast(btn.getAttribute("data-modal-confirm"), btn.getAttribute("data-toast-type") || "success");
-    }, 800);
-  });
-
-  /* ---------- Tabs (WAI-ARIA) ---------- */
-  document.querySelectorAll("[role='tablist']").forEach(function (list) {
-    var tabs = Array.prototype.slice.call(list.querySelectorAll("[role='tab']"));
-    function activate(tab) {
-      tabs.forEach(function (t) {
-        var selected = t === tab;
-        t.setAttribute("aria-selected", String(selected));
-        t.tabIndex = selected ? 0 : -1;
-        var panel = document.getElementById(t.getAttribute("aria-controls"));
-        if (panel) panel.hidden = !selected;
-      });
-      tab.focus();
-    }
-    tabs.forEach(function (tab) {
-      tab.addEventListener("click", function () { activate(tab); });
-      tab.addEventListener("keydown", function (e) {
-        var i = tabs.indexOf(tab);
-        if (e.key === "ArrowRight") { e.preventDefault(); activate(tabs[(i + 1) % tabs.length]); }
-        if (e.key === "ArrowLeft")  { e.preventDefault(); activate(tabs[(i - 1 + tabs.length) % tabs.length]); }
-        if (e.key === "Home") { e.preventDefault(); activate(tabs[0]); }
-        if (e.key === "End")  { e.preventDefault(); activate(tabs[tabs.length - 1]); }
-      });
-    });
-  });
-
-  /* ---------- Skeleton screens (carga simulada) ---------- */
-  document.querySelectorAll("[data-skeleton]").forEach(function (wrap) {
-    var skeleton = wrap.querySelector(".skeleton");
-    var content = wrap.querySelector(".lazy-content");
-    if (!skeleton || !content) return;
-    content.setAttribute("data-loading", "true");
-    skeleton.hidden = false;
-    window.setTimeout(function () {
-      skeleton.hidden = true;
-      content.removeAttribute("data-loading");
-    }, Number(wrap.getAttribute("data-skeleton")) || 900);
-  });
-
-  /* ---------- Inputs de archivo: feedback del nombre (delegado,
-     también funciona en bloques de bienes clonados) ---------- */
-  document.addEventListener("change", function (e) {
-    var input = e.target.closest(".dropzone input[type='file']");
-    if (!input) return;
-    var out = document.querySelector(input.getAttribute("data-output") || "");
-    var names = Array.prototype.map.call(input.files, function (f) { return f.name; }).join(", ");
-    if (out) out.textContent = names ? "Seleccionado: " + names : "";
-    if (names) window.showToast("Archivo agregado: " + names, "info");
-  });
-
-  /* ---------- Zoom de los mapas (+ / − / centrar) ---------- */
-  var MAPA_W = 1269, MAPA_H = 952; // tamaño natural de img/mapa-gta.jpg
-  document.querySelectorAll(".map-zoom").forEach(function (ctrl) {
-    var frame = ctrl.closest(".map-frame");
-    if (!frame) return;
-    function applyZoom() {
-      // Siempre se fija un tamaño explícito equivalente a "cover" × zoom.
-      // (Resetear a "" haría caer el background-size en el de la clase base.)
-      var z = parseFloat(frame.dataset.zoom || "1");
-      var s = Math.max(frame.clientWidth / MAPA_W, frame.clientHeight / MAPA_H) * z;
-      frame.style.backgroundSize = Math.round(MAPA_W * s) + "px " + Math.round(MAPA_H * s) + "px";
-    }
-    ctrl.querySelectorAll("button").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var label = btn.getAttribute("aria-label") || "";
-        var z = parseFloat(frame.dataset.zoom || "1");
-        if (label.indexOf("Acercar") === 0) z = Math.min(4, z * 1.5);
-        else if (label.indexOf("Alejar") === 0) z = Math.max(1, z / 1.5);
-        else z = 1;
-        frame.dataset.zoom = String(z);
-        applyZoom();
-      });
-    });
-    window.addEventListener("resize", applyZoom);
-  });
-
-  /* ---------- Bienes repetibles: agregar / quitar bloques ---------- */
-  document.addEventListener("click", function (e) {
-    var btn = e.target.closest("[data-add-bien]");
-    if (!btn) return;
-    var container = document.querySelector(btn.getAttribute("data-add-bien"));
-    if (!container) return;
-    var blocks = container.querySelectorAll(".bien-block");
-    var last = blocks[blocks.length - 1];
-    var n = blocks.length + 1;
-    var clone = last.cloneNode(true);
-    // los selects/fechas personalizados clonados pierden sus listeners:
-    // se restaura el control nativo y se vuelve a mejorar al final
-    clone.querySelectorAll(".dt-wrap").forEach(function (w) {
-      var nativo = w.querySelector("select, input");
-      if (nativo) {
-        nativo.hidden = false;
-        if (nativo.tagName === "SELECT" && /-native$/.test(nativo.id)) nativo.id = nativo.id.replace(/-native$/, "");
-        if (nativo.classList.contains("dt-date-input")) {
-          nativo.classList.remove("dt-date-input");
-          nativo.readOnly = false;
-          nativo.type = "date";
-          nativo.removeAttribute("aria-haspopup");
-          nativo.removeAttribute("aria-expanded");
-        }
-        w.parentNode.insertBefore(nativo, w);
-      }
-      w.remove();
-    });
-    // ids únicos para mantener la asociación label/for y aria-describedby
-    clone.querySelectorAll("[id]").forEach(function (el) {
-      var viejo = el.id, nuevo = viejo + "-b" + n;
-      el.id = nuevo;
-      var lab = clone.querySelector('label[for="' + viejo + '"]');
-      if (lab) lab.setAttribute("for", nuevo);
-      var desc = clone.querySelector('[aria-describedby="' + viejo + '"]');
-      if (desc) desc.setAttribute("aria-describedby", nuevo);
-    });
-    clone.querySelectorAll("[data-output]").forEach(function (el) {
-      el.setAttribute("data-output", el.getAttribute("data-output") + "-b" + n);
-    });
-    clone.querySelectorAll("input").forEach(function (el) {
-      el.value = el.type === "number" ? (el.min || "1") : "";
-    });
-    clone.querySelectorAll("select").forEach(function (el) { el.selectedIndex = 0; });
-    clone.querySelectorAll("textarea").forEach(function (el) { el.value = ""; });
-    clone.querySelectorAll("p[aria-live]").forEach(function (el) { el.textContent = ""; });
-    var titulo = clone.querySelector(".bien-head h3");
-    if (titulo) titulo.textContent = "Bien " + n;
-    var head = clone.querySelector(".bien-head");
-    if (head && !head.querySelector("[data-remove-bien]")) {
-      var rm = document.createElement("button");
-      rm.type = "button";
-      rm.className = "btn btn-danger-outline btn-sm";
-      rm.setAttribute("data-remove-bien", "");
-      rm.textContent = "✕ Quitar bien";
-      head.appendChild(rm);
-    }
-    last.insertAdjacentElement("afterend", clone);
-    clone.querySelectorAll("select.input").forEach(enhanceSelect);
-    clone.querySelectorAll('input[type="date"]').forEach(enhanceDate);
-    clone.scrollIntoView({ behavior: "smooth", block: "center" });
-    window.showToast("Se agregó el Bien " + n + " a la carga.", "success");
-  });
-  document.addEventListener("click", function (e) {
-    var rm = e.target.closest("[data-remove-bien]");
-    if (!rm) return;
-    rm.closest(".bien-block").remove();
-    window.showToast("Se quitó el bien de la carga.", "info");
-  });
-
-  /* ---------- Notificaciones: marcar leída (demo) ---------- */
-  document.addEventListener("click", function (e) {
-    var btn = e.target.closest("[data-mark-read]");
-    if (!btn) return;
-    var item = btn.closest(".notif");
-    if (item) {
-      var read = item.classList.toggle("is-read");
-      btn.textContent = read ? "Marcar como no leída" : "Marcar como leída";
-      window.showToast(read ? "Notificación marcada como leída." : "Notificación marcada como no leída.", "info");
-    }
-  });
-  document.addEventListener("click", function (e) {
-    var all = e.target.closest("[data-mark-all-read]");
-    if (!all) return;
-    document.querySelectorAll(".notif").forEach(function (n) {
-      n.classList.add("is-read");
-      var b = n.querySelector("[data-mark-read]");
-      if (b) b.textContent = "Marcar como no leída";
-    });
-    window.showToast("Todas las notificaciones fueron marcadas como leídas.", "success");
-  });
-
-  /* ============================================================
-     SELECT PERSONALIZADO Y DATE PICKER (componentes reutilizables)
-     Mejora progresiva: reemplazan a todos los <select class="input">
-     e <input type="date"> del sitio manteniendo el control nativo
-     oculto para conservar la semántica del formulario.
-     ============================================================ */
-  var dtAbierto = null; // popup abierto actualmente
-
-  function dtCerrarAbierto() {
-    if (dtAbierto) { dtAbierto.close(); dtAbierto = null; }
-  }
-  document.addEventListener("click", function (e) {
-    if (dtAbierto && !e.target.closest(".dt-wrap")) dtCerrarAbierto();
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && dtAbierto) {
-      var t = dtAbierto.trigger;
-      dtCerrarAbierto();
-      t.focus();
-    }
-  });
-
-  /* ---------- Select personalizado (combobox + listbox) ---------- */
-  function enhanceSelect(sel) {
-    if (sel.closest(".dt-wrap")) return; // ya mejorado
-    var wrap = document.createElement("div");
-    wrap.className = "dt-wrap";
-    if (sel.getAttribute("style")) {
-      wrap.setAttribute("style", sel.getAttribute("style"));
-      sel.removeAttribute("style");
-    }
-    sel.parentNode.insertBefore(wrap, sel);
-    wrap.appendChild(sel);
-    sel.hidden = true;
-
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "input dt-btn";
-    btn.setAttribute("role", "combobox");
-    btn.setAttribute("aria-haspopup", "listbox");
-    btn.setAttribute("aria-expanded", "false");
-    if (sel.id) { btn.id = sel.id; sel.id = sel.id + "-native"; }
-    if (sel.hasAttribute("aria-describedby")) btn.setAttribute("aria-describedby", sel.getAttribute("aria-describedby"));
-    if (sel.hasAttribute("title")) btn.setAttribute("title", sel.getAttribute("title"));
-    btn.innerHTML = '<span class="dt-value"></span>';
-    wrap.appendChild(btn);
-
-    var pop = document.createElement("div");
-    pop.className = "dt-pop";
-    pop.hidden = true;
-    var list = document.createElement("ul");
-    list.className = "dt-list";
-    list.setAttribute("role", "listbox");
-    pop.appendChild(list);
-    wrap.appendChild(pop);
-
-    function sincronizar() {
-      var opt = sel.options[sel.selectedIndex];
-      btn.querySelector(".dt-value").textContent = opt ? opt.textContent : "";
-    }
-    sel._dtSync = sincronizar;
-
-    function elegir(i) {
-      sel.selectedIndex = i;
-      sel.dispatchEvent(new Event("change", { bubbles: true }));
-      sincronizar();
-      cerrar();
-      btn.focus();
-    }
-    function construir() {
-      list.innerHTML = "";
-      Array.prototype.forEach.call(sel.options, function (opt, i) {
-        var li = document.createElement("li");
-        li.className = "dt-option";
-        li.setAttribute("role", "option");
-        li.tabIndex = -1;
-        li.setAttribute("aria-selected", String(i === sel.selectedIndex));
-        li.textContent = opt.textContent;
-        li.addEventListener("click", function () { elegir(i); });
-        li.addEventListener("keydown", function (e) {
-          var items = list.children;
-          if (e.key === "ArrowDown") { e.preventDefault(); (items[i + 1] || items[0]).focus(); }
-          else if (e.key === "ArrowUp") { e.preventDefault(); (items[i - 1] || items[items.length - 1]).focus(); }
-          else if (e.key === "Home") { e.preventDefault(); items[0].focus(); }
-          else if (e.key === "End") { e.preventDefault(); items[items.length - 1].focus(); }
-          else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); elegir(i); }
-          else if (e.key === "Tab") { cerrar(); }
-        });
-        list.appendChild(li);
-      });
-    }
-    function abrir() {
-      dtCerrarAbierto();
-      construir();
-      pop.hidden = false;
-      btn.setAttribute("aria-expanded", "true");
-      dtAbierto = { trigger: btn, close: cerrar };
-      var actual = list.children[sel.selectedIndex] || list.children[0];
-      if (actual) actual.focus();
-    }
-    function cerrar() {
-      pop.hidden = true;
-      btn.setAttribute("aria-expanded", "false");
-      if (dtAbierto && dtAbierto.trigger === btn) dtAbierto = null;
-    }
-    btn.addEventListener("click", function () { pop.hidden ? abrir() : cerrar(); });
-    btn.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); abrir(); }
-    });
-    sincronizar();
-  }
-
-  /* ---------- Date picker personalizado ---------- */
-  var DT_MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-  var DT_DIAS = ["lu", "ma", "mi", "ju", "vi", "sá", "do"];
-  function dtPad(n) { return (n < 10 ? "0" : "") + n; }
-  function dtFormatear(d) { return dtPad(d.getDate()) + "/" + dtPad(d.getMonth() + 1) + "/" + d.getFullYear(); }
-  function dtParsear(v) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
-    if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
-    m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v);
-    if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
-    return null;
-  }
-
-  function enhanceDate(input) {
-    if (input.closest(".dt-wrap")) return;
-    var wrap = document.createElement("div");
-    wrap.className = "dt-wrap";
-    if (input.getAttribute("style")) {
-      wrap.setAttribute("style", input.getAttribute("style"));
-      input.removeAttribute("style");
-    }
-    input.parentNode.insertBefore(wrap, input);
-    wrap.appendChild(input);
-    input.type = "text";
-    input.readOnly = true;
-    input.classList.add("dt-date-input");
-    input.setAttribute("aria-haspopup", "dialog");
-    input.setAttribute("aria-expanded", "false");
-    if (!input.placeholder) input.placeholder = "dd/mm/aaaa";
-    var inicial = dtParsear(input.value);
-    if (inicial) input.value = dtFormatear(inicial);
-    input._dtSync = function () {
-      var d = dtParsear(input.value);
-      input.value = d ? dtFormatear(d) : "";
+    window.camionUltimaPosicion = {
+      lat: lat,
+      lng: lng,
+      texto: textoOpcional || null,
+      actualizadoEl: new Date()
     };
 
-    var pop = document.createElement("div");
-    pop.className = "dt-pop dt-cal";
-    pop.hidden = true;
-    pop.setAttribute("role", "dialog");
-    pop.setAttribute("aria-label", "Elegir fecha");
-    wrap.appendChild(pop);
-    var vista; // primer día del mes visible
+    var pos = calcularPorcentajeArgentina(lat, lng);
+    var overlay = document.getElementById('map-truck-overlay');
+    if (!overlay) return;
 
-    function render() {
-      var seleccionada = dtParsear(input.value);
-      var hoy = new Date();
-      var y = vista.getFullYear(), mo = vista.getMonth();
-      var html = '<div class="dt-cal-head">'
-        + '<span class="dt-cal-title" aria-live="polite">' + DT_MESES[mo] + " de " + y + "</span>"
-        + '<button type="button" class="dt-cal-nav" data-nav="-1" aria-label="Mes anterior">↑</button>'
-        + '<button type="button" class="dt-cal-nav" data-nav="1" aria-label="Mes siguiente">↓</button>'
-        + '</div><div class="dt-cal-grid">';
-      DT_DIAS.forEach(function (d) { html += '<span class="dt-cal-dow" aria-hidden="true">' + d + ".</span>"; });
-      var offset = (new Date(y, mo, 1).getDay() + 6) % 7; // semana desde lunes
-      var inicio = new Date(y, mo, 1 - offset);
-      for (var i = 0; i < 42; i++) {
-        var d = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + i);
-        var fuera = d.getMonth() !== mo;
-        var esSel = seleccionada && d.toDateString() === seleccionada.toDateString();
-        var esHoy = d.toDateString() === hoy.toDateString();
-        html += '<button type="button" class="dt-cal-day' + (fuera ? " is-outside" : "") + (esHoy ? " is-today" : "") + '"'
-          + ' data-date="' + d.getFullYear() + "-" + dtPad(d.getMonth() + 1) + "-" + dtPad(d.getDate()) + '"'
-          + ' aria-pressed="' + (esSel ? "true" : "false") + '"'
-          + ' aria-label="' + d.getDate() + " de " + DT_MESES[d.getMonth()] + " de " + d.getFullYear() + '">'
-          + d.getDate() + "</button>";
-      }
-      html += '</div><div class="dt-cal-foot">'
-        + '<button type="button" class="btn btn-ghost btn-sm" data-cal="borrar">Borrar</button>'
-        + '<button type="button" class="btn btn-ghost btn-sm" data-cal="hoy">Hoy</button></div>';
-      pop.innerHTML = html;
+    var marker = document.getElementById('truck-sample-marker');
+    if (!marker) {
+      marker = document.createElement('div');
+      marker.id = 'truck-sample-marker';
+      marker.className = 'truck-marker-pin';
+      marker.style.pointerEvents = 'auto';
+      marker.onclick = function () {
+        window.location.href = 'mapa-donaciones.html';
+      };
+      marker.innerHTML = '<span aria-hidden="true" style="font-size:1.25rem;">🚚</span> <span id="truck-marker-text">' +
+          (textoOpcional || 'Camión en camino') + '</span>';
+      overlay.appendChild(marker);
     }
-    function abrir() {
-      dtCerrarAbierto();
-      var base = dtParsear(input.value) || new Date();
-      vista = new Date(base.getFullYear(), base.getMonth(), 1);
-      render();
-      pop.hidden = false;
-      input.setAttribute("aria-expanded", "true");
-      dtAbierto = { trigger: input, close: cerrar };
-      var primero = pop.querySelector(".dt-cal-nav");
-      if (primero) primero.focus();
-    }
-    function cerrar() {
-      pop.hidden = true;
-      input.setAttribute("aria-expanded", "false");
-      if (dtAbierto && dtAbierto.trigger === input) dtAbierto = null;
-    }
-    input.addEventListener("click", function () { pop.hidden ? abrir() : cerrar(); });
-    input.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") { e.preventDefault(); abrir(); }
-    });
-    pop.addEventListener("click", function (e) {
-      var nav = e.target.closest("[data-nav]");
-      if (nav) {
-        vista = new Date(vista.getFullYear(), vista.getMonth() + Number(nav.getAttribute("data-nav")), 1);
-        render();
-        return;
+
+    marker.style.left = pos.left;
+    marker.style.top = pos.top;
+    marker.title = 'Camión en tránsito: ' + lat.toFixed(4) + ', ' + lng.toFixed(4);
+
+    if (textoOpcional) {
+      var textEl = document.getElementById('truck-marker-text');
+      if (textEl) {
+        textEl.textContent = textoOpcional;
       }
-      var dia = e.target.closest("[data-date]");
-      if (dia) {
-        input.value = dtFormatear(dtParsear(dia.getAttribute("data-date")));
-        cerrar();
-        input.focus();
-        return;
+    }
+
+    if (centrarMapaIframe) {
+      var iframe = document.getElementById('google-map-iframe');
+      if (iframe) {
+        var host = iframe.src.indexOf('openstreetmap') !== -1 ? 'osm' : 'g';
+        if (host === 'osm') {
+          var b1 = (lng - 1.5).toFixed(4), b2 = (lat - 1.5).toFixed(4), b3 = (lng + 1.5).toFixed(4), b4 = (lat + 1.5).toFixed(4);
+          iframe.src = 'https://www.openstreetmap' + '.org/export/embed.html?bbox=' + b1 + '%2C' + b2 + '%2C' + b3 + '%2C' + b4 + '&layer=mapnik';
+        } else {
+          iframe.src = 'https://maps.google.com/maps?ll=' + lat + ',' + lng + '&z=12&t=m&output=embed';
+        }
       }
-      var accion = e.target.closest("[data-cal]");
-      if (accion) {
-        input.value = accion.getAttribute("data-cal") === "hoy" ? dtFormatear(new Date()) : "";
-        cerrar();
-        input.focus();
+    }
+
+    console.info('[DonaTrack] Viñeta del camión actualizada:', { lat: lat, lng: lng, top: pos.top, left: pos.left });
+  }
+
+  // ============================================================
+  // 5. EXPORTACIÓN INMEDIATA A WINDOW
+  // ============================================================
+  window.toggleTheme = toggleTheme;
+  window.applyTheme = applyTheme;
+  window.toggleLangMenu = toggleLangMenu;
+  window.setLanguage = setLanguage;
+  window.applyLanguage = applyLanguage;
+  window.actualizarPosicionCamion = actualizarPosicionCamion;
+  window.calcularPorcentajeBuenosAires = calcularPorcentajeBuenosAires;
+
+  // ============================================================
+  // 6. INICIALIZACIÓN
+  // ============================================================
+  function initDonaTrack() {
+    applyTheme(currentTheme);
+    applyLanguage(currentLang);
+
+    // Cierre del menú de idiomas al hacer click fuera
+    document.addEventListener('click', function (e) {
+      var langMenu = document.getElementById('lang-menu');
+      var langBtn = document.getElementById('lang-btn');
+      if (!langMenu || !langBtn) return;
+      if (langBtn === e.target || langBtn.contains(e.target)) return;
+      if (!langMenu.contains(e.target)) {
+        langMenu.classList.remove('is-open');
+        langMenu.hidden = true;
+        langBtn.setAttribute('aria-expanded', 'false');
       }
     });
   }
 
-  /* Inicialización + resincronización al resetear formularios */
-  document.querySelectorAll("select.input").forEach(enhanceSelect);
-  document.querySelectorAll('input[type="date"]').forEach(enhanceDate);
-  document.addEventListener("reset", function (e) {
-    window.setTimeout(function () {
-      e.target.querySelectorAll("select.input, .dt-date-input").forEach(function (el) {
-        if (el._dtSync) el._dtSync();
-      });
-    }, 0);
-  }, true);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initDonaTrack);
+  } else {
+    initDonaTrack();
+  }
 
-  /* ---------- Popups del mapa (demo) ---------- */
-  document.querySelectorAll("[data-popup-target]").forEach(function (marker) {
-    marker.addEventListener("click", function () {
-      var frame = marker.closest(".map-frame");
-      var popup = document.querySelector(marker.getAttribute("data-popup-target"));
-      if (!frame || !popup) return;
-      frame.querySelectorAll(".map-popup").forEach(function (p) {
-        if (p !== popup) p.hidden = true;
-      });
-      popup.hidden = !popup.hidden;
-    });
-  });
-  document.querySelectorAll(".map-popup [data-popup-close]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      btn.closest(".map-popup").hidden = true;
-    });
-  });
-})();
+})(window, document);

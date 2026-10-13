@@ -1,9 +1,11 @@
 package ar.edu.utn.frba.ddsi.frontendserver.services.impl;
 
-
 import ar.edu.utn.frba.ddsi.frontendserver.dto.AuthResponse;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.RefreshTokenDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.services.interfaces.WebApiCallerService;
 import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -16,12 +18,15 @@ import java.util.List;
 
 /**
  * Cliente HTTP genérico para el Frontend Server.
- * Inyecta automáticamente el Access Token de la sesión en el header Authorization Bearer.
- * Si recibe 401 Unauthorized, invoca al endpoint /api/auth/refresh del backend, actualiza la sesión
- * y reintenta automáticamente la petición original.
+ * Si el usuario está autenticado, inyecta automáticamente el Access Token de la sesión
+ * en el header Authorization Bearer y gestiona el refresh automático de tokens en caso de 401.
+ * Si el usuario NO está autenticado (ej. visitante anónimo en la Landing Page pública),
+ * ejecuta la petición GET pública sin header Authorization de forma segura sin lanzar excepción.
  */
 @Service
-public class WebApiCallerServiceImpl {
+public class WebApiCallerServiceImpl implements WebApiCallerService {
+
+    private static final Logger log = LoggerFactory.getLogger(WebApiCallerServiceImpl.class);
 
     private final WebClient webClient;
     private final String backendBaseUrl;
@@ -66,26 +71,57 @@ public class WebApiCallerServiceImpl {
     }
 
     public <T> T get(String path, Class<T> responseType) {
-        return executeWithTokenRetry(token ->
-                webClient.get()
+        String accessToken = getAccessTokenFromSession();
+        if (accessToken != null) {
+            // Usuario autenticado: ejecuta con Bearer Token y reintento automático
+            return executeWithTokenRetry(token ->
+                    webClient.get()
+                            .uri(backendBaseUrl + path)
+                            .header("Authorization", "Bearer " + token)
+                            .retrieve()
+                            .bodyToMono(responseType)
+                            .block()
+            );
+        } else {
+            // Visitante público sin sesión activa (ej: métricas de la landing page)
+            try {
+                return webClient.get()
                         .uri(backendBaseUrl + path)
-                        .header("Authorization", "Bearer " + token)
                         .retrieve()
                         .bodyToMono(responseType)
-                        .block()
-        );
+                        .block();
+            } catch (Exception e) {
+                log.warn("Error en llamada GET pública a {}{}: {}", backendBaseUrl, path, e.getMessage());
+                return null;
+            }
+        }
     }
 
     public <T> List<T> getList(String path, Class<T> responseType) {
-        return executeWithTokenRetry(token ->
-                webClient.get()
+        String accessToken = getAccessTokenFromSession();
+        if (accessToken != null) {
+            return executeWithTokenRetry(token ->
+                    webClient.get()
+                            .uri(backendBaseUrl + path)
+                            .header("Authorization", "Bearer " + token)
+                            .retrieve()
+                            .bodyToFlux(responseType)
+                            .collectList()
+                            .block()
+            );
+        } else {
+            try {
+                return webClient.get()
                         .uri(backendBaseUrl + path)
-                        .header("Authorization", "Bearer " + token)
                         .retrieve()
                         .bodyToFlux(responseType)
                         .collectList()
-                        .block()
-        );
+                        .block();
+            } catch (Exception e) {
+                log.warn("Error en llamada GET List pública a {}{}: {}", backendBaseUrl, path, e.getMessage());
+                return List.of();
+            }
+        }
     }
 
     public <T> T post(String path, Object body, Class<T> responseType) {
