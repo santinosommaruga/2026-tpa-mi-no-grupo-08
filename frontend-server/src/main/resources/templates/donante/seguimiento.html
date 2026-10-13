@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seguimiento de Entregas · DonaTrack</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+  <link rel="stylesheet" href="/css/tokens.css"
+        th:href="@{/css/tokens.css}">
+  <link rel="stylesheet" href="/css/styles.css"
+        th:href="@{/css/styles.css}">
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido principal</a>
+
+<header class="topbar">
+  <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Abrir menú de navegación">☰</button>
+  <a class="brand" href="dashboard.html"><span aria-hidden="true">🤝</span> DonaTrack</a>
+  <span class="role-chip">Donante</span>
+  <div class="topbar-actions">
+    <a class="icon-btn" href="notificaciones.html" title="Notificaciones" aria-label="Notificaciones: 3 sin leer"><span aria-hidden="true">🔔</span><span class="badge-dot" aria-hidden="true"></span></a>
+    <a class="user" href="perfil.html" title="Ver mi perfil"><span class="avatar" aria-hidden="true">AG</span> <span class="user-name">Ana García</span> <span aria-hidden="true">▾</span></a>
+  </div>
+</header>
+
+<div class="app-body">
+  <div class="sidebar-scrim" aria-hidden="true"></div>
+  <nav id="sidebar" class="sidebar" aria-label="Secciones del panel de donante">
+    <div class="sidebar-nav">
+      <ul>
+        <li><a href="dashboard.html"><span class="nav-ico" aria-hidden="true">🏠</span> Dashboard</a></li>
+        <li><a href="mis-donaciones.html"><span class="nav-ico" aria-hidden="true">📦</span> Mis Donaciones</a></li>
+        <li><a href="entidades.html"><span class="nav-ico" aria-hidden="true">🏢</span> Entidades Beneficiarias</a></li>
+        <li><a href="incentivos.html"><span class="nav-ico" aria-hidden="true">🏆</span> Incentivos</a></li>
+        <li><a href="perfil.html"><span class="nav-ico" aria-hidden="true">👤</span> Perfil</a></li>
+        <li><a href="notificaciones.html"><span class="nav-ico" aria-hidden="true">🔔</span> Notificaciones</a></li>
+        <li><a href="seguimiento.html" aria-current="page"><span class="nav-ico" aria-hidden="true">🚚</span> Seguimiento de Entregas</a></li>
+        <li><a href="../login.html"><span class="nav-ico" aria-hidden="true">↩</span> Cerrar sesión</a></li>
+      </ul>
+    </div>
+    <div class="help-card">
+      <span class="q" aria-hidden="true">?</span>
+      <span><strong>¿Necesitás ayuda?</strong><br><a href="#" data-toast="Canal de soporte (demo del maquetado)." data-toast-type="info">Contactá al soporte</a></span>
+    </div>
+  </nav>
+
+  <main id="main" class="content">
+    <div class="content-inner">
+      <nav class="breadcrumb" aria-label="Ruta de navegación">
+        <ol>
+          <li><a href="dashboard.html">Inicio</a></li>
+          <li><a href="seguimiento.html" aria-current="page">Seguimiento de Entregas</a></li>
+        </ol>
+      </nav>
+
+      <div class="page-head">
+        <span class="page-ico" aria-hidden="true">🚚</span>
+        <div>
+          <h1>Seguimiento de Entregas</h1>
+          <p class="sub">Seguí en el mapa las entregas activas de tus donaciones: camión asociado, ubicación y última actualización.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-outline" type="button" data-toast="Posiciones actualizadas hace instantes." data-spin><span class="spinner" aria-hidden="true"></span><span aria-hidden="true">↻</span> Actualizar posiciones</button>
+        </div>
+      </div>
+
+      <!-- REQ 9: mapa con camiones en tiempo real -->
+      <div class="map-layout">
+        <div class="card" style="overflow:hidden">
+          <div class="map-frame" style="min-height:540px;border:none;background:#39619c url('../../static/img/mapa-gta.jpg') center/cover no-repeat" role="group" aria-label="Mapa de entregas activas (representación del maquetado)">
+            <button class="map-marker truck" type="button" style="left:39%;top:36%" data-popup-target="#popup-abc" aria-haspopup="dialog" title="Camión ABC-123: ver detalle">
+              <span class="m-label">ABC-123</span>
+              <span class="pin"></span>
+            </button>
+            <button class="map-marker truck" type="button" style="left:65%;top:52%" data-popup-target="#popup-def" aria-haspopup="dialog" title="Camión DEF-456: ver detalle">
+              <span class="m-label">DEF-456</span>
+              <span class="pin"></span>
+            </button>
+            <span class="map-marker" style="left:38.5%;top:75%" title="Destino: Escuela N° 123">
+              <span class="m-label">Destino: Escuela N° 123</span>
+              <span class="pin"></span>
+            </span>
+
+            <!-- Tarjeta de información del camión (como el boceto) -->
+            <div class="map-popup" id="popup-abc" style="right:var(--space-4);bottom:var(--space-4);left:auto" role="dialog" aria-label="Detalle del camión ABC-123">
+              <h3 style="margin:0 0 var(--space-2)">Donación en camino</h3>
+              <dl style="margin:0 0 var(--space-3)">
+                <div class="kv"><dt>Donación</dt><dd>#DON-003 · Juguetes</dd></div>
+                <div class="kv"><dt>Camión</dt><dd>ABC-123</dd></div>
+                <div class="kv"><dt>Última actualización</dt><dd>hace 2 minutos</dd></div>
+                <div class="kv"><dt>Ubicación actual</dt><dd>Calle Falsa 123, Ciudad</dd></div>
+              </dl>
+              <button class="btn btn-ghost btn-block" type="button" data-popup-close>Cerrar</button>
+            </div>
+            <div class="map-popup" id="popup-def" style="left:40%;top:60%" role="dialog" aria-label="Detalle del camión DEF-456" hidden>
+              <h3 style="margin:0 0 var(--space-2)">Donación en camino</h3>
+              <dl style="margin:0 0 var(--space-3)">
+                <div class="kv"><dt>Donación</dt><dd>#DON-002 · Vestimenta</dd></div>
+                <div class="kv"><dt>Camión</dt><dd>DEF-456</dd></div>
+                <div class="kv"><dt>Última actualización</dt><dd>hace 6 minutos</dd></div>
+                <div class="kv"><dt>Ubicación actual</dt><dd>Av. Siempre Viva 742, Pueblo</dd></div>
+              </dl>
+              <button class="btn btn-ghost btn-block" type="button" data-popup-close>Cerrar</button>
+            </div>
+
+            <div class="map-zoom">
+              <button type="button" aria-label="Acercar el mapa">+</button>
+              <button type="button" aria-label="Alejar el mapa">−</button>
+              <button type="button" aria-label="Centrar el mapa">⌖</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="map-side" aria-label="Entregas activas de tus donaciones">
+          <div class="card card-pad" data-skeleton="900">
+            <h2 style="font-size:var(--text-lg)"><span aria-hidden="true">🛰️</span> Entregas activas</h2>
+            <div class="skeleton" hidden aria-hidden="true">
+              <div class="sk-line lg"></div>
+              <div class="sk-line lg"></div>
+            </div>
+            <div class="lazy-content" style="display:grid;gap:var(--space-3)">
+              <article class="card truck-card">
+                <div class="t-head"><span class="t-ico" aria-hidden="true">🚚</span> Camión ABC-123 <span class="badge badge-traslado" style="margin-left:auto">En traslado</span></div>
+                <dl>
+                  <div><dt>Donación</dt><dd>#DON-003 · Juguetes didácticos</dd></div>
+                  <div><dt>Destino</dt><dd>Escuela N° 123</dd></div>
+                  <div><dt>Ubicación actual</dt><dd>Calle Falsa 123, Ciudad</dd></div>
+                  <div><dt>Última actualización</dt><dd>hace 2 minutos</dd></div>
+                </dl>
+                <button class="btn btn-outline btn-sm" type="button" data-popup-target="#popup-abc">Ver en el mapa</button>
+              </article>
+              <article class="card truck-card">
+                <div class="t-head"><span class="t-ico" aria-hidden="true">🚚</span> Camión DEF-456 <span class="badge badge-traslado" style="margin-left:auto">En traslado</span></div>
+                <dl>
+                  <div><dt>Donación</dt><dd>#DON-002 · Ropa de abrigo</dd></div>
+                  <div><dt>Destino</dt><dd>Hogar de Niños San Martín</dd></div>
+                  <div><dt>Ubicación actual</dt><dd>Av. Siempre Viva 742, Pueblo</dd></div>
+                  <div><dt>Última actualización</dt><dd>hace 6 minutos</dd></div>
+                </dl>
+                <button class="btn btn-outline btn-sm" type="button" data-popup-target="#popup-def">Ver en el mapa</button>
+              </article>
+              <p class="banner banner-info"><span aria-hidden="true">ℹ️</span> La posición se actualiza automáticamente cada pocos minutos mientras la ruta está activa.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="/js/app.js" th:src="@{/js/app.js}"></script>
+</body>
+</html>
