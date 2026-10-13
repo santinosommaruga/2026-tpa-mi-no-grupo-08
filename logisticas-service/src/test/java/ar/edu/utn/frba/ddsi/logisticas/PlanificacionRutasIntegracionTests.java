@@ -2,6 +2,9 @@ package ar.edu.utn.frba.ddsi.logisticas;
 
 import ar.edu.utn.frba.ddsi.Repositories.CamionRepository;
 import ar.edu.utn.frba.ddsi.Repositories.EntregaRepository;
+import ar.edu.utn.frba.ddsi.Repositories.spring.CamionRepositorySpringData;
+import ar.edu.utn.frba.ddsi.Repositories.spring.EntregaRepositorySpringData;
+import ar.edu.utn.frba.ddsi.Repositories.spring.RutaRepositorySpringData;
 import ar.edu.utn.frba.ddsi.Services.PlanificacionExternaService;
 import ar.edu.utn.frba.ddsi.models.entities.Camion;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Dimensiones;
@@ -35,6 +38,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @TestPropertySource(properties = {
+        "spring.data.mongodb.uri=mongodb://localhost:27017/logisticas_test",
         "planificacion_base_url=https://api-ddsi-route-generator.dds.apps.disilab.ar",
         "planificacion_uri=/api/v1/plan-route",
         "planificacion_callback=https://wimp-exploit-germicide.ngrok-free.dev/logisticas-service/rutas/planificacion",
@@ -58,6 +62,12 @@ public class PlanificacionRutasIntegracionTests {
     private CamionRepository camionRepository;
     @Autowired
     private PlanificacionExternaService planificacionExternaService;
+    @Autowired
+    private CamionRepositorySpringData camionRepositorySpringData;
+    @Autowired
+    private EntregaRepositorySpringData entregaRepositorySpringData;
+    @Autowired
+    private RutaRepositorySpringData rutaRepositorySpringData;
 
     @Value("${planificacion_uri}")
     private String uriPlanificacion;
@@ -73,8 +83,10 @@ public class PlanificacionRutasIntegracionTests {
                 .baseUrl("https://api-ddsi-route-generator.dds.apps.disilab.ar")
                 .build();
         ReflectionTestUtils.setField(planificacionExternaService, "http", restClientFicticio);
-        camionRepository.findAll().clear();
-        entregaRepository.findAll().clear();
+        // Se limpia la base de test (no la de desarrollo) antes de cada caso
+        camionRepositorySpringData.deleteAll();
+        entregaRepositorySpringData.deleteAll();
+        rutaRepositorySpringData.deleteAll();
         Camion camion = new Camion();
         camion.setPatente("CAMION-CHICO");
         camion.setCapacidadCarga(1000);
