@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers.impl.auth;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.auth.AuthResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.auth.GoogleLoginRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.auth.LoginRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.auth.RefreshRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.auth.TokenResponse;
@@ -33,17 +34,13 @@ public class AuthController {
             String username = loginRequest.getUsername();
             String password = loginRequest.getPassword();
 
-            // Validación básica de credenciales
             if (username == null || username.trim().isEmpty() ||
                     password == null || password.trim().isEmpty()) {
                 return ResponseEntity.badRequest().build();
             }
 
-            // Autenticar usuario usando el LoginService
             Usuario usuario = loginService.autenticarUsuario(username, password);
 
-            // Generar tokens. El access token ya viaja con el rol y los permisos
-            // del usuario como claims, para no requerir una llamada aparte.
             String accessToken = loginService.generarAccessToken(usuario);
             String refreshToken = loginService.generarRefreshToken(username);
 
@@ -62,12 +59,27 @@ public class AuthController {
         }
     }
 
+    @PostMapping("/google")
+    public ResponseEntity<AuthResponse> loginGoogle(@RequestBody GoogleLoginRequest request) {
+        try {
+            if (request == null || request.getIdToken() == null || request.getIdToken().trim().isEmpty()) {
+                return ResponseEntity.badRequest().build();
+            }
+
+            AuthResponse response = loginService.autenticarConGoogle(request.getIdToken());
+            log.info("Inicio de sesión social con Google exitoso.");
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            log.error("Error en autenticación con Google", e);
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+    }
+
     @PostMapping("/refresh")
     public ResponseEntity<TokenResponse> refresh(@RequestBody RefreshRequest request) {
         try {
             Claims claims = jwtUtil.parsearClaims(request.getRefreshToken());
 
-            // Validar que el token sea de tipo refresh
             if (!JwtUtil.TYPE_REFRESH.equals(claims.get(JwtUtil.CLAIM_TYPE))) {
                 return ResponseEntity.badRequest().build();
             }
@@ -82,10 +94,6 @@ public class AuthController {
         }
     }
 
-    /**
-     * Se mantiene por compatibilidad con clientes existentes, pero ya no es necesario
-     * llamarlo tras el login: el rol y los permisos vienen en los claims del access token.
-     */
     @GetMapping("/user/roles-permisos")
     public ResponseEntity<UserRolesPermissionsDTO> getUserRolesAndPermissions(Authentication authentication) {
         try {
