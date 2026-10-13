@@ -1,45 +1,19 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.usuarios;
 
-public enum Permiso {
-    CREAR_DONACION,
-    MODIFICAR_DONACION,
-    ELIMINAR_DONACION,
+import jakarta.persistence.*;
+import lombok.Data;
 
-    CREAR_DONANTE,
-    MODIFICAR_DONANTE,
-    ELIMINAR_DONANTE,
+@Data
+@Entity
+@Table(name = "permisos")
+public class Permiso {
 
-    CREAR_CATEGORIA,
-    MODIFICAR_CATEGORIA,
-    ELIMINAR_CATEGORIA,
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-    CREAR_SUBCATEGORIA,
-    MODIFICAR_SUBCATEGORIA,
-    ELIMINAR_SUBCATEGORIA,
+    @Column(unique = true, nullable = false)
+    private String nombre; // Ej: "CREAR_DONACION"
 
-    CREAR_BIEN,
-    MODIFICAR_BIEN,
-    ELIMINAR_BIEN,
-
-    CREAR_NECESIDAD,
-    MODIFICAR_NECESIDAD,
-    ELIMINAR_NECESIDAD,
-
-    CREAR_SOLICITUD,
-    MODIFICAR_SOLICITUD,
-    ELIMINAR_SOLICITUD,
-
-    CREAR_CAMION,
-    MODIFICAR_CAMION,
-    ELIMINAR_CAMION,
-
-    INICIAR_RUTA,
-
-    IMPORTAR_DONANTES,
-
-    ACTUALIZAR_ESTADO_DONACION,
-    ACTUALIZAR_ESTADO_NECESIDAD,
-    ACTUALIZAR_ESTADO_SOLICITUD,
-
-    CONFIRMAR_ASIGNACION_DONACIONES,
+    private String descripcion;
 }
