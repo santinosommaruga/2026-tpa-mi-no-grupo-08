@@ -22,6 +22,7 @@ import ar.edu.utn.frba.ddsi.models.entities.Ruta.Ruta;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -110,6 +111,7 @@ public class RutaServiceImpl implements RutaService {
     }
 
     // Manda a planificar todo lo que está PENDIENTE y sin ruta
+    @Scheduled(cron = "${planificacion_cron}", zone = "${jornada_zona}")
     @Override
     public void planificarPendientes() {
         List<String> ids = entregaRepository.findPendientesSinRuta().stream().map(Entrega::getId).toList();

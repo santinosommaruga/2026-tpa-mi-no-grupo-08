@@ -11,6 +11,7 @@ import ar.edu.utn.frba.ddsi.Repositories.spring.CamionRepositorySpringData;
 import ar.edu.utn.frba.ddsi.Repositories.spring.EntregaRepositorySpringData;
 import ar.edu.utn.frba.ddsi.Repositories.spring.RutaRepositorySpringData;
 import ar.edu.utn.frba.ddsi.Services.PlanificacionExternaService;
+import ar.edu.utn.frba.ddsi.Services.RutaService;
 import ar.edu.utn.frba.ddsi.models.entities.Camion;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Dimensiones;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
@@ -37,6 +38,8 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.WebApplicationContext;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -62,9 +65,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "planificacion_callback=https://wimp-exploit-germicide.ngrok-free.dev/logisticas-service/rutas/planificacion",
         "deposito_direccion=Av. Corrientes 1234, CABA",
         "deposito_latitud=-34.3556",
-        "deposito_longitud=-58.42015",
-        "tiempo_inicio=2026-07-06T09:00:00Z",
-        "tiempo_fin=2026-07-06T18:00:00Z"
+        "deposito_longitud=-58.42015"
 })
 public class PlanificacionRutasIntegracionTests {
 
@@ -84,6 +85,8 @@ public class PlanificacionRutasIntegracionTests {
     private DonacionesClient donacionesClient;
     @Autowired
     private PlanificacionExternaService planificacionExternaService;
+    @Autowired
+    private RutaService rutaService;
     @Autowired
     private CamionRepositorySpringData camionRepositorySpringData;
     @Autowired
@@ -135,6 +138,10 @@ public class PlanificacionRutasIntegracionTests {
         accionesEsperadas.andExpect(header("Content-Type", MediaType.APPLICATION_JSON_VALUE));
         accionesEsperadas.andExpect(jsonPath("$.warehouse.address").value("Av. Corrientes 1234, CABA"));
         accionesEsperadas.andExpect(jsonPath("$.trucks[0].truckId").value("CAMION-CHICO"));
+        ZoneId zona = ZoneId.of("America/Argentina/Buenos_Aires");
+        LocalDate manana = LocalDate.now(zona).plusDays(1);
+        accionesEsperadas.andExpect(jsonPath("$.timeWindow.start").value(manana.atTime(9, 0).atZone(zona).toInstant().toString()));
+        accionesEsperadas.andExpect(jsonPath("$.timeWindow.end").value(manana.atTime(18, 0).atZone(zona).toInstant().toString()));
         accionesEsperadas.andRespond(withSuccess());
         assertDoesNotThrow(() -> planificacionExternaService.planificarEntregas(List.of(entregaRepository.findByCodigo("DEL-001").getId())));
         mockServer.verify();
@@ -376,5 +383,26 @@ public class PlanificacionRutasIntegracionTests {
 
         mockMvc.perform(delete("/logisticas-service/camiones/" + id))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    public void laPlanificacionAutomaticaMandaLasEntregasPendientes() {
+        String urlEsperada = "https://api-ddsi-route-generator.dds.apps.disilab.ar" + uriPlanificacion + "?callbackUrl=" + linkCallback;
+        mockServer.expect(requestTo(urlEsperada))
+                .andExpect(jsonPath("$.deliveries.length()").value(1))
+                .andExpect(jsonPath("$.deliveries[0].deliveryCode").value("DEL-001"))
+                .andRespond(withSuccess());
+
+        rutaService.planificarPendientes();
+
+        mockServer.verify();
+    }
+
+    @Test
+    public void sinCamionesNoSePuedePlanificar() throws Exception {
+        camionRepositorySpringData.deleteAll();
+
+        mockMvc.perform(post("/logisticas-service/rutas/planificar"))
+                .andExpect(status().isBadRequest());
     }
 }
