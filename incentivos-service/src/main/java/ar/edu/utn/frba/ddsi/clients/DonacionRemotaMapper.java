@@ -1,28 +1,62 @@
 package ar.edu.utn.frba.ddsi.clients;
 
-import ar.edu.utn.frba.ddsi.clients.dto.*;
+import ar.edu.utn.frba.ddsi.clients.dto.CategoriaRemotaDTO;
+import ar.edu.utn.frba.ddsi.clients.dto.DonacionSegmentadaRemotaDTO;
+import ar.edu.utn.frba.ddsi.clients.dto.SubcategoriaRemotaDTO;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Bien.Bien;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Categoria.CategoriaBien;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Categoria.SubcategoriaBien;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.ItemDonacion.ItemDonacion;
+import ar.edu.utn.frba.ddsi.models.entities.Donacion.ItemDonacion.Unidad;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Component
 public class DonacionRemotaMapper {
 
-    public Donacion aDominio(DonacionRemotaDTO dto) {
+    public Donacion aDominio(DonacionSegmentadaRemotaDTO dto, SubcategoriaBien subcategoria) {
         Donacion donacion = new Donacion();
-        donacion.setId(dto.id());
-        donacion.setFecha(dto.fecha() == null ? null : dto.fecha().toLocalDate());
-        donacion.setEstado(mapEstado(dto.estadoDonacion()));
-        donacion.setItemsDonacion(
-                dto.itemsDonacion() == null ? List.of()
-                        : dto.itemsDonacion().stream().map(this::itemADominio).toList());
+        donacion.setId(dto.idDonacionSegmentada());
+        donacion.setFecha(dto.fechaRegistro());
+        donacion.setEstado(mapEstado(dto.estado()));
+
+        ItemDonacion item = new ItemDonacion();
+        item.setId(dto.idDonacionSegmentada());
+        item.setCantidad(dto.cantidad() == null ? 0L : (long) Math.floor(dto.cantidad()));
+        item.setUnidad(mapUnidad(dto.unidad()));
+        if (dto.idBien() != null) {
+            Bien bien = new Bien();
+            bien.setId(dto.idBien());
+            bien.setSubcategoria(subcategoria);
+            item.setBien(bien);
+        }
+        donacion.setItemsDonacion(new ArrayList<>(List.of(item)));
         return donacion;
+    }
+
+    public SubcategoriaBien subcategoriaADominio(SubcategoriaRemotaDTO dto) {
+        if (dto == null) {
+            return null;
+        }
+        SubcategoriaBien sub = new SubcategoriaBien();
+        sub.setId(dto.idSubcategoria());
+        sub.setNombre(dto.nombre());
+        sub.setCategoria(categoriaADominio(dto.categoriaResponse()));
+        return sub;
+    }
+
+    private CategoriaBien categoriaADominio(CategoriaRemotaDTO dto) {
+        if (dto == null) {
+            return null;
+        }
+        CategoriaBien categoria = new CategoriaBien();
+        categoria.setId(dto.idCategoria());
+        categoria.setNombre(dto.nombre());
+        return categoria;
     }
 
     private EstadoDonacion mapEstado(String estado) {
@@ -32,47 +66,18 @@ public class DonacionRemotaMapper {
         try {
             return EstadoDonacion.valueOf(estado);
         } catch (IllegalArgumentException e) {
-            // Estado que incentivos no modela todavia (lo ignoramos para el calculo)
             return null;
         }
     }
 
-    private ItemDonacion itemADominio(ItemDonacionRemotoDTO dto) {
-        ItemDonacion item = new ItemDonacion();
-        item.setId(dto.id());
-        item.setCantidad((long) dto.cantidad());
-        item.setBien(bienADominio(dto.bien()));
-        return item;
-    }
-
-    private Bien bienADominio(BienRemotoDTO dto) {
-        if (dto == null) {
+    private Unidad mapUnidad(String unidad) {
+        if (unidad == null) {
             return null;
         }
-        Bien bien = new Bien();
-        bien.setId(dto.id());
-        bien.setSubcategoria(subcategoriaADominio(dto.subcategoria()));
-        return bien;
-    }
-
-    private SubcategoriaBien subcategoriaADominio(SubcategoriaRemotaDTO dto) {
-        if (dto == null) {
+        try {
+            return Unidad.valueOf(unidad.toUpperCase());
+        } catch (IllegalArgumentException e) {
             return null;
         }
-        SubcategoriaBien sub = new SubcategoriaBien();
-        sub.setId(dto.id());
-        sub.setNombre(dto.nombre());
-        sub.setCategoria(categoriaADominio(dto.categoria()));
-        return sub;
-    }
-
-    private CategoriaBien categoriaADominio(CategoriaRemotaDTO dto) {
-        if (dto == null) {
-            return null;
-        }
-        CategoriaBien categoria = new CategoriaBien();
-        categoria.setId(dto.id());
-        categoria.setNombre(dto.nombre());
-        return categoria;
     }
 }

@@ -2,10 +2,11 @@ package ar.edu.utn.frba.ddsi.services.impl;
 
 import ar.edu.utn.frba.ddsi.clients.DonacionRemotaMapper;
 import ar.edu.utn.frba.ddsi.clients.DonacionesClient;
-import ar.edu.utn.frba.ddsi.clients.dto.DonacionRemotaDTO;
+import ar.edu.utn.frba.ddsi.clients.dto.DonacionesSegmentadasRemotasDTO;
 import ar.edu.utn.frba.ddsi.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.models.entities.Categoria.Categoria;
 import ar.edu.utn.frba.ddsi.models.entities.Categoria.EstadoCategoria;
+import ar.edu.utn.frba.ddsi.models.entities.Donacion.Categoria.SubcategoriaBien;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
 import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.EstadoMision;
@@ -15,13 +16,16 @@ import ar.edu.utn.frba.ddsi.repositories.DonanteRepository;
 import ar.edu.utn.frba.ddsi.services.DonacionService;
 import ar.edu.utn.frba.ddsi.services.InsigniaService;
 import ar.edu.utn.frba.ddsi.services.NotificacionIncentivosService;
+import feign.FeignException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class DonacionServiceImpl implements DonacionService {
@@ -48,21 +52,16 @@ public class DonacionServiceImpl implements DonacionService {
     public void chequearEstadoMisionYCategoria(Long id) {
         Donante donante = donanteRepository.findById(id);
 
-        List<DonacionRemotaDTO> donacionesRemotas;
+        List<Donacion> donaciones;
         try {
-            donacionesRemotas = donacionesClient.obtenerDonacionesPorDonante(id);
-        } catch (Exception e) {
+            donaciones = traerDonaciones(id);
+        } catch (FeignException e) {
             // Donaciones no disponible: no recalculamos ahora, se reintentará en el próximo evento
             LOGGER.warn("No se pudieron obtener las donaciones del donante {}: {}", id, e.getMessage());
             return;
         }
-        List<Donacion> donaciones = donacionesRemotas.stream()
-                .map(donacionRemotaMapper::aDominio)
-                .toList();
         // Se actualiza la copia local de las donaciones y se usan las instancias ya persistidas
         donante.setDonaciones(new ArrayList<>(donacionRepository.saveAll(donaciones)));
-        //TODO: En este punto ya tenemos las donaciones, lo que falta es traerse los itemDonacio y los Bienes del donacionesService
-        //No lo hicimos pq no esta terminado el servicio de donaciones y ademas no sabemos si al final queda o no queda la entidad ItemDonacion
 
         Categoria categoriaActual = donante.getCategorias().stream()
                 .filter(categoria -> categoria.getEstado() == EstadoCategoria.ACTUAL)
@@ -102,5 +101,24 @@ public class DonacionServiceImpl implements DonacionService {
         }
 
         donanteRepository.save(donante);
+    }
+
+    private List<Donacion> traerDonaciones(Long idDonante) {
+        DonacionesSegmentadasRemotasDTO respuesta = donacionesClient.obtenerDonacionesPorDonante(idDonante);
+        if (respuesta == null || respuesta.donacionesSegmentadas() == null) {
+            return List.of();
+        }
+        Map<Long, SubcategoriaBien> subcategorias = new HashMap<>();
+        return respuesta.donacionesSegmentadas().stream()
+                .map(dto -> donacionRemotaMapper.aDominio(dto, subcategoria(dto.idSubcategoria(), subcategorias)))
+                .toList();
+    }
+
+    private SubcategoriaBien subcategoria(Long idSubcategoria, Map<Long, SubcategoriaBien> cache) {
+        if (idSubcategoria == null) {
+            return null;
+        }
+        return cache.computeIfAbsent(idSubcategoria,
+                idSub -> donacionRemotaMapper.subcategoriaADominio(donacionesClient.obtenerSubcategoria(idSub)));
     }
 }
