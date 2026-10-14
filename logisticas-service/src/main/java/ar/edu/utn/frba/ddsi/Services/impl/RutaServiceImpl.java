@@ -13,6 +13,7 @@ import ar.edu.utn.frba.ddsi.Repositories.RutaRepository;
 import ar.edu.utn.frba.ddsi.Services.NotificacionLogisticaService;
 import ar.edu.utn.frba.ddsi.Services.PlanificacionExternaService;
 import ar.edu.utn.frba.ddsi.Services.RutaService;
+import ar.edu.utn.frba.ddsi.Services.TrazabilidadDonacionService;
 import ar.edu.utn.frba.ddsi.models.entities.Camion;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
 import ar.edu.utn.frba.ddsi.models.entities.Ruta.EstadoRuta;
@@ -39,6 +40,7 @@ public class RutaServiceImpl implements RutaService {
     private final RutaRepository rutaRepository;
     private final PlanificacionExternaService planificacionExternaService;
     private final NotificacionLogisticaService notificacionService;
+    private final TrazabilidadDonacionService trazabilidad;
     private final int planificacionCantMax;
     private final String depositoDireccion;
     private final ZoneId zona;
@@ -48,6 +50,7 @@ public class RutaServiceImpl implements RutaService {
                            CamionRepository camionRepository,
                            EntregaRepository entregaRepository,
                            NotificacionLogisticaService notificacionService,
+                           TrazabilidadDonacionService trazabilidad,
                            @Value("${planificacion_max_lote}") int planificacionCantMax,
                            @Value("${deposito_direccion}") String depositoDireccion,
                            @Value("${jornada_zona}") String zona) {
@@ -56,6 +59,7 @@ public class RutaServiceImpl implements RutaService {
         this.camionRepository = camionRepository;
         this.entregaRepository = entregaRepository;
         this.notificacionService = notificacionService;
+        this.trazabilidad = trazabilidad;
         this.planificacionCantMax = planificacionCantMax;
         this.depositoDireccion = depositoDireccion;
         this.zona = ZoneId.of(zona);
@@ -92,6 +96,7 @@ public class RutaServiceImpl implements RutaService {
         entregaRepository.findByRutaId(id).forEach(entrega -> {
             entrega.iniciarTraslado();
             entregaRepository.save(entrega);
+            trazabilidad.enCamino(entrega);
             notificacionService.notificarInicioRuta(entrega);
         });
     }
@@ -157,6 +162,7 @@ public class RutaServiceImpl implements RutaService {
             if (entrega == null) throw new ParadaInexistenteException("No existe la entrega con código " + parada.codigoEntrega());
             entrega.asignarRuta(ruta.getId(), camion);
             entregaRepository.save(entrega);
+            trazabilidad.listaParaEntregar(entrega);
             ruta.getParadas().add(new Parada(parada.numeroParada(), parada.codigoEntrega(), entrega.getId(), parada.horaLlegadaEstimada()));
         }
         rutaRepository.save(ruta);

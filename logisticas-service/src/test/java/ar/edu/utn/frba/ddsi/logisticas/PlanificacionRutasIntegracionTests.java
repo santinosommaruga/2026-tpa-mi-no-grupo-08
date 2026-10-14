@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.ddsi.logisticas;
 
+import ar.edu.utn.frba.ddsi.Clients.DonacionesClient;
+import ar.edu.utn.frba.ddsi.DTOs.CambioEstadoDonacionRequest;
 import ar.edu.utn.frba.ddsi.Repositories.CamionRepository;
 import ar.edu.utn.frba.ddsi.Repositories.EntregaRepository;
 import ar.edu.utn.frba.ddsi.Repositories.RutaRepository;
@@ -15,14 +17,17 @@ import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
 import ar.edu.utn.frba.ddsi.models.entities.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.EstadoEntrega;
+import feign.FeignException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.test.web.servlet.MockMvc;
@@ -34,6 +39,12 @@ import org.springframework.web.context.WebApplicationContext;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -65,6 +76,8 @@ public class PlanificacionRutasIntegracionTests {
     private CamionRepository camionRepository;
     @Autowired
     private RutaRepository rutaRepository;
+    @MockitoBean
+    private DonacionesClient donacionesClient;
     @Autowired
     private PlanificacionExternaService planificacionExternaService;
     @Autowired
@@ -256,5 +269,22 @@ public class PlanificacionRutasIntegracionTests {
         assertEquals(EstadoEntrega.PENDIENTE, enDeposito.getEstadoEntrega());
         assertNull(enDeposito.getRutaId());
         assertEquals(1, entregaRepository.findPendientesSinRuta().size());
+    }
+
+    @Test
+    public void cadaCambioDeEstadoSeLeInformaADonaciones() throws Exception {
+        confirmarLaEntregaGuardaFechaYFotosYTerminaLaRuta();
+
+        ArgumentCaptor<CambioEstadoDonacionRequest> cambios = ArgumentCaptor.forClass(CambioEstadoDonacionRequest.class);
+        verify(donacionesClient, times(3)).cambiarEstado(eq(1L), cambios.capture());
+        assertEquals(List.of("LISTA", "EN_CAMINO", "ENTREGADA"),
+                cambios.getAllValues().stream().map(CambioEstadoDonacionRequest::estado).toList());
+    }
+
+    @Test
+    public void siDonacionesNoRespondeLaEntregaIgualSeConfirma() throws Exception {
+        doThrow(mock(FeignException.class)).when(donacionesClient).cambiarEstado(any(), any());
+
+        confirmarLaEntregaGuardaFechaYFotosYTerminaLaRuta();
     }
 }
