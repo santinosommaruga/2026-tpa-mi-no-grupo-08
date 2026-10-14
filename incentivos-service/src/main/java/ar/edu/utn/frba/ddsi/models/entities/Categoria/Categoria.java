@@ -39,8 +39,9 @@ public class Categoria {
     }
 
     public Categoria chequearCategoria(Donante donante) {
-            if(this.misionesDeCategoriaCompletadas()){
+            if(this.estado == EstadoCategoria.ACTUAL && this.misionesDeCategoriaCompletadas()){
                 this.estado = EstadoCategoria.COMPLETADA;
+                this.fechaCompletada = LocalDateTime.now();
                 return donante.getCategorias().stream()
                         .filter(categoria -> categoria.getEstado() == EstadoCategoria.BLOQUEADA)
                         .findFirst()
@@ -54,7 +55,7 @@ public class Categoria {
     }
 
     public boolean misionesDeCategoriaCompletadas(){
-        return !misiones.isEmpty()
+        return misiones != null && !misiones.isEmpty()
                 && misiones.stream().allMatch(mision -> mision.getEstado() == EstadoMision.COMPLETADA);
     }
 
@@ -68,6 +69,11 @@ public class Categoria {
 
     public void esLaActual(){
         this.estado = EstadoCategoria.ACTUAL;
+        this.fechaInicio = LocalDateTime.now();
+        Mision primera = this.misionActual();
+        if (primera != null) {
+            primera.iniciar();
+        }
     }
 
 }

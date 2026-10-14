@@ -66,36 +66,31 @@ public class DonacionServiceImpl implements DonacionService {
         Categoria categoriaActual = donante.getCategorias().stream()
                 .filter(categoria -> categoria.getEstado() == EstadoCategoria.ACTUAL)
                 .findFirst()
-                .orElseThrow(() -> new ConflictException("El donante " + id + " no tiene categoria activa"));
+                .orElse(null);
+        if (categoriaActual == null) {
+            donanteRepository.save(donante);
+            return;
+        }
 
-        List<Mision> misiones = categoriaActual.getMisiones();
-        Mision misionActual = misiones.stream()
-                .filter(mision -> mision.getEstado() == EstadoMision.EN_CURSO)
-                .findFirst()
-                .orElseThrow(() -> new ConflictException("El donante " + id + " no tiene mision activa"));
-
+        Mision misionActual = categoriaActual.misionActual();
+        if (misionActual == null) {
+            throw new ConflictException("El donante " + id + " no tiene mision activa");
+        }
+        misionActual.iniciar();
         misionActual.chequearProgreso(donante);
-        categoriaActual.chequearCategoria(donante);
 
         if (misionActual.getEstado() == EstadoMision.COMPLETADA) {
-            // Desbloquear la siguiente mision solo si existe y la categoria sigue en curso
-            if (categoriaActual.getEstado() != EstadoCategoria.COMPLETADA) {
-                int indiceSiguiente = misiones.indexOf(misionActual) + 1;
-                if (indiceSiguiente < misiones.size()) {
-                    misiones.get(indiceSiguiente).cambiarEstado(EstadoMision.EN_CURSO);
-                }
+            Mision siguiente = categoriaActual.misionActual();
+            if (siguiente != null) {
+                siguiente.iniciar();
             }
             insigniaService.publicarInsignia(misionActual.getInsignia());
             // Evento 4 - notificar mision completada
             notificacionIncentivosService.notificarMisionCompletada(id, misionActual);
-        }
-        // Evento 5 - notificar cambio de categoria
-        if (categoriaActual.getEstado() == EstadoCategoria.COMPLETADA) {
-            Categoria nuevaCategoria = donante.getCategorias().stream()
-                .filter(c -> c.getEstado() == EstadoCategoria.ACTUAL)
-                .findFirst()
-                .orElse(null);
-            if (nuevaCategoria != null) {
+
+            // Evento 5 - notificar cambio de categoria
+            Categoria nuevaCategoria = categoriaActual.chequearCategoria(donante);
+            if (nuevaCategoria != categoriaActual) {
                 notificacionIncentivosService.notificarCambioCategoria(id, nuevaCategoria);
             }
         }
