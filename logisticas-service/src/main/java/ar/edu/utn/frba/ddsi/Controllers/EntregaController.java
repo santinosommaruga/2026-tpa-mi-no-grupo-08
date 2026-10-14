@@ -73,7 +73,7 @@ public class EntregaController {
                 entrega.getCodigo(),
                 entrega.getEstadoEntrega(),
                 entrega.getRutaId(),
-                entrega.getCamion() == null ? null : entrega.getCamion().getPatente(),
+                entrega.getPatenteCamion(),
                 entrega.getDonacion() == null ? null : entrega.getDonacion().getId(),
                 entrega.getEntidadBeneficiaria() == null ? null : entrega.getEntidadBeneficiaria().getId(),
                 entrega.getFechaEntrega(),

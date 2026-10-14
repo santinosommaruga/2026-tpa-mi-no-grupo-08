@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.ddsi.models.entities.Entrega;
 
 import ar.edu.utn.frba.ddsi.Exceptions.EstadoInvalidoException;
-import ar.edu.utn.frba.ddsi.models.entities.Camion;
 import ar.edu.utn.frba.ddsi.models.entities.Chofer;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
 import ar.edu.utn.frba.ddsi.models.entities.EntidadBeneficiaria;
@@ -10,7 +9,6 @@ import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
-import org.springframework.data.mongodb.core.mapping.Field;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -24,33 +22,31 @@ public class Entrega {
     private String id;
     private EstadoEntrega estadoEntrega;
 
-    @Field("camion_id")
-    private Camion camion;
-    @Field("chofer_id")
+    private String patenteCamion;
     private Chofer chofer;
     private Donacion donacion;
-    @Field("entidad_beneficiaria_id")
     private EntidadBeneficiaria entidadBeneficiaria;
     @Indexed
     private String rutaId;
+    @Indexed(unique = true, sparse = true)
     private String codigo;
 
     private List<String> fotos = new ArrayList<>();
     private LocalDateTime fechaEntrega;
     private String motivoNoEntrega;
 
-    public void asignarRuta(String rutaId, Camion camion) {
+    public void asignarRuta(String rutaId, String patenteCamion) {
         if (estadoEntrega != EstadoEntrega.PENDIENTE)
             throw new EstadoInvalidoException("Solo se puede planificar una entrega PENDIENTE");
         this.rutaId = rutaId;
-        this.camion = camion;
+        this.patenteCamion = patenteCamion;
     }
 
     public void desasignarRuta() {
         if (estadoEntrega != EstadoEntrega.PENDIENTE)
             throw new EstadoInvalidoException("Solo se puede sacar de la ruta una entrega PENDIENTE");
         this.rutaId = null;
-        this.camion = null;
+        this.patenteCamion = null;
     }
 
     public void iniciarTraslado() {
@@ -87,6 +83,6 @@ public class Entrega {
             throw new EstadoInvalidoException("Solo vuelve al depósito una entrega NO_RECIBIDA");
         this.estadoEntrega = EstadoEntrega.PENDIENTE;
         this.rutaId = null;
-        this.camion = null;
+        this.patenteCamion = null;
     }
 }

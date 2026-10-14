@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
@@ -196,8 +197,7 @@ public class PlanificacionRutasIntegracionTests {
         // Planificar no es iniciar el recorrido: sigue PENDIENTE hasta que el chofer inicia la ruta
         assertEquals(EstadoEntrega.PENDIENTE, entregaActualizada.getEstadoEntrega());
         assertNotNull(entregaActualizada.getRutaId(), "Se le debió asignar la ruta");
-        assertNotNull(entregaActualizada.getCamion(), "Se le debió asignar el camión correspondiente");
-        assertEquals("CAMION-CHICO", entregaActualizada.getCamion().getPatente());
+        assertEquals("CAMION-CHICO", entregaActualizada.getPatenteCamion(), "Se le debió asignar el camión correspondiente");
 
         Ruta ruta = rutaRepository.findById(entregaActualizada.getRutaId());
         assertEquals(EstadoRuta.PLANIFICADA, ruta.getEstado());
@@ -452,5 +452,12 @@ public class PlanificacionRutasIntegracionTests {
         verify(notificacionPublisher).publicar(argThat((NotificacionRequest request) ->
                 "admin@donatrack.com".equals(request.destinatario())
                         && request.mensaje().contains("La entidad estaba cerrada")));
+    }
+
+    @Test
+    public void laBaseNoAceptaDosCamionesConLaMismaPatente() {
+        Camion repetido = new Camion(null, "CAMION-CHICO", 5.0, 2.0, 500.0);
+
+        assertThrows(DuplicateKeyException.class, () -> camionRepositorySpringData.save(repetido));
     }
 }

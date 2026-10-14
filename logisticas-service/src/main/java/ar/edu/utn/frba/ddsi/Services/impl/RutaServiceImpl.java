@@ -162,7 +162,7 @@ public class RutaServiceImpl implements RutaService {
                 .sorted(Comparator.comparing(ParadaCalculadaResponse::numeroParada)).toList()) {
             Entrega entrega = entregaRepository.findByCodigo(parada.codigoEntrega());
             if (entrega == null) throw new ParadaInexistenteException("No existe la entrega con código " + parada.codigoEntrega());
-            entrega.asignarRuta(ruta.getId(), camion);
+            entrega.asignarRuta(ruta.getId(), camion.getPatente());
             entregaRepository.save(entrega);
             trazabilidad.listaParaEntregar(entrega);
             ruta.getParadas().add(new Parada(parada.numeroParada(), parada.codigoEntrega(), entrega.getId(), parada.horaLlegadaEstimada()));

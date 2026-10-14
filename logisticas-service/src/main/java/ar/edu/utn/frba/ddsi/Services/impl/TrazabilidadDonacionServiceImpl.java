@@ -26,7 +26,7 @@ public class TrazabilidadDonacionServiceImpl implements TrazabilidadDonacionServ
 
     @Override
     public void enCamino(Entrega entrega) {
-        String camion = entrega.getCamion() == null ? "" : " (camión " + entrega.getCamion().getPatente() + ")";
+        String camion = entrega.getPatenteCamion() == null ? "" : " (camión " + entrega.getPatenteCamion() + ")";
         cambiar(entrega, "EN_CAMINO", "El camión inició el recorrido" + camion);
     }
 

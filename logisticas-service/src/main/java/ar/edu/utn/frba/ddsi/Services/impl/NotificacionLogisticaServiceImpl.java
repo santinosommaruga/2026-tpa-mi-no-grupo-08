@@ -46,7 +46,7 @@ public class NotificacionLogisticaServiceImpl implements NotificacionLogisticaSe
   public void notificarEntregaExitosa(Entrega entrega) {
     LocalDateTime fecha = entrega.getFechaEntrega() != null ? entrega.getFechaEntrega() : LocalDateTime.now();
     String mensaje = "La donación fue entregada exitosamente. "
-        + "Camión: " + (entrega.getCamion() != null ? entrega.getCamion().getPatente() : "-")
+        + "Camión: " + (entrega.getPatenteCamion() != null ? entrega.getPatenteCamion() : "-")
         + ". Fecha: " + fecha.format(FECHA)
         + ". Hora: " + fecha.format(HORA)
         + ". Comprobante de entrega N°: " + entrega.getCodigo();
