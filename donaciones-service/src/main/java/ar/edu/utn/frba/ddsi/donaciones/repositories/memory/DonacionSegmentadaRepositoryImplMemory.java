@@ -215,4 +215,11 @@ public class DonacionSegmentadaRepositoryImplMemory implements DonacionSegmentad
         DonacionSegmentada entidad = findByID(idDonacionSegmentada);
         entidades.remove(entidad);
     }
+
+  @Override
+  public List<DonacionSegmentada> findByTipoEstadoDonacion(TipoEstadoDonacion estado) {
+    return this.entidades.stream()
+        .filter(d -> d.getEstadoActual() == estado)
+        .toList();
+  }
 }

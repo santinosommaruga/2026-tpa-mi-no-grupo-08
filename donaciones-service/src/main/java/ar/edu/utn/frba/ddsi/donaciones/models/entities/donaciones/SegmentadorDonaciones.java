@@ -1,65 +1,57 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class SegmentadorDonaciones {
 
   public List<DonacionSegmentada> segmentarDonacion(Donacion donacion) {
 
-    List<Bien> bienes = donacion.getBienes();
+    List<ItemDonacion> itemsADonar = donacion.getItemsADonar();
     List<DonacionSegmentada> donacionesSegmentadas = new ArrayList<>();
 
-    for (Bien bien : bienes) {
-      Subcategoria subcategoria = bien.getSubcategoria();
-      DonacionSegmentada existente = null;
+    for (ItemDonacion item : itemsADonar) {
+      Subcategoria subcategoria = item.getBien().getSubcategoria();
 
-      // Buscar si ya existe una DonacionSegmentada con esa subcategoria
-      for (DonacionSegmentada ds : donacionesSegmentadas) {
-        if (ds.getSubcategoria().equals(subcategoria)) {
-          // TODO: Acá tengo que cambiar la lógica (esBienCompatibleConGrupo), ya los TipoBien no son un objeto, es un enum.
-          if (esBienCompatibleConGrupo(bien, ds)) {
-            existente = ds;
-            break;
-          }
-        }
-      }
+      // Busco si ya existe el grupo compatible
+      Optional<DonacionSegmentada> existenteOpt = donacionesSegmentadas.stream()
+          .filter(ds -> ds.getSubcategoria().equals(subcategoria))
+          .filter(ds -> esCompatibleConGrupo(item, ds))
+          .findFirst();
 
-      if (existente != null) {
-        // Ya existe: agregar item y actualizar cantidad
-        // TODO: hay que modificar la DonacionSegmentada (tiene que tener una lista de Bienes)
+      if (existenteOpt.isPresent()) {
+        // Ya existe: acumulamos
+        DonacionSegmentada existente = existenteOpt.get();
+        existente.agregarCantidad(item.getCantidad());
         existente.agregarItemDonacion(item);
-        // -------- ACA FALTARIA UN CONVERSOR A LA UNIDAD CON LA QUE ESTEMOS TRABAJANDO
-        existente.setCantidad(existente.getCantidad() + bien.getCantidad());
 
       } else {
-        // No existe: crear nueva
-        DonacionSegmentada nueva = new DonacionSegmentada(subcategoria,bien.getSubcategoria().getUnidad(), bien.getCantidad());
-        nueva.agregarBien(bien);
+        // No existe: creamos nueva DonacionSegmentada
+        DonacionSegmentada nueva = new DonacionSegmentada(
+            donacion,
+            subcategoria,
+            donacion.getDonante(),
+            subcategoria.getUnidad(),
+            item.getCantidad()
+        );
+        nueva.agregarItemDonacion(item);
         donacionesSegmentadas.add(nueva);
       }
-
     }
-
     return donacionesSegmentadas;
-
   }
 
 
-  private boolean esBienCompatibleConGrupo(Bien bienActual, DonacionSegmentada ds) {
-    // Tomamos un bien testigo del grupo (el primero) para comparar sus características
-    return false;
-    /*
-    TODO: esCompatibleCon hay que agregarlo al Bien (tiene que verificar, pasandole otro bien, si son compatibles, es decir si tienen la misma subcategoria y condiciones (vencimiento, estado de uso, etc.))
-    if (ds.getItemsDonacion().isEmpty()) {
+  private boolean esCompatibleConGrupo(ItemDonacion itemDonacion, DonacionSegmentada ds) {
+    // Tomamos un itemDonacion testigo del grupo (el primero) para comparar sus características
+    if (ds.getItemsADonar().isEmpty()) {
       return true;
     }
-    Bien bienTestigo = ds.getItemsDonacion().getFirst().getBien();
-
-    return bienActual.getTipoBien().esCompatibleCon(bienTestigo.getTipoBien());*/
+    ItemDonacion itemTestigo = ds.getItemsADonar().getFirst();
+    return itemDonacion.esCompatibleCon(itemTestigo);
   }
 
 }

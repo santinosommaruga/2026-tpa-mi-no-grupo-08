@@ -8,8 +8,5 @@ public record BienResponse(
     Long idBien,
     SubcategoriaResponse subcategoriaResponse,
     String descripcion,
-    String path_foto,
-    String tipoBien,
-    LocalDate fechaVencimiento,
-    Boolean usado
+    String tipoBien
 ) {}

@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.algoritmos.va
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.DonacionSegmentada;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.ItemDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
 import java.util.List;
 
@@ -25,11 +26,11 @@ public class VariableSimilitudTextual {
     }
 
     double maximoScoreEncontrado = SCORE_MINIMO_POR_DEFECTO;
-    // TODO: Hay que hacer un refactor de DonacionSegmentada (tiene que tener una lista de Bienes, no un solo Bien)
-    List<Bien> bienesDonados = donacion.getBienes();
 
-    for (Bien bien : bienesDonados) {
-      String nombreDelBien = bien.getDescripcion();
+    List<ItemDonacion> itemsADonar = donacion.getItemsADonar();
+
+    for (ItemDonacion item : itemsADonar) {
+      String nombreDelBien = item.getBien().getDescripcion();
 
       if (esTextoInvalido(nombreDelBien)) {
         continue;

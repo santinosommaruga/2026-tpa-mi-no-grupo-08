@@ -5,7 +5,7 @@ import java.time.LocalDate;
 public record ItemDonacionRequest(
         Long idItemDonacion,
         Long idBien,
-        Integer cantidad,
+        Double cantidad,
         Boolean usado,
         LocalDate fechaVencimiento,
         String path_foto

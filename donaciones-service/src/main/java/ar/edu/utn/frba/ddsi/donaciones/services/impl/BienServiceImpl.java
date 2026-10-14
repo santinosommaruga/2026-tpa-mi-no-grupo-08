@@ -89,10 +89,7 @@ public class BienServiceImpl implements BienService {
                 null,
                 subcategoria,
                 request.descripcion(),
-                request.path_foto(),
-                tipoBien,
-                request.usado(),
-                request.fechaVencimiento()
+                tipoBien
         );
         bienRepository.save(bien);
         return toResponse(bien);
@@ -109,9 +106,6 @@ public class BienServiceImpl implements BienService {
         bien.setSubcategoria(subcategoria);
         bien.setTipoBien(tipoBien);
         bien.setDescripcion(request.descripcion());
-        bien.setPath_foto(request.path_foto());
-        bien.setFechaVencimiento(request.fechaVencimiento());
-        bien.setUsado(request.usado());
 
         bienRepository.save(bien);
 
@@ -218,10 +212,7 @@ public class BienServiceImpl implements BienService {
                 bien.getId(),
                 subcategoriaService.toResponse(bien.getSubcategoria()),
                 bien.getDescripcion(),
-                bien.getPath_foto(),
-                bien.getTipoBien().name(),
-                bien.getFechaVencimiento(),
-                bien.getUsado()
+                bien.getTipoBien().name()
         );
     }
     @Override
