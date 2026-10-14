@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontendserver.controllers;
 
+import ar.edu.utn.frba.ddsi.frontendserver.dto.DonacionDestacadaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.services.interfaces.WebApiCallerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -7,14 +8,14 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import java.util.List;
+
 /**
  * Controlador de la Landing Page pública de DonaTrack (Frontend Server).
- * Carga dinámicamente las 4 métricas reales del sistema desde el backend (donaciones-service):
- * 1. Donaciones entregadas (Donaciones segmentadas con estado ENTREGADA)
- * 2. Entidades beneficiarias registradas
- * 3. Donantes activos registrados
- * 4. Donaciones registradas en el mes en curso
- * Si el backend está desconectado o no devuelve datos, muestra 0 por defecto (sin datos mockeados ficticios).
+ * Carga dinámicamente:
+ * 1. Las 4 métricas reales de impacto desde el backend (donaciones-service).
+ * 2. Las 10 donaciones destacadas del último mes entregadas para el carrusel.
+ * Si el backend está desconectado o no devuelve datos, envía 0 a las métricas y lista vacía a las destacadas (para renderizar el Empty State).
  */
 @Controller
 public class LandingController {
@@ -42,22 +43,28 @@ public class LandingController {
             // 4. Donaciones registradas en el mes actual
             Long donacionesEsteMes = webApiCallerService.get("/metricas/donaciones-mes-actual", Long.class);
 
+            // 5. Donaciones destacadas del último mes para el carrusel
+            List<DonacionDestacadaDTO> donacionesDestacadas = webApiCallerService.getList("/metricas/donaciones-destacadas", DonacionDestacadaDTO.class);
+
             model.addAttribute("donacionesEntregadasCount", donacionesEntregadas != null ? donacionesEntregadas : 0L);
             model.addAttribute("entidadesCount", entidadesBeneficiarias != null ? entidadesBeneficiarias : 0L);
             model.addAttribute("donantesActivosCount", donantesActivos != null ? donantesActivos : 0L);
             model.addAttribute("donacionesEsteMesCount", donacionesEsteMes != null ? donacionesEsteMes : 0L);
+            model.addAttribute("donacionesDestacadas", (donacionesDestacadas != null && !donacionesDestacadas.isEmpty()) ? donacionesDestacadas : List.of());
 
-            log.info("Métricas cargadas exitosamente desde donaciones-service: entregadas={}, entidades={}, donantes={}, esteMes={}",
-                    donacionesEntregadas, entidadesBeneficiarias, donantesActivos, donacionesEsteMes);
+            log.info("Datos de landing cargados exitosamente: entregadas={}, entidades={}, donantes={}, esteMes={}, destacadas={}",
+                    donacionesEntregadas, entidadesBeneficiarias, donantesActivos, donacionesEsteMes,
+                    donacionesDestacadas != null ? donacionesDestacadas.size() : 0);
 
         } catch (Exception e) {
-            log.warn("No se pudieron cargar métricas desde donaciones-service ({}), usando 0 por defecto: {}",
+            log.warn("No se pudieron cargar datos desde donaciones-service ({}), usando valores por defecto: {}",
                     e.getClass().getSimpleName(), e.getMessage());
-            // Si el backend no responde o hay error, mostrar 0 por defecto (nunca valores mockeados ficticios)
+            // Si el backend no responde o hay error, mostrar 0 y lista vacía (Empty State)
             model.addAttribute("donacionesEntregadasCount", 0L);
             model.addAttribute("entidadesCount", 0L);
             model.addAttribute("donantesActivosCount", 0L);
             model.addAttribute("donacionesEsteMesCount", 0L);
+            model.addAttribute("donacionesDestacadas", List.of());
         }
 
         return "index"; // Renderiza src/main/resources/templates/index.html

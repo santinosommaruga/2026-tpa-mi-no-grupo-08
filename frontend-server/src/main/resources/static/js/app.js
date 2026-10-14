@@ -48,7 +48,13 @@
       map_full: "Ver mapa completo",
       map_link_full: "Ver mapa completo →",
       aria_map_link: "Abrir el mapa interactivo de donaciones en camino",
+      map_scroll_hint: "Hacé clic para interactuar con el mapa",
       truck_in_transit: "Camión en camino",
+      destacadas_empty_title: "Aún no se han realizado donaciones",
+      destacadas_empty_desc: "Sé el primero en colaborar para que las donaciones comiencen a llegar a quienes más lo necesitan.",
+      destacadas_empty_btn: "Registrarme como donante",
+      carousel_prev_aria: "Donación anterior",
+      carousel_next_aria: "Siguiente donación",
 
       participate_title: "¿Cómo querés participar?",
       participate_sub: "Accedé según tu rol en la plataforma.",
@@ -126,7 +132,13 @@
       map_full: "View full map",
       map_link_full: "View full map →",
       aria_map_link: "Open the full interactive map of donations on the way",
+      map_scroll_hint: "Click to interact with the map",
       truck_in_transit: "Truck on the way",
+      destacadas_empty_title: "No donations have been made yet",
+      destacadas_empty_desc: "Be the first to collaborate so donations start reaching those who need them most.",
+      destacadas_empty_btn: "Register as a donor",
+      carousel_prev_aria: "Previous donation",
+      carousel_next_aria: "Next donation",
 
       participate_title: "How would you like to participate?",
       participate_sub: "Access according to your role on the platform.",
@@ -444,15 +456,193 @@
     console.info('[DonaTrack] Viñeta del camión actualizada:', { lat: lat, lng: lng, top: pos.top, left: pos.left });
   }
 
+
+  // ============================================================
+  // 4b. PROTECCIÓN DE SCROLL EN MAPA INTERACTIVO
+  // ============================================================
+  function activarMapaInteractividad(event) {
+    var container = document.getElementById('map-frame-container');
+    if (container) {
+      container.classList.add('is-active');
+    }
+  }
+
+  function desactivarMapaInteractividad() {
+    var container = document.getElementById('map-frame-container');
+    if (container) {
+      container.classList.remove('is-active');
+    }
+  }
+
+
+  // ============================================================
+  // 5. CARRUSEL DE DONACIONES DESTACADAS (Dinámico y Responsivo)
+  // ============================================================
+  var currentCarouselPositions = [];
+
+  function getCarouselPositions(track, slides) {
+    if (!track || !slides || slides.length === 0) return [];
+    var maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    if (maxScroll <= 5) {
+      return []; // Todas las cards entran en la pantalla actual
+    }
+
+    var positions = [];
+    for (var i = 0; i < slides.length; i++) {
+      var pos = slides[i].offsetLeft - track.offsetLeft;
+      if (pos < maxScroll - 8) {
+        positions.push(pos);
+      } else {
+        positions.push(maxScroll);
+        break;
+      }
+    }
+    return positions;
+  }
+
+  function carouselPrev() {
+    var track = document.getElementById('featured-carousel-track');
+    if (!track) return;
+    var currentScroll = track.scrollLeft;
+    var target = 0;
+    for (var i = currentCarouselPositions.length - 1; i >= 0; i--) {
+      if (currentCarouselPositions[i] < currentScroll - 8) {
+        target = currentCarouselPositions[i];
+        break;
+      }
+    }
+    track.scrollTo({ left: target, behavior: 'smooth' });
+  }
+
+  function carouselNext() {
+    var track = document.getElementById('featured-carousel-track');
+    if (!track) return;
+    var maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    var currentScroll = track.scrollLeft;
+    var target = maxScroll;
+    for (var i = 0; i < currentCarouselPositions.length; i++) {
+      if (currentCarouselPositions[i] > currentScroll + 8) {
+        target = currentCarouselPositions[i];
+        break;
+      }
+    }
+    track.scrollTo({ left: target, behavior: 'smooth' });
+  }
+
+  function initFeaturedCarousel() {
+    var track = document.getElementById('featured-carousel-track');
+    var dotsContainer = document.getElementById('carousel-dots');
+    var prevBtn = document.getElementById('carousel-prev-btn');
+    var nextBtn = document.getElementById('carousel-next-btn');
+
+    if (!track) return;
+    var slides = track.querySelectorAll('.carousel-slide');
+    if (!slides || slides.length === 0) return;
+
+    function buildDotsAndState() {
+      currentCarouselPositions = getCarouselPositions(track, slides);
+      var maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+
+      // Si todas las cards entran en la pantalla actual (ej: 3 cards en desktop)
+      if (currentCarouselPositions.length <= 1) {
+        if (dotsContainer) {
+          dotsContainer.innerHTML = '';
+          dotsContainer.style.display = 'none';
+        }
+        if (prevBtn) {
+          prevBtn.disabled = true;
+          prevBtn.style.opacity = '0.35';
+          prevBtn.style.cursor = 'default';
+        }
+        if (nextBtn) {
+          nextBtn.disabled = true;
+          nextBtn.style.opacity = '0.35';
+          nextBtn.style.cursor = 'default';
+        }
+        return;
+      }
+
+      if (dotsContainer) {
+        dotsContainer.style.display = 'flex';
+        // Solo reconstruir si cambió la cantidad de posiciones necesarias
+        if (dotsContainer.children.length !== currentCarouselPositions.length) {
+          dotsContainer.innerHTML = '';
+          currentCarouselPositions.forEach(function (pos, idx) {
+            var dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'carousel-dot' + (idx === 0 ? ' is-active' : '');
+            dot.setAttribute('aria-label', (currentLang === 'en' ? 'Go to slide ' : 'Ir a la posición ') + (idx + 1));
+            dot.onclick = function () {
+              track.scrollTo({ left: pos, behavior: 'smooth' });
+            };
+            dotsContainer.appendChild(dot);
+          });
+        }
+      }
+
+      updateActiveDot();
+    }
+
+    function updateActiveDot() {
+      var currentScroll = track.scrollLeft;
+      var maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+
+      if (currentCarouselPositions.length > 0 && dotsContainer) {
+        var activeIndex = 0;
+        var minDiff = Infinity;
+        currentCarouselPositions.forEach(function (pos, idx) {
+          var diff = Math.abs(pos - currentScroll);
+          if (diff < minDiff) {
+            minDiff = diff;
+            activeIndex = idx;
+          }
+        });
+
+        var dots = dotsContainer.querySelectorAll('.carousel-dot');
+        dots.forEach(function (dot, idx) {
+          dot.classList.toggle('is-active', idx === activeIndex);
+        });
+      }
+
+      if (prevBtn) {
+        prevBtn.disabled = currentScroll <= 4;
+        prevBtn.style.opacity = prevBtn.disabled ? '0.45' : '1';
+        prevBtn.style.cursor = prevBtn.disabled ? 'default' : 'pointer';
+      }
+      if (nextBtn) {
+        nextBtn.disabled = currentScroll >= (maxScroll - 4);
+        nextBtn.style.opacity = nextBtn.disabled ? '0.45' : '1';
+        nextBtn.style.cursor = nextBtn.disabled ? 'default' : 'pointer';
+      }
+    }
+
+    track.addEventListener('scroll', updateActiveDot, { passive: true });
+
+    // Recalcular dinámicamente si el usuario cambia el tamaño de pantalla o rota el móvil
+    var resizeTimer;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(buildDotsAndState, 150);
+    }, { passive: true });
+
+    // Recalcular cuando todas las imágenes y fuentes terminen de cargar
+    window.addEventListener('load', buildDotsAndState);
+    buildDotsAndState();
+  }
+
   // ============================================================
   // 5. EXPORTACIÓN INMEDIATA A WINDOW
   // ============================================================
+  window.carouselPrev = carouselPrev;
+  window.carouselNext = carouselNext;
   window.toggleTheme = toggleTheme;
   window.applyTheme = applyTheme;
   window.toggleLangMenu = toggleLangMenu;
   window.setLanguage = setLanguage;
   window.applyLanguage = applyLanguage;
   window.actualizarPosicionCamion = actualizarPosicionCamion;
+  window.activarMapaInteractividad = activarMapaInteractividad;
+  window.desactivarMapaInteractividad = desactivarMapaInteractividad;
   window.calcularPorcentajeBuenosAires = calcularPorcentajeBuenosAires;
 
   // ============================================================
@@ -461,6 +651,15 @@
   function initDonaTrack() {
     applyTheme(currentTheme);
     applyLanguage(currentLang);
+    initFeaturedCarousel();
+
+    // Desactivar control del mapa al salir el cursor (restaurar scroll libre de página)
+    var mapContainer = document.getElementById('map-frame-container');
+    if (mapContainer) {
+      mapContainer.addEventListener('mouseleave', function () {
+        mapContainer.classList.remove('is-active');
+      });
+    }
 
     // Cierre del menú de idiomas al hacer click fuera
     document.addEventListener('click', function (e) {

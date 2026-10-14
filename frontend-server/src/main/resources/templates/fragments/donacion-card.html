@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ============================================================
+     Componente Reutilizable: Card de Donacion Segmentada
+     Ubicacion: src/main/resources/templates/fragments/donacion-card.html
+     ============================================================ -->
+<article th:fragment="donacionCard(donacion)" class="card don-card carousel-slide" th:if="${donacion != null}">
+    <div class="d-img" aria-hidden="true">
+        <!-- Foto cargada en DonacionSegmentada.ItemDonacion.path_foto -->
+        <img th:if="${donacion?.pathFoto != null and !#strings.isEmpty(donacion?.pathFoto)}"
+             th:src="@{${donacion?.pathFoto}}"
+             th:alt="${donacion?.descripcionBien != null ? donacion.descripcionBien : 'Foto de la donacion'}"
+             class="don-card-photo"
+             onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
+        <!-- Fallback si no hay foto cargada o si falla la imagen -->
+        <div class="don-card-fallback-icon"
+             th:style="${donacion?.pathFoto != null and !#strings.isEmpty(donacion?.pathFoto)} ? 'display:none;' : 'display:flex;'">
+            <span>📦</span>
+        </div>
+    </div>
+    <div class="d-body">
+        <span class="chip" th:text="${donacion?.categoria != null ? donacion.categoria : 'General'}">Alimentos</span>
+        <h3 th:text="${donacion?.descripcionBien != null ? donacion.descripcionBien : 'Donacion entregada'}">100 paquetes de fideos secos</h3>
+        <p class="d-meta">
+            <span th:text="${donacion?.fechaDonacion != null ? 'Donado el ' + #temporals.format(donacion.fechaDonacion, 'dd/MM/yyyy') : 'Donado recientemente'}">Donado el 05/04/2026</span>
+            <span> · </span>
+            <span th:text="${(donacion.cantidad != null ? (donacion.cantidad % 1 == 0 ? #numbers.formatInteger(donacion.cantidad, 1) : donacion.cantidad) : '1') + ' ' + (donacion.unidad != null ? #strings.toLowerCase(donacion.unidad) : 'unidades')}">100 unidades</span>
+        </p>
+        <p class="d-dest"><span aria-hidden="true">📍</span> <span th:text="${donacion?.entidadBeneficiaria != null ? donacion.entidadBeneficiaria : 'Acá va el nombre de la Entidad Beneficiaria'}">Acá va el nombre de la Entidad Beneficiaria</span></p>
+    </div>
+</article>
+
+</body>
+</html>

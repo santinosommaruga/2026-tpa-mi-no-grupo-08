@@ -16,6 +16,14 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+/**
+ * Configuracion de Seguridad de Spring Security para donaciones-service (Backend).
+ * Permite acceso publico a:
+ * 1. /api/auth/** (login, registro, refresh token)
+ * 2. /metricas/** (metricas publicas y donaciones destacadas para la landing y login del frontend)
+ * 3. Documentacion OpenAPI / Swagger
+ * Todas las demas rutas requieren autenticacion con JWT Bearer token.
+ */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity(prePostEnabled = true)
@@ -45,8 +53,16 @@ public class SecurityConfig {
                         )
                 )
                 .authorizeHttpRequests(auth -> auth
+                        // 1. Endpoints de autenticacion publicos
                         .requestMatchers("/api/auth/**").permitAll()
+
+                        // 2. Endpoints publicos de metricas y donaciones destacadas (Landing Page & Login)
+                        .requestMatchers("/metricas/**").permitAll()
+
+                        // 3. Documentacion Swagger / OpenAPI
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+
+                        // 4. Cualquier otra peticion requiere autenticacion
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);
