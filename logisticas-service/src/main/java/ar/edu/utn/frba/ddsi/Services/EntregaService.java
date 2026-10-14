@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.Services;
 
-import ar.edu.utn.frba.ddsi.DTOs.EntregaDTO;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
 
 import java.util.List;
@@ -11,17 +10,11 @@ public interface EntregaService {
 
     Entrega obtenerEntrega(String id);
 
-    void modificarEntrega(String id, EntregaDTO entregaDTO);
+    void confirmarEntrega(String id, List<String> fotos);
 
-    void marcarNoRecibida(String id);
+    void agregarFotos(String id, List<String> fotos);
 
-    void marcarEntregada(String id, String fotos);
+    void marcarNoRecibida(String id, String motivo);
 
-    void iniciarTraslado(String id, EntregaDTO entregaDTO);
-
-    void completarEntrega(String id, EntregaDTO entregaDTO);
-
-    void noRecibida(String id, EntregaDTO entregaDTO);
-
-    void vueltaDeposito(String id, EntregaDTO entregaDTO);
+    void vueltaDeposito(String id);
 }

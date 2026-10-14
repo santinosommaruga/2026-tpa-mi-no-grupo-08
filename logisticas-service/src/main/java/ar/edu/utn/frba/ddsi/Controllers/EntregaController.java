@@ -1,10 +1,10 @@
 package ar.edu.utn.frba.ddsi.Controllers;
 
+import ar.edu.utn.frba.ddsi.DTOs.ConfirmacionEntregaRequest;
 import ar.edu.utn.frba.ddsi.DTOs.EntregaDTO;
+import ar.edu.utn.frba.ddsi.DTOs.NoRecibidaRequest;
 import ar.edu.utn.frba.ddsi.Services.EntregaService;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,7 +20,7 @@ public class EntregaController {
 
     @GetMapping("")
     public List<EntregaDTO> obtenerEntregas(){
-        return entregaService.obtenerEntregas().stream().map(entrega -> toDTO(entrega)).toList();
+        return entregaService.obtenerEntregas().stream().map(this::toDTO).toList();
     }
 
     @GetMapping("/{id}")
@@ -28,40 +28,37 @@ public class EntregaController {
         return toDTO(entregaService.obtenerEntrega(id));
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<EntregaDTO> modificarEntrega(@PathVariable String id, @RequestBody EntregaDTO entregaDTO){
-        entregaService.modificarEntrega(id, entregaDTO);
-
-        return ResponseEntity.status(HttpStatus.ACCEPTED).body(entregaDTO);
-    }
-
-    @PostMapping("/{id}/marcar-no-recibida")
-    public void noRecibida(@PathVariable String id) {
-        entregaService.marcarNoRecibida(id);
-    }
-    @PostMapping("/{id}/no-recibida")
-    public void noRecibida(@PathVariable String id, @RequestBody EntregaDTO entregaDTO){
-        entregaService.noRecibida(id, entregaDTO);
-    }
-    @PostMapping("/{id}/inicio-traslado")
-    public void inicioTraslado(@PathVariable String id, @RequestBody EntregaDTO entregaDTO){
-        entregaService.iniciarTraslado(id, entregaDTO);
-    }
-
     @PostMapping("/{id}/entrega-completada")
-    public void completarEntrega(@PathVariable String id, @RequestBody EntregaDTO entregaDTO){
-        entregaService.completarEntrega(id, entregaDTO);
+    public void completarEntrega(@PathVariable String id, @RequestBody(required = false) ConfirmacionEntregaRequest request){
+        entregaService.confirmarEntrega(id, request == null ? List.of() : request.fotos());
     }
 
+    @PostMapping("/{id}/fotos")
+    public void agregarFotos(@PathVariable String id, @RequestBody ConfirmacionEntregaRequest request){
+        entregaService.agregarFotos(id, request.fotos());
+    }
 
+    @PostMapping("/{id}/no-recibida")
+    public void noRecibida(@PathVariable String id, @RequestBody NoRecibidaRequest request){
+        entregaService.marcarNoRecibida(id, request.motivo());
+    }
 
     @PostMapping("/{id}/vuelta-deposito")
-    public void vueltaDeposito(@PathVariable String id, @RequestBody EntregaDTO entregaDTO){
-        entregaService.vueltaDeposito(id, entregaDTO);
+    public void vueltaDeposito(@PathVariable String id){
+        entregaService.vueltaDeposito(id);
     }
 
-    public EntregaDTO toDTO(Entrega entrega){
-        return new EntregaDTO(entrega.getId(), entrega.getEstadoEntrega());
+    private EntregaDTO toDTO(Entrega entrega){
+        return new EntregaDTO(
+                entrega.getId(),
+                entrega.getCodigo(),
+                entrega.getEstadoEntrega(),
+                entrega.getRutaId(),
+                entrega.getCamion() == null ? null : entrega.getCamion().getPatente(),
+                entrega.getDonacion() == null ? null : entrega.getDonacion().getId(),
+                entrega.getEntidadBeneficiaria() == null ? null : entrega.getEntidadBeneficiaria().getId(),
+                entrega.getFechaEntrega(),
+                entrega.getFotos(),
+                entrega.getMotivoNoEntrega());
     }
-
 }

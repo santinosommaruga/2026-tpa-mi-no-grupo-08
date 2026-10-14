@@ -5,7 +5,6 @@ import ar.edu.utn.frba.ddsi.models.entities.Camion;
 import ar.edu.utn.frba.ddsi.models.entities.Chofer;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
 import ar.edu.utn.frba.ddsi.models.entities.EntidadBeneficiaria;
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
@@ -13,8 +12,11 @@ import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
 @Data
-@AllArgsConstructor
 @NoArgsConstructor
 @Document(collection = "entrega")
 public class Entrega {
@@ -31,8 +33,11 @@ public class Entrega {
     private EntidadBeneficiaria entidadBeneficiaria;
     @Indexed
     private String rutaId;
-    private String fotos;
     private String codigo;
+
+    private List<String> fotos = new ArrayList<>();
+    private LocalDateTime fechaEntrega;
+    private String motivoNoEntrega;
 
     public void asignarRuta(String rutaId, Camion camion) {
         if (estadoEntrega != EstadoEntrega.PENDIENTE)
@@ -54,20 +59,32 @@ public class Entrega {
         this.estadoEntrega = EstadoEntrega.EN_TRASLADO;
     }
 
-    public void marcarEntregada(String fotos) {
+    public void marcarEntregada(List<String> fotos) {
         if (estadoEntrega != EstadoEntrega.EN_TRASLADO)
-            throw new EstadoInvalidoException("No se puede marcar como entregada");
+            throw new EstadoInvalidoException("Solo se puede confirmar una entrega EN_TRASLADO");
         this.estadoEntrega = EstadoEntrega.ENTREGADA;
-        this.fotos = fotos;
+        this.fechaEntrega = LocalDateTime.now();
+        if (fotos != null) {
+            this.fotos.addAll(fotos);
+        }
     }
 
-    public void marcarNoRecibida() {
-        if (estadoEntrega != EstadoEntrega.EN_TRASLADO) throw new EstadoInvalidoException("No se puede marcar comono recibida");
+    public void agregarFotos(List<String> fotos) {
+        if (estadoEntrega != EstadoEntrega.ENTREGADA)
+            throw new EstadoInvalidoException("Solo se pueden cargar fotos de una entrega ENTREGADA");
+        this.fotos.addAll(fotos);
+    }
+
+    public void marcarNoRecibida(String motivo) {
+        if (estadoEntrega != EstadoEntrega.EN_TRASLADO)
+            throw new EstadoInvalidoException("Solo se puede marcar como no recibida una entrega EN_TRASLADO");
         this.estadoEntrega = EstadoEntrega.NO_RECIBIDA;
+        this.motivoNoEntrega = motivo;
     }
 
     public void regresarADeposito() {
-        if (estadoEntrega != EstadoEntrega.NO_RECIBIDA) throw new EstadoInvalidoException("No se puede marcar regresado al deposito");
+        if (estadoEntrega != EstadoEntrega.NO_RECIBIDA)
+            throw new EstadoInvalidoException("Solo vuelve al depósito una entrega NO_RECIBIDA");
         this.estadoEntrega = EstadoEntrega.PENDIENTE;
         this.rutaId = null;
         this.camion = null;

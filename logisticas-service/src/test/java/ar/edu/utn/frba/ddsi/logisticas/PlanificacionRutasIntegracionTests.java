@@ -213,4 +213,48 @@ public class PlanificacionRutasIntegracionTests {
         assertNull(entrega.getRutaId());
         assertEquals(1, entregaRepository.findPendientesSinRuta().size());
     }
+
+    @Test
+    public void confirmarLaEntregaGuardaFechaYFotosYTerminaLaRuta() throws Exception {
+        alIniciarLaRutaLasEntregasPasanAEnTraslado();
+        String id = entregaRepository.findByCodigo("DEL-001").getId();
+
+        mockMvc.perform(post("/logisticas-service/entregas/" + id + "/entrega-completada")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"fotos\": [\"foto1.jpg\"]}"))
+                .andExpect(status().isOk());
+
+        Entrega entrega = entregaRepository.findById(id);
+        assertEquals(EstadoEntrega.ENTREGADA, entrega.getEstadoEntrega());
+        assertNotNull(entrega.getFechaEntrega());
+        assertEquals(List.of("foto1.jpg"), entrega.getFotos());
+        // Era la única entrega de la ruta: el recorrido terminó
+        assertEquals(EstadoRuta.FINALIZADA, rutaRepository.findById(entrega.getRutaId()).getEstado());
+    }
+
+    @Test
+    public void noRecibidaPideMotivoYDespuesVuelveAlDeposito() throws Exception {
+        alIniciarLaRutaLasEntregasPasanAEnTraslado();
+        String id = entregaRepository.findByCodigo("DEL-001").getId();
+
+        mockMvc.perform(post("/logisticas-service/entregas/" + id + "/no-recibida")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"motivo\": \"\"}"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(post("/logisticas-service/entregas/" + id + "/no-recibida")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"motivo\": \"Tocamos timbre pero nadie respondió\"}"))
+                .andExpect(status().isOk());
+        Entrega noRecibida = entregaRepository.findById(id);
+        assertEquals(EstadoEntrega.NO_RECIBIDA, noRecibida.getEstadoEntrega());
+        assertEquals("Tocamos timbre pero nadie respondió", noRecibida.getMotivoNoEntrega());
+
+        mockMvc.perform(post("/logisticas-service/entregas/" + id + "/vuelta-deposito"))
+                .andExpect(status().isOk());
+        Entrega enDeposito = entregaRepository.findById(id);
+        assertEquals(EstadoEntrega.PENDIENTE, enDeposito.getEstadoEntrega());
+        assertNull(enDeposito.getRutaId());
+        assertEquals(1, entregaRepository.findPendientesSinRuta().size());
+    }
 }

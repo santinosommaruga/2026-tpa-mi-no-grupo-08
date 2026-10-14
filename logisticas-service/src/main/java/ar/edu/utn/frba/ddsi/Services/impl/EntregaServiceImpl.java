@@ -1,13 +1,14 @@
 package ar.edu.utn.frba.ddsi.Services.impl;
 
-import ar.edu.utn.frba.ddsi.Clients.DonacionesClient;
 import ar.edu.utn.frba.ddsi.Clients.IncentivosClient;
-import ar.edu.utn.frba.ddsi.DTOs.EntregaDTO;
 import ar.edu.utn.frba.ddsi.Repositories.EntregaRepository;
+import ar.edu.utn.frba.ddsi.Repositories.RutaRepository;
 import ar.edu.utn.frba.ddsi.Services.EntregaService;
 import ar.edu.utn.frba.ddsi.Services.NotificacionLogisticaService;
+import ar.edu.utn.frba.ddsi.models.entities.Donante;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
-import org.springframework.beans.factory.annotation.Autowired;
+import ar.edu.utn.frba.ddsi.models.entities.Entrega.EstadoEntrega;
+import ar.edu.utn.frba.ddsi.models.entities.Ruta.Ruta;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,74 +17,82 @@ import java.util.List;
 public class EntregaServiceImpl implements EntregaService {
 
     private final EntregaRepository entregaRepository;
+    private final RutaRepository rutaRepository;
     private final NotificacionLogisticaService notificacionService;
     private final IncentivosClient incentivosClient;
-    private final DonacionesClient donacionesClient;
 
-    @Autowired
     public EntregaServiceImpl(EntregaRepository entregaRepository,
+                              RutaRepository rutaRepository,
                               NotificacionLogisticaService notificacionService,
-                              IncentivosClient incentivosClient,
-                              DonacionesClient donacionesClient) {
+                              IncentivosClient incentivosClient) {
         this.entregaRepository = entregaRepository;
+        this.rutaRepository = rutaRepository;
         this.notificacionService = notificacionService;
         this.incentivosClient = incentivosClient;
-        this.donacionesClient = donacionesClient;
     }
 
     @Override
     public List<Entrega> obtenerEntregas() {
-        return entregaRepository.obtenerEntregas();
+        return entregaRepository.findAll();
     }
 
     @Override
     public Entrega obtenerEntrega(String id) {
-        return entregaRepository.obtenerEntrega(id);
+        return entregaRepository.findById(id);
     }
 
     @Override
-    public void modificarEntrega(String id, EntregaDTO entregaDTO) {
-        // TODO: lógica para cuando se modifica el estado
-    }
-
-    @Override
-    public void marcarNoRecibida(String id) {
-        Entrega e = entregaRepository.findById(id);
-        e.marcarNoRecibida();
-        entregaRepository.save(e);
-        notificacionService.notificarEntregaFallida(e, "No recibida");
-    }
-
-    @Override
-    public void marcarEntregada(String id, String fotos) {
-        Entrega e = entregaRepository.findById(id);
-        e.marcarEntregada(fotos);
-        entregaRepository.save(e);
-        notificacionService.notificarEntregaExitosa(e);
-        if (e.getDonacion() != null) {
-            incentivosClient.donacionEntregada(e.getDonacion().getId());
-        }
-    }
-
-    @Override
-    public void iniciarTraslado(String id, EntregaDTO entregaDTO) {
+    public void confirmarEntrega(String id, List<String> fotos) {
         Entrega entrega = entregaRepository.findById(id);
-        entregaRepository.iniciarTraslado(id, entregaDTO);
-        notificacionService.notificarInicioRuta(entrega);
+        entrega.marcarEntregada(fotos);
+        entregaRepository.save(entrega);
+        notificacionService.notificarEntregaExitosa(entrega);
+        Donante donante = entrega.getDonacion() == null ? null : entrega.getDonacion().getDonante();
+        if (donante != null && donante.getId() != null) {
+            incentivosClient.donacionEntregada(donante.getId());
+        }
+        finalizarRutaSiTermino(entrega.getRutaId());
     }
 
     @Override
-    public void completarEntrega(String id, EntregaDTO entregaDTO) {
-        entregaRepository.completarEntrega(id, entregaDTO);
+    public void agregarFotos(String id, List<String> fotos) {
+        if (fotos == null || fotos.isEmpty()) {
+            throw new IllegalArgumentException("Hay que enviar al menos una foto");
+        }
+        Entrega entrega = entregaRepository.findById(id);
+        entrega.agregarFotos(fotos);
+        entregaRepository.save(entrega);
     }
 
     @Override
-    public void noRecibida(String id, EntregaDTO entregaDTO) {
-        entregaRepository.noRecibida(id, entregaDTO);
+    public void marcarNoRecibida(String id, String motivo) {
+        if (motivo == null || motivo.isBlank()) {
+            throw new IllegalArgumentException("Hay que indicar por qué no se realizó la entrega");
+        }
+        Entrega entrega = entregaRepository.findById(id);
+        entrega.marcarNoRecibida(motivo);
+        entregaRepository.save(entrega);
+        notificacionService.notificarEntregaFallida(entrega, motivo);
+        finalizarRutaSiTermino(entrega.getRutaId());
     }
 
     @Override
-    public void vueltaDeposito(String id, EntregaDTO entregaDTO) {
-        entregaRepository.vueltaDeposito(id, entregaDTO);
+    public void vueltaDeposito(String id) {
+        Entrega entrega = entregaRepository.findById(id);
+        entrega.regresarADeposito();
+        entregaRepository.save(entrega);
+    }
+
+    private void finalizarRutaSiTermino(String rutaId) {
+        if (rutaId == null) {
+            return;
+        }
+        boolean quedanEnTraslado = entregaRepository.findByRutaId(rutaId).stream()
+                .anyMatch(e -> e.getEstadoEntrega() == EstadoEntrega.EN_TRASLADO);
+        if (!quedanEnTraslado) {
+            Ruta ruta = rutaRepository.findById(rutaId);
+            ruta.finalizar();
+            rutaRepository.save(ruta);
+        }
     }
 }
