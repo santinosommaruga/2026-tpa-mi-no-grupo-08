@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.logisticas;
 
 import ar.edu.utn.frba.ddsi.Clients.DonacionesClient;
 import ar.edu.utn.frba.ddsi.DTOs.CambioEstadoDonacionRequest;
+import ar.edu.utn.frba.ddsi.DTOs.NotificacionRequest;
 import ar.edu.utn.frba.ddsi.Repositories.CamionRepository;
 import ar.edu.utn.frba.ddsi.Repositories.EntregaRepository;
 import ar.edu.utn.frba.ddsi.Repositories.RutaRepository;
@@ -12,6 +13,9 @@ import ar.edu.utn.frba.ddsi.Repositories.spring.EntregaRepositorySpringData;
 import ar.edu.utn.frba.ddsi.Repositories.spring.RutaRepositorySpringData;
 import ar.edu.utn.frba.ddsi.Services.PlanificacionExternaService;
 import ar.edu.utn.frba.ddsi.Services.RutaService;
+import ar.edu.utn.frba.ddsi.Services.UbicacionService;
+import ar.edu.utn.frba.ddsi.dto.UbicacionCamionMessage;
+import ar.edu.utn.frba.ddsi.events.NotificacionPublisher;
 import ar.edu.utn.frba.ddsi.models.entities.Camion;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Dimensiones;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
@@ -44,6 +48,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -83,10 +88,14 @@ public class PlanificacionRutasIntegracionTests {
     private RutaRepository rutaRepository;
     @MockitoBean
     private DonacionesClient donacionesClient;
+    @MockitoBean
+    private NotificacionPublisher notificacionPublisher;
     @Autowired
     private PlanificacionExternaService planificacionExternaService;
     @Autowired
     private RutaService rutaService;
+    @Autowired
+    private UbicacionService ubicacionService;
     @Autowired
     private CamionRepositorySpringData camionRepositorySpringData;
     @Autowired
@@ -404,5 +413,44 @@ public class PlanificacionRutasIntegracionTests {
 
         mockMvc.perform(post("/logisticas-service/rutas/planificar"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void laUbicacionDelCamionSeGuardaEnSuRutaEnCurso() throws Exception {
+        alIniciarLaRutaLasEntregasPasanAEnTraslado();
+        String rutaId = entregaRepository.findByCodigo("DEL-001").getRutaId();
+
+        ubicacionService.procesarNuevaUbicacion(new UbicacionCamionMessage("CAMION-CHICO", -34.60, -58.38));
+
+        Ruta ruta = rutaRepository.findById(rutaId);
+        assertEquals(-34.60, ruta.getPosicionActual().getLatitud());
+        assertEquals(-58.38, ruta.getPosicionActual().getLongitud());
+        assertNotNull(ruta.getUltimaActualizacion());
+    }
+
+    @Test
+    public void unaUbicacionInvalidaOSinRutaEnCursoSeIgnora() throws Exception {
+        debeProcesarCallbackDelWebhookYAsignarRutas();
+        String rutaId = entregaRepository.findByCodigo("DEL-001").getRutaId();
+
+        ubicacionService.procesarNuevaUbicacion(new UbicacionCamionMessage("CAMION-CHICO", -34.60, -58.38));
+        ubicacionService.procesarNuevaUbicacion(new UbicacionCamionMessage("CAMION-CHICO", 200.0, -58.38));
+
+        assertNull(rutaRepository.findById(rutaId).getPosicionActual());
+    }
+
+    @Test
+    public void unaEntregaFallidaLesAvisaALosAdministradores() throws Exception {
+        alIniciarLaRutaLasEntregasPasanAEnTraslado();
+        String id = entregaRepository.findByCodigo("DEL-001").getId();
+
+        mockMvc.perform(post("/logisticas-service/entregas/" + id + "/no-recibida")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"motivo\": \"La entidad estaba cerrada\"}"))
+                .andExpect(status().isOk());
+
+        verify(notificacionPublisher).publicar(argThat((NotificacionRequest request) ->
+                "admin@donatrack.com".equals(request.destinatario())
+                        && request.mensaje().contains("La entidad estaba cerrada")));
     }
 }

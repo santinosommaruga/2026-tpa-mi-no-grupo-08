@@ -8,6 +8,6 @@ import lombok.Data;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Posicion {
-    private String latitud;
-    private String longitud;
+    private Double latitud;
+    private Double longitud;
 }

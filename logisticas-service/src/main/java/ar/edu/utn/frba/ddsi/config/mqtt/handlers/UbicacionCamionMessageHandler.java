@@ -36,6 +36,6 @@ public class UbicacionCamionMessageHandler implements MqttMessageHandler<Ubicaci
                 message.latitud(),
                 message.longitud()
         );
-        ubicacionService.ProcesarNuevaUbicacion(message);
+        ubicacionService.procesarNuevaUbicacion(message);
     }
 }
