@@ -39,6 +39,11 @@ public class RutaRepositoryImplMongo implements RutaRepository {
     }
 
     @Override
+    public boolean tieneRutaActiva(String patente) {
+        return springDataRepository.existsByPatenteCamionIgnoreCaseAndEstadoIn(patente, List.of(EstadoRuta.PLANIFICADA, EstadoRuta.EN_CURSO));
+    }
+
+    @Override
     public Ruta save(Ruta ruta) {
         return springDataRepository.save(ruta);
     }

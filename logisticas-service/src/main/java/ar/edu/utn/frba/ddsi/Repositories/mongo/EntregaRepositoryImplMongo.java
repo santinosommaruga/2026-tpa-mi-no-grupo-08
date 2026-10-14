@@ -48,6 +48,11 @@ public class EntregaRepositoryImplMongo implements EntregaRepository {
     }
 
     @Override
+    public boolean existeParaDonacion(Long idDonacion) {
+        return springDataRepository.existsByDonacionId(idDonacion);
+    }
+
+    @Override
     public void delete(String id) {
         springDataRepository.deleteById(id);
     }

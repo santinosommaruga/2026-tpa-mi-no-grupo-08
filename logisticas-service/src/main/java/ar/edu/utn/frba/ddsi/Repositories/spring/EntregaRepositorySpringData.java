@@ -16,4 +16,6 @@ public interface EntregaRepositorySpringData extends MongoRepository<Entrega, St
     List<Entrega> findByRutaId(String rutaId);
 
     List<Entrega> findByEstadoEntregaAndRutaIdIsNull(EstadoEntrega estado);
+
+    boolean existsByDonacionId(Long idDonacion);
 }

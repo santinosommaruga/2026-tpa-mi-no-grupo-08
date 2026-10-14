@@ -11,5 +11,6 @@ public interface EntregaRepository {
     List<Entrega> findByRutaId(String rutaId);
     List<Entrega> findPendientesSinRuta();
     Entrega save(Entrega entrega);
+    boolean existeParaDonacion(Long idDonacion);
     void delete(String id);
 }

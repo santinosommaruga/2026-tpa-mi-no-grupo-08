@@ -31,6 +31,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestTemplate;
@@ -47,7 +48,10 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -107,15 +111,16 @@ public class PlanificacionRutasIntegracionTests {
         rutaRepositorySpringData.deleteAll();
         Camion camion = new Camion();
         camion.setPatente("CAMION-CHICO");
-        camion.setCapacidadCarga(1000);
-        camion.setCapacidadVolumen(10);
+        camion.setCapacidadCarga(1000.0);
+        camion.setCapacidadVolumen(10.0);
+        camion.setAltura(3.0);
         camionRepository.save(camion);
         Entrega entrega = new Entrega();
         entrega.setCodigo("DEL-001");
         entrega.setEstadoEntrega(EstadoEntrega.PENDIENTE);
 
         EntidadBeneficiaria entidadBeneficiaria = new EntidadBeneficiaria(1L, "Calle Falsa 123", -34.5, -58.5 );
-        Donacion donacion = new Donacion(1L, 50L, new Dimensiones(2, 3, 4));
+        Donacion donacion = new Donacion(1L, 50.0, new Dimensiones(0.5, 0.5, 0.4));
         entrega.setEntidadBeneficiaria(entidadBeneficiaria);
         entrega.setDonacion(donacion);
 
@@ -286,5 +291,90 @@ public class PlanificacionRutasIntegracionTests {
         doThrow(mock(FeignException.class)).when(donacionesClient).cambiarEstado(any(), any());
 
         confirmarLaEntregaGuardaFechaYFotosYTerminaLaRuta();
+    }
+
+    @Test
+    public void seCreaUnaEntregaConLosDatosQueExponeDonaciones() throws Exception {
+        String body = """
+        {
+            "idDonacion": 55,
+            "peso": 12.5,
+            "dimensiones": { "alto": 0.3, "ancho": 0.4, "profundidad": 0.3 },
+            "idDonante": 7,
+            "nombreDonante": "Ana",
+            "idEntidadBeneficiaria": 3,
+            "direccion": "Av. Siempre Viva 742",
+            "latitud": -34.6,
+            "longitud": -58.4
+        }
+        """;
+
+        mockMvc.perform(post("/logisticas-service/entregas")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isCreated())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.estado").value("PENDIENTE"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.codigo").isNotEmpty());
+
+        mockMvc.perform(post("/logisticas-service/entregas")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isConflict());
+
+        mockMvc.perform(post("/logisticas-service/entregas")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body.replace("\"dimensiones\": { \"alto\": 0.3, \"ancho\": 0.4, \"profundidad\": 0.3 },", "")))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void unaEntregaYaPlanificadaNoSePuedeModificarNiEliminar() throws Exception {
+        debeProcesarCallbackDelWebhookYAsignarRutas();
+        String id = entregaRepository.findByCodigo("DEL-001").getId();
+
+        mockMvc.perform(delete("/logisticas-service/entregas/" + id))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    public void gestionDeLaFlotaDeCamiones() throws Exception {
+        String camion = """
+        { "patente": "ab123cd", "capacidadVolumen": 20.0, "altura": 3.5, "capacidadCarga": 5000.0 }
+        """;
+
+        String respuesta = mockMvc.perform(post("/logisticas-service/camiones")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(camion))
+                .andExpect(status().isCreated())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.patente").value("AB123CD"))
+                .andReturn().getResponse().getContentAsString();
+        String id = respuesta.replaceAll(".*\"id\"\\s*:\\s*\"([^\"]+)\".*", "$1");
+
+        mockMvc.perform(post("/logisticas-service/camiones")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(camion))
+                .andExpect(status().isConflict());
+
+        mockMvc.perform(get("/logisticas-service/camiones"))
+                .andExpect(status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.length()").value(2));
+
+        mockMvc.perform(put("/logisticas-service/camiones/" + id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(camion.replace("5000.0", "6000.0")))
+                .andExpect(status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.capacidadCarga").value(6000.0));
+
+        mockMvc.perform(delete("/logisticas-service/camiones/" + id))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    public void noSePuedeEliminarUnCamionConUnaRutaPlanificada() throws Exception {
+        debeProcesarCallbackDelWebhookYAsignarRutas();
+        String id = camionRepository.findByPatente("CAMION-CHICO").getId();
+
+        mockMvc.perform(delete("/logisticas-service/camiones/" + id))
+                .andExpect(status().isConflict());
     }
 }

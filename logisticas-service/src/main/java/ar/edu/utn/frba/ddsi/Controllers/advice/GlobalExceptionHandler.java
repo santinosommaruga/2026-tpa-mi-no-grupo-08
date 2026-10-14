@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.Exceptions.CamionInexistenteException;
 import ar.edu.utn.frba.ddsi.Exceptions.ErrorAPIException;
 import ar.edu.utn.frba.ddsi.Exceptions.EstadoInvalidoException;
 import ar.edu.utn.frba.ddsi.Exceptions.ParadaInexistenteException;
+import ar.edu.utn.frba.ddsi.Exceptions.RecursoDuplicadoException;
 import ar.edu.utn.frba.ddsi.Exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.Exceptions.RutaInexistenteException;
 import org.slf4j.Logger;
@@ -30,8 +31,8 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.NOT_FOUND, "not_found", ex.getMessage());
     }
 
-    @ExceptionHandler(EstadoInvalidoException.class)
-    public ResponseEntity<ErrorResponse> handleConflict(EstadoInvalidoException ex) {
+    @ExceptionHandler({EstadoInvalidoException.class, RecursoDuplicadoException.class})
+    public ResponseEntity<ErrorResponse> handleConflict(RuntimeException ex) {
         return build(HttpStatus.CONFLICT, "conflict", ex.getMessage());
     }
 

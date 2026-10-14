@@ -11,11 +11,11 @@ import org.springframework.data.mongodb.core.mapping.Field;
 @NoArgsConstructor
 public class Donacion {
     private Long id;
-    private Long peso;
+    private Double peso;
     private Dimensiones dimensiones;
     @Field("donante_id")
     private Donante donante;
-    public Donacion(Long id, Long peso, Dimensiones dimensiones) {
+    public Donacion(Long id, Double peso, Dimensiones dimensiones) {
         this.id = id;
         this.peso = peso;
         this.dimensiones = dimensiones;

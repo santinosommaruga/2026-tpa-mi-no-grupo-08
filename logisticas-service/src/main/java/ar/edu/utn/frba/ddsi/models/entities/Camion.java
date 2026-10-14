@@ -14,7 +14,7 @@ public class Camion {
     @Id
     private String id;
     private String patente;
-    private Integer capacidadVolumen;
-    private Integer altura;
-    private Integer capacidadCarga;
+    private Double capacidadVolumen;
+    private Double altura;
+    private Double capacidadCarga;
 }

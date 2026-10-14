@@ -1,10 +1,12 @@
 package ar.edu.utn.frba.ddsi.Controllers;
 
 import ar.edu.utn.frba.ddsi.DTOs.ConfirmacionEntregaRequest;
+import ar.edu.utn.frba.ddsi.DTOs.CrearEntregaRequest;
 import ar.edu.utn.frba.ddsi.DTOs.EntregaDTO;
 import ar.edu.utn.frba.ddsi.DTOs.NoRecibidaRequest;
 import ar.edu.utn.frba.ddsi.Services.EntregaService;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,6 +28,23 @@ public class EntregaController {
     @GetMapping("/{id}")
     public EntregaDTO obtenerEntrega(@PathVariable String id){
         return toDTO(entregaService.obtenerEntrega(id));
+    }
+
+    @PostMapping("")
+    @ResponseStatus(HttpStatus.CREATED)
+    public EntregaDTO crearEntrega(@RequestBody CrearEntregaRequest request){
+        return toDTO(entregaService.crearEntrega(request));
+    }
+
+    @PutMapping("/{id}")
+    public EntregaDTO modificarEntrega(@PathVariable String id, @RequestBody CrearEntregaRequest request){
+        return toDTO(entregaService.modificarEntrega(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void eliminarEntrega(@PathVariable String id){
+        entregaService.eliminarEntrega(id);
     }
 
     @PostMapping("/{id}/entrega-completada")
