@@ -14,6 +14,7 @@ import org.springframework.web.client.RestClientException;
 
 import java.util.List;
 
+//Este seria nuestro "ADAPTER"
 @Service
 public class PlanificacionExternaServiceImpl implements PlanificacionExternaService {
     private final EntregaRepository entregaRepository;

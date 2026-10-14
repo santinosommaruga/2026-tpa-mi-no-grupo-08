@@ -9,6 +9,8 @@ public interface EntregaRepository {
     Entrega findById(String id);
     Entrega findByCodigo(String codigo);
     List<Entrega> findAll();
+    List<Entrega> findByRutaId(String rutaId);
+    List<Entrega> findPendientesSinRuta();
     void save(Entrega entrega);
     void delete(String id);
     void iniciarTraslado(String id, EntregaDTO entregaDTO);

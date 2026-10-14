@@ -1,17 +1,15 @@
 package ar.edu.utn.frba.ddsi.Repositories;
 
-import ar.edu.utn.frba.ddsi.DTOs.RutaDTO;
 import ar.edu.utn.frba.ddsi.models.entities.Ruta.Ruta;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface RutaRepository {
-    List<Ruta> traerRutas();
-    RutaDTO traerRuta(String id);
-    void crearRuta(Ruta ruta);
-    void modifcarRuta(String id, RutaDTO ruta);
-    void iniciarRuta(String id, RutaDTO ruta);
+    List<Ruta> findAll();
     Ruta findById(String id);
+    Optional<Ruta> findEnCursoPorPatente(String patente);
+    boolean existe(String idPlanificacion, String idRutaExterna);
     Ruta save(Ruta ruta);
     void delete(String id);
 }

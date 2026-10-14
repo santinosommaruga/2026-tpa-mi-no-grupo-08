@@ -2,6 +2,9 @@ package ar.edu.utn.frba.ddsi.logisticas;
 
 import ar.edu.utn.frba.ddsi.Repositories.CamionRepository;
 import ar.edu.utn.frba.ddsi.Repositories.EntregaRepository;
+import ar.edu.utn.frba.ddsi.Repositories.RutaRepository;
+import ar.edu.utn.frba.ddsi.models.entities.Ruta.EstadoRuta;
+import ar.edu.utn.frba.ddsi.models.entities.Ruta.Ruta;
 import ar.edu.utn.frba.ddsi.Repositories.spring.CamionRepositorySpringData;
 import ar.edu.utn.frba.ddsi.Repositories.spring.EntregaRepositorySpringData;
 import ar.edu.utn.frba.ddsi.Repositories.spring.RutaRepositorySpringData;
@@ -60,6 +63,8 @@ public class PlanificacionRutasIntegracionTests {
     private EntregaRepository entregaRepository;
     @Autowired
     private CamionRepository camionRepository;
+    @Autowired
+    private RutaRepository rutaRepository;
     @Autowired
     private PlanificacionExternaService planificacionExternaService;
     @Autowired
@@ -154,8 +159,58 @@ public class PlanificacionRutasIntegracionTests {
                 .andExpect(status().isAccepted());
         Entrega entregaActualizada = entregaRepository.findByCodigo("DEL-001");
         assertNotNull(entregaActualizada, "La entrega debería seguir existiendo en la memoria");
-        assertEquals(EstadoEntrega.EN_TRASLADO, entregaActualizada.getEstadoEntrega(), "El estado debió cambiar a EN_TRASLADO");
+        // Planificar no es iniciar el recorrido: sigue PENDIENTE hasta que el chofer inicia la ruta
+        assertEquals(EstadoEntrega.PENDIENTE, entregaActualizada.getEstadoEntrega());
+        assertNotNull(entregaActualizada.getRutaId(), "Se le debió asignar la ruta");
         assertNotNull(entregaActualizada.getCamion(), "Se le debió asignar el camión correspondiente");
         assertEquals("CAMION-CHICO", entregaActualizada.getCamion().getPatente());
+
+        Ruta ruta = rutaRepository.findById(entregaActualizada.getRutaId());
+        assertEquals(EstadoRuta.PLANIFICADA, ruta.getEstado());
+        assertEquals("CAMION-CHICO", ruta.getPatenteCamion());
+        assertEquals(1, ruta.getParadas().size());
+        assertEquals(entregaActualizada.getId(), ruta.getParadas().get(0).getIdEntrega());
+
+        // Si el planificador reintenta el mismo callback no se duplica la ruta
+        mockMvc.perform(post("/logisticas-service/rutas/planificacion")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonCallback))
+                .andExpect(status().isAccepted());
+        assertEquals(1, rutaRepositorySpringData.count());
+    }
+
+    @Test
+    public void alIniciarLaRutaLasEntregasPasanAEnTraslado() throws Exception {
+        debeProcesarCallbackDelWebhookYAsignarRutas();
+        String rutaId = entregaRepository.findByCodigo("DEL-001").getRutaId();
+
+        mockMvc.perform(post("/logisticas-service/rutas/" + rutaId + "/inicio"))
+                .andExpect(status().isOk());
+
+        assertEquals(EstadoEntrega.EN_TRASLADO, entregaRepository.findByCodigo("DEL-001").getEstadoEntrega());
+        assertEquals(EstadoRuta.EN_CURSO, rutaRepository.findById(rutaId).getEstado());
+    }
+
+    @Test
+    public void unCallbackSinRutasNoEsErrorYLaEntregaQuedaParaLaProximaPlanificacion() throws Exception {
+        String jsonCallback = """
+        {
+            "data": { "routes": [], "unassignedDeliveries": ["DEL-001"] },
+            "event_id": "evt_test_456",
+            "timestamp": "2026-07-05T10:35:45Z",
+            "event_type": "routing.completed",
+            "request_id": "REQ-TEST-2"
+        }
+        """;
+
+        mockMvc.perform(post("/logisticas-service/rutas/planificacion")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonCallback))
+                .andExpect(status().isAccepted());
+
+        Entrega entrega = entregaRepository.findByCodigo("DEL-001");
+        assertEquals(EstadoEntrega.PENDIENTE, entrega.getEstadoEntrega());
+        assertNull(entrega.getRutaId());
+        assertEquals(1, entregaRepository.findPendientesSinRuta().size());
     }
 }

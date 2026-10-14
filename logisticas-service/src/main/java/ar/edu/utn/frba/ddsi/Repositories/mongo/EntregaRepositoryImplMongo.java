@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.Exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.Repositories.EntregaRepository;
 import ar.edu.utn.frba.ddsi.Repositories.spring.EntregaRepositorySpringData;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
+import ar.edu.utn.frba.ddsi.models.entities.Entrega.EstadoEntrega;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -30,6 +31,16 @@ public class EntregaRepositoryImplMongo implements EntregaRepository {
     @Override
     public List<Entrega> findAll() {
         return springDataRepository.findAll();
+    }
+
+    @Override
+    public List<Entrega> findByRutaId(String rutaId) {
+        return springDataRepository.findByRutaId(rutaId);
+    }
+
+    @Override
+    public List<Entrega> findPendientesSinRuta() {
+        return springDataRepository.findByEstadoEntregaAndRutaIdIsNull(EstadoEntrega.PENDIENTE);
     }
 
     @Override

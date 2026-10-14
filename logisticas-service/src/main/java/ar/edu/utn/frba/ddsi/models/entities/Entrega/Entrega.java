@@ -5,11 +5,11 @@ import ar.edu.utn.frba.ddsi.models.entities.Camion;
 import ar.edu.utn.frba.ddsi.models.entities.Chofer;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
 import ar.edu.utn.frba.ddsi.models.entities.EntidadBeneficiaria;
-import ar.edu.utn.frba.ddsi.models.entities.Ruta.Ruta;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 
@@ -29,14 +29,28 @@ public class Entrega {
     private Donacion donacion;
     @Field("entidad_beneficiaria_id")
     private EntidadBeneficiaria entidadBeneficiaria;
-    private Ruta ruta;
+    @Indexed
+    private String rutaId;
     private String fotos;
     private String codigo;
 
+    public void asignarRuta(String rutaId, Camion camion) {
+        if (estadoEntrega != EstadoEntrega.PENDIENTE)
+            throw new EstadoInvalidoException("Solo se puede planificar una entrega PENDIENTE");
+        this.rutaId = rutaId;
+        this.camion = camion;
+    }
+
+    public void desasignarRuta() {
+        if (estadoEntrega != EstadoEntrega.PENDIENTE)
+            throw new EstadoInvalidoException("Solo se puede sacar de la ruta una entrega PENDIENTE");
+        this.rutaId = null;
+        this.camion = null;
+    }
 
     public void iniciarTraslado() {
-        if (estadoEntrega != EstadoEntrega.PENDIENTE)
-            throw new EstadoInvalidoException("solo se puede iniciar traslado desde PENDIENTE");
+        if (estadoEntrega != EstadoEntrega.PENDIENTE || rutaId == null)
+            throw new EstadoInvalidoException("Solo se puede iniciar el traslado de una entrega PENDIENTE con ruta asignada");
         this.estadoEntrega = EstadoEntrega.EN_TRASLADO;
     }
 
@@ -55,5 +69,7 @@ public class Entrega {
     public void regresarADeposito() {
         if (estadoEntrega != EstadoEntrega.NO_RECIBIDA) throw new EstadoInvalidoException("No se puede marcar regresado al deposito");
         this.estadoEntrega = EstadoEntrega.PENDIENTE;
+        this.rutaId = null;
+        this.camion = null;
     }
 }

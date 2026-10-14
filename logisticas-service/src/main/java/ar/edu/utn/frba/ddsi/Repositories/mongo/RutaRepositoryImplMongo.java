@@ -1,14 +1,15 @@
 package ar.edu.utn.frba.ddsi.Repositories.mongo;
 
-import ar.edu.utn.frba.ddsi.DTOs.RutaDTO;
-import ar.edu.utn.frba.ddsi.Exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.ddsi.Exceptions.RutaInexistenteException;
 import ar.edu.utn.frba.ddsi.Repositories.RutaRepository;
 import ar.edu.utn.frba.ddsi.Repositories.spring.RutaRepositorySpringData;
+import ar.edu.utn.frba.ddsi.models.entities.Ruta.EstadoRuta;
 import ar.edu.utn.frba.ddsi.models.entities.Ruta.Ruta;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 @AllArgsConstructor
@@ -17,39 +18,24 @@ public class RutaRepositoryImplMongo implements RutaRepository {
     private final RutaRepositorySpringData springDataRepository;
 
     @Override
-    public List<Ruta> traerRutas() {
+    public List<Ruta> findAll() {
         return springDataRepository.findAll();
-    }
-
-    @Override
-    public RutaDTO traerRuta(String id) {
-        Ruta ruta = findById(id);
-        return new RutaDTO(ruta.getOrigen(), ruta.getDestino(), ruta.getIndicaciones());
-    }
-
-    @Override
-    public void crearRuta(Ruta ruta) {
-        save(ruta);
-    }
-
-    @Override
-    public void modifcarRuta(String id, RutaDTO rutaDTO) {
-        Ruta ruta = findById(id);
-        ruta.setOrigen(rutaDTO.origen());
-        ruta.setDestino(rutaDTO.destino());
-        ruta.setIndicaciones(rutaDTO.indicaciones());
-        save(ruta);
-    }
-
-    @Override
-    public void iniciarRuta(String id, RutaDTO rutaDTO) {
-        // Sin uso: RutaServiceImpl.iniciarRuta resuelve la lógica con findById
     }
 
     @Override
     public Ruta findById(String id) {
         return springDataRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("No se encontró el ID " + id + " en el repositorio"));
+                .orElseThrow(() -> new RutaInexistenteException("No se encontró la ruta " + id));
+    }
+
+    @Override
+    public Optional<Ruta> findEnCursoPorPatente(String patente) {
+        return springDataRepository.findFirstByPatenteCamionAndEstadoOrderByFechaDesc(patente, EstadoRuta.EN_CURSO);
+    }
+
+    @Override
+    public boolean existe(String idPlanificacion, String idRutaExterna) {
+        return springDataRepository.existsByIdPlanificacionAndIdRutaExterna(idPlanificacion, idRutaExterna);
     }
 
     @Override
