@@ -124,7 +124,7 @@ class FlujoIncentivosTest {
         assertNotNull(misiones.get(0).getFechaCompletada());
         assertEquals(EstadoMision.EN_CURSO, misiones.get(1).getEstado());
         assertNotNull(misiones.get(1).getFechaIniciada());
-        verify(insigniaService).publicarInsignia(any(Insignia.class));
+        verify(insigniaService).publicarInsignia(any(), any(Insignia.class));
         verify(notificaciones).notificarMisionCompletada(eq(1L), any(Mision.class));
         verify(notificaciones, never()).notificarCambioCategoria(any(), any());
     }

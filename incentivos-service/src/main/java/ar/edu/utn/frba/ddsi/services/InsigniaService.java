@@ -6,5 +6,6 @@ import java.util.List;
 
 public interface InsigniaService {
     List<Insignia> buscarInsigniasObtenidas(Long id);
-    void publicarInsignia(Insignia insignia);
+    List<Insignia> buscarInsigniasVisibles(Long id);
+    void publicarInsignia(String nombreUsuario, Insignia insignia);
 }

@@ -9,6 +9,7 @@ public interface DonanteRepository {
     public Donante buscarDonante(Long id);
     public List<Donante> findAll();
     public Donante findById(Long id);
+    public boolean existsById(Long id);
     public Donante save(Donante donante);
     public void delete(Donante donante);
 }

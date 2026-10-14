@@ -24,6 +24,11 @@ public class InsigniaController {
         return insigniaService.buscarInsigniasObtenidas(id).stream().map(insignia -> toDTO(insignia)).toList();
     }
 
+    @GetMapping("/{id}/visibles")
+    public List<InsigniaDTO> obtenerInsigniasVisibles(@PathVariable Long id) {
+        return insigniaService.buscarInsigniasVisibles(id).stream().map(insignia -> toDTO(insignia)).toList();
+    }
+
     public InsigniaDTO toDTO(Insignia insignia){
         return new InsigniaDTO(insignia.getId(), insignia.getNombre(),insignia.getImagen(), insignia.getTextoDescriptivo());
     }

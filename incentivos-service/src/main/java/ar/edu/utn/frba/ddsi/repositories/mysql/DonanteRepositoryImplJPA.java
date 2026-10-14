@@ -32,6 +32,11 @@ public class DonanteRepositoryImplJPA implements DonanteRepository {
     }
 
     @Override
+    public boolean existsById(Long id) {
+        return springDataRepository.existsById(id);
+    }
+
+    @Override
     public Donante save(Donante donante) {
         return springDataRepository.save(donante);
     }

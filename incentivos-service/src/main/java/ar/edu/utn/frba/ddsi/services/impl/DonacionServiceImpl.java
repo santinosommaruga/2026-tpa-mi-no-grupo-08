@@ -84,7 +84,7 @@ public class DonacionServiceImpl implements DonacionService {
             if (siguiente != null) {
                 siguiente.iniciar();
             }
-            insigniaService.publicarInsignia(misionActual.getInsignia());
+            insigniaService.publicarInsignia(donante.getNombreUsuario(), misionActual.getInsignia());
             // Evento 4 - notificar mision completada
             notificacionIncentivosService.notificarMisionCompletada(id, misionActual);
 

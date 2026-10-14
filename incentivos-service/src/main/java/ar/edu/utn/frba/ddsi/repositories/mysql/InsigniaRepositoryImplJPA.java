@@ -33,6 +33,11 @@ public class InsigniaRepositoryImplJPA implements InsigniaRepository {
     }
 
     @Override
+    public Optional<Insignia> findByNombre(String nombre) {
+        return springDataRepository.findByNombre(nombre);
+    }
+
+    @Override
     public Insignia save(Insignia insignia) {
         return springDataRepository.save(insignia);
     }

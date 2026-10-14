@@ -10,6 +10,7 @@ public interface InsigniaRepository {
     public List<Insignia> buscarInsigniasObtenidas(Long id);
     public List<Insignia> findAll();
     public Optional<Insignia> findById(Long id);
+    public Optional<Insignia> findByNombre(String nombre);
     public Insignia save(Insignia insignia);
     public void delete(Insignia insignia);
 }
