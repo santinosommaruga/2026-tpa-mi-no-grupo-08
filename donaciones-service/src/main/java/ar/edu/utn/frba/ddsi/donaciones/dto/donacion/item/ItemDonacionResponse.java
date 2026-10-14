@@ -7,7 +7,7 @@ public record ItemDonacionResponse(
         Long idItemDonacion,
         Long idBien,
         String descripcionBien,
-        Integer cantidad,
+        Double cantidad,
         Boolean usado,
         LocalDate fechaVencimiento,
         String path_foto

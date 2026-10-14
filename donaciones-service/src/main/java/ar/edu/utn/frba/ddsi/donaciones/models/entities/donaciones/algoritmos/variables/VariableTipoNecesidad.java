@@ -14,19 +14,13 @@ public class VariableTipoNecesidad {
   public static double calcular(Necesidad necesidad) {
 
     // Validación de seguridad por si la necesidad no tiene un tipo asignado
-
-    return 0;
-
-    /*
-    TODO: No tengo el metodo este, creo que lo perdi.
-    if (necesidad.getInformacion().getTipoSolicitud() == null) {
+    if (necesidad.getSolicitud().getTipoSolicitud() == null) {
       return SCORE_POR_DEFECTO;
     }
     
-    return switch (necesidad.getInformacion().getTipoSolicitud()) {
+    return switch (necesidad.getSolicitud().getTipoSolicitud()) {
       case EXTRAORDINARIO -> SCORE_NECESIDAD_EXTRAORDINARIA;
       case RECURRENTE -> SCORE_NECESIDAD_RECURRENTE;
-      default -> SCORE_POR_DEFECTO;
-    };*/
+    };
   }
 }

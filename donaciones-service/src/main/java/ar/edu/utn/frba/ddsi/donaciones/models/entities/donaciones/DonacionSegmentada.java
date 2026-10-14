@@ -51,7 +51,7 @@ public class DonacionSegmentada {
   @Enumerated(EnumType.STRING)
   private Unidad unidad;
 
-  private Float cantidad;
+  private Double cantidad;
 
   private LocalDate fechaRegistro;
 
@@ -65,6 +65,17 @@ public class DonacionSegmentada {
   @OrderBy("timestamp ASC")
   private List<EstadoDonacionSegmentada> historialEstados = new ArrayList<>();
 
+  public DonacionSegmentada(Donacion donacion, Subcategoria subcategoria, Donante donante, Unidad unidad, Double cantidad) {
+    this.donacion = donacion;
+    this.subcategoria = subcategoria;
+    this.donante = donante;
+    this.unidad = unidad;
+    this.cantidad = cantidad;
+    this.fechaRegistro = LocalDate.now();
+    this.estadoActual = TipoEstadoDonacion.EN_DEPOSITO;
+  }
+
+
   public void agregarEstado(EstadoDonacionSegmentada estado) {
     this.historialEstados.add(estado);
   }
@@ -76,4 +87,13 @@ public class DonacionSegmentada {
   public void marcarComoAsignada() {
     this.estadoActual = TipoEstadoDonacion.ASIGNADA;
   }
+
+  public void agregarItemDonacion(ItemDonacion item) {
+    this.itemsADonar.add(item);
+  }
+
+  public void agregarCantidad(Double cantidad) {
+    this.cantidad += cantidad;
+  }
+
 }

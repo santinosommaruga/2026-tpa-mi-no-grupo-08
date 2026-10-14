@@ -66,16 +66,16 @@ class DonacionSegmentada {
     - donante: Donante
     - estadoActual: EstadoDonacion
     - unidad: Unidad
-    - cantidad: float
-    - historhistorialEstados: List<EstadoDonacion>ialEntregas: List<EstadoEntregaDonacion>
-    -
+    - cantidad: Double
+    - historialEstados: List<EstadoDonacion>
+    - historialEntregas: List<EstadoEntregaDonacion>
 }
 
 class ItemDonacion {
     - id: Long
     - path_foto: String
     - bien: Bien
-    - cantidad: Int
+    - cantidad: Double
     - usado: Boolean
     - fechaVencimiento: DateTime
 }

@@ -11,5 +11,5 @@ public record DonacionSegmentadaRequest(
         Long idDonacion,
         Long idDonante,
         String unidad,
-        Float cantidad
+        Double cantidad
 ) {}

@@ -116,20 +116,14 @@ public class DonacionCompletaSegmentadaIntegrationTest {
                 null,
                 subcategoriaRequest,
                 "Leche Entera Larga Vida 1L - Pack de 12 unidades",
-                "/uploads/bienes/leche_pack12.jpg",
-                "PERECEDERO",
-                LocalDate.of(2026, 12, 31),
-                false
+                "PERECEDERO"
         );
 
         BienRequest bien2 = new BienRequest(
                 null,
                 subcategoriaRequest,
                 "Contenedor Térmico Industrial para Transporte 50L",
-                "/uploads/bienes/contenedor_50l.jpg",
-                "ESTADO_USO",
-                null,
-                true
+                "ESTADO_USO"
         );
 
         DonacionRequest donacionRequest = new DonacionRequest(

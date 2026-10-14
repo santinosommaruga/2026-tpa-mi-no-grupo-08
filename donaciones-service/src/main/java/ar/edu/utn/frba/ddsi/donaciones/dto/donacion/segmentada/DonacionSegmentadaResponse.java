@@ -13,7 +13,7 @@ public record DonacionSegmentadaResponse(
         Long idDonante,
         Long idSubcategoria,
         List<ItemDonacionResponse> itemsADonar,
-        Float cantidad,
+        Double cantidad,
         String unidad,
         String estado,
         LocalDate fechaRegistro,

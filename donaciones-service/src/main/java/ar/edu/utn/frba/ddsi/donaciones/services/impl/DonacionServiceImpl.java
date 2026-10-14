@@ -1,13 +1,21 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.asignaciones.PropuestaCruce;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.DonacionesSegmentadasSegunDonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.ItemDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.TipoEstadoDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.algoritmos.AlgoritmoMatchmaking;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonacionRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonacionSegmentadaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.NecesidadRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.PropuestaAsignacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.BienService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.DonacionSegmentadaService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.DonacionService;
@@ -18,6 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -28,17 +37,29 @@ public class DonacionServiceImpl implements DonacionService {
     private final BienService bienService;
     private final ItemDonacionService itemDonacionService;
     private final DonacionRepository donacionRepository;
+    private final DonacionSegmentadaRepository donacionSegmentadaRepository;
+    private final NecesidadRepository necesidadRepository;
+    private final PropuestaAsignacionRepository propuestaAsignacionRepository;
+    private final List<AlgoritmoMatchmaking> algoritmosMatchmaking;
 
     public DonacionServiceImpl(@Lazy DonanteService donanteService,
                                @Lazy DonacionSegmentadaService donacionSegmentadaService,
                                @Lazy BienService bienService,
                                ItemDonacionService itemDonacionService,
-                               DonacionRepository donacionRepository) {
+                               DonacionRepository donacionRepository,
+                               DonacionSegmentadaRepository donacionSegmentadaRepository,
+                               NecesidadRepository necesidadRepository,
+                               PropuestaAsignacionRepository propuestaAsignacionRepository,
+                               List<AlgoritmoMatchmaking> algoritmosMatchmaking) {
         this.donanteService = donanteService;
         this.donacionSegmentadaService = donacionSegmentadaService;
         this.bienService = bienService;
         this.itemDonacionService = itemDonacionService;
         this.donacionRepository = donacionRepository;
+        this.donacionSegmentadaRepository = donacionSegmentadaRepository;
+        this.necesidadRepository = necesidadRepository;
+        this.propuestaAsignacionRepository = propuestaAsignacionRepository;
+        this.algoritmosMatchmaking = algoritmosMatchmaking;
     }
 
     private void validateRequest(DonacionRequest request) {
@@ -177,6 +198,16 @@ public class DonacionServiceImpl implements DonacionService {
     @Override
     @Transactional
     public void procesoMatchmaking() {
+        List<DonacionSegmentada> donacionesPendientes = donacionSegmentadaRepository.findByTipoEstadoDonacion(TipoEstadoDonacion.EN_DEPOSITO);
+        List<Necesidad> necesidadesActivas = necesidadRepository.findNecesidadesActivas();
+
+        for (DonacionSegmentada donacion : donacionesPendientes) {
+            List<List<PropuestaCruce>> rankingsPorAlgoritmo = new ArrayList<>();
+            for (AlgoritmoMatchmaking algoritmo : this.algoritmosMatchmaking) {
+                rankingsPorAlgoritmo.add(algoritmo.generarRanking(necesidadesActivas, donacion));
+            }
+            buscarCoincidenciasYPersistir(donacion, rankingsPorAlgoritmo);
+        }
     }
 
     @Override
