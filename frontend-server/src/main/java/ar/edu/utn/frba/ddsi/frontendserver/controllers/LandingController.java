@@ -2,8 +2,11 @@ package ar.edu.utn.frba.ddsi.frontendserver.controllers;
 
 import ar.edu.utn.frba.ddsi.frontendserver.dto.DonacionDestacadaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.services.interfaces.WebApiCallerService;
+import jakarta.servlet.http.HttpSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,10 +15,8 @@ import java.util.List;
 
 /**
  * Controlador de la Landing Page pública de DonaTrack (Frontend Server).
- * Carga dinámicamente:
- * 1. Las 4 métricas reales de impacto desde el backend (donaciones-service).
- * 2. Las 10 donaciones destacadas del último mes entregadas para el carrusel.
- * Si el backend está desconectado o no devuelve datos, envía 0 a las métricas y lista vacía a las destacadas (para renderizar el Empty State).
+ * - Si el usuario ya está autenticado, lo redirige según su rol (ej: en el caso de ADMIN, a /admin/dashboard).
+ * - Si es visitante anónimo, carga las métricas reales del sistema y las donaciones destacadas para el home.
  */
 @Controller
 public class LandingController {
@@ -29,21 +30,19 @@ public class LandingController {
     }
 
     @GetMapping({"/", "/index", "/index.html"})
-    public String landing(Model model) {
+    public String landing(Model model, Authentication authentication, HttpSession session) {
+        // 1. El home solo se debe mostrar cuando el usuario NO está logueado.
+        // Si está logueado, redirige a su panel correspondiente (ej: admin a /admin/dashboard).
+        if (isUserAuthenticated(authentication, session)) {
+            return getRedirectForLoggedInUser(authentication, session);
+        }
+
+        // 2. Cargar datos públicos de métricas y donaciones destacadas
         try {
-            // 1. Donaciones segmentadas entregadas (estado = ENTREGADA)
             Long donacionesEntregadas = webApiCallerService.get("/metricas/donaciones-entregadas", Long.class);
-
-            // 2. Entidades beneficiarias registradas
             Long entidadesBeneficiarias = webApiCallerService.get("/metricas/entidades-count", Long.class);
-
-            // 3. Donantes activos registrados
             Long donantesActivos = webApiCallerService.get("/metricas/donantes-activos-count", Long.class);
-
-            // 4. Donaciones registradas en el mes actual
             Long donacionesEsteMes = webApiCallerService.get("/metricas/donaciones-mes-actual", Long.class);
-
-            // 5. Donaciones destacadas del último mes para el carrusel
             List<DonacionDestacadaDTO> donacionesDestacadas = webApiCallerService.getList("/metricas/donaciones-destacadas", DonacionDestacadaDTO.class);
 
             model.addAttribute("donacionesEntregadasCount", donacionesEntregadas != null ? donacionesEntregadas : 0L);
@@ -57,9 +56,7 @@ public class LandingController {
                     donacionesDestacadas != null ? donacionesDestacadas.size() : 0);
 
         } catch (Exception e) {
-            log.warn("No se pudieron cargar datos desde donaciones-service ({}), usando valores por defecto: {}",
-                    e.getClass().getSimpleName(), e.getMessage());
-            // Si el backend no responde o hay error, mostrar 0 y lista vacía (Empty State)
+            log.warn("Error cargando métricas para la landing (usando valores por defecto 0): {}", e.getMessage());
             model.addAttribute("donacionesEntregadasCount", 0L);
             model.addAttribute("entidadesCount", 0L);
             model.addAttribute("donantesActivosCount", 0L);
@@ -68,5 +65,33 @@ public class LandingController {
         }
 
         return "index"; // Renderiza src/main/resources/templates/index.html
+    }
+
+    private boolean isUserAuthenticated(Authentication authentication, HttpSession session) {
+        if (authentication != null && authentication.isAuthenticated() &&
+                !(authentication instanceof AnonymousAuthenticationToken) &&
+                !"anonymousUser".equals(authentication.getName())) {
+            return true;
+        }
+        return session != null && session.getAttribute("username") != null;
+    }
+
+    private String getRedirectForLoggedInUser(Authentication authentication, HttpSession session) {
+        boolean isAdmin = false;
+        if (authentication != null) {
+            isAdmin = authentication.getAuthorities().stream()
+                    .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ADMIN"));
+        }
+        if (!isAdmin && session != null) {
+            String rol = (String) session.getAttribute("rol");
+            if ("ADMIN".equalsIgnoreCase(rol)) {
+                isAdmin = true;
+            }
+        }
+        if (isAdmin) {
+            return "redirect:/admin/dashboard";
+        }
+        // Para usuarios autenticados con otros roles (ej: DONANTE, ENTIDAD):
+        return "redirect:/mapa-donaciones.html";
     }
 }

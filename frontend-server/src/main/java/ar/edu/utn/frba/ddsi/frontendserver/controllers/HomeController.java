@@ -7,6 +7,15 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class HomeController {
 
+    /**
+     * Mapeo para el registro público de usuarios y organizaciones
+     * Soporta rutas directas y la petición a /templates/registro.html
+     */
+    @GetMapping({"/registro", "/registro.html", "/templates/registro.html"})
+    public String registro() {
+        return "registro"; // Renderiza src/main/resources/templates/registro.html
+    }
+
     @GetMapping("/404")
     public String notFound(Model model) {
         model.addAttribute("titulo", "Página no encontrada");

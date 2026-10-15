@@ -14,114 +14,11 @@
         th:href="@{/css/tokens.css}">
   <link rel="stylesheet" href="/css/styles.css"
         th:href="@{/css/styles.css}">
-  <style>
-    .public-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 var(--space-5);
-      min-height: var(--topbar-h);
-      background: var(--color-surface);
-      border-bottom: 1px solid var(--color-border);
-      box-shadow: var(--shadow-sm);
-    }
-    .topbar-left { display: flex; align-items: center; flex: 1; }
-    .topbar-center { display: flex; align-items: center; justify-content: center; flex: 2; }
-    .topbar-center ul { display: flex; align-items: center; gap: var(--space-4); list-style: none; margin: 0; padding: 0; }
-    .topbar-right { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); flex: 1; }
-
-    .topbar-center a.cta {
-      background: var(--color-primary);
-      color: var(--color-on-primary);
-      font-weight: var(--weight-medium);
-      padding: var(--space-2) var(--space-3);
-      border-radius: var(--radius-sm);
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: all var(--dur-fast) var(--ease);
-    }
-    .topbar-center a.cta:hover {
-      background: var(--color-primary-hover);
-      color: var(--color-on-primary);
-    }
-
-
-    .lang-dropdown { position: relative; }
-    .dropdown-menu {
-      display: none;
-      position: absolute;
-      top: calc(100% + 6px);
-      right: 0;
-      z-index: 100;
-      min-width: 150px;
-      padding: var(--space-1);
-      background: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-md);
-    }
-    .dropdown-menu.is-open {
-      display: block !important;
-    }
-    .dropdown-item {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      width: 100%;
-      padding: var(--space-2) var(--space-3);
-      border: none;
-      background: transparent;
-      color: var(--color-text);
-      font: inherit;
-      font-size: var(--text-sm);
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      text-align: left;
-    }
-    .dropdown-item:hover {
-      background: var(--color-primary-soft);
-      color: var(--color-primary-strong);
-    }
-  </style>
 </head>
 <body style="display:flex;flex-direction:column;min-height:100vh">
 <a class="skip-link" href="#main">Saltar al contenido principal</a>
 
-<header class="public-topbar">
-  <div class="topbar-left">
-    <a class="brand" href="/" th:href="@{/}"><span aria-hidden="true">🤝</span> DonaTrack</a>
-  </div>
-
-  <nav class="topbar-center" aria-label="Navegación principal" data-i18n-aria="nav_main_aria">
-    <ul>
-      <li><a class="cta" href="mapa-donaciones.html" th:href="@{/mapa-donaciones.html}" data-i18n="nav_donations_on_way">Ver donaciones en camino</a></li>
-      <li><a class="cta" href="registro.html" th:href="@{/registro.html}" data-i18n="nav_register">Registrarse</a></li>
-      <li><a class="cta" href="login.html" th:href="@{/login}" data-i18n="nav_login">Iniciar sesión</a></li>
-    </ul>
-  </nav>
-
-  <div class="topbar-right">
-    <div class="lang-dropdown">
-      <button id="lang-btn" class="icon-btn btn-ghost" aria-expanded="false" aria-haspopup="true" aria-label="Seleccionar idioma" data-i18n-aria="lang_btn_aria" onclick="toggleLangMenu(event)" style="display:inline-flex;align-items:center;gap:6px;width:auto;padding:0 10px;">
-        <span id="current-flag"><svg class="flag-icon" viewBox="0 0 60 40" width="20" height="14" aria-hidden="true" style="border-radius:2px;vertical-align:middle;box-shadow:0 0 1px rgba(0,0,0,0.35);display:inline-block"><rect width="60" height="40" rx="2" fill="#74acdf"/><rect y="13.33" width="60" height="13.33" fill="#ffffff"/><circle cx="30" cy="20" r="4.5" fill="#f6b40e"/><circle cx="30" cy="20" r="2.5" fill="#855416"/></svg></span> <span id="current-lang-code" class="text-small" style="font-weight:var(--weight-bold)">ES</span> ▾
-      </button>
-      <div id="lang-menu" class="dropdown-menu" role="menu">
-        <button class="dropdown-item" data-lang="es" onclick="setLanguage('es')" role="menuitem">
-          <span class="flag"><svg class="flag-icon" viewBox="0 0 60 40" width="20" height="14" aria-hidden="true" style="border-radius:2px;vertical-align:middle;box-shadow:0 0 1px rgba(0,0,0,0.35);display:inline-block"><rect width="60" height="40" rx="2" fill="#74acdf"/><rect y="13.33" width="60" height="13.33" fill="#ffffff"/><circle cx="30" cy="20" r="4.5" fill="#f6b40e"/><circle cx="30" cy="20" r="2.5" fill="#855416"/></svg></span> Español
-        </button>
-        <button class="dropdown-item" data-lang="en" onclick="setLanguage('en')" role="menuitem">
-          <span class="flag"><svg class="flag-icon" viewBox="0 0 60 40" width="20" height="14" aria-hidden="true" style="border-radius:2px;vertical-align:middle;box-shadow:0 0 1px rgba(0,0,0,0.35);display:inline-block"><clipPath id="uk-clip-menu"><rect width="60" height="40" rx="2"/></clipPath><g clip-path="url(#uk-clip-menu)"><path d="M0,0 v40 h60 v-40 z" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#c8102e" stroke-width="4"/><path d="M30,0 v40 M0,20 h60" stroke="#fff" stroke-width="12"/><path d="M30,0 v40 M0,20 h60" stroke="#c8102e" stroke-width="7"/></g></svg></span> English
-        </button>
-      </div>
-    </div>
-
-    <button id="theme-toggle" class="icon-btn btn-ghost" aria-label="Cambiar modo oscuro o claro" data-i18n-aria="theme_toggle_aria" onclick="toggleTheme(event)">
-      <span id="theme-icon" aria-hidden="true">🌙</span>
-    </button>
-  </div>
-</header>
+<header th:replace="~{fragments/topbar :: topbar}"></header>
 
 <main id="main">
 

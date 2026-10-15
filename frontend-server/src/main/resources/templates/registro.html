@@ -1,83 +1,90 @@
+Registro actual
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Creá tu cuenta en DonaTrack como persona donante o entidad beneficiaria.">
-<title>Crear cuenta · DonaTrack</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
-<link rel="stylesheet" href="../static/css/tokens.css">
-<link rel="stylesheet" href="../static/css/styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Creá tu cuenta en DonaTrack como persona donante o entidad beneficiaria.">
+  <title>Crear cuenta · DonaTrack</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+  <!-- Tipografía Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css" th:href="@{/css/tokens.css}">
+  <link rel="stylesheet" href="/css/styles.css" th:href="@{/css/styles.css}">
 </head>
-<body>
-<a class="skip-link" href="#main">Saltar al contenido principal</a>
+<body style="display:flex;flex-direction:column;min-height:100vh">
+<a class="skip-link" href="#main" data-i18n="skip_link">Saltar al contenido principal</a>
 
-<header class="public-topbar">
-  <a class="brand" href="index.html"><span aria-hidden="true">🤝</span> DonaTrack</a>
-  <nav aria-label="Navegación principal">
-    <ul>
-      <li><a href="index.html">← Volver al inicio</a></li>
-      <li><a class="cta" href="login.html">Ya tengo cuenta</a></li>
-    </ul>
-  </nav>
-</header>
+<header th:replace="~{fragments/topbar :: topbar}"></header>
 
 <div class="auth-layout">
   <!-- Panel de beneficios (onboarding hints) -->
-  <aside class="auth-aside" aria-label="Beneficios de registrarte">
-    <div>
-      <h1>Sumate a DonaTrack</h1>
-      <p>Registrate y empezá a hacer la diferencia. Tu donación puede cambiar la realidad de muchas familias.</p>
+  <!-- Panel lateral de beneficios adaptable a Modo Claro y Oscuro -->
+  <aside class="auth-aside auth-aside-register" aria-label="Beneficios de registrarte"
+         th:style="|background-image: var(--auth-aside-overlay), url('@{/img/login-foto.png}');|">
+    <div class="auth-aside-content auth-aside-benefits-content">
+      <div class="auth-aside-header">
+        <h1 data-i18n="register_aside_title">Sumate a DonaTrack</h1>
+        <p data-i18n="register_aside_desc">Registrate y empezá a hacer la diferencia. Tu donación puede cambiar la realidad de muchas familias.</p>
+      </div>
+
+      <ul class="auth-benefits">
+        <li>
+          <span class="b-ico" aria-hidden="true">📦</span>
+          <span><strong data-i18n="register_benefit1_title">Seguí tus donaciones</strong><span class="d" data-i18n="register_benefit1_desc">Rastreá el estado de cada donación en tiempo real.</span></span>
+        </li>
+        <li>
+          <span class="b-ico" aria-hidden="true">🏅</span>
+          <span><strong data-i18n="register_benefit2_title">Ganá insignias</strong><span class="d" data-i18n="register_benefit2_desc">Completá misiones y subí de categoría como donante.</span></span>
+        </li>
+        <li>
+          <span class="b-ico" aria-hidden="true">🔔</span>
+          <span><strong data-i18n="register_benefit3_title">Recibí notificaciones</strong><span class="d" data-i18n="register_benefit3_desc">Enterate cuando tu donación llegue a destino.</span></span>
+        </li>
+        <li>
+          <span class="b-ico" aria-hidden="true">🗺️</span>
+          <span><strong data-i18n="register_benefit4_title">Seguí la entrega en el mapa</strong><span class="d" data-i18n="register_benefit4_desc">Mirá en tiempo real el recorrido del camión.</span></span>
+        </li>
+      </ul>
     </div>
-    <ul class="auth-benefits">
-      <li>
-        <span class="b-ico" aria-hidden="true">📦</span>
-        <span><strong>Seguí tus donaciones</strong><span class="d">Rastreá el estado de cada donación en tiempo real.</span></span>
-      </li>
-      <li>
-        <span class="b-ico" aria-hidden="true">🏅</span>
-        <span><strong>Ganá insignias</strong><span class="d">Completá misiones y subí de categoría como donante.</span></span>
-      </li>
-      <li>
-        <span class="b-ico" aria-hidden="true">🔔</span>
-        <span><strong>Recibí notificaciones</strong><span class="d">Enterate cuando tu donación llegue a destino.</span></span>
-      </li>
-      <li>
-        <span class="b-ico" aria-hidden="true">🗺️</span>
-        <span><strong>Seguí la entrega en el mapa</strong><span class="d">Mirá en tiempo real el recorrido del camión.</span></span>
-      </li>
-    </ul>
   </aside>
 
   <!-- REQ 3: registro de personas donantes y entidades beneficiarias -->
   <main id="main" class="auth-main">
     <div class="card card-pad auth-card">
-      <h1 style="font-size:var(--text-xl)">Crear cuenta</h1>
-      <p class="section-sub">Completá los datos según tu tipo de perfil.</p>
+      <h1 style="font-size:var(--text-xl);margin:0 0 var(--space-1)" data-i18n="register_title">Crear cuenta</h1>
+      <p class="section-sub" style="margin:0 0 var(--space-5)" data-i18n="register_subtitle">Completá los datos según tu tipo de perfil.</p>
 
-      <div class="tabs" role="tablist" aria-label="Tipo de perfil">
-        <button type="button" role="tab" id="tab-donante" aria-selected="true" aria-controls="panel-donante"><span aria-hidden="true">🤲</span> Persona donante</button>
-        <button type="button" role="tab" id="tab-entidad" aria-selected="false" aria-controls="panel-entidad" tabindex="-1"><span aria-hidden="true">🏢</span> Entidad beneficiaria</button>
+      <!-- Selector de Pestañas (Tabs) -->
+      <div class="tabs" role="tablist" aria-label="Tipo de perfil" data-i18n-aria="register_tablist_aria">
+        <button type="button" role="tab" id="tab-donante" aria-selected="true" aria-controls="panel-donante" class="tab-btn is-active" onclick="switchRegisterTab('donante')">
+          <span aria-hidden="true">🤲</span> <span data-i18n="register_tab_donor">Persona donante</span>
+        </button>
+        <button type="button" role="tab" id="tab-entidad" aria-selected="false" aria-controls="panel-entidad" tabindex="-1" class="tab-btn" onclick="switchRegisterTab('entidad')">
+          <span aria-hidden="true">🏢</span> <span data-i18n="register_tab_entity">Entidad beneficiaria</span>
+        </button>
       </div>
 
       <!-- ============ PANEL DONANTE ============ -->
       <section id="panel-donante" role="tabpanel" aria-labelledby="tab-donante">
-        <form action="login.html" novalidate>
+        <form th:action="@{/login}" method="get" novalidate>
           <fieldset style="margin-bottom:var(--space-4)">
             <legend class="visually-hidden">Tipo de persona donante</legend>
             <div class="segmented" data-switch-group="tipo-persona">
               <label class="seg">
                 <input type="radio" name="tipo-persona" value="humana" checked data-show="#donante-humana" data-hide="#donante-juridica">
-                <span>Persona Humana</span>
+                <span class="soft"><span aria-hidden="true">👤</span> <span data-i18n="register_person_human">Persona Humana</span></span>
               </label>
               <label class="seg">
                 <input type="radio" name="tipo-persona" value="juridica" data-show="#donante-juridica" data-hide="#donante-humana">
-                <span>Persona Jurídica</span>
+                <span class="soft"><span aria-hidden="true">🏢</span> <span data-i18n="register_person_legal">Persona Jurídica</span></span>
               </label>
             </div>
           </fieldset>
 
-          <p class="banner banner-info"><span aria-hidden="true">ℹ️</span><span>Si ya tenés usuario, <a href="login.html">iniciá sesión</a> en lugar de registrarte nuevamente.</span></p>
+          <p class="banner banner-info"><span aria-hidden="true">ℹ️</span><span>Si ya tenés usuario, <a href="login.html" th:href="@{/login}" data-i18n="register_login_link">iniciá sesión</a> en lugar de registrarte nuevamente.</span></p>
 
           <!-- Persona humana -->
           <div id="donante-humana">
@@ -148,7 +155,7 @@
             </div>
           </div>
 
-          <h2 style="font-size:var(--text-sm);letter-spacing:0.6px;text-transform:uppercase;color:var(--color-text-2);border-bottom:1px solid var(--color-border);padding-bottom:var(--space-2);margin:var(--space-5) 0 var(--space-4)">Medios de contacto</h2>
+          <h2 style="font-size:var(--text-sm);letter-spacing:0.6px;text-transform:uppercase;color:var(--color-text-2);border-bottom:1px solid var(--color-border);padding-bottom:var(--space-2);margin:var(--space-6) 0 var(--space-4)" data-i18n="register_contact_title">Medios de contacto</h2>
 
           <div class="form-grid">
             <div class="field full">
@@ -175,16 +182,16 @@
           </div>
 
           <div class="form-actions">
-            <p class="left text-small" style="margin:0;align-self:center">¿Ya tenés cuenta? <a href="login.html">Iniciá sesión</a></p>
-            <button class="btn btn-primary" type="submit"><span class="spinner" aria-hidden="true"></span> ＋ Registrarme</button>
+            <p class="left text-small" style="margin:0;align-self:center">¿Ya tenés cuenta? <a href="login.html" th:href="@{/login}" data-i18n="register_login_link">Iniciá sesión</a></p>
+            <button class="btn btn-primary" type="submit" data-i18n="register_btn_donor">＋ Registrarme</button>
           </div>
         </form>
       </section>
 
       <!-- ============ PANEL ENTIDAD BENEFICIARIA ============ -->
       <section id="panel-entidad" role="tabpanel" aria-labelledby="tab-entidad" hidden>
-        <form action="login.html" novalidate>
-          <p class="banner banner-info"><span aria-hidden="true">ℹ️</span><span>Las entidades beneficiarias son organizaciones sin fines de lucro (escuelas rurales, comedores, espacios de tutoría, entre otros) que se registran para recibir donaciones.</span></p>
+        <form th:action="@{/login}" method="get" novalidate>
+          <p class="banner banner-info"><span aria-hidden="true">ℹ️</span><span data-i18n="register_banner_entity_desc">Las entidades beneficiarias son organizaciones sin fines de lucro (escuelas rurales, comedores, espacios de tutoría, entre otros) que se registran para recibir donaciones.</span></p>
 
           <div class="form-grid">
             <div class="field">
@@ -222,8 +229,8 @@
           </div>
 
           <div class="form-actions">
-            <p class="left text-small" style="margin:0;align-self:center">¿Ya tenés cuenta? <a href="login.html">Iniciá sesión</a></p>
-            <button class="btn btn-primary" type="submit">＋ Registrar mi organización</button>
+            <p class="left text-small" style="margin:0;align-self:center">¿Ya tenés cuenta? <a href="login.html" th:href="@{/login}" data-i18n="register_login_link">Iniciá sesión</a></p>
+            <button class="btn btn-primary" type="submit" data-i18n="register_btn_entity">＋ Registrar mi organización</button>
           </div>
         </form>
       </section>
@@ -231,22 +238,6 @@
   </main>
 </div>
 
-<script src="../static/js/app.js"></script>
-<script>
-  // Muestra/oculta paneles según tipo de persona (humana / jurídica)
-  document.querySelectorAll('[data-switch-group] input[type="radio"]').forEach(function (radio) {
-    radio.addEventListener('change', function () {
-      var show = document.querySelector(radio.getAttribute('data-show'));
-      var hide = document.querySelector(radio.getAttribute('data-hide'));
-      if (show) show.hidden = false;
-      if (hide) hide.hidden = true;
-    });
-  });
-  // Deep-link: index.html#entidad abre la pestaña de entidad beneficiaria
-  if (location.hash === '#entidad') {
-    var tab = document.getElementById('tab-entidad');
-    if (tab) tab.click();
-  }
-</script>
+<script src="/js/app.js" th:src="@{/js/app.js}"></script>
 </body>
 </html>
