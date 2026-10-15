@@ -14,6 +14,7 @@ import ar.edu.utn.frba.ddsi.models.entities.Mision.TipoMision.DonacionesExitosas
 import ar.edu.utn.frba.ddsi.models.entities.Mision.TipoMision.HabilDonador;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.TipoMision.Racha;
 import ar.edu.utn.frba.ddsi.models.entities.Ranking.PosicionRanking;
+import ar.edu.utn.frba.ddsi.models.entities.converters.YearMonthConverter;
 import ar.edu.utn.frba.ddsi.repositories.spring.CategoriaRepositorySpringData;
 import ar.edu.utn.frba.ddsi.repositories.spring.InsigniaRepositorySpringData;
 import ar.edu.utn.frba.ddsi.repositories.spring.MisionRepositorySpringData;
@@ -44,7 +45,7 @@ class MapeoJpaTest {
     private static final List<Class<?>> ENTIDADES = List.of(
             Donante.class, Categoria.class, Mision.class, Completitud.class, DonacionesExitosas.class,
             HabilDonador.class, Racha.class, Insignia.class, Donacion.class, ItemDonacion.class,
-            Bien.class, SubcategoriaBien.class, CategoriaBien.class, PosicionRanking.class);
+            Bien.class, SubcategoriaBien.class, CategoriaBien.class, PosicionRanking.class, YearMonthConverter.class);
 
     private static final List<Class<?>> REPOSITORIOS_CON_QUERIES = List.of(
             CategoriaRepositorySpringData.class, MisionRepositorySpringData.class,
@@ -57,10 +58,12 @@ class MapeoJpaTest {
     private static SessionFactory sessionFactory;
 
     @BeforeAll
-    static void armarMetadata() {
+    static void armarMetadata() throws Exception {
+        Files.deleteIfExists(DDL);
         registry = new StandardServiceRegistryBuilder()
                 .applySetting("hibernate.dialect", "org.hibernate.dialect.MySQLDialect")
                 .applySetting("hibernate.boot.allow_jdbc_metadata_access", "false")
+                .applySetting("hibernate.physical_naming_strategy", "org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy")
                 .applySetting("jakarta.persistence.schema-generation.scripts.action", "create")
                 .applySetting("jakarta.persistence.schema-generation.scripts.create-target", DDL.toString())
                 .applySetting("hibernate.hbm2ddl.delimiter", ";")
@@ -85,6 +88,8 @@ class MapeoJpaTest {
                 "item_donacion", "bien", "subcategoria_bien", "categoria_bien", "ranking_mensual")) {
             assertTrue(ddl.contains("create table " + tabla + " "), "falta la tabla " + tabla);
         }
+        assertTrue(ddl.contains("mes varchar(7) not null"), "el mes del ranking tiene que guardarse como texto");
+        assertTrue(ddl.contains("insignias_visibles bit"), "las columnas tienen que seguir la convención de nombres de Spring");
     }
 
     @Test

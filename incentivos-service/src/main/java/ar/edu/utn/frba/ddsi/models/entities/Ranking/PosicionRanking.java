@@ -5,6 +5,8 @@ import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.YearMonth;
+
 @Data
 @NoArgsConstructor
 @Entity
@@ -20,7 +22,7 @@ public class PosicionRanking {
 
 
     @Column(name = "mes", nullable = false, length = 7)
-    private String mes;
+    private YearMonth mes;
 
     @Column(name = "posicion", nullable = false)
     private Integer posicion;
@@ -35,11 +37,15 @@ public class PosicionRanking {
     @Column(name = "misiones_completadas", nullable = false)
     private Integer misionesCompletadas;
 
-    public PosicionRanking(String mes, Integer posicion, Donante donante, Integer misionesCompletadas) {
+    public PosicionRanking(YearMonth mes, Integer posicion, Donante donante, Integer misionesCompletadas) {
         this.mes = mes;
         this.posicion = posicion;
         this.donante = donante;
         this.nombreUsuario = donante.getNombreUsuario();
         this.misionesCompletadas = misionesCompletadas;
+    }
+
+    public Long getIdDonante() {
+        return donante.getId();
     }
 }

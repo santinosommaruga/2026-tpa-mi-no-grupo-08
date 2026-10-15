@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.ddsi.repositories.mysql;
 
 import ar.edu.utn.frba.ddsi.exceptions.ResourceNotFoundException;
-import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
 import ar.edu.utn.frba.ddsi.models.entities.Ranking.PosicionRanking;
 import ar.edu.utn.frba.ddsi.models.entities.Ranking.Ranking;
 import ar.edu.utn.frba.ddsi.repositories.RankingRepository;
@@ -11,8 +10,8 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.YearMonth;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 @AllArgsConstructor
@@ -24,26 +23,26 @@ public class RankingRepositoryImplJPA implements RankingRepository {
     @Override
     @Transactional
     public void save(Ranking ranking) {
-        YearMonth fecha = ranking.getFechaRanking();
-        String mes = fecha.toString();
-        springDataRepository.borrarPorMes(mes);
-
-        List<PosicionRanking> posiciones = new ArrayList<>();
-        List<Donante> donantes = ranking.getDonantes();
-        for (int i = 0; i < donantes.size(); i++) {
-            Donante donante = donantes.get(i);
-            posiciones.add(new PosicionRanking(mes, i + 1, donante, donante.cantidadMisionesCompletadasEnElMes(fecha)));
-        }
-        springDataRepository.saveAll(posiciones);
+        springDataRepository.borrarPorMes(ranking.getMes());
+        springDataRepository.saveAll(ranking.getPosiciones());
     }
 
     @Override
     public Ranking obtenerRankingMes(YearMonth fecha) {
-        List<PosicionRanking> posiciones = springDataRepository.findByMesOrdenado(fecha.toString());
+        List<PosicionRanking> posiciones = springDataRepository.findByMesOrderByPosicion(fecha);
         if (posiciones.isEmpty()) {
-            throw new ResourceNotFoundException("No hay ranking calculado para el mes " + fecha);
+            throw new ResourceNotFoundException("No hay ranking para el mes " + fecha);
         }
-        List<Donante> donantes = posiciones.stream().map(PosicionRanking::getDonante).toList();
-        return new Ranking(donantes, fecha);
+        return new Ranking(fecha, posiciones);
+    }
+
+    @Override
+    public List<YearMonth> mesesConRanking() {
+        return springDataRepository.mesesConRanking();
+    }
+
+    @Override
+    public Optional<PosicionRanking> posicionDelDonante(YearMonth fecha, Long idDonante) {
+        return springDataRepository.findByMesAndDonanteId(fecha, idDonante);
     }
 }
