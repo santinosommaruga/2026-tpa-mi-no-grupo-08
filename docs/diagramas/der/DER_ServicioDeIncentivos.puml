@@ -1,0 +1,113 @@
+@startuml
+!define table(name) entity name << (T,#FFAAAA) >>
+hide circle
+skinparam linetype ortho
+
+title DER físico - Servicio de Incentivos (MySQL, base "incentivos")
+
+table(donante) {
+    * id : BIGINT [PK]
+    --
+    nombre_usuario : VARCHAR(255)
+    contacto : VARCHAR(255)
+    medio_notificacion : ENUM('EMAIL','SMS','WHATSAPP')
+    insignias_visibles : BIT
+}
+
+table(categoria) {
+    * id : BIGINT [PK] AUTO_INCREMENT
+    --
+    donante_id : BIGINT [FK]
+    orden : INT
+    * tipo_categoria : ENUM('COLABORADOR','SOSTENEDOR','TRANSFORMADOR')
+    * estado_categoria : ENUM('BLOQUEADA','ACTUAL','COMPLETADA')
+    fecha_inicio : DATETIME(6)
+    fecha_completada : DATETIME(6)
+}
+
+table(mision) {
+    * id : BIGINT [PK] AUTO_INCREMENT
+    --
+    categoria_id : BIGINT [FK]
+    orden : INT
+    insignia_id : BIGINT [FK]
+    * tipo : VARCHAR(31)
+    * estado : ENUM('SIN_EMPEZAR','EN_CURSO','COMPLETADA')
+    progreso : INT
+    fecha_iniciada : DATETIME(6)
+    fecha_completada : DATETIME(6)
+    cantidad_bienes_necesaria : INT
+    cantidad_categorias_necesarias : INT
+    cantidad_meses_para_racha : INT
+    cantidad_donaciones_exitosas_necesarias : INT
+}
+
+table(insignia) {
+    * id : BIGINT [PK] AUTO_INCREMENT
+    --
+    nombre : VARCHAR(255)
+    imagen : VARCHAR(255)
+    texto_descriptivo : VARCHAR(255)
+}
+
+table(donacion) {
+    * id : BIGINT [PK]
+    --
+    donante_id : BIGINT [FK]
+    fecha : DATE
+    estado : ENUM('EN_DEPOSITO','ASIGNADA','LISTA','EN_CAMINO','ENTREGA_FALLIDA','ENTREGADA','VENCIDA','CANCELADA')
+}
+
+table(item_donacion) {
+    * id : BIGINT [PK]
+    --
+    donacion_id : BIGINT [FK]
+    bien_id : BIGINT [FK]
+    cantidad : BIGINT
+    unidad : ENUM('KILOGRAMO','GRAMO','UNIDAD','LITRO')
+}
+
+table(bien) {
+    * id : BIGINT [PK]
+    --
+    subcategoria_bien_id : BIGINT [FK]
+}
+
+table(subcategoria_bien) {
+    * id : BIGINT [PK]
+    --
+    nombre : VARCHAR(255)
+    categoria_bien_id : BIGINT [FK]
+}
+
+table(categoria_bien) {
+    * id : BIGINT [PK]
+    --
+    nombre : VARCHAR(255)
+}
+
+table(ranking_mensual) {
+    * id : BIGINT [PK] AUTO_INCREMENT
+    --
+    * mes : VARCHAR(7)
+    * posicion : INT
+    * donante_id : BIGINT [FK]
+    nombre_usuario : VARCHAR(255)
+    * misiones_completadas : INT
+    ..
+    UNIQUE (mes, posicion)
+    UNIQUE (mes, donante_id)
+}
+
+' RELACIONES
+donante ||--o{ categoria
+categoria ||--o{ mision
+insignia |o--o{ mision
+donante |o--o{ donacion
+donacion ||--o{ item_donacion
+bien |o--o{ item_donacion
+subcategoria_bien |o--o{ bien
+categoria_bien |o--o{ subcategoria_bien
+donante ||--o{ ranking_mensual
+
+@enduml

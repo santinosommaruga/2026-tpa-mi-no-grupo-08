@@ -22,144 +22,174 @@ skinparam enum {
 
 ' --- ENTIDADES PRINCIPALES ---
 class Donante{
-    - id: long
+    - id: Long
     - nombreUsuario: String
+    - contacto: String
+    - medioNotificacion: MedioNotificacion
+    - insigniasVisibles: Boolean
     - categorias: List<Categoria>
-    - insigniasVisibles: Bool
     - donaciones: List<Donacion>
 
-    + agregarCategoria(Categoria cat): void
+    + agregarCategoria(Categoria): void
+    + categoriaActual(): Categoria
+    + cantidadMisionesCompletadasEnElMes(YearMonth): Integer
+}
+
+enum MedioNotificacion {
+    EMAIL
+    SMS
+    WHATSAPP
 }
 
 class Donacion{
-    - id: long
-    - fecha: LocalDateTime
+    - id: Long
+    - fecha: LocalDate
     - itemsDonacion: List<ItemDonacion>
     - estado: EstadoDonacion
 }
 
 class ItemDonacion {
-    - id: long
+    - id: Long
     - bien: Bien
-    - cantidad: int
+    - cantidad: Long
     - unidad: Unidad
 }
 
 class Bien {
-    - id: long
+    - id: Long
     - subcategoria: SubcategoriaBien
 }
 
 class SubcategoriaBien {
-    - id: long
+    - id: Long
     - nombre: String
     - categoria: CategoriaBien
 }
 
 class CategoriaBien {
-    - id: long
+    - id: Long
     - nombre: String
 }
 
 enum EstadoDonacion {
-    NO_ASIGNADA
+    EN_DEPOSITO
     ASIGNADA
+    LISTA
     EN_CAMINO
+    ENTREGA_FALLIDA
     ENTREGADA
+    VENCIDA
+    CANCELADA
 }
 
 enum Unidad {
-    Kilogramo
-    Gramo
-    Unidad
-    Litro
+    KILOGRAMO
+    GRAMO
+    UNIDAD
+    LITRO
 }
 
-' --- RAMA CATEGORÍA (Patrón State) ---
+' --- RAMA CATEGORÍA ---
 class Categoria {
-    - id: long
+    - id: Long
     - misiones: List<Mision>
     - estado: EstadoCategoria
     - tipoCategoria: TipoCategoria
     - fechaInicio: LocalDateTime
     - fechaCompletada: LocalDateTime
 
-    + chequearCategoria(Donante): void
-    + misionesDeCategoriaCompletadas(Donante): void
+    + agregarMisiones(List<Mision>): void
+    + esLaActual(): void
     + misionActual(): Mision
+    + misionesDeCategoriaCompletadas(): boolean
+    + chequearCategoria(Donante): Categoria
 }
 
 enum EstadoCategoria{
-    BLOQUEADA,
-    ACTUAL,
+    BLOQUEADA
+    ACTUAL
     COMPLETADA
 }
 
 enum TipoCategoria {
-    Colaborador,
-    Sostenedor,
-    Transformador
+    COLABORADOR
+    SOSTENEDOR
+    TRANSFORMADOR
 }
 
-' --- RAMA INSIGNIAS Y MISIONES (Patrón Strategy) ---
+' --- RAMA INSIGNIAS Y MISIONES (Template Method: progreso() lo define cada tipo) ---
 class Insignia{
-    - id: long
+    - id: Long
     - nombre: String
     - imagen: String
     - textoDescriptivo: String
 }
 
-abstract Mision <<Strategy>>{
-    - id: long
+abstract Mision {
+    - id: Long
     - insignia: Insignia
     - estado: EstadoMision
-    - progreso: Int
+    - progreso: Integer
     - fechaIniciada: LocalDateTime
     - fechaCompletada: LocalDateTime
 
+    + iniciar(): void
     + chequearProgreso(Donante): void
-    + progreso(Donante): Int
-    + distanciaAObjetivo(Donante): Int
+    + distanciaAObjetivo(Donante): Integer
+    + cambiarEstado(EstadoMision): void
+    + {abstract} progreso(Donante): Integer
 }
 
 enum EstadoMision{
-    SIN EMPEZAR
-    EN CURSO
+    SIN_EMPEZAR
+    EN_CURSO
     COMPLETADA
 }
 
 class Racha extends Mision{
-    - cantidadMesesParaRacha: Int
+    - cantidadMesesParaRacha: Integer
 
-    + chequearProgreso(Donante): void
-    + progreso(Donante): Int
-    + distanciaAObjetivo(Donante): Int
+    + progreso(Donante): Integer
 }
 class Completitud extends Mision{
-    - cantidadCategoriasNecesarias: Int
+    - cantidadCategoriasNecesarias: Integer
 
-    + chequearProgreso(Donante): void
-    + progreso(Donante): Int
-    + distanciaAObjetivo(Donante): Int
+    + progreso(Donante): Integer
 }
 class HabilDonador extends Mision{
-    - cantidadBienesNecesaria: Int
+    - cantidadBienesNecesaria: Integer
 
-    + chequearProgreso(Donante): void
-    + progreso(Donante): Int
-    + distanciaAObjetivo(Donante): Int
+    + progreso(Donante): Integer
 }
 class DonacionesExitosas extends Mision{
-    - cantidadDonacionesExitosasNecesarias: Int
+    - cantidadDonacionesExitosasNecesarias: Integer
 
-    + chequearProgreso(Donante): void
-    + progreso(Donante): Int
-    + distanciaAObjetivo(Donante): Int
+    + progreso(Donante): Integer
 }
 
+' --- RANKING MENSUAL ---
 class Ranking{
-    - donantes: List<Donante>
-    - fechaRanking: YearMonth
+    - mes: YearMonth
+    - posiciones: List<PosicionRanking>
+
+    + {static} calcular(YearMonth, List<Donante>): Ranking
+    + primeros(int): Ranking
+}
+
+class PosicionRanking{
+    - id: Long
+    - mes: YearMonth
+    - posicion: Integer
+    - donante: Donante
+    - nombreUsuario: String
+    - misionesCompletadas: Integer
+
+    + getIdDonante(): Long
+}
+
+' --- ARMADO INICIAL DE UN DONANTE ---
+class PlanDeMisiones <<Factory>>{
+    + categoriasIniciales(): List<Categoria>
 }
 
 
@@ -168,26 +198,27 @@ class Ranking{
 ' ==========================================
 
 ' --- Nivel Superior: Tronco Central e Izquierdo ---
-Donante -down-> Categoria
+Donante "1" *-down-> "3 {ordered}" Categoria
 Categoria .up.> Donante
-Donante -right-> Donacion
+Donante -right-> "*" Donacion
+Donante .left.> MedioNotificacion
 Categoria .right.> EstadoCategoria
 
 
 ' --- Nivel Medio Derecho: Flujo de Donación ---
-Donacion -down-> "*" ItemDonacion
+Donacion *-down-> "*" ItemDonacion
 Donacion .right.> EstadoDonacion
-ItemDonacion -down-> Bien
+ItemDonacion -down-> "0..1" Bien
 ItemDonacion .right.> Unidad
-Bien -down-> SubcategoriaBien
-SubcategoriaBien -down-> CategoriaBien
+Bien -down-> "0..1" SubcategoriaBien
+SubcategoriaBien -down-> "0..1" CategoriaBien
 
 ' --- Nivel Central: Relación con Misiones ---
-Categoria -down-> Mision
+Categoria "1" *-down-> "* {ordered}" Mision
 Categoria .down.> TipoCategoria
 
 ' Ubicación de Insignia a la izquierda y EstadoMision a la derecha de manera simétrica
-Mision -left-> Insignia
+Mision -left-> "0..1" Insignia
 Mision .right.> EstadoMision
 
 ' --- Nivel Inferior: Estrategias de Misión alineadas en el fondo ---
@@ -195,6 +226,9 @@ Racha -[hidden]right-> Completitud
 Completitud -[hidden]right-> HabilDonador
 HabilDonador -[hidden]right-> DonacionesExitosas
 
-Ranking -->"*" Donante
+Ranking *--> "*" PosicionRanking
+PosicionRanking --> "1" Donante
+PlanDeMisiones ..> Categoria : crea
+PlanDeMisiones ..> Insignia : busca o crea
 
 @enduml
