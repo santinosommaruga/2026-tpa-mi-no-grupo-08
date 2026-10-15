@@ -5,7 +5,6 @@ import ar.edu.utn.frba.ddsi.clients.DonacionesClient;
 import ar.edu.utn.frba.ddsi.clients.dto.DonacionesSegmentadasRemotasDTO;
 import ar.edu.utn.frba.ddsi.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.models.entities.Categoria.Categoria;
-import ar.edu.utn.frba.ddsi.models.entities.Categoria.EstadoCategoria;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Categoria.SubcategoriaBien;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
 import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
@@ -63,10 +62,7 @@ public class DonacionServiceImpl implements DonacionService {
         // Se actualiza la copia local de las donaciones y se usan las instancias ya persistidas
         donante.setDonaciones(new ArrayList<>(donacionRepository.saveAll(donaciones)));
 
-        Categoria categoriaActual = donante.getCategorias().stream()
-                .filter(categoria -> categoria.getEstado() == EstadoCategoria.ACTUAL)
-                .findFirst()
-                .orElse(null);
+        Categoria categoriaActual = donante.categoriaActual();
         if (categoriaActual == null) {
             donanteRepository.save(donante);
             return;

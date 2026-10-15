@@ -6,7 +6,6 @@ import ar.edu.utn.frba.ddsi.dtos.MisionActualDTO;
 import ar.edu.utn.frba.ddsi.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.models.entities.Categoria.Categoria;
-import ar.edu.utn.frba.ddsi.models.entities.Categoria.EstadoCategoria;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
@@ -81,7 +80,7 @@ public class DonanteIncentivosServiceImpl implements DonanteIncentivosService {
                 .flatMap(c -> c.getMisiones().stream())
                 .filter(m -> m.getEstado() == EstadoMision.COMPLETADA)
                 .count();
-        Categoria actual = categoriaActual(donante);
+        Categoria actual = donante.categoriaActual();
 
         return new MetricasDonanteDTO(
                 idDonante,
@@ -101,7 +100,7 @@ public class DonanteIncentivosServiceImpl implements DonanteIncentivosService {
     @Transactional(readOnly = true)
     public MisionActualDTO misionActual(Long idDonante) {
         Donante donante = donanteRepository.findById(idDonante);
-        Categoria categoria = categoriaActual(donante);
+        Categoria categoria = donante.categoriaActual();
         Mision mision = categoria == null ? null : categoria.misionActual();
         if (mision == null) {
             throw new ResourceNotFoundException("El donante " + idDonante + " no tiene una misión en curso");
@@ -117,12 +116,5 @@ public class DonanteIncentivosServiceImpl implements DonanteIncentivosService {
         Donante donante = donanteRepository.findById(idDonante);
         donante.setInsigniasVisibles(visibles);
         donanteRepository.save(donante);
-    }
-
-    private Categoria categoriaActual(Donante donante) {
-        return donante.getCategorias().stream()
-                .filter(c -> c.getEstado() == EstadoCategoria.ACTUAL)
-                .findFirst()
-                .orElse(null);
     }
 }

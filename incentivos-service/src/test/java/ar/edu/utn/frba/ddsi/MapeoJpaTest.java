@@ -15,10 +15,12 @@ import ar.edu.utn.frba.ddsi.models.entities.Mision.TipoMision.HabilDonador;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.TipoMision.Racha;
 import ar.edu.utn.frba.ddsi.models.entities.Ranking.PosicionRanking;
 import ar.edu.utn.frba.ddsi.models.entities.converters.YearMonthConverter;
-import ar.edu.utn.frba.ddsi.repositories.spring.CategoriaRepositorySpringData;
+import ar.edu.utn.frba.ddsi.repositories.spring.DonacionRepositorySpringData;
+import ar.edu.utn.frba.ddsi.repositories.spring.DonanteRepositorySpringData;
 import ar.edu.utn.frba.ddsi.repositories.spring.InsigniaRepositorySpringData;
 import ar.edu.utn.frba.ddsi.repositories.spring.MisionRepositorySpringData;
 import ar.edu.utn.frba.ddsi.repositories.spring.PosicionRankingRepositorySpringData;
+import jakarta.persistence.EntityManager;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.boot.Metadata;
@@ -30,6 +32,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.support.JpaRepositoryFactory;
 
 import java.lang.reflect.Method;
 import java.nio.file.Files;
@@ -47,8 +50,8 @@ class MapeoJpaTest {
             HabilDonador.class, Racha.class, Insignia.class, Donacion.class, ItemDonacion.class,
             Bien.class, SubcategoriaBien.class, CategoriaBien.class, PosicionRanking.class, YearMonthConverter.class);
 
-    private static final List<Class<?>> REPOSITORIOS_CON_QUERIES = List.of(
-            CategoriaRepositorySpringData.class, MisionRepositorySpringData.class,
+    private static final List<Class<?>> REPOSITORIOS = List.of(
+            DonanteRepositorySpringData.class, DonacionRepositorySpringData.class, MisionRepositorySpringData.class,
             InsigniaRepositorySpringData.class, PosicionRankingRepositorySpringData.class);
 
     // DDL generado para MySQL: sirve como referencia para el DER físico
@@ -95,7 +98,7 @@ class MapeoJpaTest {
     @Test
     void lasQueriesDeLosRepositoriosSonJpqlValido() {
         try (Session session = sessionFactory.openSession()) {
-            for (Class<?> repositorio : REPOSITORIOS_CON_QUERIES) {
+            for (Class<?> repositorio : REPOSITORIOS) {
                 for (Method metodo : repositorio.getDeclaredMethods()) {
                     Query query = metodo.getAnnotation(Query.class);
                     if (query == null) continue;
@@ -105,6 +108,16 @@ class MapeoJpaTest {
                         assertDoesNotThrow(() -> session.createQuery(query.value()), metodo.getName());
                     }
                 }
+            }
+        }
+    }
+
+    @Test
+    void lasConsultasDerivadasDeLosRepositoriosSonValidas() {
+        try (EntityManager entityManager = sessionFactory.createEntityManager()) {
+            JpaRepositoryFactory factory = new JpaRepositoryFactory(entityManager);
+            for (Class<?> repositorio : REPOSITORIOS) {
+                assertDoesNotThrow(() -> factory.getRepository(repositorio), repositorio.getSimpleName());
             }
         }
     }

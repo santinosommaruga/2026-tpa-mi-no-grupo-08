@@ -6,7 +6,6 @@ import java.util.List;
 
 public interface DonanteRepository {
 
-    public Donante buscarDonante(Long id);
     public List<Donante> findAll();
     public Donante findById(Long id);
     public boolean existsById(Long id);

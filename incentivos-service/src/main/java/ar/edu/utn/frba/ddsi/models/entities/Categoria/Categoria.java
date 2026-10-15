@@ -13,26 +13,26 @@ import java.util.List;
 @Entity @Table(name = "categoria")
 public class Categoria {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    public Long id;
+    private Long id;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "categoria_id")
     @OrderColumn(name = "orden")
-    public List<Mision> misiones;
+    private List<Mision> misiones;
 
     @Enumerated(value = EnumType.STRING)
     @Column(name = "estado_categoria", nullable = false)
-    public EstadoCategoria estado;
+    private EstadoCategoria estado;
 
     @Enumerated(value = EnumType.STRING)
     @Column(name = "tipo_categoria", nullable = false)
-    public TipoCategoria tipoCategoria;
+    private TipoCategoria tipoCategoria;
 
     @Column(name = "fecha_inicio")
-    public LocalDateTime fechaInicio;
+    private LocalDateTime fechaInicio;
 
     @Column(name = "fecha_completada")
-    public LocalDateTime fechaCompletada;
+    private LocalDateTime fechaCompletada;
 
     public void agregarMisiones(List<Mision> misiones){
         this.misiones.addAll(misiones);

@@ -35,14 +35,16 @@ public class Donante {
     @Enumerated(EnumType.STRING)
     @Column(name = "medio_notificacion")
     private MedioNotificacion medioNotificacion;
-    //TODO: hay que agregarlo al diagrama de clases, habria que persistira?
 
     public void agregarCategoria(Categoria categoria){
         categorias.add(categoria);
     }
 
     public Categoria categoriaActual(){
-        return categorias.stream().filter(categoria -> categoria.getEstado() == EstadoCategoria.ACTUAL).toList().getFirst();
+        return categorias.stream()
+                .filter(categoria -> categoria.getEstado() == EstadoCategoria.ACTUAL)
+                .findFirst()
+                .orElse(null);
     }
 
     public Integer cantidadMisionesCompletadasEnElMes(YearMonth mes){

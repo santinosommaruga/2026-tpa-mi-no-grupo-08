@@ -13,7 +13,7 @@ import java.util.List;
 public interface MisionRepositorySpringData extends JpaRepository<Mision, Long> {
 
     @Query("SELECT m FROM Donante d JOIN d.categorias c JOIN c.misiones m " +
-            "WHERE d.id = :idDonante AND m.estado = :estado")
+            "WHERE d.id = :idDonante AND m.estado = :estado ORDER BY m.fechaCompletada")
     List<Mision> findByDonanteAndEstado(@Param("idDonante") Long idDonante,
                                         @Param("estado") EstadoMision estado);
 }

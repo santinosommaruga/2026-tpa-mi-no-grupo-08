@@ -16,11 +16,6 @@ public class DonanteRepositoryImplJPA implements DonanteRepository {
     private final DonanteRepositorySpringData springDataRepository;
 
     @Override
-    public Donante buscarDonante(Long id) {
-        return findById(id);
-    }
-
-    @Override
     public List<Donante> findAll() {
         return springDataRepository.findAll();
     }
