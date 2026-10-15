@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.clients;
 
 import ar.edu.utn.frba.ddsi.clients.dto.CategoriaRemotaDTO;
 import ar.edu.utn.frba.ddsi.clients.dto.DonacionSegmentadaRemotaDTO;
+import ar.edu.utn.frba.ddsi.clients.dto.ItemDonacionRemotoDTO;
 import ar.edu.utn.frba.ddsi.clients.dto.SubcategoriaRemotaDTO;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Bien.Bien;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.Categoria.CategoriaBien;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Component
 public class DonacionRemotaMapper {
@@ -28,14 +30,26 @@ public class DonacionRemotaMapper {
         item.setId(dto.idDonacionSegmentada());
         item.setCantidad(dto.cantidad() == null ? 0L : (long) Math.floor(dto.cantidad()));
         item.setUnidad(mapUnidad(dto.unidad()));
-        if (dto.idBien() != null) {
+        Long idBien = idBien(dto);
+        if (idBien != null) {
             Bien bien = new Bien();
-            bien.setId(dto.idBien());
+            bien.setId(idBien);
             bien.setSubcategoria(subcategoria);
             item.setBien(bien);
         }
         donacion.setItemsDonacion(new ArrayList<>(List.of(item)));
         return donacion;
+    }
+
+    private Long idBien(DonacionSegmentadaRemotaDTO dto) {
+        if (dto.itemsADonar() == null) {
+            return null;
+        }
+        return dto.itemsADonar().stream()
+                .map(ItemDonacionRemotoDTO::idBien)
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse(null);
     }
 
     public SubcategoriaBien subcategoriaADominio(SubcategoriaRemotaDTO dto) {

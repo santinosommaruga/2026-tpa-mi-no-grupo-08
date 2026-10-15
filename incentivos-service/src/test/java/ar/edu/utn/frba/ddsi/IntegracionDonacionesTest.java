@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.clients.DonacionesClient;
 import ar.edu.utn.frba.ddsi.clients.dto.CategoriaRemotaDTO;
 import ar.edu.utn.frba.ddsi.clients.dto.DonacionSegmentadaRemotaDTO;
 import ar.edu.utn.frba.ddsi.clients.dto.DonacionesSegmentadasRemotasDTO;
+import ar.edu.utn.frba.ddsi.clients.dto.ItemDonacionRemotoDTO;
 import ar.edu.utn.frba.ddsi.clients.dto.SubcategoriaRemotaDTO;
 import ar.edu.utn.frba.ddsi.models.entities.Categoria.Categoria;
 import ar.edu.utn.frba.ddsi.models.entities.Categoria.EstadoCategoria;
@@ -80,8 +81,9 @@ class IntegracionDonacionesTest {
     }
 
     private void donar(long idSegmentada, long idSubcategoria, float cantidad, String estado) {
-        remotas.add(new DonacionSegmentadaRemotaDTO(idSegmentada, 1000L, 1L, idSubcategoria, idSegmentada * 7,
-                cantidad, "UNIDADES", estado, LocalDate.of(2026, 10, 1)));
+        remotas.add(new DonacionSegmentadaRemotaDTO(idSegmentada, 1000L, 1L, idSubcategoria,
+                List.of(new ItemDonacionRemotoDTO(idSegmentada * 10, idSegmentada * 7, (double) cantidad)),
+                (double) cantidad, "UNIDADES", estado, LocalDate.of(2026, 10, 1)));
     }
 
     @Test
@@ -100,6 +102,32 @@ class IntegracionDonacionesTest {
         assertEquals(12L, item.getCantidad());
         assertEquals(10L, item.getBien().getSubcategoria().getCategoria().getId());
         assertEquals(EstadoDonacion.EN_CAMINO, donante.getDonaciones().get(1).getEstado());
+    }
+
+    @Test
+    void unaSegmentadaConVariosItemsUsaLaCantidadTotalYElBienDeLosItems() {
+        remotas.add(new DonacionSegmentadaRemotaDTO(100L, 1000L, 1L, 1L,
+                List.of(new ItemDonacionRemotoDTO(1L, 70L, 5.0), new ItemDonacionRemotoDTO(2L, 71L, 7.5)),
+                12.5, "UNIDADES", "ENTREGADA", LocalDate.of(2026, 10, 1)));
+
+        service.chequearEstadoMisionYCategoria(1L);
+
+        ItemDonacion item = donante.getDonaciones().get(0).getItemsDonacion().get(0);
+        assertEquals(12L, item.getCantidad());
+        assertEquals(70L, item.getBien().getId());
+        assertEquals(10L, item.getBien().getSubcategoria().getCategoria().getId());
+    }
+
+    @Test
+    void unaSegmentadaSinItemsSeGuardaSinBien() {
+        remotas.add(new DonacionSegmentadaRemotaDTO(100L, 1000L, 1L, 1L, List.of(), 3.0,
+                "UNIDADES", "EN_DEPOSITO", LocalDate.of(2026, 10, 1)));
+
+        service.chequearEstadoMisionYCategoria(1L);
+
+        ItemDonacion item = donante.getDonaciones().get(0).getItemsDonacion().get(0);
+        assertEquals(3L, item.getCantidad());
+        assertNull(item.getBien());
     }
 
     @Test

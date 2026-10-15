@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.clients.DonacionesClient;
 import ar.edu.utn.frba.ddsi.clients.dto.CategoriaRemotaDTO;
 import ar.edu.utn.frba.ddsi.clients.dto.DonacionSegmentadaRemotaDTO;
 import ar.edu.utn.frba.ddsi.clients.dto.DonacionesSegmentadasRemotasDTO;
+import ar.edu.utn.frba.ddsi.clients.dto.ItemDonacionRemotoDTO;
 import ar.edu.utn.frba.ddsi.clients.dto.SubcategoriaRemotaDTO;
 import ar.edu.utn.frba.ddsi.models.entities.Categoria.Categoria;
 import ar.edu.utn.frba.ddsi.models.entities.Categoria.EstadoCategoria;
@@ -100,7 +101,8 @@ class FlujoIncentivosTest {
 
     private void donar(long idSegmentada, long idSubcategoria, float cantidad) {
         remotas.add(new DonacionSegmentadaRemotaDTO(idSegmentada, idSegmentada, 1L, idSubcategoria,
-                idSegmentada, cantidad, "UNIDADES", "EN_DEPOSITO", LocalDate.now()));
+                List.of(new ItemDonacionRemotoDTO(idSegmentada, idSegmentada, (double) cantidad)),
+                (double) cantidad, "UNIDADES", "EN_DEPOSITO", LocalDate.now()));
     }
 
     @Test
