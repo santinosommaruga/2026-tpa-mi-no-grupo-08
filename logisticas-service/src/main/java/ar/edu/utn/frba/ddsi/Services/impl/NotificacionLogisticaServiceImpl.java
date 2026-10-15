@@ -5,76 +5,90 @@ import ar.edu.utn.frba.ddsi.Services.NotificacionLogisticaService;
 import ar.edu.utn.frba.ddsi.events.NotificacionPublisher;
 import ar.edu.utn.frba.ddsi.models.entities.Contacto;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
-import java.time.LocalTime;
+import ar.edu.utn.frba.ddsi.models.entities.TipoContacto;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.amqp.AmqpException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDate;
 
 @Service
 public class NotificacionLogisticaServiceImpl implements NotificacionLogisticaService {
 
-  private final ar.edu.utn.frba.ddsi.events.NotificacionPublisher notificacionPublisher;
+  private static final Logger LOGGER = LoggerFactory.getLogger(NotificacionLogisticaServiceImpl.class);
+  private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+  private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
 
-  public NotificacionLogisticaServiceImpl(NotificacionPublisher notificacionPublisher) {
+  private final NotificacionPublisher notificacionPublisher;
+  private final String mapaUrl;
+  private final List<String> mailsAdmins;
+
+  public NotificacionLogisticaServiceImpl(NotificacionPublisher notificacionPublisher,
+                                          @Value("${logistica.mapa-url}") String mapaUrl,
+                                          @Value("${logistica.admins.emails:}") String mailsAdmins) {
     this.notificacionPublisher = notificacionPublisher;
+    this.mapaUrl = mapaUrl;
+    this.mailsAdmins = Arrays.stream(mailsAdmins.split(",")).map(String::trim).filter(mail -> !mail.isEmpty()).toList();
   }
 
   @Override
   public void notificarInicioRuta(Entrega entrega) {
-    String mensaje = "Tu donación está en camino. Seguí la entrega en: http://donatrack.com/mapa/" + entrega.getId();
+    String mensaje = "Tu donación está en camino. Seguí la entrega en: " + mapaUrl + entrega.getRutaId();
 
-    entrega.getEntidadBeneficiaria().getContactos().stream()
-        .filter(Contacto::isPreferido)
-        .findFirst()
-        .ifPresent(c -> notificacionPublisher.publicar(new NotificacionRequest(
-            c.getValor(), mensaje, c.getTipo().name())));
-
-    entrega.getDonacion().getDonante().getContactos().stream()
-        .filter(Contacto::isPreferido)
-        .findFirst()
-        .ifPresent(c -> notificacionPublisher.publicar(new NotificacionRequest(
-            c.getValor(), mensaje, c.getTipo().name())));
+    notificarInvolucrados(entrega, mensaje);
   }
 
   @Override
   public void notificarEntregaExitosa(Entrega entrega) {
+    LocalDateTime fecha = entrega.getFechaEntrega() != null ? entrega.getFechaEntrega() : LocalDateTime.now();
     String mensaje = "La donación fue entregada exitosamente. "
-        + "Camión: " + entrega.getCamion().getId()
-        + ". Fecha: " + LocalDate.now()
-        + ". Hora: " + LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"))
-        + ". Comprobante de entrega N°: " + entrega.getId();
+        + "Camión: " + (entrega.getPatenteCamion() != null ? entrega.getPatenteCamion() : "-")
+        + ". Fecha: " + fecha.format(FECHA)
+        + ". Hora: " + fecha.format(HORA)
+        + ". Comprobante de entrega N°: " + entrega.getCodigo();
 
-    entrega.getEntidadBeneficiaria().getContactos().stream()
-        .filter(Contacto::isPreferido)
-        .findFirst()
-        .ifPresent(c -> notificacionPublisher.publicar(new NotificacionRequest(
-            c.getValor(), mensaje, c.getTipo().name())));
-
-    entrega.getDonacion().getDonante().getContactos().stream()
-        .filter(Contacto::isPreferido)
-        .findFirst()
-        .ifPresent(c -> notificacionPublisher.publicar(new NotificacionRequest(
-            c.getValor(), mensaje, c.getTipo().name())));
+    notificarInvolucrados(entrega, mensaje);
   }
 
   @Override
   public void notificarEntregaFallida(Entrega entrega, String motivo) {
-    String mensaje = "La entrega no pudo concretarse. Motivo: " + motivo;
+    String mensaje = "La entrega " + entrega.getCodigo() + " no pudo concretarse. Motivo: " + motivo;
 
-    entrega.getEntidadBeneficiaria().getContactos().stream()
+    notificarInvolucrados(entrega, mensaje);
+    mailsAdmins.forEach(mail -> publicar(new NotificacionRequest(mail, mensaje, TipoContacto.EMAIL.name())));
+  }
+
+  // Notifica a la entidad beneficiaria y al donante por su contacto preferido
+  private void notificarInvolucrados(Entrega entrega, String mensaje) {
+    if (entrega.getEntidadBeneficiaria() != null) {
+      notificarContactoPreferido(entrega.getEntidadBeneficiaria().getContactos(), mensaje);
+    }
+    if (entrega.getDonacion() != null && entrega.getDonacion().getDonante() != null) {
+      notificarContactoPreferido(entrega.getDonacion().getDonante().getContactos(), mensaje);
+    }
+  }
+
+  private void notificarContactoPreferido(List<Contacto> contactos, String mensaje) {
+    if (contactos == null || contactos.isEmpty()) return;
+
+    Contacto contacto = contactos.stream()
         .filter(Contacto::isPreferido)
         .findFirst()
-        .ifPresent(c -> notificacionPublisher.publicar(new NotificacionRequest(
-            c.getValor(), mensaje, c.getTipo().name())));
+        .orElse(contactos.get(0));
+    publicar(new NotificacionRequest(contacto.getValor(), mensaje, contacto.getTipo().name()));
+  }
 
-    entrega.getDonacion().getDonante().getContactos().stream()
-        .filter(Contacto::isPreferido)
-        .findFirst()
-        .ifPresent(c -> notificacionPublisher.publicar(new NotificacionRequest(
-            c.getValor(), mensaje, c.getTipo().name())));
-
-    // TODO: notificar a los administradores cuando exista el dominio
+  // La notificación es un efecto secundario: si RabbitMQ falla, el cambio de estado
+  // de la entrega ya quedó guardado, así que se registra el error y no se corta la operación.
+  private void publicar(NotificacionRequest request) {
+    try {
+      notificacionPublisher.publicar(request);
+    } catch (AmqpException e) {
+      LOGGER.warn("No se pudo publicar la notificación a {}: {}", request.destinatario(), e.getMessage());
+    }
   }
 }

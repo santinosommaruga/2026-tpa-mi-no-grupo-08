@@ -1,11 +1,14 @@
 package ar.edu.utn.frba.ddsi.Clients;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 @Component
 public class IncentivosClient {
+    private static final Logger LOGGER = LoggerFactory.getLogger(IncentivosClient.class);
 
     private final RestClient http;
 
@@ -22,7 +25,7 @@ public class IncentivosClient {
                     .retrieve()
                     .toBodilessEntity();
         } catch (Exception e) {
-            System.err.println("Error notificando a incentivos: " + e.getMessage());
+            LOGGER.warn("Error notificando a incentivos por el donante {}: {}", donanteId, e.getMessage());
         }
     }
 }

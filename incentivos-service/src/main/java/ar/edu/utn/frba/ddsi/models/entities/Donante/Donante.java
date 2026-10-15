@@ -6,16 +6,7 @@ import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.EstadoMision;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.Mision;
 import ar.edu.utn.frba.ddsi.models.entities.Notificacion.MedioNotificacion;
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.OrderColumn;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Data;
 
 import java.time.YearMonth;
@@ -25,27 +16,22 @@ import java.util.List;
 @Entity
 @Table(name = "donante")
 public class Donante {
-    @Id
+    @Id // mismo id que el donante en el servicio de Donaciones
     private Long id;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "donante_id")
     @OrderColumn(name = "orden")
     private List<Categoria> categorias;
-
-    @Column(name = "insignias_visibles")
     private Boolean insigniasVisibles;
 
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany
     @JoinColumn(name = "donante_id")
     private List<Donacion> donaciones;
 
     @Column(name = "nombre_usuario")
     private String nombreUsuario;
-
-    @Column(name = "contacto")
     private String contacto;
-
     @Enumerated(EnumType.STRING)
     @Column(name = "medio_notificacion")
     private MedioNotificacion medioNotificacion;
@@ -55,7 +41,10 @@ public class Donante {
     }
 
     public Categoria categoriaActual(){
-        return categorias.stream().filter(categoria -> categoria.getEstado() == EstadoCategoria.ACTUAL).toList().getFirst();
+        return categorias.stream()
+                .filter(categoria -> categoria.getEstado() == EstadoCategoria.ACTUAL)
+                .findFirst()
+                .orElse(null);
     }
 
     public Integer cantidadMisionesCompletadasEnElMes(YearMonth mes){

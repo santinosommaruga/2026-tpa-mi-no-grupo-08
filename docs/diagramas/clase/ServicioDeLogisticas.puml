@@ -1,34 +1,49 @@
 @startuml
 
+skinparam shadowing false
+skinparam class {
+    BackgroundColor #FDFDFD
+    ArrowColor #34495E
+    BorderColor #2C3E50
+}
+
 ' ----- Entidades -----
 
 class Camion{
-    - id: Long
+    - id: String
     - patente: String
-    - capacidadVolumen: Int
-    - altura: Int
-    - capacidadCarga: Int
+    - capacidadVolumen: Double
+    - altura: Double
+    - capacidadCarga: Double
 }
 
 class Chofer{
-    - id: Long
+    - id: String
+    - nombre: String
+    - apellido: String
+    - dni: Integer
 }
 
-class EntidadBeneficiaria{
-    - id: Long
-    - direccion: String
-}
+class Entrega{
+    - id: String
+    - estadoEntrega: EstadoEntrega
+    - codigo: String
+    - rutaId: String
+    - patenteCamion: String
+    - chofer: Chofer
+    - donacion: Donacion
+    - entidadBeneficiaria: EntidadBeneficiaria
+    - fotos: List<String>
+    - fechaEntrega: LocalDateTime
+    - motivoNoEntrega: String
 
-class Donacion{
-    - id: Long
-    - peso: Int
-    - dimensiones: Dimensiones
-}
-
-class Dimensiones{
-    - altura: Int
-    - anchura: Int
-    - profundidad: Int
+    + asignarRuta(String rutaId, String patenteCamion): void
+    + desasignarRuta(): void
+    + iniciarTraslado(): void
+    + marcarEntregada(List<String> fotos): void
+    + agregarFotos(List<String> fotos): void
+    + marcarNoRecibida(String motivo): void
+    + regresarADeposito(): void
 }
 
 enum EstadoEntrega{
@@ -38,62 +53,168 @@ enum EstadoEntrega{
     NO_RECIBIDA
 }
 
-class Entrega{
+class Donacion{
     - id: Long
-    - estado: EstadoEntrega
-    - camion: Camion
-    - chofer: Chofer
-    - donacion: Donacion
-    - entidadBeneficiaria: EntidadBeneficiaria
-    - ruta: Ruta
-    - fotos: String
+    - peso: Double
+    - dimensiones: Dimensiones
+    - donante: Donante
+}
+
+class Dimensiones{
+    - alto: Double
+    - ancho: Double
+    - profundidad: Double
+
+    + getVolumen(): double
+}
+
+class Donante{
+    - id: Long
+    - nombre: String
+    - contactos: List<Contacto>
+}
+
+class EntidadBeneficiaria{
+    - id: Long
+    - direccion: String
+    - latitud: double
+    - longitud: double
+    - contactos: List<Contacto>
+}
+
+class Contacto{
+    - valor: String
+    - tipo: TipoContacto
+    - preferido: boolean
+}
+
+enum TipoContacto{
+    EMAIL
+    SMS
+    WHATSAPP
 }
 
 class Ruta{
-    - posicionActual: Posicion
+    - id: String
+    - idPlanificacion: String
+    - idRutaExterna: String
+    - patenteCamion: String
+    - fecha: LocalDate
+    - estado: EstadoRuta
     - origen: String
-    - destino: String
-    - indicaciones: String
-    - rutaAdapter: RutaAdapter
+    - paradas: List<Parada>
+    - distanciaTotalKm: Double
+    - duracionTotalMins: Integer
+    - horaInicioEstimada: String
+    - horaFinEstimada: String
+    - posicionActual: Posicion
+    - ultimaActualizacion: LocalDateTime
 
-    + calcularRuta(): String
+    + iniciar(): void
+    + finalizar(): void
+    + actualizarPosicion(Posicion): void
+}
+
+enum EstadoRuta{
+    PLANIFICADA
+    EN_CURSO
+    FINALIZADA
+}
+
+class Parada{
+    - numero: Integer
+    - codigoEntrega: String
+    - idEntrega: String
+    - horaLlegadaEstimada: String
 }
 
 class Posicion{
-    - latitud: String
-    - longitud: String
+    - latitud: Double
+    - longitud: Double
 }
 
-' ----- Interfaces -----
+' ----- Servicios (casos de uso) -----
 
-interface RutaAdapter{
-    + calcularRuta(String origen,String destino): String
+interface RutaService{
+    + planificarPendientes(): void
+    + planificarPorLotes(List<String> idsEntregas): void
+    + planificar(PlanificacionRutaResponse callback): void
+    + iniciarRuta(String id): void
 }
 
-class RutaAdapterConcretoComponenteCalculador implements RutaAdapter{
-    - adaptada: ComponenteCalculador
-
-    + calcularRuta(String origen,String destino): String
+interface PlanificacionExternaService <<Planificador externo>>{
+    + planificarEntregas(List<String> idsEntregas): void
 }
 
-class ComponenteCalculador{
-    + calcular(String origen,String destino): String
+interface EntregaService{
+    + crearEntrega(CrearEntregaRequest): Entrega
+    + confirmarEntrega(String id, List<String> fotos): void
+    + agregarFotos(String id, List<String> fotos): void
+    + marcarNoRecibida(String id, String motivo): void
+    + vueltaDeposito(String id): void
+}
+
+interface CamionService{
+    + crearCamion(CamionDTO): Camion
+    + modificarCamion(String id, CamionDTO): Camion
+    + eliminarCamion(String id): void
+}
+
+interface UbicacionService <<GPS por MQTT y mapa por WebSocket>>{
+    + procesarNuevaUbicacion(UbicacionCamionMessage): void
+}
+
+interface TrazabilidadDonacionService <<Servicio de Donaciones>>{
+    + listaParaEntregar(Entrega): void
+    + enCamino(Entrega): void
+    + entregada(Entrega): void
+    + entregaFallida(Entrega, String motivo): void
+    + enDeposito(Entrega): void
+}
+
+interface NotificacionLogisticaService <<RabbitMQ>>{
+    + notificarInicioRuta(Entrega): void
+    + notificarEntregaExitosa(Entrega): void
+    + notificarEntregaFallida(Entrega, String motivo): void
+}
+
+class IncentivosClient <<Servicio de Incentivos>>{
+    + donacionEntregada(Long idDonante): void
 }
 
 ' ----- Relaciones -----
 
-Entrega -up-> Camion
-Entrega --> Donacion
-Entrega --> Ruta
-Entrega -right-> EstadoEntrega
-Entrega -left-> Chofer
-Entrega -up-> EntidadBeneficiaria
+Entrega *-- "1" Donacion
+Entrega *-- "1" EntidadBeneficiaria
+Entrega *-- "0..1" Chofer
+Entrega .right.> EstadoEntrega
+Entrega ..> Camion : patenteCamion
+Entrega ..> Ruta : rutaId
 
-Ruta --> Posicion
-Ruta --> RutaAdapter
+Donacion *-- "0..1" Dimensiones
+Donacion *-- "0..1" Donante
+Donante *-- "*" Contacto
+EntidadBeneficiaria *-- "*" Contacto
+Contacto .right.> TipoContacto
 
-RutaAdapterConcretoComponenteCalculador --> ComponenteCalculador
+Ruta *-- "* {ordered}" Parada
+Ruta *-- "0..1" Posicion
+Ruta .right.> EstadoRuta
+Ruta ..> Camion : patenteCamion
+Parada ..> Entrega : idEntrega
 
-Donacion -left-> Dimensiones
+RutaService ..> PlanificacionExternaService
+RutaService ..> Ruta
+RutaService ..> Entrega
+EntregaService ..> Entrega
+CamionService ..> Camion
+UbicacionService ..> Ruta
+RutaService ..> TrazabilidadDonacionService
+EntregaService ..> TrazabilidadDonacionService
+RutaService ..> NotificacionLogisticaService
+EntregaService ..> NotificacionLogisticaService
+EntregaService ..> IncentivosClient
+PlanificacionExternaService ..> Entrega
+PlanificacionExternaService ..> Camion
 
 @enduml

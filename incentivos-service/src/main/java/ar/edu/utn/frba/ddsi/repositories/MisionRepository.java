@@ -1,9 +1,15 @@
 package ar.edu.utn.frba.ddsi.repositories;
 
 import ar.edu.utn.frba.ddsi.models.entities.Mision.Mision;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 
-@Repository
-public interface MisionRepository extends JpaRepository<Mision, Long> {
+import java.util.List;
+import java.util.Optional;
+
+public interface MisionRepository {
+
+    public List<Mision> buscarMisionesCompletadas(Long id);
+    public List<Mision> findAll();
+    public Optional<Mision> findById(Long id);
+    public Mision save(Mision mision);
+    public void delete(Mision mision);
 }

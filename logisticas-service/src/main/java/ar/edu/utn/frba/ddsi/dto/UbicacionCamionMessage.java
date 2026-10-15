@@ -1,4 +1,4 @@
 package ar.edu.utn.frba.ddsi.dto;
 
-public record UbicacionCamionMessage(Long camionId, Double latitud, Double longitud) {
+public record UbicacionCamionMessage(String camionId, Double latitud, Double longitud) {
 }

@@ -1,45 +1,41 @@
 package ar.edu.utn.frba.ddsi.models.entities.Ranking;
 
 import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
-import jakarta.persistence.OrderColumn;
-import jakarta.persistence.Table;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.Getter;
 
 import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
-@Data
-@NoArgsConstructor
-@Entity
-@Table(name = "ranking")
+@Getter
 public class Ranking {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private final YearMonth mes;
+    private final List<PosicionRanking> posiciones;
 
-    @ManyToMany
-    @JoinTable(
-            name = "ranking_donante",
-            joinColumns = @JoinColumn(name = "ranking_id"),
-            inverseJoinColumns = @JoinColumn(name = "donante_id")
-    )
-    @OrderColumn(name = "posicion")
-    private List<Donante> donantes;
+    public Ranking(YearMonth mes, List<PosicionRanking> posiciones) {
+        this.mes = mes;
+        this.posiciones = posiciones;
+    }
 
-    @Column(name = "fecha_ranking", length = 7)
-    private YearMonth fechaRanking;
+    public static Ranking calcular(YearMonth mes, List<Donante> donantes) {
+        List<MisionesDelMes> activos = donantes.stream()
+                .map(donante -> new MisionesDelMes(donante, donante.cantidadMisionesCompletadasEnElMes(mes)))
+                .filter(conteo -> conteo.cantidad() > 0)
+                .sorted(Comparator.comparingInt(MisionesDelMes::cantidad).reversed()
+                        .thenComparing(conteo -> conteo.donante().getId()))
+                .toList();
+        List<PosicionRanking> posiciones = new ArrayList<>();
+        for (MisionesDelMes conteo : activos) {
+            posiciones.add(new PosicionRanking(mes, posiciones.size() + 1, conteo.donante(), conteo.cantidad()));
+        }
+        return new Ranking(mes, posiciones);
+    }
 
-    public Ranking(List<Donante> donantes, YearMonth fechaRanking){
-        this.donantes = donantes;
-        this.fechaRanking = fechaRanking;
+    public Ranking primeros(int cantidad) {
+        return new Ranking(mes, posiciones.stream().limit(cantidad).toList());
+    }
+
+    private record MisionesDelMes(Donante donante, int cantidad) {
     }
 }

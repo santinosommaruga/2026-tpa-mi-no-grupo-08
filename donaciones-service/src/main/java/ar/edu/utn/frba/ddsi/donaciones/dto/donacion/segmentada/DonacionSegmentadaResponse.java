@@ -13,6 +13,8 @@ public record DonacionSegmentadaResponse(
     Long idBien,
     Float cantidad,
     String unidad,
+    Double peso,
+    DimensionesDTO dimensiones,
     String estado,
     LocalDate fechaRegistro,
     HistorialEstadoDonacionSegmentadaResponse historialEstados,

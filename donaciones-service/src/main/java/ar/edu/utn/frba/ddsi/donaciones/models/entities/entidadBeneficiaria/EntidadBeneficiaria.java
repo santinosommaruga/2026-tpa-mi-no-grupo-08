@@ -21,6 +21,9 @@ public class EntidadBeneficiaria {
     private String razonSocial;
     private String direccion;
     private String telefono;
+    // Ubicación de la sede, para el mapa y la planificación de rutas en Logística
+    private Double latitud;
+    private Double longitud;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "EntidadBeneficiaria_ID")

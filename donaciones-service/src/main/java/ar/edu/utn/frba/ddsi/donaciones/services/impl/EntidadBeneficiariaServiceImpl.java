@@ -47,6 +47,8 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
         if(request.direccion() == null || request.direccion().isEmpty()) throw new BusinessException("La Entidad Beneficiaria debe tener una direccion");
         if(request.razonSocial() == null || request.razonSocial().isEmpty()) throw new BusinessException("La Entidad Beneficiaria debe tener un nombre");
         if((request.telefono() == null || request.telefono().isEmpty()) && (request.representantes() == null || request.representantes().isEmpty())) throw new BusinessException("La Entidad Beneficiaria debe tener al menos un medio de contacto");
+        if(request.latitud() != null && (request.latitud() < -90 || request.latitud() > 90)) throw new BusinessException("La latitud de la Entidad Beneficiaria debe estar entre -90 y 90");
+        if(request.longitud() != null && (request.longitud() < -180 || request.longitud() > 180)) throw new BusinessException("La longitud de la Entidad Beneficiaria debe estar entre -180 y 180");
     }
 
     @Override
@@ -69,6 +71,8 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
                 request.razonSocial(),
                 request.direccion(),
                 request.telefono(),
+                request.latitud(),
+                request.longitud(),
                 new ArrayList<>()
         );
 
@@ -100,6 +104,8 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
         entidadBeneficiaria.setRazonSocial(request.razonSocial());
         entidadBeneficiaria.setDireccion(request.direccion());
         entidadBeneficiaria.setTelefono(request.telefono());
+        entidadBeneficiaria.setLatitud(request.latitud());
+        entidadBeneficiaria.setLongitud(request.longitud());
 
         List<Representante> representantes = new ArrayList<>();
         Long idEntidad = entidadBeneficiaria.getId();
@@ -170,6 +176,8 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
                 entidadBeneficiaria.getRazonSocial(),
                 entidadBeneficiaria.getDireccion(),
                 entidadBeneficiaria.getTelefono(),
+                entidadBeneficiaria.getLatitud(),
+                entidadBeneficiaria.getLongitud(),
                 entidadBeneficiaria.getRepresentantes() != null ? representanteService.toResponse(entidadBeneficiaria.getRepresentantes()) : null
         );
     }

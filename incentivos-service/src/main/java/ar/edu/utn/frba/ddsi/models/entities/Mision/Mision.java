@@ -32,7 +32,9 @@ public abstract class Mision {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    // EAGER: los controllers mapean la insignia a DTO fuera de la transacción
+
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "insignia_id")
     private Insignia insignia;
 
@@ -49,12 +51,22 @@ public abstract class Mision {
     @Column(name = "fecha_completada")
     private LocalDateTime fechaCompletada;
 
+    public void iniciar() {
+        if (this.estado == null || this.estado == EstadoMision.SIN_EMPEZAR) {
+            this.estado = EstadoMision.EN_CURSO;
+            this.fechaIniciada = LocalDateTime.now();
+        }
+    }
+
     public void chequearProgreso(Donante donante){
-        if (this.progreso(donante) == 100){
+        if (this.estado == EstadoMision.COMPLETADA) {
+            return;
+        }
+        this.progreso = this.progreso(donante);
+        if (this.progreso >= 100){
             this.cambiarEstado(EstadoMision.COMPLETADA);
             this.fechaCompletada = LocalDateTime.now();
         }
-        progreso = this.progreso(donante);
     }
 
     public Integer distanciaAObjetivo(Donante donante){
