@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<!--
+  Layout de los paneles (admin, donante, entidad), con el mismo esquema que layout/base.html
+  de gestion-alumnos-front-server: cada vista hace
+      <html th:replace="~{layout/panel :: html}">
+      <th:block th:fragment="contenido"> ... </th:block>
+  y el controller carga en el Model:
+      titulo        → <title> y título de la página
+      rol           → 'admin' | 'donante' | 'entidad' (arma topbar y sidebar)
+      paginaActiva  → ítem marcado en el sidebar y breadcrumb
+  Opcionales (flash attributes): mensaje, tipoMensaje ('success' | 'info' | 'warning' | 'danger')
+-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="${titulo} + ' · DonaTrack'">DonaTrack</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+  <link rel="stylesheet" href="/css/tokens.css" th:href="@{/css/tokens.css}">
+  <link rel="stylesheet" href="/css/app.css" th:href="@{/css/app.css}">
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido principal</a>
+
+<!-- ===== Topbar: marca, rol y persona logueada (usuarioActual lo agrega UsuarioActualAdvice) ===== -->
+<header th:fragment="topbar" class="topbar">
+  <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Abrir menú de navegación">☰</button>
+  <a class="brand" th:href="@{/{r}/dashboard(r=${rol})}"><span aria-hidden="true">🤝</span> DonaTrack</a>
+  <span class="role-chip" th:switch="${rol}">
+    <th:block th:case="'admin'">Administración</th:block>
+    <th:block th:case="'entidad'">Entidad beneficiaria</th:block>
+    <th:block th:case="*">Donante</th:block>
+  </span>
+  <div class="topbar-actions">
+    <!--/* El admin todavía no tiene página de notificaciones */-->
+    <a th:if="${rol != 'admin'}" class="icon-btn" th:href="@{/{r}/notificaciones(r=${rol})}" title="Notificaciones" aria-label="Notificaciones"><span aria-hidden="true">🔔</span><span class="badge-dot" aria-hidden="true"></span></a>
+    <a th:if="${rol == 'admin'}" class="icon-btn" href="#" title="Notificaciones" aria-label="Notificaciones" data-toast="Centro de notificaciones del administrador (demo del maquetado)." data-toast-type="info"><span aria-hidden="true">🔔</span><span class="badge-dot" aria-hidden="true"></span></a>
+
+    <!--/* Solo el donante tiene página de perfil */-->
+    <a class="user" th:href="${rol == 'donante'} ? @{/donante/perfil} : '#'"
+       th:title="${rol == 'donante'} ? 'Ver mi perfil' : 'Mi cuenta'"
+       th:attr="data-toast=${rol != 'donante'} ? 'Perfil de la cuenta (demo del maquetado).' : null,data-toast-type=${rol != 'donante'} ? 'info' : null"><span class="avatar" aria-hidden="true" th:text="${usuarioActual?.iniciales} ?: 'U'">U</span> <span class="user-name" th:text="${usuarioActual?.nombre} ?: 'Usuario'">Usuario</span> <span aria-hidden="true">▾</span></a>
+  </div>
+</header>
+
+<div class="app-body">
+  <div class="sidebar-scrim" aria-hidden="true"></div>
+
+  <!-- ===== Sidebar del rol: marca como actual el ítem de paginaActiva ===== -->
+  <nav th:fragment="sidebar" id="sidebar" class="sidebar"
+       th:attr="aria-label=${rol == 'admin'} ? 'Secciones del panel de administración' : (${rol == 'entidad'} ? 'Secciones del panel de entidad beneficiaria' : 'Secciones del panel de donante')">
+    <div class="sidebar-nav">
+      <ul th:switch="${rol}">
+        <th:block th:case="'admin'">
+          <li th:replace="~{layout/panel :: item('dashboard', '🏠', 'Dashboard')}"></li>
+          <li th:replace="~{layout/panel :: item('registrar-donacion', '📝', 'Registrar Donación')}"></li>
+          <li th:replace="~{layout/panel :: item('deposito', '📦', 'Donaciones en Depósito')}"></li>
+          <li th:replace="~{layout/panel :: item('asignacion', '🎯', 'Asignación de Donaciones')}"></li>
+          <li th:replace="~{layout/panel :: item('camiones', '🚚', 'Administración de Entregas')}"></li>
+          <li th:replace="~{layout/panel :: item('ranking', '🏆', 'Ranking de Donantes')}"></li>
+          <li th:replace="~{layout/panel :: item('importar-csv', '📄', 'Importar Donantes (CSV)')}"></li>
+        </th:block>
+        <th:block th:case="'entidad'">
+          <li th:replace="~{layout/panel :: item('dashboard', '🏠', 'Dashboard')}"></li>
+          <li th:replace="~{layout/panel :: item('necesidades', '📋', 'Registrar Necesidades')}"></li>
+          <li th:replace="~{layout/panel :: item('donaciones-asignadas', '📦', 'Donaciones Asignadas')}"></li>
+          <li th:replace="~{layout/panel :: item('confirmar-recepcion', '✅', 'Confirmar Recepción')}"></li>
+          <li th:replace="~{layout/panel :: item('notificaciones', '🔔', 'Notificaciones')}"></li>
+          <li th:replace="~{layout/panel :: item('seguimiento', '🚚', 'Seguimiento de Entregas')}"></li>
+        </th:block>
+        <th:block th:case="*">
+          <li th:replace="~{layout/panel :: item('dashboard', '🏠', 'Dashboard')}"></li>
+          <li th:replace="~{layout/panel :: item('mis-donaciones', '📦', 'Mis Donaciones')}"></li>
+          <li th:replace="~{layout/panel :: item('entidades', '🏢', 'Entidades Beneficiarias')}"></li>
+          <li th:replace="~{layout/panel :: item('incentivos', '🏆', 'Incentivos')}"></li>
+          <li th:replace="~{layout/panel :: item('perfil', '👤', 'Perfil')}"></li>
+          <li th:replace="~{layout/panel :: item('notificaciones', '🔔', 'Notificaciones')}"></li>
+          <li th:replace="~{layout/panel :: item('seguimiento', '🚚', 'Seguimiento de Entregas')}"></li>
+        </th:block>
+        <!--/* Spring Security exige POST a /logout; th:action agrega el token CSRF */-->
+        <li>
+          <form th:action="@{/logout}" method="post">
+            <button type="submit" class="nav-btn"><span class="nav-ico" aria-hidden="true">↩</span> Cerrar sesión</button>
+          </form>
+        </li>
+      </ul>
+    </div>
+    <div class="help-card">
+      <span class="q" aria-hidden="true">?</span>
+      <span><strong>¿Necesitás ayuda?</strong><br><a href="#" data-toast="Canal de soporte (demo del maquetado)." data-toast-type="info">Contactá al soporte</a></span>
+    </div>
+  </nav>
+
+  <!-- ===== Contenido principal: el fragmento "contenido" de cada vista ===== -->
+  <main id="main" class="content">
+    <div class="content-inner">
+      <!--/* Mensajes flash del controller (redirectAttributes.addFlashAttribute) */-->
+      <p th:if="${mensaje}" class="banner" th:classappend="${tipoMensaje != null} ? 'banner-' + ${tipoMensaje} : 'banner-info'" role="status" th:text="${mensaje}">Mensaje</p>
+
+      <th:block th:replace="~{::contenido}"></th:block>
+    </div>
+  </main>
+</div>
+
+<script src="/js/panel.js" th:src="@{/js/panel.js}"></script>
+</body>
+</html>
+
+<!--/* ===== Ítem del sidebar (uso interno del layout) ===== */-->
+<li th:fragment="item(pagina, ico, texto)"><a th:href="@{/{r}/{p}(r=${rol},p=${pagina})}" th:attr="aria-current=${pagina == paginaActiva} ? 'page' : null"><span class="nav-ico" aria-hidden="true" th:text="${ico}">🏠</span> <th:block th:text="${texto}">Ítem</th:block></a></li>

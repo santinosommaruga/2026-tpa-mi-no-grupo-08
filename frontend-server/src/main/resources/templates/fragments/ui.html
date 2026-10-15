@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!--
+  Componentes reutilizables del contenido de los paneles (como alumnos/fragments/ en gestion-alumnos-front-server).
+  Toman titulo, rol y paginaActiva del Model que carga el controller.
+  Se llaman con parámetros con nombre; los que no se pasan quedan en null o se leen del Model.
+-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  ===== Breadcrumb: "Inicio / [padre /] titulo" =====
+  2 niveles: migas
+  3 niveles: migas(padre='deposito', tituloPadre='Donaciones en Depósito')
+-->
+<nav th:fragment="migas" class="breadcrumb" aria-label="Ruta de navegación">
+  <ol>
+    <li><a th:href="@{/{r}/dashboard(r=${rol})}">Inicio</a></li>
+    <li th:if="${padre != null}"><a th:href="@{/{r}/{p}(r=${rol},p=${padre})}" th:text="${tituloPadre}">Sección</a></li>
+    <li><a th:href="@{/{r}/{p}(r=${rol},p=${paginaActiva})}" aria-current="page" th:text="${titulo}">Página</a></li>
+  </ol>
+</nav>
+
+<!--
+  ===== Encabezado de página: icono + título + subtítulo [+ acciones] =====
+  encabezado(icono='📦', subtitulo='Filtrá y revisá…')        → usa el titulo del Model
+  encabezado(icono='🏠', titulo='Panel de administración')   → si el h1 es distinto al titulo de la pestaña
+  Con acciones: marcar el bloque en la página con th:ref="acciones" y pasar acciones=~{::acciones}
+  Opcional: estiloIcono='background:var(--color-warning-bg)' para cambiar el fondo del ícono
+-->
+<div th:fragment="encabezado" class="page-head">
+  <span class="page-ico" aria-hidden="true" th:style="${estiloIcono}" th:text="${icono}">📄</span>
+  <div>
+    <h1 th:text="${titulo}">Título</h1>
+    <p class="sub" th:if="${subtitulo != null}" th:text="${subtitulo}">Subtítulo</p>
+  </div>
+  <!--/* Sin acciones, ~{} (fragmento vacío) elimina este div */-->
+  <div th:replace="${acciones} ?: ~{}"></div>
+</div>
+
+<!--
+  ===== Chip de estado de una donación (TipoEstadoDonacion del Servicio de Donaciones) =====
+  estado('EN_CAMINO')  ·  estado(${donacion.estado})
+-->
+<th:block th:fragment="estado(e)" th:switch="${e}">
+  <span th:case="'EN_DEPOSITO'" class="badge badge-deposito">En depósito</span>
+  <span th:case="'ASIGNADA'" class="badge badge-asignada">Asignada</span>
+  <span th:case="'LISTA'" class="badge badge-lista">Lista para entregar</span>
+  <span th:case="'EN_CAMINO'" class="badge badge-traslado">En traslado</span>
+  <span th:case="'ENTREGADA'" class="badge badge-entregada">Entregada</span>
+  <span th:case="'ENTREGA_FALLIDA'" class="badge badge-fallida">Entrega fallida</span>
+  <span th:case="'VENCIDA'" class="badge badge-vencida">Vencida</span>
+  <span th:case="'CANCELADA'" class="badge badge-danger">Cancelada</span>
+  <span th:case="*" class="badge" th:text="${e}">—</span>
+</th:block>
+
+</body>
+</html>

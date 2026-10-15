@@ -1,11 +1,13 @@
-// Servidor estático opcional para previsualizar las maquetas.
+// Servidor estático opcional para previsualizar las maquetas sin levantar Spring.
 // Uso:  node server.js   →  http://localhost:8123
-// (Las páginas también funcionan abriendo index.html directamente en el navegador.)
+// Replica las rutas de Spring: /css, /js e /img se sirven desde ../static,
+// y el resto (las páginas .html) desde esta carpeta (templates).
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
 
 const ROOT = __dirname;
+const STATIC = path.join(__dirname, "..", "static");
 const PORT = 8123;
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -19,8 +21,9 @@ const MIME = {
 http.createServer((req, res) => {
   let urlPath = decodeURIComponent(req.url.split("?")[0]);
   if (urlPath.endsWith("/")) urlPath += "index.html";
-  const filePath = path.join(ROOT, path.normalize(urlPath));
-  if (!filePath.startsWith(path.normalize(ROOT))) {
+  const base = /^\/(css|js|img|images)\//.test(urlPath) ? STATIC : ROOT;
+  const filePath = path.join(base, path.normalize(urlPath));
+  if (!filePath.startsWith(path.normalize(base))) {
     res.writeHead(403); res.end("Forbidden"); return;
   }
   fs.readFile(filePath, (err, data) => {

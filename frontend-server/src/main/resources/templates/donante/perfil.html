@@ -1,65 +1,10 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mi Perfil · DonaTrack</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
-  <link rel="stylesheet" href="/css/tokens.css"
-        th:href="@{/css/tokens.css}">
-  <link rel="stylesheet" href="/css/styles.css"
-        th:href="@{/css/styles.css}">
-</head>
-<body>
-<a class="skip-link" href="#main">Saltar al contenido principal</a>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
+<th:block th:fragment="contenido">
+      <nav th:replace="~{fragments/ui :: migas}"></nav>
 
-<header class="topbar">
-  <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Abrir menú de navegación">☰</button>
-  <a class="brand" href="dashboard.html"><span aria-hidden="true">🤝</span> DonaTrack</a>
-  <span class="role-chip">Donante</span>
-  <div class="topbar-actions">
-    <a class="icon-btn" href="notificaciones.html" title="Notificaciones" aria-label="Notificaciones: 3 sin leer"><span aria-hidden="true">🔔</span><span class="badge-dot" aria-hidden="true"></span></a>
-    <a class="user" href="perfil.html" title="Ver mi perfil"><span class="avatar" aria-hidden="true">AG</span> <span class="user-name">Ana García</span> <span aria-hidden="true">▾</span></a>
-  </div>
-</header>
-
-<div class="app-body">
-  <div class="sidebar-scrim" aria-hidden="true"></div>
-  <nav id="sidebar" class="sidebar" aria-label="Secciones del panel de donante">
-    <div class="sidebar-nav">
-      <ul>
-        <li><a href="dashboard.html"><span class="nav-ico" aria-hidden="true">🏠</span> Dashboard</a></li>
-        <li><a href="mis-donaciones.html"><span class="nav-ico" aria-hidden="true">📦</span> Mis Donaciones</a></li>
-        <li><a href="entidades.html"><span class="nav-ico" aria-hidden="true">🏢</span> Entidades Beneficiarias</a></li>
-        <li><a href="incentivos.html"><span class="nav-ico" aria-hidden="true">🏆</span> Incentivos</a></li>
-        <li><a href="perfil.html" aria-current="page"><span class="nav-ico" aria-hidden="true">👤</span> Perfil</a></li>
-        <li><a href="notificaciones.html"><span class="nav-ico" aria-hidden="true">🔔</span> Notificaciones</a></li>
-        <li><a href="seguimiento.html"><span class="nav-ico" aria-hidden="true">🚚</span> Seguimiento de Entregas</a></li>
-        <li><a href="../login.html"><span class="nav-ico" aria-hidden="true">↩</span> Cerrar sesión</a></li>
-      </ul>
-    </div>
-    <div class="help-card">
-      <span class="q" aria-hidden="true">?</span>
-      <span><strong>¿Necesitás ayuda?</strong><br><a href="#" data-toast="Canal de soporte (demo del maquetado)." data-toast-type="info">Contactá al soporte</a></span>
-    </div>
-  </nav>
-
-  <main id="main" class="content">
-    <div class="content-inner">
-      <nav class="breadcrumb" aria-label="Ruta de navegación">
-        <ol>
-          <li><a href="dashboard.html">Inicio</a></li>
-          <li><a href="perfil.html" aria-current="page">Perfil</a></li>
-        </ol>
-      </nav>
-
-      <div class="page-head">
-        <span class="page-ico" aria-hidden="true">👤</span>
-        <div>
-          <h1>Mi Perfil</h1>
-          <p class="sub">Tus datos personales, medios de contacto y tu impacto acumulado en la plataforma.</p>
-        </div>
-        <div class="head-actions">
+      <div th:replace="~{fragments/ui :: encabezado(icono='👤', subtitulo='Tus datos personales, medios de contacto y tu impacto acumulado en la plataforma.', acciones=~{::acciones})}">
+        <div class="head-actions" th:ref="acciones">
           <span class="badge badge-info" title="Categoría visible públicamente junto a tu nombre">Colaborador</span>
         </div>
       </div>
@@ -152,10 +97,5 @@
           </div>
         </section>
       </div>
-    </div>
-  </main>
-</div>
-
-<script src="/js/app.js" th:src="@{/js/app.js}"></script>
-</body>
+</th:block>
 </html>

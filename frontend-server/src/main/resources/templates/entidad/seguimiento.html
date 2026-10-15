@@ -1,69 +1,14 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seguimiento de Entregas · Entidad · DonaTrack</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
-  <link rel="stylesheet" href="/css/tokens.css"
-        th:href="@{/css/tokens.css}">
-  <link rel="stylesheet" href="/css/styles.css"
-        th:href="@{/css/styles.css}">
-</head>
-<body>
-<a class="skip-link" href="#main">Saltar al contenido principal</a>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
+<th:block th:fragment="contenido">
+      <nav th:replace="~{fragments/ui :: migas}"></nav>
 
-<header class="topbar">
-  <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Abrir menú de navegación">☰</button>
-  <a class="brand" href="dashboard.html"><span aria-hidden="true">🤝</span> DonaTrack</a>
-  <span class="role-chip">Entidad beneficiaria</span>
-  <div class="topbar-actions">
-    <a class="icon-btn" href="notificaciones.html" title="Notificaciones" aria-label="Notificaciones: 2 sin leer"><span aria-hidden="true">🔔</span><span class="badge-dot" aria-hidden="true"></span></a>
-    <a class="user" href="#" title="Perfil de la organización" data-toast="Perfil de la organización (demo del maquetado)." data-toast-type="info"><span class="avatar" aria-hidden="true">ES</span> <span class="user-name">Comedor Escobar Sonrisas</span> <span aria-hidden="true">▾</span></a>
-  </div>
-</header>
-
-<div class="app-body">
-  <div class="sidebar-scrim" aria-hidden="true"></div>
-  <nav id="sidebar" class="sidebar" aria-label="Secciones del panel de entidad beneficiaria">
-    <div class="sidebar-nav">
-      <ul>
-        <li><a href="dashboard.html"><span class="nav-ico" aria-hidden="true">🏠</span> Dashboard</a></li>
-        <li><a href="necesidades.html"><span class="nav-ico" aria-hidden="true">📋</span> Registrar Necesidades</a></li>
-        <li><a href="donaciones-asignadas.html"><span class="nav-ico" aria-hidden="true">📦</span> Donaciones Asignadas</a></li>
-        <li><a href="confirmar-recepcion.html"><span class="nav-ico" aria-hidden="true">✅</span> Confirmar Recepción</a></li>
-        <li><a href="notificaciones.html"><span class="nav-ico" aria-hidden="true">🔔</span> Notificaciones</a></li>
-        <li><a href="seguimiento.html" aria-current="page"><span class="nav-ico" aria-hidden="true">🚚</span> Seguimiento de Entregas</a></li>
-        <li><a href="../login.html"><span class="nav-ico" aria-hidden="true">↩</span> Cerrar sesión</a></li>
-      </ul>
-    </div>
-    <div class="help-card">
-      <span class="q" aria-hidden="true">?</span>
-      <span><strong>¿Necesitás ayuda?</strong><br><a href="#" data-toast="Canal de soporte (demo del maquetado)." data-toast-type="info">Contactá al soporte</a></span>
-    </div>
-  </nav>
-
-  <main id="main" class="content">
-    <div class="content-inner">
-      <nav class="breadcrumb" aria-label="Ruta de navegación">
-        <ol>
-          <li><a href="dashboard.html">Inicio</a></li>
-          <li><a href="seguimiento.html" aria-current="page">Seguimiento de Entregas</a></li>
-        </ol>
-      </nav>
-
-      <div class="page-head">
-        <span class="page-ico" aria-hidden="true">🚚</span>
-        <div>
-          <h1>Seguimiento de Entregas</h1>
-          <p class="sub">Seguí en el mapa los camiones con las donaciones que debe recibir tu entidad, con su ubicación y última actualización.</p>
-        </div>
-      </div>
+      <div th:replace="~{fragments/ui :: encabezado(icono='🚚', subtitulo='Seguí en el mapa los camiones con las donaciones que debe recibir tu entidad, con su ubicación y última actualización.')}"></div>
 
       <!-- REQ 14: mapa de entregas activas hacia la entidad -->
       <div class="map-layout">
         <div class="card" style="overflow:hidden">
-          <div class="map-frame" style="min-height:520px;border:none;background:#39619c url('../../static/img/mapa-gta.jpg') center/cover no-repeat" role="group" aria-label="Mapa de entregas activas (representación del maquetado)">
+          <div class="map-frame" style="min-height:520px;border:none;background:#39619c url('/img/mapa-gta.jpg') center/cover no-repeat" role="group" aria-label="Mapa de entregas activas (representación del maquetado)">
             <button class="map-marker truck" type="button" style="left:20%;top:34%" data-popup-target="#popup-dt1" aria-haspopup="dialog" title="Camión DT-001: ver detalle">
               <span class="m-label">DT-001</span>
               <span class="pin"></span>
@@ -145,10 +90,5 @@
           </div>
         </aside>
       </div>
-    </div>
-  </main>
-</div>
-
-<script src="/js/app.js" th:src="@{/js/app.js}"></script>
-</body>
+</th:block>
 </html>
