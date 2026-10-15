@@ -1,10 +1,26 @@
 package ar.edu.utn.frba.ddsi.frontendserver.controllers;
 
+import ar.edu.utn.frba.ddsi.frontendserver.dto.incentivos.MesRankingDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.CamionDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.CamionForm;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.RutaDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ApiException;
+import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ServicioNoDisponibleException;
+import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ValidationException;
+import ar.edu.utn.frba.ddsi.frontendserver.services.FlotaService;
+import ar.edu.utn.frba.ddsi.frontendserver.services.RankingService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
 
 /**
  * Vistas del panel de la persona administradora.
@@ -13,6 +29,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @Controller
 @RequestMapping("/admin")
 public class AdminController {
+
+    private final FlotaService flotaService;
+    private final RankingService rankingService;
+
+    public AdminController(FlotaService flotaService, RankingService rankingService) {
+        this.flotaService = flotaService;
+        this.rankingService = rankingService;
+    }
 
     // Lo agrega a todas las vistas de este controller (arma la topbar y el sidebar)
     @ModelAttribute("rol")
@@ -48,17 +72,129 @@ public class AdminController {
         return "admin/asignacion";
     }
 
+    // ===================== Administración de Entregas (logisticas-service) =====================
+
     @GetMapping("/camiones")
     public String camiones(Model model) {
+        model.addAttribute("camionNuevo", new CamionForm());
+        model.addAttribute("camionEditado", new CamionForm());
+        return vistaCamiones(model);
+    }
+
+    @PostMapping("/camiones/crear")
+    public String crearCamion(@ModelAttribute("camionNuevo") CamionForm form,
+                              BindingResult bindingResult,
+                              Model model,
+                              RedirectAttributes redirectAttributes) {
+        try {
+            CamionDTO creado = flotaService.crearCamion(form);
+            redirectAttributes.addFlashAttribute("mensaje", "Camión " + creado.patente() + " agregado a la flota.");
+            redirectAttributes.addFlashAttribute("tipoMensaje", "success");
+            return "redirect:/admin/camiones";
+        } catch (ValidationException e) {
+            convertirValidationExceptionABindingResult(e, bindingResult, model);
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            mostrarError(model, e.getMessage());
+        }
+        // Vuelve a mostrar la página con el modal de alta abierto y los errores
+        model.addAttribute("camionEditado", new CamionForm());
+        model.addAttribute("modalAbierto", "alta");
+        return vistaCamiones(model);
+    }
+
+    @PostMapping("/camiones/actualizar")
+    public String actualizarCamion(@ModelAttribute("camionEditado") CamionForm form,
+                                   BindingResult bindingResult,
+                                   Model model,
+                                   RedirectAttributes redirectAttributes) {
+        try {
+            CamionDTO actualizado = flotaService.actualizarCamion(form);
+            redirectAttributes.addFlashAttribute("mensaje", "Datos del camión " + actualizado.patente() + " actualizados.");
+            redirectAttributes.addFlashAttribute("tipoMensaje", "success");
+            return "redirect:/admin/camiones";
+        } catch (ValidationException e) {
+            convertirValidationExceptionABindingResult(e, bindingResult, model);
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            mostrarError(model, e.getMessage());
+        }
+        model.addAttribute("camionNuevo", new CamionForm());
+        model.addAttribute("modalAbierto", "edicion");
+        return vistaCamiones(model);
+    }
+
+    @PostMapping("/camiones/{id}/eliminar")
+    public String eliminarCamion(@PathVariable String id, RedirectAttributes redirectAttributes) {
+        try {
+            flotaService.eliminarCamion(id);
+            redirectAttributes.addFlashAttribute("mensaje", "Camión eliminado de la flota.");
+            redirectAttributes.addFlashAttribute("tipoMensaje", "success");
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
+            redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
+        }
+        return "redirect:/admin/camiones";
+    }
+
+    @PostMapping("/camiones/planificar")
+    public String planificarEntregas(RedirectAttributes redirectAttributes) {
+        try {
+            flotaService.planificarPendientes();
+            redirectAttributes.addFlashAttribute("mensaje", "Se pidió la planificación de las entregas pendientes. Las rutas aparecen cuando responde el planificador.");
+            redirectAttributes.addFlashAttribute("tipoMensaje", "info");
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
+            redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
+        }
+        return "redirect:/admin/camiones";
+    }
+
+    // Carga en el Model la flota, las rutas en curso y las entregas pendientes.
+    // Si Logística no responde, la página se muestra igual con un aviso.
+    private String vistaCamiones(Model model) {
         model.addAttribute("titulo", "Administración de Entregas");
         model.addAttribute("paginaActiva", "camiones");
+        try {
+            List<RutaDTO> rutas = flotaService.obtenerRutas();
+            model.addAttribute("flota", flotaService.obtenerFlota(rutas));
+            model.addAttribute("rutasEnCurso", flotaService.rutasEnCurso(rutas));
+            model.addAttribute("entregasPendientes", flotaService.obtenerEntregasPendientes());
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("errorServicio", e.getMessage());
+            model.addAttribute("flota", List.of());
+            model.addAttribute("rutasEnCurso", List.of());
+            model.addAttribute("entregasPendientes", List.of());
+        }
         return "admin/camiones";
     }
 
+    // ===================== Ranking de Donantes (incentivos-service) =====================
+
     @GetMapping("/ranking")
-    public String ranking(Model model) {
+    public String ranking(@RequestParam(required = false) String mes, Model model) {
         model.addAttribute("titulo", "Ranking de Donantes");
         model.addAttribute("paginaActiva", "ranking");
+        try {
+            List<MesRankingDTO> meses = rankingService.mesesConRanking();
+            model.addAttribute("meses", meses);
+            if (meses.isEmpty()) {
+                return "admin/ranking";
+            }
+            // Si no se pidió un mes (o no tiene ranking) se muestra el más reciente
+            String pedido = rankingService.normalizarMes(mes);
+            MesRankingDTO seleccionado = meses.stream()
+                    .filter(m -> m.clave().equals(pedido))
+                    .findFirst()
+                    .orElse(meses.get(0));
+            if (mes != null && !seleccionado.clave().equals(pedido)) {
+                model.addAttribute("mensaje", "No hay ranking para ese mes; se muestra el más reciente.");
+                model.addAttribute("tipoMensaje", "info");
+            }
+            model.addAttribute("mesSeleccionado", seleccionado);
+            model.addAttribute("ranking", rankingService.ranking(seleccionado.clave()));
+            model.addAttribute("historial", rankingService.historial(meses, seleccionado.clave()));
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("errorServicio", e.getMessage());
+        }
         return "admin/ranking";
     }
 
@@ -67,5 +203,23 @@ public class AdminController {
         model.addAttribute("titulo", "Importar Donantes (CSV)");
         model.addAttribute("paginaActiva", "importar-csv");
         return "admin/importar-csv";
+    }
+
+    // Pasa los errores por campo al BindingResult (th:errors en la vista); el resto, como mensaje general
+    private void convertirValidationExceptionABindingResult(ValidationException e, BindingResult bindingResult, Model model) {
+        if (e.hasFieldErrors()) {
+            e.getFieldErrors().forEach((campo, error) -> {
+                if (!bindingResult.hasFieldErrors(campo)) {
+                    bindingResult.rejectValue(campo, "error." + campo, error);
+                }
+            });
+        } else {
+            mostrarError(model, e.getMessage());
+        }
+    }
+
+    private void mostrarError(Model model, String mensaje) {
+        model.addAttribute("mensaje", mensaje);
+        model.addAttribute("tipoMensaje", "danger");
     }
 }

@@ -1,4 +1,8 @@
 <!DOCTYPE html>
+<!--
+  Ranking de Donantes: datos reales de incentivos-service.
+  El AdminController carga en el Model: meses, mesSeleccionado, ranking e historial.
+-->
 <html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
 <th:block th:fragment="contenido">
       <div class="content-inner" style="max-width:980px">
@@ -6,73 +10,51 @@
 
       <div th:replace="~{fragments/ui :: encabezado(icono='🏆', subtitulo='Donantes más activos del mes y el historial de rankings anteriores.', acciones=~{::acciones})}">
         <div class="head-actions" th:ref="acciones">
-          <label class="visually-hidden" for="sel-mes">Mes del ranking</label>
-          <select class="input" id="sel-mes" style="width:auto;min-width:200px" title="Elegí el mes del ranking">
-            <option selected>Agosto 2026 (cerrado)</option>
-            <option>Julio 2026</option>
-            <option>Junio 2026</option>
-          </select>
+          <!--/* Elegir otro mes recarga la página con ?mes=2026-09 */-->
+          <form th:if="${!#lists.isEmpty(meses)}" th:action="@{/admin/ranking}" method="get">
+            <label class="visually-hidden" for="sel-mes">Mes del ranking</label>
+            <select class="input" id="sel-mes" name="mes" style="width:auto;min-width:200px" title="Elegí el mes del ranking" onchange="this.form.submit()">
+              <option th:each="m : ${meses}" th:value="${m.clave}" th:text="${m.etiqueta}"
+                      th:selected="${mesSeleccionado != null and m.clave == mesSeleccionado.clave}">Agosto 2026</option>
+            </select>
+            <noscript><button class="btn btn-outline btn-sm" type="submit">Ver</button></noscript>
+          </form>
         </div>
       </div>
 
+      <!--/* Incentivos no respondió: la página se muestra igual, sin datos */-->
+      <p th:if="${errorServicio}" class="banner banner-danger" role="alert"><span aria-hidden="true">⚠</span> <span th:text="${errorServicio}">Incentivos no disponible</span></p>
+
+      <!--/* Todavía no se calculó ningún ranking */-->
+      <div th:if="${errorServicio == null and #lists.isEmpty(meses)}" class="card card-pad" style="text-align:center">
+        <p class="text-muted">Todavía no hay rankings calculados. El ranking de cada mes se genera automáticamente al cierre del período.</p>
+      </div>
+
       <!-- REQ 19: ranking mensual de donantes más activos -->
-      <section class="card card-pad" aria-labelledby="activos-title" data-skeleton="900">
-        <h2 id="activos-title" class="section-title" style="font-size:var(--text-lg)"><span aria-hidden="true">🔥</span> Donantes más activos — Agosto 2026</h2>
+      <section th:if="${ranking != null}" class="card card-pad" aria-labelledby="activos-title">
+        <h2 id="activos-title" class="section-title" style="font-size:var(--text-lg)"><span aria-hidden="true">🔥</span> Donantes más activos — <span th:text="${mesSeleccionado.etiqueta}">Agosto 2026</span></h2>
         <p class="section-sub">Calculado al cierre de cada mes según la cantidad de misiones cumplidas en el período, sin importar la categoría. Los tres primeros se destacan en la aplicación.</p>
 
-        <div class="skeleton" hidden aria-hidden="true">
-          <div class="sk-line lg"></div>
-          <div class="sk-line lg"></div>
-          <div class="sk-line lg w-80"></div>
-        </div>
-
-        <div class="lazy-content table-wrap">
-          <table class="table" style="min-width:640px">
-            <caption class="visually-hidden">Ranking de donantes más activos de agosto 2026</caption>
+        <p th:if="${#lists.isEmpty(ranking.posiciones)}" class="text-muted">Ningún donante completó misiones en este mes.</p>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(ranking.posiciones)}">
+          <table class="table" style="min-width:480px">
+            <caption class="visually-hidden" th:text="'Ranking de donantes más activos de ' + ${mesSeleccionado.etiqueta}">Ranking del mes</caption>
             <thead>
               <tr>
                 <th scope="col">Ranking</th>
                 <th scope="col">Nombre del donante</th>
                 <th scope="col">Misiones cumplidas</th>
-                <th scope="col">Donaciones realizadas</th>
-                <th scope="col">Última donación</th>
               </tr>
             </thead>
             <tbody>
-              <tr style="background:var(--color-warning-bg)">
-                <td><span aria-hidden="true">🥇</span> 1</td>
-                <td class="cell-strong">Juan Pérez <span class="badge badge-info no-dot">Transformador</span></td>
-                <td>6</td>
-                <td>15</td>
-                <td><span class="nowrap">26/08/2026</span></td>
-              </tr>
-              <tr style="background:var(--color-surface-2)">
-                <td><span aria-hidden="true">🥈</span> 2</td>
-                <td class="cell-strong">María García <span class="badge badge-info no-dot">Sostenedora</span></td>
-                <td>5</td>
-                <td>12</td>
-                <td><span class="nowrap">20/08/2026</span></td>
-              </tr>
-              <tr style="background:var(--color-surface-2)">
-                <td><span aria-hidden="true">🥉</span> 3</td>
-                <td class="cell-strong">Carlos Sánchez <span class="badge badge-info no-dot">Colaborador</span></td>
-                <td>4</td>
-                <td>10</td>
-                <td><span class="nowrap">15/08/2026</span></td>
-              </tr>
-              <tr>
-                <td>4</td>
-                <td class="cell-strong">Empresa Solidaria S.A.</td>
-                <td>3</td>
-                <td>9</td>
-                <td><span class="nowrap">14/08/2026</span></td>
-              </tr>
-              <tr>
-                <td>5</td>
-                <td class="cell-strong">Ana Pérez</td>
-                <td>3</td>
-                <td>7</td>
-                <td><span class="nowrap">11/08/2026</span></td>
+              <tr th:each="p : ${ranking.posiciones}"
+                  th:style="${p.posicion == 1} ? 'background:var(--color-warning-bg)' : (${p.posicion <= 3} ? 'background:var(--color-surface-2)' : null)">
+                <td>
+                  <span aria-hidden="true" th:switch="${p.posicion}"><th:block th:case="1">🥇</th:block><th:block th:case="2">🥈</th:block><th:block th:case="3">🥉</th:block></span>
+                  <span th:text="${p.posicion}">1</span>
+                </td>
+                <td class="cell-strong" th:text="${p.nombreUsuario} ?: ('Donante #' + ${p.idDonante})">Juan Pérez</td>
+                <td th:text="${p.misionesCompletadas}">6</td>
               </tr>
             </tbody>
           </table>
@@ -80,7 +62,7 @@
       </section>
 
       <!-- REQ 19: historial de rankings anteriores -->
-      <section class="card card-pad" style="margin-top:var(--space-5)" aria-labelledby="historico-title">
+      <section th:if="${!#lists.isEmpty(historial)}" class="card card-pad" style="margin-top:var(--space-5)" aria-labelledby="historico-title">
         <h2 id="historico-title" class="section-title" style="font-size:var(--text-lg)"><span aria-hidden="true">📜</span> Historial de rankings anteriores</h2>
         <p class="section-sub">Podio de cada mes cerrado. El sistema persiste el ranking al cierre de cada período.</p>
         <div class="table-wrap">
@@ -96,61 +78,16 @@
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td class="cell-strong">Julio 2026</td>
-                <td>Empresa Solidaria S.A.</td>
-                <td>Fundación Esperanza</td>
-                <td>Familia Rodríguez</td>
-                <td><button class="btn btn-outline btn-sm" type="button" data-modal-open="#modal-ranking-mes" data-fill-mes="Julio 2026">Ver completo</button></td>
-              </tr>
-              <tr>
-                <td class="cell-strong">Junio 2026</td>
-                <td>María García</td>
-                <td>Juan Pérez</td>
-                <td>Empresa Solidaria S.A.</td>
-                <td><button class="btn btn-outline btn-sm" type="button" data-modal-open="#modal-ranking-mes" data-fill-mes="Junio 2026">Ver completo</button></td>
-              </tr>
-              <tr>
-                <td class="cell-strong">Mayo 2026</td>
-                <td>Juan Pérez</td>
-                <td>Carlos Sánchez</td>
-                <td>Ana Pérez</td>
-                <td><button class="btn btn-outline btn-sm" type="button" data-modal-open="#modal-ranking-mes" data-fill-mes="Mayo 2026">Ver completo</button></td>
+              <tr th:each="podio : ${historial}">
+                <td class="cell-strong" th:text="${podio.mes.etiqueta}">Julio 2026</td>
+                <td th:each="i : ${#numbers.sequence(0, 2)}"
+                    th:text="${#lists.size(podio.top) > i} ? (${podio.top[i].nombreUsuario} ?: ('Donante #' + ${podio.top[i].idDonante})) : '—'">Empresa Solidaria S.A.</td>
+                <td><a class="btn btn-outline btn-sm" th:href="@{/admin/ranking(mes=${podio.mes.clave})}">Ver completo</a></td>
               </tr>
             </tbody>
           </table>
         </div>
       </section>
       </div>
-
-      <!--/* Modales de la página: van dentro de "contenido" para que el layout los incluya */-->
-<!-- Modal: ranking completo de un mes cerrado -->
-<div class="modal-backdrop" id="modal-ranking-mes">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mrk-title" style="width:min(640px,100%)">
-    <span class="modal-ico ok" aria-hidden="true">🏆</span>
-    <h2 id="mrk-title">Ranking completo — <span data-slot="mes">Mes</span></h2>
-    <p class="text-small text-muted">Ranking persistido al cierre del mes, calculado por misiones cumplidas en el período.</p>
-    <div class="table-wrap">
-      <table class="table" style="min-width:480px">
-        <caption class="visually-hidden">Ranking completo del mes seleccionado</caption>
-        <thead><tr><th scope="col">Puesto</th><th scope="col">Donante</th><th scope="col">Misiones cumplidas</th><th scope="col">Donaciones</th></tr></thead>
-        <tbody>
-          <tr><td>🥇 1</td><td class="cell-strong">Empresa Solidaria S.A.</td><td>7</td><td>16</td></tr>
-          <tr><td>🥈 2</td><td class="cell-strong">Fundación Esperanza</td><td>6</td><td>13</td></tr>
-          <tr><td>🥉 3</td><td class="cell-strong">Familia Rodríguez</td><td>5</td><td>11</td></tr>
-          <tr><td>4</td><td class="cell-strong">Juan Pérez</td><td>4</td><td>9</td></tr>
-          <tr><td>5</td><td class="cell-strong">María García</td><td>3</td><td>8</td></tr>
-          <tr><td>6</td><td class="cell-strong">Carlos Sánchez</td><td>3</td><td>6</td></tr>
-          <tr><td>7</td><td class="cell-strong">Ana Pérez</td><td>2</td><td>5</td></tr>
-          <tr><td>8</td><td class="cell-strong">Pastas del Sur S.A.</td><td>2</td><td>4</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="hint">Datos ilustrativos del maquetado.</p>
-    <div class="modal-actions">
-      <button class="btn btn-primary" type="button" data-modal-close data-autofocus>Cerrar</button>
-    </div>
-  </div>
-</div>
 </th:block>
 </html>
