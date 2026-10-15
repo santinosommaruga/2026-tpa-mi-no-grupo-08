@@ -9,6 +9,6 @@ public class SMSSimuladoAdapter implements NotificacionAdapter {
   @Override
   public void enviar(Notificacion notificacion) {
     System.out.println("SMS simulado a " + notificacion.getDestinatario() + ": " + notificacion.getMensaje());
-    notificacion.marcarComoCompletada();
+    notificacion.marcarComoEnviada();
   }
 }

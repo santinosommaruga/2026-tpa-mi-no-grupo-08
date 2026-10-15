@@ -28,6 +28,6 @@ public class TwilioSMSAdapter implements NotificacionAdapter {
         notificacion.getMensaje()
     ).create();
     System.out.println("SMS enviado con SID: " + message.getSid());
-    notificacion.marcarComoCompletada();
+    notificacion.marcarComoEnviada();
   }
 }

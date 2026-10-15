@@ -28,6 +28,6 @@ public class TwilioWhatsAppAdapter implements NotificacionAdapter {
         notificacion.getMensaje()
     ).create();
     System.out.println("WhatsApp enviado con SID: " + message.getSid());
-    notificacion.marcarComoCompletada();
+    notificacion.marcarComoEnviada();
   }
 }
