@@ -5,11 +5,13 @@ import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.CamionDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.CamionForm;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.CamionVistaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.EntregaDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.ResumenLogisticaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.RutaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ApiException;
 import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ValidationException;
 import org.springframework.stereotype.Service;
 
+import java.time.YearMonth;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
@@ -37,6 +39,28 @@ public class FlotaService {
                 .sorted(Comparator.comparing(CamionDTO::patente, Comparator.nullsLast(String::compareTo)))
                 .map(c -> new CamionVistaDTO(c, patentesOcupadas.contains(c.patente())))
                 .toList();
+    }
+
+    // Indicadores para el dashboard: se calculan con las listas que ya expone Logística
+    public ResumenLogisticaDTO obtenerResumen() {
+        List<RutaDTO> rutas = obtenerRutas();
+        List<CamionVistaDTO> flota = obtenerFlota(rutas); //te trae los camiones sin entregas asignadas
+        List<EntregaDTO> entregas = logisticaClient.listarEntregas();
+        YearMonth mesActual = YearMonth.now();
+
+        int ocupados = (int) flota.stream().filter(CamionVistaDTO::ocupado).count();
+        List<EntregaDTO> pendientes = entregas.stream().filter(EntregaDTO::pendiente).toList();
+        int realizadasEsteMes = (int) entregas.stream()
+                .filter(e -> "ENTREGADA".equals(e.estado()) && e.fechaEntrega() != null)
+                .filter(e -> YearMonth.from(e.fechaEntrega()).equals(mesActual))
+                .count();
+
+        return new ResumenLogisticaDTO(
+                flota.size() - ocupados,
+                ocupados,
+                pendientes.size(),
+                (int) pendientes.stream().filter(e -> e.rutaId() == null).count(),
+                realizadasEsteMes);
     }
 
     public List<RutaDTO> obtenerRutas() {
