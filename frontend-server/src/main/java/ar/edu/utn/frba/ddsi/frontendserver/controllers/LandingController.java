@@ -1,20 +1,22 @@
 package ar.edu.utn.frba.ddsi.frontendserver.controllers;
 
+import ar.edu.utn.frba.ddsi.frontendserver.dto.DonacionDestacadaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.services.interfaces.WebApiCallerService;
+import jakarta.servlet.http.HttpSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import java.util.List;
+
 /**
  * Controlador de la Landing Page pública de DonaTrack (Frontend Server).
- * Carga dinámicamente las 4 métricas reales del sistema desde el backend (donaciones-service):
- * 1. Donaciones entregadas (Donaciones segmentadas con estado ENTREGADA)
- * 2. Entidades beneficiarias registradas
- * 3. Donantes activos registrados
- * 4. Donaciones registradas en el mes en curso
- * Si el backend está desconectado o no devuelve datos, muestra 0 por defecto (sin datos mockeados ficticios).
+ * - Si el usuario ya está autenticado, lo redirige según su rol (ej: en el caso de ADMIN, a /admin/dashboard).
+ * - Si es visitante anónimo, carga las métricas reales del sistema y las donaciones destacadas para el home.
  */
 @Controller
 public class LandingController {
@@ -28,38 +30,68 @@ public class LandingController {
     }
 
     @GetMapping({"/", "/index", "/index.html"})
-    public String landing(Model model) {
+    public String landing(Model model, Authentication authentication, HttpSession session) {
+        // 1. El home solo se debe mostrar cuando el usuario NO está logueado.
+        // Si está logueado, redirige a su panel correspondiente (ej: admin a /admin/dashboard).
+        if (isUserAuthenticated(authentication, session)) {
+            return getRedirectForLoggedInUser(authentication, session);
+        }
+
+        // 2. Cargar datos públicos de métricas y donaciones destacadas
         try {
-            // 1. Donaciones segmentadas entregadas (estado = ENTREGADA)
             Long donacionesEntregadas = webApiCallerService.get("/metricas/donaciones-entregadas", Long.class);
-
-            // 2. Entidades beneficiarias registradas
             Long entidadesBeneficiarias = webApiCallerService.get("/metricas/entidades-count", Long.class);
-
-            // 3. Donantes activos registrados
             Long donantesActivos = webApiCallerService.get("/metricas/donantes-activos-count", Long.class);
-
-            // 4. Donaciones registradas en el mes actual
             Long donacionesEsteMes = webApiCallerService.get("/metricas/donaciones-mes-actual", Long.class);
+            List<DonacionDestacadaDTO> donacionesDestacadas = webApiCallerService.getList("/metricas/donaciones-destacadas", DonacionDestacadaDTO.class);
 
             model.addAttribute("donacionesEntregadasCount", donacionesEntregadas != null ? donacionesEntregadas : 0L);
             model.addAttribute("entidadesCount", entidadesBeneficiarias != null ? entidadesBeneficiarias : 0L);
             model.addAttribute("donantesActivosCount", donantesActivos != null ? donantesActivos : 0L);
             model.addAttribute("donacionesEsteMesCount", donacionesEsteMes != null ? donacionesEsteMes : 0L);
+            model.addAttribute("donacionesDestacadas", (donacionesDestacadas != null && !donacionesDestacadas.isEmpty()) ? donacionesDestacadas : List.of());
 
-            log.info("Métricas cargadas exitosamente desde donaciones-service: entregadas={}, entidades={}, donantes={}, esteMes={}",
-                    donacionesEntregadas, entidadesBeneficiarias, donantesActivos, donacionesEsteMes);
+            log.info("Datos de landing cargados exitosamente: entregadas={}, entidades={}, donantes={}, esteMes={}, destacadas={}",
+                    donacionesEntregadas, entidadesBeneficiarias, donantesActivos, donacionesEsteMes,
+                    donacionesDestacadas != null ? donacionesDestacadas.size() : 0);
 
         } catch (Exception e) {
-            log.warn("No se pudieron cargar métricas desde donaciones-service ({}), usando 0 por defecto: {}",
-                    e.getClass().getSimpleName(), e.getMessage());
-            // Si el backend no responde o hay error, mostrar 0 por defecto (nunca valores mockeados ficticios)
+            log.warn("Error cargando métricas para la landing (usando valores por defecto 0): {}", e.getMessage());
             model.addAttribute("donacionesEntregadasCount", 0L);
             model.addAttribute("entidadesCount", 0L);
             model.addAttribute("donantesActivosCount", 0L);
             model.addAttribute("donacionesEsteMesCount", 0L);
+            model.addAttribute("donacionesDestacadas", List.of());
         }
 
         return "index"; // Renderiza src/main/resources/templates/index.html
+    }
+
+    private boolean isUserAuthenticated(Authentication authentication, HttpSession session) {
+        if (authentication != null && authentication.isAuthenticated() &&
+                !(authentication instanceof AnonymousAuthenticationToken) &&
+                !"anonymousUser".equals(authentication.getName())) {
+            return true;
+        }
+        return session != null && session.getAttribute("username") != null;
+    }
+
+    private String getRedirectForLoggedInUser(Authentication authentication, HttpSession session) {
+        boolean isAdmin = false;
+        if (authentication != null) {
+            isAdmin = authentication.getAuthorities().stream()
+                    .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ADMIN"));
+        }
+        if (!isAdmin && session != null) {
+            String rol = (String) session.getAttribute("rol");
+            if ("ADMIN".equalsIgnoreCase(rol)) {
+                isAdmin = true;
+            }
+        }
+        if (isAdmin) {
+            return "redirect:/admin/dashboard";
+        }
+        // Para usuarios autenticados con otros roles (ej: DONANTE, ENTIDAD):
+        return "redirect:/mapa-donaciones.html";
     }
 }

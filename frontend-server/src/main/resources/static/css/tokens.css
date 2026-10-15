@@ -1,30 +1,42 @@
-/* ============================================================
-   DonaTrack · Design Tokens
-   Archivo: resources/static/css/tokens.css
-   Paleta: Teal / Emerald / Océano (Accesible y Profesional)
-   Soporte: Modo Claro y Modo Oscuro ([data-theme="dark"])
-   ============================================================ */
-
 :root {
-  /* ---------- Color: Marca (Teal / Esmeralda / Océano) ---------- */
-  --color-primary:        #0d9488; /* Teal 600 */
-  --color-primary-strong: #0f766e; /* Teal 700 */
-  --color-primary-soft:   #ccfbf1; /* Teal 100 */
-  --color-primary-softer: #f0fdf4; /* Esmeralda / Menta suave */
-  --color-primary-hover:  #14b8a6; /* Teal 500 */
+  /* ---------- Color: Marca (Carmesí Solidario / Esperanza) ---------- */
+  --color-primary:        #e11d48; /* Rose 600 - calidez humana, empatía, acción solidaria */
+  --color-primary-strong: #be123c; /* Rose 700 */
+  --color-primary-soft:   #ffe4e6; /* Rose 100 - fondos suaves */
+  --color-primary-softer: #fff1f2; /* Rose 50 - detalles delicados */
+  --color-primary-hover:  #f43f5e; /* Rose 500 */
   --color-on-primary:     #ffffff;
-  --gradient-hero: linear-gradient(135deg, #0f766e 0%, #0284c7 100%);
-  --auth-aside-overlay: linear-gradient(135deg, rgba(15, 23, 42, 0.75) 0%, rgba(15, 118, 110, 0.82) 100%);
 
-  /* ---------- Color: Neutrales (Modo Claro) ---------- */
-  --color-bg:            #f8fafc;  /* Slate 50 */
-  --color-surface:       #ffffff;  /* Superficies y tarjetas */
-  --color-surface-2:     #f1f5f9;  /* Fondos alternados */
-  --color-border:        #e2e8f0;
-  --color-border-strong: #cbd5e1;
-  --color-text:          #0f172a;  /* Slate 900 */
-  --color-text-2:        #334155;  /* Slate 700 */
-  --color-text-3:        #64748b;  /* Slate 500 */
+  /* Color secundario / Acento: Ámbar Dorado (Luz, Alimentos, Esperanza) */
+  --color-accent:         #f59e0b; /* Amber 500 */
+  --color-accent-soft:    #fef3c7; /* Amber 100 */
+  --color-accent-strong:  #d97706; /* Amber 600 */
+
+  /* Gradientes institucionales */
+  --gradient-hero: linear-gradient(135deg, #0f172a 0%, #1e293b 45%, #9f1239 100%);
+  /* ---------- Tokens Auth Aside adaptables al tema (Modo Claro) ---------- */
+  --auth-aside-overlay:       linear-gradient(135deg, rgba(253, 251, 247, 0.85) 0%, rgba(254, 242, 242, 0.90) 100%);
+  --auth-aside-card-bg:      rgba(255, 255, 255, 0.94);
+  --auth-aside-card-border:  rgba(225, 29, 72, 0.16);
+  --auth-aside-title:        #1c1917;
+  --auth-aside-desc:         #44403c;
+  --auth-aside-shadow:       0 10px 28px rgba(159, 18, 57, 0.08);
+  --auth-aside-text-shadow:   none;
+  --auth-aside-divider:      rgba(225, 29, 72, 0.18);
+  --auth-aside-stat-bg:      rgba(255, 255, 255, 0.92);
+  --auth-aside-stat-border:  rgba(225, 29, 72, 0.16);
+  --auth-aside-stat-num:     #e11d48;
+  --auth-aside-stat-lbl:     #44403c;
+
+  /* ---------- Color: Neutrales Cálidos (Modo Claro) ---------- */
+  --color-bg:            #fdfbf7;  /* Blanco lino cálido, acogedor y no quirúrgico */
+  --color-surface:       #ffffff;  /* Tarjetas y paneles limpios */
+  --color-surface-2:     #f7f4ed;  /* Superficies secundarias cálidas */
+  --color-border:        #e9e5dc;  /* Borde suave natural */
+  --color-border-strong: #d5cfc1;
+  --color-text:          #1c1917;  /* Stone 900 - máxima legibilidad sin rigidez */
+  --color-text-2:        #44403c;  /* Stone 700 - texto secundario */
+  --color-text-3:        #78716c;  /* Stone 500 - hints y metadatos */
 
   /* ---------- Color: Estados Semánticos ---------- */
   --color-success:      #16a34a;
@@ -39,27 +51,27 @@
   --color-info:         #0284c7;
   --color-info-bg:      #e0f2fe;
   --color-info-text:    #0369a1;
-  --color-neutral-bg:   #f1f5f9;
-  --color-neutral-text: #334155;
+  --color-neutral-bg:   #f7f4ed;
+  --color-neutral-text: #44403c;
 
   /* Estados del ciclo de vida de una donación */
   --state-deposito-bg:   var(--color-warning-bg);
   --state-deposito-text: var(--color-warning-text);
   --state-asignada-bg:   var(--color-info-bg);
   --state-asignada-text: var(--color-info-text);
-  --state-lista-bg:      #e0e7ff;
-  --state-lista-text:    #3730a3;
-  --state-traslado-bg:   #cffafe;
-  --state-traslado-text: #155e75;
+  --state-lista-bg:      #fdf2f8;
+  --state-lista-text:    #9d174d;
+  --state-traslado-bg:   #fef3c7;
+  --state-traslado-text: #92400e;
   --state-entregada-bg:  var(--color-success-bg);
   --state-entregada-text:var(--color-success-text);
   --state-fallida-bg:    var(--color-danger-bg);
   --state-fallida-text:  var(--color-danger-text);
-  --state-vencida-bg:    #f1f5f9;
-  --state-vencida-text:  #475569;
+  --state-vencida-bg:    #f5f5f4;
+  --state-vencida-text:  #78716c;
 
-  /* ---------- Tipografía ---------- */
-  --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* ---------- Tipografía Humana y Accesible ---------- */
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-xs:   0.75rem;   /* 12px */
   --text-sm:   0.875rem;  /* 14px */
   --text-base: 1rem;      /* 16px */
@@ -71,6 +83,7 @@
   --weight-regular: 400;
   --weight-medium:  600;
   --weight-bold:    700;
+  --weight-extrabold: 800;
 
   /* ---------- Espaciado ---------- */
   --space-1: 0.25rem;
@@ -89,20 +102,20 @@
   --radius-full: 999px;
   --border-w: 1px;
 
-  /* ---------- Sombras ---------- */
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
+  /* ---------- Sombras Suaves Orgánicas ---------- */
+  --shadow-sm: 0 1px 3px rgba(28, 25, 23, 0.05);
+  --shadow-md: 0 4px 16px rgba(28, 25, 23, 0.08);
+  --shadow-lg: 0 12px 32px rgba(28, 25, 23, 0.12);
 
   /* ---------- Accesibilidad / Foco ---------- */
   --hit-area: 48px;
-  --focus-ring: 3px solid #0284c7;
+  --focus-ring: 3px solid #e11d48;
   --focus-offset: 2px;
 
   /* ---------- Transiciones ---------- */
   --ease: cubic-bezier(0.2, 0, 0, 1);
-  --dur-fast: 120ms;
-  --dur-med: 220ms;
+  --dur-fast: 140ms;
+  --dur-med: 240ms;
 
   /* ---------- Dimensiones de Layout ---------- */
   --sidebar-w: 264px;
@@ -110,67 +123,86 @@
   --content-max: 1200px;
 
   /* ---------- Tokens Hero adaptables al tema (Modo Claro) ---------- */
-  --hero-overlay:         linear-gradient(135deg, rgba(248, 250, 252, 0.65) 0%, rgba(241, 245, 249, 0.78) 100%);
-  --hero-card-bg:         rgba(255, 255, 255, 0.90);
-  --hero-card-border:     rgba(226, 232, 240, 0.95);
-  --hero-card-title:      #0f172a;
-  --hero-card-desc:       #334155;
-  --hero-card-shadow:     0 12px 32px rgba(15, 23, 42, 0.12);
+  --hero-overlay:         linear-gradient(135deg, rgba(253, 251, 247, 0.75) 0%, rgba(247, 244, 237, 0.88) 100%);
+  --hero-card-bg:         rgba(255, 255, 255, 0.94);
+  --hero-card-border:     rgba(233, 229, 220, 0.95);
+  --hero-card-title:      #1c1917;
+  --hero-card-desc:       #44403c;
+  --hero-card-shadow:     0 12px 32px rgba(28, 25, 23, 0.08);
   --hero-text-shadow:     none;
-  --hero-btn-sec-bg:      rgba(255, 255, 255, 0.92);
-  --hero-btn-sec-text:    #0f766e;
-  --hero-btn-sec-border:  #cbd5e1;
+  --hero-btn-sec-bg:      rgba(255, 255, 255, 0.95);
+  --hero-btn-sec-text:    #be123c;
+  --hero-btn-sec-border:  #d5cfc1;
 }
 
 /* ============================================================
    Tokens en Modo Oscuro ([data-theme="dark"])
    ============================================================ */
 [data-theme="dark"] {
-  --color-primary:        #14b8a6; /* Teal 500 */
-  --color-primary-strong: #2dd4bf;
-  --color-primary-soft:   #134e4a;
-  --color-primary-softer: #042f2e;
-  --color-primary-hover:  #5eead4;
-  --color-on-primary:     #0f172a;
-  --gradient-hero: linear-gradient(135deg, #0f766e 0%, #0369a1 100%);
-  --auth-aside-overlay: linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(13, 78, 74, 0.92) 100%);
+  --color-primary:        #fb7185; /* Rose 400 - luminoso, enérgico y con gran contraste en fondo oscuro */
+  --color-primary-strong: #f43f5e; /* Rose 500 */
+  --color-primary-soft:   #4c0519; /* Rose 950 */
+  --color-primary-softer: #2e020d;
+  --color-primary-hover:  #fda4af; /* Rose 300 */
+  --color-on-primary:     #1c1917; /* Contraste óptimo con Rose 400 */
 
-  --color-bg:            #0f172a; /* Slate 900 */
-  --color-surface:       #1e293b; /* Slate 800 */
-  --color-surface-2:     #334155; /* Slate 700 */
-  --color-border:        #334155;
-  --color-border-strong: #475569;
-  --color-text:          #f8fafc; /* Slate 50 */
-  --color-text-2:        #cbd5e1; /* Slate 300 */
-  --color-text-3:        #94a3b8; /* Slate 400 */
+  --color-accent:         #fbbf24; /* Amber 400 */
+  --color-accent-soft:    #451a03;
+  --color-accent-strong:  #f59e0b;
 
-  --color-neutral-bg:   #334155;
-  --color-neutral-text: #e2e8f0;
+  --gradient-hero: linear-gradient(135deg, #09090b 0%, #18181b 45%, #881337 100%);
+  /* ---------- Tokens Auth Aside adaptables al tema (Modo Oscuro) ---------- */
+  --auth-aside-overlay:       linear-gradient(135deg, rgba(20, 18, 16, 0.88) 0%, rgba(30, 20, 24, 0.94) 100%);
+  --auth-aside-card-bg:      rgba(28, 25, 23, 0.78);
+  --auth-aside-card-border:  rgba(251, 113, 133, 0.25);
+  --auth-aside-title:        #fdfbf7;
+  --auth-aside-desc:         #e7e5e4;
+  --auth-aside-shadow:       0 10px 28px rgba(0, 0, 0, 0.55);
+  --auth-aside-text-shadow:   0 2px 4px rgba(0, 0, 0, 0.6);
+  --auth-aside-divider:      rgba(255, 255, 255, 0.20);
+  --auth-aside-stat-bg:      rgba(255, 255, 255, 0.10);
+  --auth-aside-stat-border:  rgba(255, 255, 255, 0.20);
+  --auth-aside-stat-num:     #fb7185;
+  --auth-aside-stat-lbl:     rgba(255, 255, 255, 0.90);
 
-  --color-success-bg:   #064e3b;
-  --color-success-text: #6ee7b7;
-  --color-warning-bg:   #78350f;
-  --color-warning-text: #fcd34d;
-  --color-danger-bg:    #7f1d1d;
+  --color-bg:            #141210; /* Carbón cálido profundo, elegante y sin fatiga visual */
+  --color-surface:       #1e1b18; /* Superficie cálida */
+  --color-surface-2:     #2b2723; /* Superficie secundaria */
+  --color-border:        #2e2925;
+  --color-border-strong: #443e39;
+  --color-text:          #fafaf9; /* Stone 50 */
+  --color-text-2:        #d6d3d1; /* Stone 300 */
+  --color-text-3:        #a8a29e; /* Stone 400 */
+
+  --color-neutral-bg:   #2b2723;
+  --color-neutral-text: #e7e5e4;
+
+  --color-success-bg:   #052e16;
+  --color-success-text: #86efac;
+  --color-warning-bg:   #451a03;
+  --color-warning-text: #fde68a;
+  --color-danger-bg:    #450a0a;
   --color-danger-text:  #fca5a5;
-  --color-info-bg:      #0c4a6e;
+  --color-info-bg:      #082f49;
   --color-info-text:    #7dd3fc;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.65);
+
+  --focus-ring: 3px solid #fb7185;
 
   /* ---------- Tokens Hero adaptables al tema (Modo Oscuro) ---------- */
-  --hero-overlay:         linear-gradient(135deg, rgba(15, 23, 42, 0.75) 0%, rgba(15, 23, 42, 0.90) 100%);
-  --hero-card-bg:         rgba(15, 23, 42, 0.85);
-  --hero-card-border:     rgba(255, 255, 255, 0.18);
+  --hero-overlay:         linear-gradient(135deg, rgba(20, 18, 16, 0.78) 0%, rgba(20, 18, 16, 0.92) 100%);
+  --hero-card-bg:         rgba(30, 27, 24, 0.88);
+  --hero-card-border:     rgba(255, 255, 255, 0.16);
   --hero-card-title:      #ffffff;
-  --hero-card-desc:       #e2e8f0;
-  --hero-card-shadow:     0 12px 36px rgba(0, 0, 0, 0.55);
+  --hero-card-desc:       #e7e5e4;
+  --hero-card-shadow:     0 12px 36px rgba(0, 0, 0, 0.65);
   --hero-text-shadow:     0 2px 6px rgba(0, 0, 0, 0.7);
-  --hero-btn-sec-bg:      rgba(255, 255, 255, 0.14);
+  --hero-btn-sec-bg:      rgba(255, 255, 255, 0.12);
   --hero-btn-sec-text:    #ffffff;
-  --hero-btn-sec-border:  rgba(255, 255, 255, 0.45);
+  --hero-btn-sec-border:  rgba(255, 255, 255, 0.4);
 }
 
 @media (prefers-reduced-motion: reduce) {

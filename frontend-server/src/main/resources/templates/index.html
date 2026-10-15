@@ -1,123 +1,24 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="DonaTrack: plataforma de UTN Solidaria para gestionar, rastrear y dar transparencia a las donaciones.">
   <title>DonaTrack · Conectamos donaciones con quienes más lo necesitan</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+  <!-- Tipografia Plus Jakarta Sans (Calida, Humana y Moderna) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/tokens.css"
         th:href="@{/css/tokens.css}">
   <link rel="stylesheet" href="/css/styles.css"
         th:href="@{/css/styles.css}">
-  <style>
-    .public-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 var(--space-5);
-      min-height: var(--topbar-h);
-      background: var(--color-surface);
-      border-bottom: 1px solid var(--color-border);
-      box-shadow: var(--shadow-sm);
-    }
-    .topbar-left { display: flex; align-items: center; flex: 1; }
-    .topbar-center { display: flex; align-items: center; justify-content: center; flex: 2; }
-    .topbar-center ul { display: flex; align-items: center; gap: var(--space-4); list-style: none; margin: 0; padding: 0; }
-    .topbar-right { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); flex: 1; }
-
-    .topbar-center a.cta {
-      background: var(--color-primary);
-      color: var(--color-on-primary);
-      font-weight: var(--weight-medium);
-      padding: var(--space-2) var(--space-3);
-      border-radius: var(--radius-sm);
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: all var(--dur-fast) var(--ease);
-    }
-    .topbar-center a.cta:hover {
-      background: var(--color-primary-hover);
-      color: var(--color-on-primary);
-    }
-
-
-    .lang-dropdown { position: relative; }
-    .dropdown-menu {
-      display: none;
-      position: absolute;
-      top: calc(100% + 6px);
-      right: 0;
-      z-index: 100;
-      min-width: 150px;
-      padding: var(--space-1);
-      background: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-md);
-    }
-    .dropdown-menu.is-open {
-      display: block !important;
-    }
-    .dropdown-item {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      width: 100%;
-      padding: var(--space-2) var(--space-3);
-      border: none;
-      background: transparent;
-      color: var(--color-text);
-      font: inherit;
-      font-size: var(--text-sm);
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      text-align: left;
-    }
-    .dropdown-item:hover {
-      background: var(--color-primary-soft);
-      color: var(--color-primary-strong);
-    }
-  </style>
 </head>
 <body style="display:flex;flex-direction:column;min-height:100vh">
 <a class="skip-link" href="#main">Saltar al contenido principal</a>
 
-<header class="public-topbar">
-  <div class="topbar-left">
-    <a class="brand" href="/" th:href="@{/}"><span aria-hidden="true">🤝</span> DonaTrack</a>
-  </div>
-
-  <nav class="topbar-center" aria-label="Navegación principal" data-i18n-aria="nav_main_aria">
-    <ul>
-      <li><a class="cta" href="mapa-donaciones.html" th:href="@{/mapa-donaciones.html}" data-i18n="nav_donations_on_way">Ver donaciones en camino</a></li>
-      <li><a class="cta" href="registro.html" th:href="@{/registro.html}" data-i18n="nav_register">Registrarse</a></li>
-      <li><a class="cta" href="login.html" th:href="@{/login}" data-i18n="nav_login">Iniciar sesión</a></li>
-    </ul>
-  </nav>
-
-  <div class="topbar-right">
-    <div class="lang-dropdown">
-      <button id="lang-btn" class="icon-btn btn-ghost" aria-expanded="false" aria-haspopup="true" aria-label="Seleccionar idioma" data-i18n-aria="lang_btn_aria" onclick="toggleLangMenu(event)" style="display:inline-flex;align-items:center;gap:6px;width:auto;padding:0 10px;">
-        <span id="current-flag"><svg class="flag-icon" viewBox="0 0 60 40" width="20" height="14" aria-hidden="true" style="border-radius:2px;vertical-align:middle;box-shadow:0 0 1px rgba(0,0,0,0.35);display:inline-block"><rect width="60" height="40" rx="2" fill="#74acdf"/><rect y="13.33" width="60" height="13.33" fill="#ffffff"/><circle cx="30" cy="20" r="4.5" fill="#f6b40e"/><circle cx="30" cy="20" r="2.5" fill="#855416"/></svg></span> <span id="current-lang-code" class="text-small" style="font-weight:var(--weight-bold)">ES</span> ▾
-      </button>
-      <div id="lang-menu" class="dropdown-menu" role="menu">
-        <button class="dropdown-item" data-lang="es" onclick="setLanguage('es')" role="menuitem">
-          <span class="flag"><svg class="flag-icon" viewBox="0 0 60 40" width="20" height="14" aria-hidden="true" style="border-radius:2px;vertical-align:middle;box-shadow:0 0 1px rgba(0,0,0,0.35);display:inline-block"><rect width="60" height="40" rx="2" fill="#74acdf"/><rect y="13.33" width="60" height="13.33" fill="#ffffff"/><circle cx="30" cy="20" r="4.5" fill="#f6b40e"/><circle cx="30" cy="20" r="2.5" fill="#855416"/></svg></span> Español
-        </button>
-        <button class="dropdown-item" data-lang="en" onclick="setLanguage('en')" role="menuitem">
-          <span class="flag"><svg class="flag-icon" viewBox="0 0 60 40" width="20" height="14" aria-hidden="true" style="border-radius:2px;vertical-align:middle;box-shadow:0 0 1px rgba(0,0,0,0.35);display:inline-block"><clipPath id="uk-clip-menu"><rect width="60" height="40" rx="2"/></clipPath><g clip-path="url(#uk-clip-menu)"><path d="M0,0 v40 h60 v-40 z" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#c8102e" stroke-width="4"/><path d="M30,0 v40 M0,20 h60" stroke="#fff" stroke-width="12"/><path d="M30,0 v40 M0,20 h60" stroke="#c8102e" stroke-width="7"/></g></svg></span> English
-        </button>
-      </div>
-    </div>
-
-    <button id="theme-toggle" class="icon-btn btn-ghost" aria-label="Cambiar modo oscuro o claro" data-i18n-aria="theme_toggle_aria" onclick="toggleTheme(event)">
-      <span id="theme-icon" aria-hidden="true">🌙</span>
-    </button>
-  </div>
-</header>
+<header th:replace="~{fragments/topbar :: topbar}"></header>
 
 <main id="main">
 
@@ -159,55 +60,78 @@
     </div>
   </section>
 
-  <!-- REQ 1: ejemplos destacados de donaciones del último mes -->
+  <!-- REQ 1: Donaciones destacadas del último mes (Carrusel con fotos / Empty State) -->
   <section class="landing-section" aria-labelledby="destacadas-title">
     <div class="landing-inner">
-      <h2 id="destacadas-title" class="section-title"><span aria-hidden="true">📦</span> Donaciones destacadas del último mes</h2>
-      <p class="section-sub">Estas son algunas de las donaciones entregadas recientemente. Hacé clic en “Ver fotos” para ver más detalles.</p>
-
-      <div class="grid grid-3">
-        <article class="card don-card">
-          <div class="d-img" aria-hidden="true">🥫</div>
-          <div class="d-body">
-            <span class="chip">Alimentos</span>
-            <h3>100 paquetes de fideos secos</h3>
-            <p class="d-meta">Donado el 05/04/2026 · 100 unidades</p>
-            <p class="d-dest"><span aria-hidden="true">📍</span> Comedor Infantil Escobar Sonrisas</p>
-            <a class="btn btn-outline btn-sm" href="mapa-donaciones.html" title="Abre el mapa con el detalle de esta entrega">Ver fotos</a>
-          </div>
-        </article>
-        <article class="card don-card">
-          <div class="d-img" aria-hidden="true">🧥</div>
-          <div class="d-body">
-            <span class="chip">Vestimenta</span>
-            <h3>Camperas de abrigo (lote)</h3>
-            <p class="d-meta">Donado el 02/04/2026 · 30 unidades</p>
-            <p class="d-dest"><span aria-hidden="true">📍</span> Hogar de Niños San Martín</p>
-            <a class="btn btn-outline btn-sm" href="mapa-donaciones.html" title="Abre el mapa con el detalle de esta entrega">Ver fotos</a>
-          </div>
-        </article>
-        <article class="card don-card">
-          <div class="d-img" aria-hidden="true">🪑</div>
-          <div class="d-body">
-            <span class="chip">Mobiliario</span>
-            <h3>Sillas y bancos escolares</h3>
-            <p class="d-meta">Donado el 28/03/2026 · 30 unidades</p>
-            <p class="d-dest"><span aria-hidden="true">📍</span> Escuela Rural N°10</p>
-            <a class="btn btn-outline btn-sm" href="mapa-donaciones.html" title="Abre el mapa con el detalle de esta entrega">Ver fotos</a>
-          </div>
-        </article>
+      <div class="featured-header">
+        <div>
+          <h2 id="destacadas-title" class="section-title"><span data-i18n="featured_title">Donaciones destacadas del último mes</span></h2>
+          <p class="section-sub" data-i18n="featured_sub">Estas son algunas de las donaciones entregadas recientemente ordenadas por cantidad.</p>
+        </div>
+        <!-- Controles del Carrusel (Flechas Anterior / Siguiente) -->
+        <div class="carousel-controls" th:if="${donacionesDestacadas != null and !#lists.isEmpty(donacionesDestacadas)}">
+          <button type="button" class="carousel-nav-btn prev" id="carousel-prev-btn" onclick="carouselPrev()" aria-label="Donación anterior" data-i18n-aria="carousel_prev_aria">
+            <span aria-hidden="true">‹</span>
+          </button>
+          <button type="button" class="carousel-nav-btn next" id="carousel-next-btn" onclick="carouselNext()" aria-label="Siguiente donación" data-i18n-aria="carousel_next_aria">
+            <span aria-hidden="true">›</span>
+          </button>
+        </div>
       </div>
+
+      <!-- Estado con Donaciones: Carrusel de Cards Reutilizables con Foto -->
+      <div class="featured-carousel-wrapper" th:if="${donacionesDestacadas != null and !#lists.isEmpty(donacionesDestacadas)}">
+        <div class="featured-carousel-track" id="featured-carousel-track">
+          <!-- Renderizado directo y seguro de cada card de donación -->
+          <article th:each="donacion : ${donacionesDestacadas}" class="card don-card carousel-slide">
+            <div class="d-img" aria-hidden="true">
+              <!-- Foto cargada en DonacionSegmentada.ItemDonacion.path_foto -->
+              <img th:if="${donacion?.pathFoto != null and !#strings.isEmpty(donacion?.pathFoto)}"
+                   th:src="@{${donacion.pathFoto}}"
+                   th:alt="${donacion?.descripcionBien != null ? donacion.descripcionBien : 'Foto de la donación'}"
+                   class="don-card-photo"
+                   onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
+              <!-- Fallback si no hay foto cargada o si falla la imagen -->
+              <div class="don-card-fallback-icon"
+                   th:style="${donacion?.pathFoto != null and !#strings.isEmpty(donacion?.pathFoto)} ? 'display:none;' : 'display:flex;'">
+                <span>📦</span>
+              </div>
+            </div>
+            <div class="d-body">
+              <span class="chip" th:text="${donacion?.categoria != null ? donacion.categoria : 'General'}">Alimentos</span>
+              <h3 th:text="${donacion?.descripcionBien != null ? donacion.descripcionBien : 'Donación entregada'}">100 paquetes de fideos secos</h3>
+              <p class="d-meta">
+                <span th:text="${donacion?.fechaDonacion != null ? 'Donado el ' + #temporals.format(donacion.fechaDonacion, 'dd/MM/yyyy') : 'Donado recientemente'}">Donado el 05/04/2026</span>
+                <span> · </span>
+                <span th:text="${(donacion?.cantidad != null ? (donacion.cantidad % 1 == 0 ? #numbers.formatInteger(donacion.cantidad, 1) : donacion.cantidad) : '1') + ' ' + (donacion?.unidad != null ? #strings.toLowerCase(donacion.unidad) : 'unidades')}">100 unidades</span>
+              </p>
+              <p class="d-dest"><span aria-hidden="true">📍</span> <span th:text="${donacion?.entidadBeneficiaria != null ? donacion.entidadBeneficiaria : 'Acá va el nombre de la Entidad Beneficiaria'}">Acá va el nombre de la Entidad Beneficiaria</span></p>
+            </div>
+          </article>
+        </div>
+        <!-- Indicadores / Dots del carrusel -->
+        <div class="carousel-dots" id="carousel-dots" aria-hidden="true"></div>
+      </div>
+
+      <!-- Estado Vacío: Si no hay donaciones entregadas aún -->
+      <div class="empty-state-card" th:if="${donacionesDestacadas == null or #lists.isEmpty(donacionesDestacadas)}">
+        <div class="empty-state-icon" aria-hidden="true">🤝</div>
+        <h3 class="empty-state-title" data-i18n="destacadas_empty_title">Aún no se han realizado donaciones</h3>
+        <p class="empty-state-desc" data-i18n="destacadas_empty_desc">Sé el primero en colaborar para que las donaciones comiencen a llegar a quienes más lo necesitan.</p>
+        <a class="btn btn-primary" href="registro.html" th:href="@{/registro.html}" data-i18n="destacadas_empty_btn">Registrarme como donante</a>
+      </div>
+
     </div>
   </section>
 
   <!-- REQ 1 / REQ 2: acceso al mapa de donaciones en camino sin login -->
   <section class="landing-section" style="padding-top:0" aria-labelledby="mapa-title">
     <div class="landing-inner">
-      <h2 id="mapa-title" class="section-title"><span aria-hidden="true">🗺️</span> <span data-i18n="map_title">Donaciones en camino</span></h2>
+      <h2 id="mapa-title" class="section-title"><span data-i18n="map_title">Donaciones en camino</span></h2>
       <p class="section-sub" data-i18n="map_sub">Visualizá dónde se encuentran las donaciones en camino en tiempo real. Hacé clic en un marcador para ver los detalles.</p>
 
       <div class="card">
-        <div class="map-frame" id="map-frame-container">
+        <div class="map-frame" id="map-frame-container" onclick="activarMapaInteractividad(event)">
           <!-- Mapa interactivo de Google centrado y zoomeado en Argentina (zoom 5) -->
           <iframe
                   id="google-map-iframe"
@@ -221,7 +145,23 @@
                   title="Mapa de Google de Donaciones en Camino en Buenos Aires y alrededores">
           </iframe>
 
-          <!-- Capa overlay vacía: lista para que actualizarPosicionCamion() cree la viñeta cuando haya camiones en camino -->
+          <!-- Capa protectora para evitar atrapar el scroll -->
+          <div class="map-scroll-guard" id="map-scroll-guard">
+            <span class="map-scroll-hint">
+              <span aria-hidden="true">👆</span>
+              <span data-i18n="map_scroll_hint">Hacé clic para interactuar con el mapa</span>
+            </span>
+          </div>
+
+          <!-- Capa protectora para evitar atrapar el scroll -->
+          <div class="map-scroll-guard" id="map-scroll-guard">
+            <span class="map-scroll-hint">
+              <span aria-hidden="true">👆</span>
+              <span data-i18n="map_scroll_hint">Hacé clic para interactuar con el mapa</span>
+            </span>
+          </div>
+
+          <!-- Capa overlay vacia: lista para que actualizarPosicionCamion() cree la viñeta cuando haya camiones en camino -->
           <div id="map-truck-overlay" style="position:absolute;inset:0;pointer-events:none;z-index:5;"></div>
         </div>
 
@@ -240,7 +180,7 @@
   <!-- REQ 1: enlaces de acceso según rol (onboarding hint) -->
   <section class="landing-section" style="padding-top:0" aria-labelledby="participar-title">
     <div class="landing-inner">
-      <h2 id="participar-title" class="section-title"><span aria-hidden="true">🚀</span> ¿Cómo querés participar?</h2>
+      <h2 id="participar-title" class="section-title">¿Cómo querés participar?</h2>
       <p class="section-sub">Accedé según tu rol en la plataforma.</p>
 
       <div class="grid grid-3">

@@ -1,17 +1,17 @@
 package ar.edu.utn.frba.ddsi.frontendserver.controllers;
 
 import ar.edu.utn.frba.ddsi.frontendserver.services.interfaces.WebApiCallerService;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 /**
  * Controlador de Inicio de Sesión de DonaTrack (Frontend Server).
- * Carga dinámicamente las 4 métricas reales del sistema (al igual que la landing):
- * 1. Donaciones entregadas (Donaciones segmentadas con estado ENTREGADA)
- * 2. Entidades beneficiarias registradas
- * 3. Donantes activos registrados
- * 4. Donaciones registradas en el mes en curso
+ * - Si el usuario ya está autenticado, intentar acceder al login lo redirige automáticamente a su dashboard (ej: admin a /admin/dashboard).
+ * - Si no está autenticado, carga dinámicamente las 4 métricas para el panel lateral de bienvenida de login.html.
  */
 @Controller
 public class LoginController {
@@ -23,18 +23,17 @@ public class LoginController {
     }
 
     @GetMapping("/login")
-    public String login(Model model) {
+    public String login(Model model, Authentication authentication, HttpSession session) {
+        // Si el usuario ya está logueado, redirigir según su rol (en el caso de admin, al dashboard)
+        if (isUserAuthenticated(authentication, session)) {
+            return getRedirectForLoggedInUser(authentication, session);
+        }
+
         try {
-            // 1. Donaciones segmentadas entregadas (estado = ENTREGADA)
+            // Cargar métricas para el panel de bienvenida
             Long donacionesEntregadas = webApiCallerService.get("/metricas/donaciones-entregadas", Long.class);
-
-            // 2. Entidades beneficiarias registradas
             Long entidadesBeneficiarias = webApiCallerService.get("/metricas/entidades-count", Long.class);
-
-            // 3. Donantes activos
             Long donantesActivos = webApiCallerService.get("/metricas/donantes-activos-count", Long.class);
-
-            // 4. Donaciones registradas en el mes actual
             Long donacionesEsteMes = webApiCallerService.get("/metricas/donaciones-mes-actual", Long.class);
 
             model.addAttribute("donacionesEntregadasCount", donacionesEntregadas != null ? donacionesEntregadas : 0L);
@@ -43,7 +42,6 @@ public class LoginController {
             model.addAttribute("donacionesEsteMesCount", donacionesEsteMes != null ? donacionesEsteMes : 0L);
 
         } catch (Exception e) {
-            // Valores de reserva en caso de desconexión del backend (0L)
             model.addAttribute("donacionesEntregadasCount", 0L);
             model.addAttribute("entidadesCount", 0L);
             model.addAttribute("donantesActivosCount", 0L);
@@ -51,5 +49,32 @@ public class LoginController {
         }
 
         return "login"; // Renderiza src/main/resources/templates/login.html
+    }
+
+    private boolean isUserAuthenticated(Authentication authentication, HttpSession session) {
+        if (authentication != null && authentication.isAuthenticated() &&
+                !(authentication instanceof AnonymousAuthenticationToken) &&
+                !"anonymousUser".equals(authentication.getName())) {
+            return true;
+        }
+        return session != null && session.getAttribute("username") != null;
+    }
+
+    private String getRedirectForLoggedInUser(Authentication authentication, HttpSession session) {
+        boolean isAdmin = false;
+        if (authentication != null) {
+            isAdmin = authentication.getAuthorities().stream()
+                    .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ADMIN"));
+        }
+        if (!isAdmin && session != null) {
+            String rol = (String) session.getAttribute("rol");
+            if ("ADMIN".equalsIgnoreCase(rol)) {
+                isAdmin = true;
+            }
+        }
+        if (isAdmin) {
+            return "redirect:/admin/dashboard";
+        }
+        return "redirect:/mapa-donaciones.html";
     }
 }

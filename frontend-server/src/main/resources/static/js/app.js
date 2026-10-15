@@ -48,7 +48,13 @@
       map_full: "Ver mapa completo",
       map_link_full: "Ver mapa completo →",
       aria_map_link: "Abrir el mapa interactivo de donaciones en camino",
+      map_scroll_hint: "Hacé clic para interactuar con el mapa",
       truck_in_transit: "Camión en camino",
+      destacadas_empty_title: "Aún no se han realizado donaciones",
+      destacadas_empty_desc: "Sé el primero en colaborar para que las donaciones comiencen a llegar a quienes más lo necesitan.",
+      destacadas_empty_btn: "Registrarme como donante",
+      carousel_prev_aria: "Donación anterior",
+      carousel_next_aria: "Siguiente donación",
 
       participate_title: "¿Cómo querés participar?",
       participate_sub: "Accedé según tu rol en la plataforma.",
@@ -64,7 +70,6 @@
 
       footer_copy: "© 2026 DonaTrack · UTN Solidaria · FRBA",
       login_back_home: "← Volver al inicio",
-      auth_welcome_title: "Bienvenido/a<br>de vuelta a DonaTrack",
       auth_welcome_desc: "Tu participación hace la diferencia. Iniciá sesión para ver el estado de tus donaciones, seguir las entregas en el mapa y mucho más.",
       login_title: "Iniciar sesión",
       login_subtitle: "Seleccioná tu perfil para acceder",
@@ -79,13 +84,45 @@
       login_btn: "Iniciar sesión →",
       login_or_continue: "O continuar con",
       login_no_account: "¿No tenés cuenta?",
+      login_register_link: "Registrate",
       alert_bad_credentials: "Usuario o contraseña incorrectos.",
       alert_unauthorized: "Iniciá sesión para acceder a este recurso.",
       alert_logout: "Ha cerrado sesión correctamente.",
+      auth_welcome_title: "Inicio de sesión",
+      login_label_email: "Correo electrónico",
+      menu_profile: "Mi panel",
+      menu_logout: "Cerrar sesión",
+      user_menu_aria: "Menú de usuario",
       footer_legal: "Información legal",
       footer_privacy: "Política de privacidad",
       footer_terms: "Términos de uso",
-      aria_footer_nav: "Información legal y términos"
+      aria_footer_nav: "Información legal y términos",
+
+      // Registro
+      register_aside_title: "Sumate a DonaTrack",
+      register_aside_desc: "Registrate y empezá a hacer la diferencia. Tu donación puede cambiar la realidad de muchas familias.",
+      register_benefit1_title: "Seguí tus donaciones",
+      register_benefit1_desc: "Rastreá el estado de cada donación en tiempo real.",
+      register_benefit2_title: "Ganá insignias",
+      register_benefit2_desc: "Completá misiones y subí de categoría como donante.",
+      register_benefit3_title: "Recibí notificaciones",
+      register_benefit3_desc: "Enterate cuando tu donación llegue a destino.",
+      register_benefit4_title: "Seguí la entrega en el mapa",
+      register_benefit4_desc: "Mirá en tiempo real el recorrido del camión.",
+      register_title: "Crear cuenta",
+      register_subtitle: "Completá los datos según tu tipo de perfil.",
+      register_tab_donor: "Persona donante",
+      register_tab_entity: "Entidad beneficiaria",
+      register_tablist_aria: "Tipo de perfil",
+      register_person_human: "Persona Humana",
+      register_person_legal: "Persona Jurídica",
+      register_already_account: "¿Ya tenés cuenta?",
+      register_login_link: "Iniciá sesión",
+      register_btn_donor: "＋ Registrarme",
+      register_btn_entity: "＋ Registrar mi organización",
+      register_contact_title: "Medios de contacto",
+      register_banner_existing: "Si ya tenés usuario, iniciá sesión en lugar de registrarte nuevamente.",
+      register_banner_entity_desc: "Las entidades beneficiarias son organizaciones sin fines de lucro (escuelas rurales, comedores, espacios de tutoría, entre otros) que se registran para recibir donaciones.",
     },
 
     en: {
@@ -126,7 +163,13 @@
       map_full: "View full map",
       map_link_full: "View full map →",
       aria_map_link: "Open the full interactive map of donations on the way",
+      map_scroll_hint: "Click to interact with the map",
       truck_in_transit: "Truck on the way",
+      destacadas_empty_title: "No donations have been made yet",
+      destacadas_empty_desc: "Be the first to collaborate so donations start reaching those who need them most.",
+      destacadas_empty_btn: "Register as a donor",
+      carousel_prev_aria: "Previous donation",
+      carousel_next_aria: "Next donation",
 
       participate_title: "How would you like to participate?",
       participate_sub: "Access according to your role on the platform.",
@@ -142,7 +185,6 @@
 
       footer_copy: "© 2026 DonaTrack · UTN Solidaria · FRBA",
       login_back_home: "← Back to home",
-      auth_welcome_title: "Welcome back<br>to DonaTrack",
       auth_welcome_desc: "Your involvement makes a difference. Log in to track your donations, follow deliveries on the map, and more.",
       login_title: "Log in",
       login_subtitle: "Select your profile to continue",
@@ -157,13 +199,45 @@
       login_btn: "Log in →",
       login_or_continue: "Or continue with",
       login_no_account: "Don't have an account?",
+      login_register_link: "Sign up",
       alert_bad_credentials: "Invalid username or password.",
       alert_unauthorized: "Please log in to access this resource.",
       alert_logout: "You have been logged out successfully.",
+      auth_welcome_title: "Log in",
+      login_label_email: "Email address",
+      menu_profile: "My dashboard",
+      menu_logout: "Log out",
+      user_menu_aria: "User menu",
       footer_legal: "Legal information",
       footer_privacy: "Privacy policy",
       footer_terms: "Terms of use",
-      aria_footer_nav: "Legal information and terms"
+      aria_footer_nav: "Legal information and terms",
+
+      // Registration
+      register_aside_title: "Join DonaTrack",
+      register_aside_desc: "Sign up and start making a difference. Your donation can change the reality of many families.",
+      register_benefit1_title: "Track your donations",
+      register_benefit1_desc: "Track the status of each donation in real time.",
+      register_benefit2_title: "Earn badges",
+      register_benefit2_desc: "Complete missions and level up as a donor.",
+      register_benefit3_title: "Receive notifications",
+      register_benefit3_desc: "Find out when your donation reaches its destination.",
+      register_benefit4_title: "Follow delivery on the map",
+      register_benefit4_desc: "Watch the truck route in real time.",
+      register_title: "Create account",
+      register_subtitle: "Fill in the details according to your profile type.",
+      register_tab_donor: "Donor",
+      register_tab_entity: "Beneficiary entity",
+      register_tablist_aria: "Profile type",
+      register_person_human: "Individual",
+      register_person_legal: "Legal entity",
+      register_already_account: "Already have an account?",
+      register_login_link: "Log in",
+      register_btn_donor: "＋ Register",
+      register_btn_entity: "＋ Register my organization",
+      register_contact_title: "Contact methods",
+      register_banner_existing: "If you already have an account, log in instead of signing up again.",
+      register_banner_entity_desc: "Beneficiary entities are non-profit organizations (rural schools, soup kitchens, tutoring spaces, etc.) that register to receive donations.",
     }
   };
 
@@ -444,15 +518,292 @@
     console.info('[DonaTrack] Viñeta del camión actualizada:', { lat: lat, lng: lng, top: pos.top, left: pos.left });
   }
 
+
+  // ============================================================
+  // 4b. PROTECCIÓN DE SCROLL EN MAPA INTERACTIVO
+  // ============================================================
+  function activarMapaInteractividad(event) {
+    var container = document.getElementById('map-frame-container');
+    if (container) {
+      container.classList.add('is-active');
+    }
+  }
+
+  function desactivarMapaInteractividad() {
+    var container = document.getElementById('map-frame-container');
+    if (container) {
+      container.classList.remove('is-active');
+    }
+  }
+
+
+  // ============================================================
+
+  // ============================================================
+  // 3b. GESTIÓN DEL MENÚ DE USUARIO
+  // ============================================================
+  function toggleUserMenu(event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    var menu = document.getElementById('user-menu');
+    var btn = document.getElementById('user-btn');
+    if (!menu) return;
+
+    var isOpen = menu.classList.contains('is-open');
+    if (isOpen) {
+      menu.classList.remove('is-open');
+      menu.hidden = true;
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    } else {
+      // Si el menú de idioma está abierto, cerrarlo primero
+      var langMenu = document.getElementById('lang-menu');
+      if (langMenu) {
+        langMenu.classList.remove('is-open');
+        langMenu.hidden = true;
+      }
+      menu.classList.add('is-open');
+      menu.hidden = false;
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+    }
+  }
+
+  // 5. CARRUSEL DE DONACIONES DESTACADAS (Dinámico y Responsivo)
+  // ============================================================
+  var currentCarouselPositions = [];
+
+  function getCarouselPositions(track, slides) {
+    if (!track || !slides || slides.length === 0) return [];
+    var maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    if (maxScroll <= 5) {
+      return []; // Todas las cards entran en la pantalla actual
+    }
+
+    var positions = [];
+    for (var i = 0; i < slides.length; i++) {
+      var pos = slides[i].offsetLeft - track.offsetLeft;
+      if (pos < maxScroll - 8) {
+        positions.push(pos);
+      } else {
+        positions.push(maxScroll);
+        break;
+      }
+    }
+    return positions;
+  }
+
+  function carouselPrev() {
+    var track = document.getElementById('featured-carousel-track');
+    if (!track) return;
+    var currentScroll = track.scrollLeft;
+    var target = 0;
+    for (var i = currentCarouselPositions.length - 1; i >= 0; i--) {
+      if (currentCarouselPositions[i] < currentScroll - 8) {
+        target = currentCarouselPositions[i];
+        break;
+      }
+    }
+    track.scrollTo({ left: target, behavior: 'smooth' });
+  }
+
+  function carouselNext() {
+    var track = document.getElementById('featured-carousel-track');
+    if (!track) return;
+    var maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    var currentScroll = track.scrollLeft;
+    var target = maxScroll;
+    for (var i = 0; i < currentCarouselPositions.length; i++) {
+      if (currentCarouselPositions[i] > currentScroll + 8) {
+        target = currentCarouselPositions[i];
+        break;
+      }
+    }
+    track.scrollTo({ left: target, behavior: 'smooth' });
+  }
+
+  function initFeaturedCarousel() {
+    var track = document.getElementById('featured-carousel-track');
+    var dotsContainer = document.getElementById('carousel-dots');
+    var prevBtn = document.getElementById('carousel-prev-btn');
+    var nextBtn = document.getElementById('carousel-next-btn');
+
+    if (!track) return;
+    var slides = track.querySelectorAll('.carousel-slide');
+    if (!slides || slides.length === 0) return;
+
+    function buildDotsAndState() {
+      currentCarouselPositions = getCarouselPositions(track, slides);
+      var maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+
+      // Si todas las cards entran en la pantalla actual (ej: 3 cards en desktop)
+      if (currentCarouselPositions.length <= 1) {
+        if (dotsContainer) {
+          dotsContainer.innerHTML = '';
+          dotsContainer.style.display = 'none';
+        }
+        if (prevBtn) {
+          prevBtn.disabled = true;
+          prevBtn.style.opacity = '0.35';
+          prevBtn.style.cursor = 'default';
+        }
+        if (nextBtn) {
+          nextBtn.disabled = true;
+          nextBtn.style.opacity = '0.35';
+          nextBtn.style.cursor = 'default';
+        }
+        return;
+      }
+
+      if (dotsContainer) {
+        dotsContainer.style.display = 'flex';
+        // Solo reconstruir si cambió la cantidad de posiciones necesarias
+        if (dotsContainer.children.length !== currentCarouselPositions.length) {
+          dotsContainer.innerHTML = '';
+          currentCarouselPositions.forEach(function (pos, idx) {
+            var dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'carousel-dot' + (idx === 0 ? ' is-active' : '');
+            dot.setAttribute('aria-label', (currentLang === 'en' ? 'Go to slide ' : 'Ir a la posición ') + (idx + 1));
+            dot.onclick = function () {
+              track.scrollTo({ left: pos, behavior: 'smooth' });
+            };
+            dotsContainer.appendChild(dot);
+          });
+        }
+      }
+
+      updateActiveDot();
+    }
+
+    function updateActiveDot() {
+      var currentScroll = track.scrollLeft;
+      var maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+
+      if (currentCarouselPositions.length > 0 && dotsContainer) {
+        var activeIndex = 0;
+        var minDiff = Infinity;
+        currentCarouselPositions.forEach(function (pos, idx) {
+          var diff = Math.abs(pos - currentScroll);
+          if (diff < minDiff) {
+            minDiff = diff;
+            activeIndex = idx;
+          }
+        });
+
+        var dots = dotsContainer.querySelectorAll('.carousel-dot');
+        dots.forEach(function (dot, idx) {
+          dot.classList.toggle('is-active', idx === activeIndex);
+        });
+      }
+
+      if (prevBtn) {
+        prevBtn.disabled = currentScroll <= 4;
+        prevBtn.style.opacity = prevBtn.disabled ? '0.45' : '1';
+        prevBtn.style.cursor = prevBtn.disabled ? 'default' : 'pointer';
+      }
+      if (nextBtn) {
+        nextBtn.disabled = currentScroll >= (maxScroll - 4);
+        nextBtn.style.opacity = nextBtn.disabled ? '0.45' : '1';
+        nextBtn.style.cursor = nextBtn.disabled ? 'default' : 'pointer';
+      }
+    }
+
+    track.addEventListener('scroll', updateActiveDot, { passive: true });
+
+    // Recalcular dinámicamente si el usuario cambia el tamaño de pantalla o rota el móvil
+    var resizeTimer;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(buildDotsAndState, 150);
+    }, { passive: true });
+
+    // Recalcular cuando todas las imágenes y fuentes terminen de cargar
+    window.addEventListener('load', buildDotsAndState);
+    buildDotsAndState();
+  }
+
+
+  // ============================================================
+  // 5b. GESTIÓN DE PESTAÑAS Y REGISTRO (registro.html)
+  // ============================================================
+  function switchRegisterTab(tabName) {
+    var tabDonante = document.getElementById('tab-donante');
+    var tabEntidad = document.getElementById('tab-entidad');
+    var panelDonante = document.getElementById('panel-donante');
+    var panelEntidad = document.getElementById('panel-entidad');
+
+    if (!tabDonante || !tabEntidad || !panelDonante || !panelEntidad) return;
+
+    if (tabName === 'entidad') {
+      tabDonante.setAttribute('aria-selected', 'false');
+      tabDonante.classList.remove('is-active');
+      tabDonante.tabIndex = -1;
+
+      tabEntidad.setAttribute('aria-selected', 'true');
+      tabEntidad.classList.add('is-active');
+      tabEntidad.tabIndex = 0;
+
+      panelDonante.hidden = true;
+      panelEntidad.hidden = false;
+    } else {
+      tabDonante.setAttribute('aria-selected', 'true');
+      tabDonante.classList.add('is-active');
+      tabDonante.tabIndex = 0;
+
+      tabEntidad.setAttribute('aria-selected', 'false');
+      tabEntidad.classList.remove('is-active');
+      tabEntidad.tabIndex = -1;
+
+      panelDonante.hidden = false;
+      panelEntidad.hidden = true;
+    }
+  }
+
+  function initRegisterPage() {
+    if (!document.getElementById('tab-donante') && !document.getElementById('tab-entidad')) return;
+
+    // Selector conmutador de Persona Humana y Persona Jurídica
+    var switchRadios = document.querySelectorAll('[data-switch-group] input[type="radio"]');
+    switchRadios.forEach(function (radio) {
+      radio.addEventListener('change', function () {
+        var showSelector = radio.getAttribute('data-show');
+        var hideSelector = radio.getAttribute('data-hide');
+        var showEl = showSelector ? document.querySelector(showSelector) : null;
+        var hideEl = hideSelector ? document.querySelector(hideSelector) : null;
+        if (showEl) showEl.hidden = false;
+        if (hideEl) hideEl.hidden = true;
+      });
+    });
+
+    // Deep-linking: evaluar hash actual en la URL (ej: registro.html#entidad)
+    function checkHash() {
+      if (window.location.hash === '#entidad' || window.location.hash === '#organizacion') {
+        switchRegisterTab('entidad');
+      } else if (window.location.hash === '#donante') {
+        switchRegisterTab('donante');
+      }
+    }
+
+    checkHash();
+    window.addEventListener('hashchange', checkHash);
+  }
+
   // ============================================================
   // 5. EXPORTACIÓN INMEDIATA A WINDOW
   // ============================================================
+  window.carouselPrev = carouselPrev;
+  window.carouselNext = carouselNext;
+  window.toggleUserMenu = toggleUserMenu;
+  window.switchRegisterTab = switchRegisterTab;
   window.toggleTheme = toggleTheme;
   window.applyTheme = applyTheme;
   window.toggleLangMenu = toggleLangMenu;
   window.setLanguage = setLanguage;
   window.applyLanguage = applyLanguage;
   window.actualizarPosicionCamion = actualizarPosicionCamion;
+  window.activarMapaInteractividad = activarMapaInteractividad;
+  window.desactivarMapaInteractividad = desactivarMapaInteractividad;
   window.calcularPorcentajeBuenosAires = calcularPorcentajeBuenosAires;
 
   // ============================================================
@@ -461,6 +812,29 @@
   function initDonaTrack() {
     applyTheme(currentTheme);
     applyLanguage(currentLang);
+    initFeaturedCarousel();
+    initRegisterPage();
+
+    // Desactivar control del mapa al salir el cursor (restaurar scroll libre de página)
+    var mapContainer = document.getElementById('map-frame-container');
+    if (mapContainer) {
+      mapContainer.addEventListener('mouseleave', function () {
+        mapContainer.classList.remove('is-active');
+      });
+    }
+
+    // Cierre del menú de usuario al hacer click fuera
+    document.addEventListener('click', function (e) {
+      var userMenu = document.getElementById('user-menu');
+      var userBtn = document.getElementById('user-btn');
+      if (!userMenu || !userBtn) return;
+      if (userBtn === e.target || userBtn.contains(e.target)) return;
+      if (!userMenu.contains(e.target)) {
+        userMenu.classList.remove('is-open');
+        userMenu.hidden = true;
+        userBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
 
     // Cierre del menú de idiomas al hacer click fuera
     document.addEventListener('click', function (e) {

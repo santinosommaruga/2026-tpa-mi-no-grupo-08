@@ -13,44 +13,14 @@
 <body style="display:flex;flex-direction:column;min-height:100vh">
 <a class="skip-link" href="#main" data-i18n="skip_link">Saltar al contenido principal</a>
 
-<header class="public-topbar">
-  <div class="topbar-left">
-    <a class="brand" href="/" th:href="@{/}"><span aria-hidden="true">🤝</span> DonaTrack</a>
-  </div>
-
-  <nav class="topbar-center" aria-label="Navegación principal" data-i18n-aria="nav_main_aria">
-    <ul>
-      <li><a class="cta" href="/" th:href="@{/}" data-i18n="login_back_home">← Volver al inicio</a></li>
-    </ul>
-  </nav>
-
-  <div class="topbar-right">
-    <div class="lang-dropdown">
-      <button id="lang-btn" class="icon-btn btn-ghost" aria-expanded="false" aria-haspopup="true" aria-label="Seleccionar idioma" data-i18n-aria="lang_btn_aria" onclick="toggleLangMenu(event)" style="display:inline-flex;align-items:center;gap:6px;width:auto;padding:0 10px;">
-        <span id="current-flag"><svg class="flag-icon" viewBox="0 0 60 40" width="20" height="14" aria-hidden="true" style="border-radius:2px;vertical-align:middle;box-shadow:0 0 1px rgba(0,0,0,0.35);display:inline-block"><rect width="60" height="40" rx="2" fill="#74acdf"/><rect y="13.33" width="60" height="13.33" fill="#ffffff"/><circle cx="30" cy="20" r="4.5" fill="#f6b40e"/><circle cx="30" cy="20" r="2.5" fill="#855416"/></svg></span> <span id="current-lang-code" class="text-small" style="font-weight:var(--weight-bold)">ES</span> ▾
-      </button>
-      <div id="lang-menu" class="dropdown-menu" role="menu">
-        <button class="dropdown-item" data-lang="es" onclick="setLanguage('es')" role="menuitem">
-          <span class="flag"><svg class="flag-icon" viewBox="0 0 60 40" width="20" height="14" aria-hidden="true" style="border-radius:2px;vertical-align:middle;box-shadow:0 0 1px rgba(0,0,0,0.35);display:inline-block"><rect width="60" height="40" rx="2" fill="#74acdf"/><rect y="13.33" width="60" height="13.33" fill="#ffffff"/><circle cx="30" cy="20" r="4.5" fill="#f6b40e"/><circle cx="30" cy="20" r="2.5" fill="#855416"/></svg></span> Español
-        </button>
-        <button class="dropdown-item" data-lang="en" onclick="setLanguage('en')" role="menuitem">
-          <span class="flag"><svg class="flag-icon" viewBox="0 0 60 40" width="20" height="14" aria-hidden="true" style="border-radius:2px;vertical-align:middle;box-shadow:0 0 1px rgba(0,0,0,0.35);display:inline-block"><clipPath id="uk-clip-menu"><rect width="60" height="40" rx="2"/></clipPath><g clip-path="url(#uk-clip-menu)"><path d="M0,0 v40 h60 v-40 z" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#c8102e" stroke-width="4"/><path d="M30,0 v40 M0,20 h60" stroke="#fff" stroke-width="12"/><path d="M30,0 v40 M0,20 h60" stroke="#c8102e" stroke-width="7"/></g></svg></span> English
-        </button>
-      </div>
-    </div>
-
-    <button id="theme-toggle" class="icon-btn btn-ghost" aria-label="Cambiar modo oscuro o claro" data-i18n-aria="theme_toggle_aria" onclick="toggleTheme(event)">
-      <span id="theme-icon" aria-hidden="true">🌙</span>
-    </button>
-  </div>
-</header>
+<header th:replace="~{fragments/topbar :: topbar}"></header>
 
 <div class="auth-layout">
   <aside class="auth-aside" aria-label="Bienvenida"
          th:style="|background-image: var(--auth-aside-overlay), url('@{/img/login-foto.png}');|">
     <div class="auth-aside-content">
       <div class="auth-aside-header">
-        <h1 data-i18n="auth_welcome_title">Bienvenido/a<br>de vuelta a DonaTrack</h1>
+        <h1 data-i18n="auth_welcome_title">Inicio de sesión</h1>
         <p data-i18n="auth_welcome_desc">Tu participación hace la diferencia. Iniciá sesión para ver el estado de tus donaciones, seguir las entregas en el mapa y mucho más.</p>
       </div>
 
@@ -79,10 +49,8 @@
   <!-- REQ 4: inicio de sesión de donantes, entidades y administradores -->
   <main id="main" class="auth-main">
     <div class="card card-pad auth-card narrow">
-      <div style="text-align:center;margin-bottom:var(--space-4)">
-        <p style="font-size:2rem;margin:0" aria-hidden="true">🤝</p>
-        <h1 style="font-size:var(--text-xl);margin:0 0 4px" data-i18n="login_title">Iniciar sesión</h1>
-        <p class="text-small text-muted" style="margin:0" data-i18n="login_subtitle">Seleccioná tu perfil para acceder</p>
+      <div style="text-align:center;margin-bottom:var(--space-5)">
+        <h2 style="font-size:var(--text-lg);font-weight:var(--weight-semibold);color:var(--color-text);margin:0" data-i18n="login_subtitle">Seleccioná tu perfil para acceder</h2>
       </div>
 
       <!-- Formulario de Inicio de Sesión procesado por Spring Security -->
@@ -99,28 +67,10 @@
           Ha cerrado sesión correctamente.
         </div>
 
-        <fieldset style="margin-bottom:var(--space-4)">
-          <legend class="visually-hidden" data-i18n="profile_legend">Perfil de acceso</legend>
-          <div class="segmented profile-picker">
-            <label class="seg">
-              <input type="radio" name="perfil" value="DONANTE" checked>
-              <span class="soft"><span class="p-ico" aria-hidden="true">🤲</span> <span data-i18n="profile_donor">Donante</span></span>
-            </label>
-            <label class="seg">
-              <input type="radio" name="perfil" value="ENTIDAD">
-              <span class="soft"><span class="p-ico" aria-hidden="true">🏢</span> <span data-i18n="profile_entity">Entidad</span></span>
-            </label>
-            <label class="seg">
-              <input type="radio" name="perfil" value="ADMIN">
-              <span class="soft"><span class="p-ico" aria-hidden="true">⚙️</span> <span data-i18n="profile_admin">Admin</span></span>
-            </label>
-          </div>
-        </fieldset>
-
-        <!-- Campo Usuario (name="username") -->
+        <!-- Campo Correo Electrónico (name="username") -->
         <div class="field" style="margin-bottom:var(--space-4)">
-          <label for="l-username" data-i18n="login_label_user">Usuario / Correo electrónico</label>
-          <input class="input" id="l-username" name="username" type="text" placeholder="Ej: admin o ana@email.com" autocomplete="username" required autofocus>
+          <label for="l-username" data-i18n="login_label_email">Correo electrónico</label>
+          <input class="input" id="l-username" name="username" type="email" placeholder="ejemplo@email.com" autocomplete="email" required autofocus>
         </div>
 
         <!-- Campo Contraseña (name="password") -->
@@ -152,9 +102,9 @@
         <div class="g_id_signin" data-type="standard" data-size="large" data-theme="outline" data-text="sign_in_with" data-shape="rectangular" data-logo_alignment="left" style="display:flex;justify-content:center"></div>
       </div>
 
-      <p style="text-align:center;margin:var(--space-4) 0 0" class="text-small text-muted" data-i18n="login_no_account">¿No tenés cuenta?</p>
-      <p style="text-align:center;margin:var(--space-1) 0 0" class="text-small">
-        <a href="registro.html" th:href="@{/registro.html}" data-i18n="hero_btn_donor">Registrarme como donante</a> · <a href="registro.html#entidad" th:href="@{/registro.html#entidad}" data-i18n="hero_btn_entity">Registrar mi organización</a>
+      <p class="login-register-prompt">
+        <span class="text-muted" data-i18n="login_no_account">¿No tenés cuenta?</span>
+        <a href="registro.html" th:href="@{/registro.html}" class="login-register-link" data-i18n="login_register_link">Registrate</a>
       </p>
     </div>
   </main>
