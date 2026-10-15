@@ -13,8 +13,9 @@
     <module>common-lib</module>
     <module>donaciones-service</module>
     <module>notificaciones-service</module>
-      <module>incentivos-service</module>
-      <module>logisticas-service</module>
+    <module>incentivos-service</module>
+    <module>logisticas-service</module>
+    <module>autenticacion-service</module>
   </modules>
 
   <properties>
