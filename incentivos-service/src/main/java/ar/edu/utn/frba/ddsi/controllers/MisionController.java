@@ -32,6 +32,9 @@ public class MisionController {
     }
 
     public InsigniaDTO insigniaToDTO(Insignia insignia){
+        if (insignia == null) {
+            return null;
+        }
         return new InsigniaDTO(insignia.getId(), insignia.getNombre(), insignia.getImagen(), insignia.getTextoDescriptivo());
     }
 

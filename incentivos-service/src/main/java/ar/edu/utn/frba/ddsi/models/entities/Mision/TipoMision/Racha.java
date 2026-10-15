@@ -10,6 +10,7 @@ import lombok.Data;
 
 import java.time.YearMonth;
 import java.util.List;
+import java.util.Objects;
 
 @Data
 @Entity
@@ -21,7 +22,7 @@ public class Racha extends Mision {
     public void setCantidadMesesParaRacha(Integer cantidadMesesParaRacha) {
 
         if(cantidadMesesParaRacha <= 0){
-            throw new RuntimeException("La cantidad de meses necesarios debe ser mayor que 0");
+            throw new IllegalArgumentException("La cantidad de meses necesarios debe ser mayor que 0");
         }
 
         this.cantidadMesesParaRacha = cantidadMesesParaRacha;
@@ -36,10 +37,18 @@ public class Racha extends Mision {
 
         List<YearMonth> mesesConDonacion = donante.getDonaciones().stream()
                 .map(Donacion::getFecha)
+                .filter(Objects::nonNull)
                 .map(YearMonth::from)
                 .distinct()
                 .sorted()
                 .toList();
+
+        if (mesesConDonacion.isEmpty()) {
+
+            return 0;
+
+        }
+
 
         YearMonth ultimoMes = mesesConDonacion.getLast();
         YearMonth mesActual = YearMonth.now();

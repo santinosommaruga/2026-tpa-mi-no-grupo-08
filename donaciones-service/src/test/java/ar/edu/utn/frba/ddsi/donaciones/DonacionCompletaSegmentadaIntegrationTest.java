@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.categoria.CategoriaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.bienes.subcategoria.SubcategoriaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.DonacionSegmentadaRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.DimensionesDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.estados.CambioEstadoDonacionSegmentadaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.entregas.CambioEstadoEntregaDonacionSegmentadaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
@@ -163,7 +164,9 @@ public class DonacionCompletaSegmentadaIntegrationTest {
                 idDonacionCreada,
                 idDonante,
                 "LITROS",
-                12.0f
+                12.0f,
+                12.5,
+                new DimensionesDTO(0.3, 0.4, 0.3)
         );
 
         MvcResult resultSeg1 = mockMvc.perform(post("/donaciones/segmentadas")
@@ -178,6 +181,8 @@ public class DonacionCompletaSegmentadaIntegrationTest {
                 .andExpect(jsonPath("$.idBien").value(idBien1))
                 .andExpect(jsonPath("$.cantidad").value(12.0))
                 .andExpect(jsonPath("$.unidad").value("LITROS"))
+                .andExpect(jsonPath("$.peso").value(12.5))
+                .andExpect(jsonPath("$.dimensiones.alto").value(0.3))
                 .andExpect(jsonPath("$.estado").value("EN_DEPOSITO")) // Estado inicial por defecto
                 .andReturn();
 
@@ -192,7 +197,9 @@ public class DonacionCompletaSegmentadaIntegrationTest {
                 idDonacionCreada,
                 idDonante,
                 "UNIDADES",
-                1.0f
+                1.0f,
+                3.0,
+                new DimensionesDTO(0.5, 0.5, 0.6)
         );
 
         MvcResult resultSeg2 = mockMvc.perform(post("/donaciones/segmentadas")

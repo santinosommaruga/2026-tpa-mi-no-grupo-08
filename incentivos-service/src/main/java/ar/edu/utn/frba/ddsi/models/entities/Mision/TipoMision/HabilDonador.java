@@ -16,11 +16,11 @@ import java.util.List;
 public class HabilDonador extends Mision {
 
     @Column(name = "cantidad_bienes_necesaria")
-    private int cantidadBienesNecesaria;
+    private Integer cantidadBienesNecesaria;
 
     public void setCantidadBienesNecesaria(int cantidadBienesNecesaria) {
         if (cantidadBienesNecesaria <= 0) {
-            throw new RuntimeException("La cantidad de bienes necesaria debe ser mayor que 0");
+            throw new IllegalArgumentException("La cantidad de bienes necesaria debe ser mayor que 0");
         }
         this.cantidadBienesNecesaria = cantidadBienesNecesaria;
     }

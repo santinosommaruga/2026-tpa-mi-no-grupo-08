@@ -1,0 +1,122 @@
+@startuml
+!define coleccion(name) class name << (C,#FFAAAA) colección >>
+!define embebido(name) class name << (E,#ADD1B2) embebido >>
+hide empty methods
+skinparam linetype ortho
+skinparam class {
+    BackgroundColor #FDFDFD
+    BorderColor #2C3E50
+}
+
+title Modelo de datos - Servicio de Logística (MongoDB, base "logisticas")
+
+coleccion(camion) {
+    * _id : ObjectId
+    --
+    * patente : String <<unique>>
+    capacidadVolumen : Double
+    altura : Double
+    capacidadCarga : Double
+}
+
+coleccion(entrega) {
+    * _id : ObjectId
+    --
+    * estadoEntrega : String
+    codigo : String <<unique, sparse>>
+    rutaId : String <<index>>
+    patenteCamion : String
+    donacion : Donacion
+    entidadBeneficiaria : EntidadBeneficiaria
+    chofer : Chofer
+    fotos : [String]
+    fechaEntrega : Date
+    motivoNoEntrega : String
+}
+
+coleccion(ruta) {
+    * _id : ObjectId
+    --
+    idPlanificacion : String
+    idRutaExterna : String
+    patenteCamion : String <<index>>
+    fecha : Date
+    estado : String
+    origen : String
+    paradas : [Parada]
+    distanciaTotalKm : Double
+    duracionTotalMins : Int32
+    horaInicioEstimada : String
+    horaFinEstimada : String
+    posicionActual : Posicion
+    ultimaActualizacion : Date
+}
+
+embebido(Donacion) {
+    id : Int64
+    peso : Double
+    dimensiones : Dimensiones
+    donante : Donante
+}
+
+embebido(Dimensiones) {
+    alto : Double
+    ancho : Double
+    profundidad : Double
+}
+
+embebido(Donante) {
+    id : Int64
+    nombre : String
+    contactos : [Contacto]
+}
+
+embebido(EntidadBeneficiaria) {
+    id : Int64
+    direccion : String
+    latitud : Double
+    longitud : Double
+    contactos : [Contacto]
+}
+
+embebido(Contacto) {
+    valor : String
+    tipo : String
+    preferido : Boolean
+}
+
+embebido(Chofer) {
+    id : String
+    nombre : String
+    apellido : String
+    dni : Int32
+}
+
+embebido(Parada) {
+    numero : Int32
+    codigoEntrega : String
+    idEntrega : String
+    horaLlegadaEstimada : String
+}
+
+embebido(Posicion) {
+    latitud : Double
+    longitud : Double
+}
+
+entrega *-- "1" Donacion
+Donacion *-- "0..1" Dimensiones
+Donacion *-- "0..1" Donante
+Donante *-- "*" Contacto
+entrega *-- "1" EntidadBeneficiaria
+EntidadBeneficiaria *-- "*" Contacto
+entrega *-- "0..1" Chofer
+ruta *-- "*" Parada
+ruta *-- "0..1" Posicion
+
+entrega ..> camion : patenteCamion = patente
+entrega ..> ruta : rutaId = _id
+Parada ..> entrega : idEntrega = _id
+ruta ..> camion : patenteCamion = patente
+
+@enduml

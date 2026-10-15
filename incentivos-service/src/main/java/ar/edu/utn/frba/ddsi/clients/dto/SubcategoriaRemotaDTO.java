@@ -1,7 +1,8 @@
 package ar.edu.utn.frba.ddsi.clients.dto;
 
 public record SubcategoriaRemotaDTO(
-        Long id,
+        Long idSubcategoria,
+        CategoriaRemotaDTO categoriaResponse,
         String nombre,
-        CategoriaRemotaDTO categoria
+        String unidad
 ) {}

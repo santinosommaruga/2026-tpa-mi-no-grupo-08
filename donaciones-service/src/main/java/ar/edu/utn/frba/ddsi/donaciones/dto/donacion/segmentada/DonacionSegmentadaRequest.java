@@ -11,5 +11,7 @@ public record DonacionSegmentadaRequest(
         Long idDonacion,
         Long idDonante,
         String unidad,
-        Double cantidad
+        Double cantidad,
+        Double peso, // kg
+        DimensionesDTO dimensiones
 ) {}

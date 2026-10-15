@@ -52,6 +52,10 @@ public class DonacionSegmentada {
   private Unidad unidad;
 
   private Double cantidad;
+  // Datos físicos del bulto, necesarios para planificar las rutas en Logística
+  private Double peso; // kg
+  @Embedded
+  private Dimensiones dimensiones;
 
   private LocalDate fechaRegistro;
 

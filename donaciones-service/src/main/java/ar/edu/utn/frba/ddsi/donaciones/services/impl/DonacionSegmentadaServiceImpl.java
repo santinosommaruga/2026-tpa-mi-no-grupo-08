@@ -3,6 +3,8 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.ColeccionDonacionSegmentadaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.DonacionSegmentadaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.DonacionSegmentadaResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.DimensionesDTO;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Dimensiones;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.*;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.entregas.*;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.entregas.donacionXentrega.EstadoEntregaDonacionSegmentadaResponse;
@@ -74,6 +76,13 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
         if(request.unidad() == null) throw new BusinessException("La unidad de la donacion segmentada no debe ser nula");
         if(request.cantidad() == null || request.cantidad() <= 0) throw new BusinessException("La cantidad de la donacion segmentada debe ser mayor a cero");
         if(request.itemsADonar() == null || request.itemsADonar().isEmpty()) throw new BusinessException("Debe incluir al menos un ItemDonacion");
+        if(request.peso() != null && request.peso() <= 0) throw new BusinessException("El peso de la donacion segmentada debe ser mayor a cero");
+        if(request.dimensiones() != null) validateDimensiones(request.dimensiones());
+    }
+    private void validateDimensiones(DimensionesDTO dimensiones) {
+        if(dimensiones.alto() == null || dimensiones.alto() <= 0) throw new BusinessException("El alto de la donacion segmentada debe ser mayor a cero");
+        if(dimensiones.ancho() == null || dimensiones.ancho() <= 0) throw new BusinessException("El ancho de la donacion segmentada debe ser mayor a cero");
+        if(dimensiones.profundidad() == null || dimensiones.profundidad() <= 0) throw new BusinessException("La profundidad de la donacion segmentada debe ser mayor a cero");
     }
 
     private void validateRequest(CambioEstadoDonacionSegmentadaRequest request) {
@@ -123,6 +132,8 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
                 estadoInicial,
                 unidad,
                 request.cantidad(),
+                request.peso(),
+                this.toDimensiones(request.dimensiones()),
                 fechaRegistro,
                 new Stack<>(),
                 new Stack<>()
@@ -360,6 +371,14 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
         return this.getHistorialEstadosEntregaResponse(donacionSegmentada.getId(), donacionSegmentada.getHistorialEntregas());
     }
 
+    private Dimensiones toDimensiones(DimensionesDTO dto) {
+        return dto == null ? null : new Dimensiones(dto.alto(), dto.ancho(), dto.profundidad());
+    }
+
+    private DimensionesDTO toDimensionesDTO(Dimensiones dimensiones) {
+        return dimensiones == null ? null : new DimensionesDTO(dimensiones.getAlto(), dimensiones.getAncho(), dimensiones.getProfundidad());
+    }
+
     @Override
     public DonacionSegmentadaResponse toResponse(DonacionSegmentada donacionSegmentada) {
         return new DonacionSegmentadaResponse(
@@ -370,6 +389,8 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
                 itemDonacionService.toResponse(donacionSegmentada.getItemsADonar()).items(),
                 donacionSegmentada.getCantidad(),
                 donacionSegmentada.getUnidad().name(),
+                donacionSegmentada.getPeso(),
+                this.toDimensionesDTO(donacionSegmentada.getDimensiones()),
                 donacionSegmentada.getEstadoActual().name(),
                 donacionSegmentada.getFechaRegistro(),
                 this.getHistorialEstadosResponse(donacionSegmentada.getId(), donacionSegmentada.getHistorialEstados()),

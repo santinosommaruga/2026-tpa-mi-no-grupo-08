@@ -15,6 +15,8 @@ public record DonacionSegmentadaResponse(
         List<ItemDonacionResponse> itemsADonar,
         Double cantidad,
         String unidad,
+        Double peso,
+        DimensionesDTO dimensiones,
         String estado,
         LocalDate fechaRegistro,
         HistorialEstadoDonacionSegmentadaResponse historialEstados,

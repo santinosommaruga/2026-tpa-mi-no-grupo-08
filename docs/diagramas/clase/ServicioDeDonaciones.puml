@@ -67,6 +67,8 @@ class DonacionSegmentada {
     - estadoActual: EstadoDonacion
     - unidad: Unidad
     - cantidad: Double
+    - peso: Double
+    - dimensiones: Dimensiones
     - historialEstados: List<EstadoDonacion>
     - historialEntregas: List<EstadoEntregaDonacion>
 }
@@ -80,6 +82,12 @@ class ItemDonacion {
     - fechaVencimiento: DateTime
 }
 
+class Dimensiones {
+    - alto: Double
+    - ancho: Double
+    - profundidad: Double
+    + getVolumen(): Double
+}
 ' Esto es para ir trazando los estados de la donación
 class EstadoDonacion {
     - id: long
@@ -122,6 +130,7 @@ DonacionSegmentada --> Donacion
 DonacionSegmentada --> Donante
 DonacionSegmentada -u-> TipoEstadoDonacion
 DonacionSegmentada --> Unidad
+DonacionSegmentada *-- Dimensiones
 DonacionSegmentada -u-> "*" EstadoEntregaDonacion
 EstadoEntregaDonacion --> TipoEstadoDonacion
 EstadoDonacion --> TipoEstadoDonacion
@@ -193,6 +202,8 @@ class EntidadBeneficiaria {
     - razonSocial: String
     - direccion: String
     - telefono: String
+    - latitud: Double
+    - longitud: Double
     - representantes: List<Representante>
 }
 

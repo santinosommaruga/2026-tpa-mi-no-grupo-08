@@ -5,13 +5,20 @@ import ar.edu.utn.frba.ddsi.Exceptions.ErrorAPIException;
 import ar.edu.utn.frba.ddsi.Repositories.CamionRepository;
 import ar.edu.utn.frba.ddsi.Repositories.EntregaRepository;
 import ar.edu.utn.frba.ddsi.Services.PlanificacionExternaService;
+import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
+import ar.edu.utn.frba.ddsi.models.entities.Entrega.EstadoEntrega;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.List;
 
+//Este seria nuestro "ADAPTER"
 @Service
 public class PlanificacionExternaServiceImpl implements PlanificacionExternaService {
     private final EntregaRepository entregaRepository;
@@ -35,31 +42,38 @@ public class PlanificacionExternaServiceImpl implements PlanificacionExternaServ
     private String DEPOSITO_LATITUD;
     @Value("${deposito_longitud}")
     private String DEPOSITO_LONGITUD;
-    @Value("${tiempo_inicio}")
-    private String TIEMPO_INICIO;
-    @Value("${tiempo_fin}")
-    private String TIEMPO_FIN;
+    @Value("${jornada_hora_inicio}")
+    private String JORNADA_HORA_INICIO;
+    @Value("${jornada_hora_fin}")
+    private String JORNADA_HORA_FIN;
+    @Value("${jornada_zona}")
+    private String JORNADA_ZONA;
 
 
     @Override
-    public void planificarEntregas(List<Long> idsEntregas) {
+    public void planificarEntregas(List<String> idsEntregas) {
         PlanificacionRutaRequest request = this.armarRequestPlanificacion(idsEntregas);
-        http.post()
-            .uri(uriBuilder ->
-                    uriBuilder.path(URI_PLANIFICACION)
-                    .queryParam("callbackUrl", LINK_CALLBACK)
-                    .build())
-            .contentType(MediaType.APPLICATION_JSON)
-            .body(request)
-            .retrieve()
-            .onStatus(status -> status.is4xxClientError() || status.is5xxServerError(),
-                (req, res) -> {
-                    throw new ErrorAPIException("La API de Planificacion tuvo un error: " + res.getStatusCode());
-                })
-            .toBodilessEntity();
+        try {
+            http.post()
+                .uri(uriBuilder ->
+                        uriBuilder.path(URI_PLANIFICACION)
+                        .queryParam("callbackUrl", LINK_CALLBACK)
+                        .build())
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(request)
+                .retrieve()
+                .onStatus(status -> status.is4xxClientError() || status.is5xxServerError(),
+                    (req, res) -> {
+                        throw new ErrorAPIException("La API de Planificacion tuvo un error: " + res.getStatusCode());
+                    })
+                .toBodilessEntity();
+        } catch (RestClientException e) {
+            // API caída, timeout o respuesta ilegible
+            throw new ErrorAPIException("No se pudo contactar a la API de Planificacion: " + e.getMessage());
+        }
     }
 
-    private PlanificacionRutaRequest armarRequestPlanificacion(List<Long> idsEntregas) {
+    private PlanificacionRutaRequest armarRequestPlanificacion(List<String> idsEntregas) {
         this.validarEntregas(idsEntregas);
         List<EntregaRequest> dataEntregas = this.armarDataEntregas(idsEntregas);
         List<CamionRequest> camiones = this.armarDataCamiones();
@@ -75,32 +89,49 @@ public class PlanificacionExternaServiceImpl implements PlanificacionExternaServ
         );
     }
 
-    private void validarEntregas(List<Long> idsEntregas) {
+    private void validarEntregas(List<String> idsEntregas) {
         if (idsEntregas == null || idsEntregas.isEmpty()) {
-            throw new ErrorAPIException("La lista de IDs de entregas no puede estar vacía");
+            throw new IllegalArgumentException("La lista de IDs de entregas no puede estar vacía");
         }
     }
-    private List<EntregaRequest> armarDataEntregas(List<Long> idsEntregas) {
+    private List<EntregaRequest> armarDataEntregas(List<String> idsEntregas) {
         return idsEntregas.stream()
                 .map(entregaRepository::findById)
+                .peek(this::validarDatosParaPlanificar)
                 .map(entrega -> new EntregaRequest(
                         entrega.getCodigo(),
                         entrega.getEntidadBeneficiaria().getLatitud(),
                         entrega.getEntidadBeneficiaria().getLongitud(),
                         entrega.getEntidadBeneficiaria().getDireccion(),
-                        (double) entrega.getDonacion().getPeso(),
+                        entrega.getDonacion().getPeso(),
                         entrega.getDonacion().getDimensiones().getVolumen()
                 ))
                 .toList();
     }
+    private void validarDatosParaPlanificar(Entrega entrega) {
+        if (entrega.getEstadoEntrega() != EstadoEntrega.PENDIENTE || entrega.getRutaId() != null) {
+            throw new IllegalArgumentException("La entrega " + entrega.getId() + " no está pendiente de planificación");
+        }
+        if (entrega.getCodigo() == null || entrega.getEntidadBeneficiaria() == null || entrega.getDonacion() == null
+                || entrega.getDonacion().getPeso() == null || entrega.getDonacion().getDimensiones() == null) {
+            throw new IllegalArgumentException("La entrega " + entrega.getId()
+                    + " no tiene código, entidad beneficiaria o datos de la donación para planificar");
+        }
+    }
+
     private List<CamionRequest> armarDataCamiones() {
-        return camionRepository.findAll().stream()
+        List<CamionRequest> camiones = camionRepository.findAll().stream()
+                .filter(camion -> camion.getCapacidadCarga() != null && camion.getCapacidadVolumen() != null)
                 .map(camion -> new CamionRequest(
                         camion.getPatente(), // Usamos la patente como su ID para el planificador
-                        (double) camion.getCapacidadCarga(), // Capacidad Kg
-                        (double) camion.getCapacidadVolumen() // Capacidad M3
+                        camion.getCapacidadCarga(), // Capacidad Kg
+                        camion.getCapacidadVolumen() // Capacidad M3
                 ))
                 .toList();
+        if (camiones.isEmpty()) {
+            throw new IllegalArgumentException("No hay camiones cargados para planificar");
+        }
+        return camiones;
     }
     private DepositoRequest armarDataDeposito() {
         return new DepositoRequest(
@@ -110,9 +141,11 @@ public class PlanificacionExternaServiceImpl implements PlanificacionExternaServ
         );
     }
     private VentanaTiempoRequest armarVentanaTiempo() {
+        ZoneId zona = ZoneId.of(JORNADA_ZONA);
+        LocalDate manana = LocalDate.now(zona).plusDays(1);
         return new VentanaTiempoRequest(
-                TIEMPO_INICIO,
-                TIEMPO_FIN
+                manana.atTime(LocalTime.parse(JORNADA_HORA_INICIO)).atZone(zona).toInstant().toString(),
+                manana.atTime(LocalTime.parse(JORNADA_HORA_FIN)).atZone(zona).toInstant().toString()
         );
     }
 }
