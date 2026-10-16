@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.frontendserver.providers;
 
 import ar.edu.utn.frba.ddsi.frontendserver.dto.AuthResponse;
-import ar.edu.utn.frba.ddsi.frontendserver.services.impl.DonacionesApiService;
+import ar.edu.utn.frba.ddsi.frontendserver.services.impl.AutenticacionApiService;
 import ar.edu.utn.frba.ddsi.frontendserver.utils.JwtClaimsReader;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
@@ -31,11 +31,11 @@ public class CustomAuthProvider implements AuthenticationProvider {
 
     private static final Logger log = LoggerFactory.getLogger(CustomAuthProvider.class);
 
-    private final DonacionesApiService donacionesApiService;
+    private final AutenticacionApiService autenticacionApiService;
     private final JwtClaimsReader jwtClaimsReader;
 
-    public CustomAuthProvider(DonacionesApiService donacionesApiService, JwtClaimsReader jwtClaimsReader) {
-        this.donacionesApiService = donacionesApiService;
+    public CustomAuthProvider(AutenticacionApiService autenticacionApiService, JwtClaimsReader jwtClaimsReader) {
+        this.autenticacionApiService = autenticacionApiService;
         this.jwtClaimsReader = jwtClaimsReader;
     }
 
@@ -46,7 +46,7 @@ public class CustomAuthProvider implements AuthenticationProvider {
 
         try {
             // 1. Invocar al backend para verificar credenciales
-            AuthResponse authResponse = donacionesApiService.login(username, password);
+            AuthResponse authResponse = autenticacionApiService.login(username, password);
 
             if (authResponse == null || authResponse.getAccessToken() == null) {
                 throw new BadCredentialsException("Usuario o contraseña inválidos");
@@ -66,9 +66,14 @@ public class CustomAuthProvider implements AuthenticationProvider {
             Claims claims = jwtClaimsReader.leerClaims(authResponse.getAccessToken());
             String rol = jwtClaimsReader.obtenerRol(claims);
             List<String> permisos = jwtClaimsReader.obtenerPermisos(claims);
+            Long idDonante = jwtClaimsReader.obtenerDonanteId(claims);
+            Long idEntidad = jwtClaimsReader.obtenerEntidadId(claims);
 
             request.getSession().setAttribute("rol", rol);
             request.getSession().setAttribute("permisos", permisos);
+
+            request.getSession().setAttribute("idDonante", idDonante);
+            request.getSession().setAttribute("idEntidadBeneficiaria", idEntidad);
 
             // 4. Mapear autoridades para Spring Security del Frontend
             List<GrantedAuthority> authorities = new ArrayList<>();

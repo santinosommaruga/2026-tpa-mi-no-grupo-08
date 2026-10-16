@@ -25,6 +25,12 @@ public class Usuario {
   @JoinColumn(name = "rol_id", nullable = false)
   private Rol rol;
 
+  @Column(name = "donante_id")
+  private Long donanteId;
+
+  @Column(name = "entidad_id")
+  private Long entidadId;
+
   public boolean tienePermiso(String nombrePermiso) {
     if (this.rol == null || this.rol.getPermisos() == null) {
       return false;

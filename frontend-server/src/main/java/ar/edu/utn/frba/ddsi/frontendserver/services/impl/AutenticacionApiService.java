@@ -8,12 +8,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
 @Service
-public class DonacionesApiService {
+public class AutenticacionApiService {
 
     private final WebClient webClient;
     private final String backendBaseUrl;
 
-    public DonacionesApiService(@Value("${backend.service.url:http://localhost:8080}") String backendBaseUrl) {
+    public AutenticacionApiService(@Value("${autenticacion.service.url}") String backendBaseUrl) {
         this.webClient = WebClient.builder().build();
         this.backendBaseUrl = backendBaseUrl;
     }

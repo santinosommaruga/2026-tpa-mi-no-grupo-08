@@ -22,6 +22,8 @@ public class JwtUtil {
   public static final String CLAIM_PERMISOS = "permisos";
   public static final String CLAIM_TYPE = "type";
   public static final String TYPE_REFRESH = "refresh";
+  public static final String CLAIM_DONANTE_ID = "idDonante";
+  public static final String CLAIM_ENTIDAD_ID = "idEntidadBeneficiaria";
 
   private static final long ACCESS_TOKEN_VALIDITY = 15 * 60 * 1000;
   private static final long REFRESH_TOKEN_VALIDITY = 7 * 24 * 60 * 60 * 1000;
@@ -46,6 +48,8 @@ public class JwtUtil {
         .setIssuer("donatrack-auth")
         .claim(CLAIM_ROL, rolNombre)
         .claim(CLAIM_PERMISOS, permisos)
+        .claim(CLAIM_DONANTE_ID, usuario.getDonanteId())
+        .claim(CLAIM_ENTIDAD_ID, usuario.getEntidadId())
         .setIssuedAt(new Date())
         .setExpiration(new Date(System.currentTimeMillis() + ACCESS_TOKEN_VALIDITY))
         .signWith(key, SignatureAlgorithm.HS256)

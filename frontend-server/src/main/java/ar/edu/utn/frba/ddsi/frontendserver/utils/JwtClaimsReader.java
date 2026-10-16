@@ -39,6 +39,20 @@ public class JwtClaimsReader {
         return rolObj != null ? rolObj.toString() : null;
     }
 
+    public Long obtenerDonanteId(Claims claims) {
+        Object val = claims.get("idDonante");
+        if (val == null) return null;
+        if (val instanceof Number n) return n.longValue();
+        try { return Long.valueOf(val.toString()); } catch (NumberFormatException e) { return null; }
+    }
+
+    public Long obtenerEntidadId(Claims claims) {
+        Object val = claims.get("idEntidadBeneficiaria");
+        if (val == null) return null;
+        if (val instanceof Number n) return n.longValue();
+        try { return Long.valueOf(val.toString()); } catch (NumberFormatException e) { return null; }
+    }
+
     @SuppressWarnings("unchecked")
     public List<String> obtenerPermisos(Claims claims) {
         Object permisosObj = claims.get(CLAIM_PERMISOS);
