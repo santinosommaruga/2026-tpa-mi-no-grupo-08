@@ -16,7 +16,7 @@ import java.util.List;
 public class IncentivosClient extends ApiClient {
     private static final String BASE = "/incentivos-service";
 
-    public IncentivosClient(@Value("${incentivos.service.url:http://localhost:8082}") String baseUrl) {
+    public IncentivosClient(@Value("${incentivos.service.url:http://localhost:8084}") String baseUrl) {
         super(baseUrl, "Incentivos");
     }
 

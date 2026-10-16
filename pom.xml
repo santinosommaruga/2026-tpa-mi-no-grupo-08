@@ -16,6 +16,7 @@
     <module>incentivos-service</module>
     <module>logisticas-service</module>
     <module>autenticacion-service</module>
+    <module>frontend-server</module>
   </modules>
 
   <properties>
