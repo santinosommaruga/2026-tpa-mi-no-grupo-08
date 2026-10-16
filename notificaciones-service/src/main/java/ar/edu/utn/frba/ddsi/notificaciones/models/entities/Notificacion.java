@@ -16,11 +16,12 @@ public class Notificacion extends Persistente {
   @Column
   private String destinatario;
 
-  @Column(length = 1000)
+  @Column(columnDefinition = "TEXT")
   private String mensaje;
 
   @Column
-  private boolean completada;
+  @Enumerated(EnumType.STRING)
+  private EstadoNotificacion estado;
 
   @Column
   private LocalDateTime fechaEnviado;
@@ -29,13 +30,17 @@ public class Notificacion extends Persistente {
     this.tipoNotificacion = tipoNotificacion;
     this.destinatario = destinatario;
     this.mensaje = mensaje;
-    this.completada = false;
+    this.estado = EstadoNotificacion.PENDIENTE;
   }
 
   public Notificacion() {}
 
-  public void marcarComoCompletada() {
-    this.completada = true;
+  public void marcarComoEnviada() {
+    this.estado = EstadoNotificacion.ENVIADA;
     this.fechaEnviado = LocalDateTime.now();
+  }
+
+  public void marcarComoFallida() {
+    this.estado = EstadoNotificacion.FALLIDA;
   }
 }

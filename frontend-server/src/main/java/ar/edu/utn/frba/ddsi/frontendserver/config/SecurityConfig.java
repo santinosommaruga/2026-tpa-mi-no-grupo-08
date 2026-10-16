@@ -50,8 +50,8 @@ public class SecurityConfig {
                         // 2. Rutas de autenticación y manejo de errores
                         .requestMatchers("/login", "/auth/google", "/error", "/404", "/403").permitAll()
 
-                        // 3. Recursos estáticos (CSS, JS, Imágenes, Favicon, Webjars)
-                        .requestMatchers("/css/**", "/js/**", "/images/**", "/img/**", "/favicon.ico", "/webjars/**").permitAll()
+                        // 3. Recursos estáticos (CSS, JS, Imágenes, Favicon, Webjars) y fotos de evidencia de las entregas
+                        .requestMatchers("/css/**", "/js/**", "/images/**", "/img/**", "/favicon.ico", "/webjars/**", "/fotos/**").permitAll()
 
                         // 4. Secciones según rol
                         .requestMatchers("/admin/**").hasRole("ADMIN")
@@ -67,7 +67,14 @@ public class SecurityConfig {
                             if (isAdmin) {
                                 response.sendRedirect("/admin/dashboard");
                             } else {
+                              String rol = (String) request.getSession().getAttribute("rol");
+                              if ("DONANTE".equalsIgnoreCase(rol)) {
+                                response.sendRedirect("/donante/dashboard");
+                              } else if ("ENTIDAD".equalsIgnoreCase(rol)) {
+                                response.sendRedirect("/entidad/dashboard");
+                              } else {
                                 response.sendRedirect("/mapa-donaciones.html");
+                              }
                             }
                         })
                         .permitAll()

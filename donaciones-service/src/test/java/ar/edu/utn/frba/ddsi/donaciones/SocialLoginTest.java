@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.auth.GoogleLoginRequest;
-import ar.edu.utn.frba.ddsi.donaciones.services.auth.GoogleAuthServiceImpl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import jakarta.servlet.Filter;

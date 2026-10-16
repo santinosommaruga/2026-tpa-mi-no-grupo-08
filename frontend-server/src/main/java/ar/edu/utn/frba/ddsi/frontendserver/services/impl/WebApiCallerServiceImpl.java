@@ -31,7 +31,7 @@ public class WebApiCallerServiceImpl implements WebApiCallerService {
     private final WebClient webClient;
     private final String backendBaseUrl;
 
-    public WebApiCallerServiceImpl(@Value("${backend.service.url:http://localhost:8080}") String backendBaseUrl) {
+    public WebApiCallerServiceImpl(@Value("${donaciones.service.url}") String backendBaseUrl) {
         this.webClient = WebClient.builder().build();
         this.backendBaseUrl = backendBaseUrl;
     }

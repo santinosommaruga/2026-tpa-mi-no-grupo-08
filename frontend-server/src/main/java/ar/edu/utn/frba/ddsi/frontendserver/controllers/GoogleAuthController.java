@@ -2,7 +2,7 @@ package ar.edu.utn.frba.ddsi.frontendserver.controllers;
 
 import ar.edu.utn.frba.ddsi.frontendserver.dto.AuthResponse;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.GoogleLoginRequest;
-import ar.edu.utn.frba.ddsi.frontendserver.services.impl.DonacionesApiService;
+import ar.edu.utn.frba.ddsi.frontendserver.services.impl.AutenticacionApiService;
 import ar.edu.utn.frba.ddsi.frontendserver.utils.JwtClaimsReader;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
@@ -29,11 +29,11 @@ public class GoogleAuthController {
 
     private static final Logger log = LoggerFactory.getLogger(GoogleAuthController.class);
 
-    private final DonacionesApiService donacionesApiService;
+    private final AutenticacionApiService autenticacionApiService;
     private final JwtClaimsReader jwtClaimsReader;
 
-    public GoogleAuthController(DonacionesApiService donacionesApiService, JwtClaimsReader jwtClaimsReader) {
-        this.donacionesApiService = donacionesApiService;
+    public GoogleAuthController(AutenticacionApiService autenticacionApiService, JwtClaimsReader jwtClaimsReader) {
+        this.autenticacionApiService = autenticacionApiService;
         this.jwtClaimsReader = jwtClaimsReader;
     }
 
@@ -45,7 +45,7 @@ public class GoogleAuthController {
             }
 
             // 1. Validar idToken contra el Backend (donaciones-service)
-            AuthResponse authResponse = donacionesApiService.loginGoogle(request.getIdToken());
+            AuthResponse authResponse = autenticacionApiService.loginGoogle(request.getIdToken());
 
             if (authResponse == null || authResponse.getAccessToken() == null) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Error de autenticación con Google"));
@@ -64,6 +64,8 @@ public class GoogleAuthController {
             session.setAttribute("username", username);
             session.setAttribute("rol", rol);
             session.setAttribute("permisos", permisos);
+            session.setAttribute("idDonante", jwtClaimsReader.obtenerDonanteId(claims));
+            session.setAttribute("idEntidadBeneficiaria", jwtClaimsReader.obtenerEntidadId(claims));
 
             // 4. Establecer la autenticación en el SecurityContext de Spring Security
             List<GrantedAuthority> authorities = new ArrayList<>();

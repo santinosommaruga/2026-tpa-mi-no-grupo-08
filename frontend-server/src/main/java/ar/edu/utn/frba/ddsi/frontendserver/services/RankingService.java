@@ -49,6 +49,14 @@ public class RankingService {
                 .toList();
     }
 
+    // Podio del ranking más reciente, para el dashboard; null si todavía no hay rankings
+    public PodioDTO ultimoPodio() {
+        List<MesRankingDTO> meses = mesesConRanking();
+        if (meses.isEmpty()) return null;
+        MesRankingDTO ultimo = meses.get(0);
+        return new PodioDTO(ultimo, incentivosClient.topTres(ultimo.clave()).posiciones());
+    }
+
     // Valida el mes pedido por la URL (?mes=2026-09); si no es válido, devuelve null
     public String normalizarMes(String mes) {
         YearMonth ym = parsear(mes);

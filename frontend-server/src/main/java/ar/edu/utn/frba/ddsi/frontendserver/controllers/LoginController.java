@@ -75,6 +75,11 @@ public class LoginController {
         if (isAdmin) {
             return "redirect:/admin/dashboard";
         }
+        if (session != null) {
+            String rol = (String) session.getAttribute("rol");
+            if ("DONANTE".equalsIgnoreCase(rol)) return "redirect:/donante/dashboard";
+            if ("ENTIDAD".equalsIgnoreCase(rol)) return "redirect:/entidad/dashboard";
+        }
         return "redirect:/mapa-donaciones.html";
     }
 }

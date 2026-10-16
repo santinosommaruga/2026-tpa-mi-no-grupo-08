@@ -53,5 +53,28 @@
   <span th:case="*" class="badge" th:text="${e}">—</span>
 </th:block>
 
+<!--
+  ===== Chip de estado de una entrega (EstadoEntrega del Servicio de Logística) =====
+  estadoEntrega(${entrega})  ·  una entrega PENDIENTE con ruta ya está "Lista para entregar"
+-->
+<!--/* Sin th:switch: un switch muestra solo el primer case que coincide y PENDIENTE tiene dos variantes */-->
+<th:block th:fragment="estadoEntrega(entrega)">
+  <span th:if="${entrega.estado == 'PENDIENTE' and entrega.rutaId == null}" class="badge badge-asignada" title="La donación fue asignada y espera planificación de ruta">Asignada</span>
+  <span th:if="${entrega.estado == 'PENDIENTE' and entrega.rutaId != null}" class="badge badge-lista" title="La ruta de entrega ya fue planificada">Lista para entregar</span>
+  <span th:if="${entrega.estado == 'EN_TRASLADO'}" class="badge badge-traslado" title="El camión inició el recorrido">En traslado</span>
+  <span th:if="${entrega.estado == 'ENTREGADA'}" class="badge badge-entregada" title="La recepción fue confirmada">Entregada</span>
+  <span th:if="${entrega.estado == 'NO_RECIBIDA'}" class="badge badge-fallida" title="La entidad informó que no la recibió">No recibida</span>
+</th:block>
+
+<!--
+  ===== Aviso: el usuario todavía no está vinculado a un donante / una entidad =====
+  sinVincular('donante')  ·  sinVincular('entidad')
+-->
+<div th:fragment="sinVincular(tipo)" class="banner banner-warning" role="status">
+  <span aria-hidden="true">🔗</span>
+  <span th:if="${tipo == 'entidad'}"><strong>Tu usuario todavía no está vinculado a una entidad beneficiaria.</strong> Cuando lo esté vas a ver acá las entregas que recibe tu organización.</span>
+  <span th:unless="${tipo == 'entidad'}"><strong>Tu usuario todavía no está vinculado a un donante.</strong> Cuando lo esté vas a ver acá tus propios datos.</span>
+</div>
+
 </body>
 </html>
