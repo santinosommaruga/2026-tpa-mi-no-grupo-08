@@ -1,94 +1,19 @@
 <!DOCTYPE html>
+<!--
+  Seguimiento de las entregas que tiene que recibir la entidad (logisticas-service).
+  El EntidadController carga: seguimientos, logisticaWsUrl, sinVincular / errorServicio.
+-->
 <html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
 <th:block th:fragment="contenido">
       <nav th:replace="~{fragments/ui :: migas}"></nav>
 
-      <div th:replace="~{fragments/ui :: encabezado(icono='🚚', subtitulo='Seguí en el mapa los camiones con las donaciones que debe recibir tu entidad, con su ubicación y última actualización.')}"></div>
+      <div th:replace="~{fragments/ui :: encabezado(icono='🚚', subtitulo='Seguí en el mapa los camiones con las donaciones que debe recibir tu entidad, con su ubicación y última actualización.', acciones=~{::acciones})}">
+        <div class="head-actions" th:ref="acciones">
+          <a class="btn btn-outline" th:href="@{/entidad/seguimiento}" title="Volver a cargar las entregas en camino"><span aria-hidden="true">↻</span> Actualizar</a>
+        </div>
+      </div>
 
       <!-- REQ 14: mapa de entregas activas hacia la entidad -->
-      <div class="map-layout">
-        <div class="card" style="overflow:hidden">
-          <div class="map-frame" style="min-height:520px;border:none;background:#39619c url('/img/mapa-gta.jpg') center/cover no-repeat" role="group" aria-label="Mapa de entregas activas (representación del maquetado)">
-            <button class="map-marker truck" type="button" style="left:20%;top:34%" data-popup-target="#popup-dt1" aria-haspopup="dialog" title="Camión DT-001: ver detalle">
-              <span class="m-label">DT-001</span>
-              <span class="pin"></span>
-            </button>
-            <button class="map-marker truck" type="button" style="left:56%;top:56%" data-popup-target="#popup-dt2" aria-haspopup="dialog" title="Camión DT-002: ver detalle">
-              <span class="m-label">DT-002</span>
-              <span class="pin"></span>
-            </button>
-            <span class="map-marker" style="left:72%;top:46%" title="Tu sede">
-              <span class="m-label">📍 Tu sede</span>
-              <span class="pin"></span>
-            </span>
-
-            <div class="map-popup" id="popup-dt1" style="left:24%;top:38%" role="dialog" aria-label="Detalle del camión DT-001" hidden>
-              <h3 style="margin:0 0 var(--space-2)">Camión DT-001</h3>
-              <dl style="margin:0 0 var(--space-3)">
-                <div class="kv"><dt>Donación</dt><dd>#DON-011 · Bancos para los niños</dd></div>
-                <div class="kv"><dt>Estado</dt><dd>En traslado</dd></div>
-                <div class="kv"><dt>Última actualización</dt><dd>hace 2 minutos</dd></div>
-                <div class="kv"><dt>Ubicación actual</dt><dd>Av. Mitre 1450</dd></div>
-              </dl>
-              <button class="btn btn-ghost btn-block" type="button" data-popup-close>Cerrar</button>
-            </div>
-            <div class="map-popup" id="popup-dt2" style="left:40%;top:44%" role="dialog" aria-label="Detalle del camión DT-002" hidden>
-              <h3 style="margin:0 0 var(--space-2)">Camión DT-002</h3>
-              <dl style="margin:0 0 var(--space-3)">
-                <div class="kv"><dt>Donación</dt><dd>#DON-012 · Abrigo para el invierno</dd></div>
-                <div class="kv"><dt>Estado</dt><dd>En traslado</dd></div>
-                <div class="kv"><dt>Última actualización</dt><dd>hace 15 minutos</dd></div>
-                <div class="kv"><dt>Ubicación actual</dt><dd>Ruta 25, km 8</dd></div>
-              </dl>
-              <button class="btn btn-ghost btn-block" type="button" data-popup-close>Cerrar</button>
-            </div>
-
-            <div class="map-zoom">
-              <button type="button" aria-label="Acercar el mapa">+</button>
-              <button type="button" aria-label="Alejar el mapa">−</button>
-              <button type="button" aria-label="Centrar el mapa">⌖</button>
-            </div>
-          </div>
-        </div>
-
-        <aside class="map-side" aria-label="Entregas activas hacia tu entidad">
-          <div class="card card-pad" data-skeleton="900">
-            <h2 style="font-size:var(--text-lg)">Entregas activas</h2>
-            <button class="btn btn-primary btn-block" type="button" data-toast="Estado de las entregas actualizado." data-spin style="margin-bottom:var(--space-3)"><span class="spinner" aria-hidden="true"></span><span aria-hidden="true">↻</span> Actualizar entregas</button>
-
-            <div class="skeleton" hidden aria-hidden="true">
-              <div class="sk-line lg"></div>
-              <div class="sk-line lg"></div>
-              <div class="sk-line lg"></div>
-            </div>
-            <div class="lazy-content" style="display:grid;gap:var(--space-3)">
-              <article class="card truck-card">
-                <div class="t-head"><span class="t-ico" aria-hidden="true">🚚</span> Camión DT-001 <span class="badge badge-traslado" style="margin-left:auto">En traslado</span></div>
-                <dl>
-                  <div><dt>Donación</dt><dd>Bancos para los niños</dd></div>
-                  <div><dt>Última actualización</dt><dd>hace 2 min</dd></div>
-                </dl>
-                <button class="btn btn-outline btn-sm" type="button" data-popup-target="#popup-dt1" title="Más información de esta entrega">ⓘ Ver en el mapa</button>
-              </article>
-              <article class="card truck-card">
-                <div class="t-head"><span class="t-ico" aria-hidden="true">🚚</span> Camión DT-002 <span class="badge badge-traslado" style="margin-left:auto">En traslado</span></div>
-                <dl>
-                  <div><dt>Donación</dt><dd>Abrigo para el invierno</dd></div>
-                  <div><dt>Última actualización</dt><dd>hace 15 min</dd></div>
-                </dl>
-                <button class="btn btn-outline btn-sm" type="button" data-popup-target="#popup-dt2" title="Más información de esta entrega">ⓘ Ver en el mapa</button>
-              </article>
-              <article class="card truck-card">
-                <div class="t-head"><span class="t-ico" aria-hidden="true">🚚</span> Camión DT-003 <span class="badge badge-lista" style="margin-left:auto">Pendiente</span></div>
-                <dl>
-                  <div><dt>Donación</dt><dd>Insumos mensuales</dd></div>
-                  <div><dt>Última actualización</dt><dd>hace 30 min</dd></div>
-                </dl>
-                <p class="hint" style="margin:0">El camión todavía no inició la ruta. Vas a recibir una notificación cuando parta del depósito.</p>
-              </article>
-            </div>
-          </div>
-        </aside>
-      </div>
+      <div th:replace="~{fragments/seguimiento :: mapa(tipo='entidad', textoVacio='No hay entregas en camino hacia tu entidad en este momento.')}"></div>
 </th:block>
 </html>

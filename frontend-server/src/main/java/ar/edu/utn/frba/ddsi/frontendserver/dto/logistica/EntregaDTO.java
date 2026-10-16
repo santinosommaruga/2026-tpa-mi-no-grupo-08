@@ -11,6 +11,7 @@ public record EntregaDTO(
         String rutaId,
         String patenteCamion,
         Long idDonacion,
+        Long idDonante,
         Long idEntidadBeneficiaria,
         LocalDateTime fechaEntrega,
         List<String> fotos,
@@ -18,5 +19,9 @@ public record EntregaDTO(
 ) {
     public boolean pendiente() {
         return "PENDIENTE".equals(estado);
+    }
+
+    public boolean enTraslado() {
+        return "EN_TRASLADO".equals(estado);
     }
 }

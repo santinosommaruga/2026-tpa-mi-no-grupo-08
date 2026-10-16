@@ -50,8 +50,8 @@ public class SecurityConfig {
                         // 2. Rutas de autenticación y manejo de errores
                         .requestMatchers("/login", "/auth/google", "/error", "/404", "/403").permitAll()
 
-                        // 3. Recursos estáticos (CSS, JS, Imágenes, Favicon, Webjars)
-                        .requestMatchers("/css/**", "/js/**", "/images/**", "/img/**", "/favicon.ico", "/webjars/**").permitAll()
+                        // 3. Recursos estáticos (CSS, JS, Imágenes, Favicon, Webjars) y fotos de evidencia de las entregas
+                        .requestMatchers("/css/**", "/js/**", "/images/**", "/img/**", "/favicon.ico", "/webjars/**", "/fotos/**").permitAll()
 
                         // 4. Secciones según rol
                         .requestMatchers("/admin/**").hasRole("ADMIN")
