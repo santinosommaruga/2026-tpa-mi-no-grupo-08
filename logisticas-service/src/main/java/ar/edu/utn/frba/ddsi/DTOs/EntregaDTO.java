@@ -12,6 +12,7 @@ public record EntregaDTO(
         String rutaId,
         String patenteCamion,
         Long idDonacion,
+        Long idDonante,
         Long idEntidadBeneficiaria,
         LocalDateTime fechaEntrega,
         List<String> fotos,

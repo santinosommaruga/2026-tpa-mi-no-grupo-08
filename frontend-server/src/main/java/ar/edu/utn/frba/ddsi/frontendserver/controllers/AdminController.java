@@ -44,10 +44,21 @@ public class AdminController {
         return "admin";
     }
 
+    // Cada servicio se consulta por separado: si uno no responde, el resto del dashboard se muestra igual
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
         model.addAttribute("titulo", "Dashboard · Administración");
         model.addAttribute("paginaActiva", "dashboard");
+        try {
+            model.addAttribute("resumen", flotaService.obtenerResumen());
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("errorLogistica", e.getMessage());
+        }
+        try {
+            model.addAttribute("podio", rankingService.ultimoPodio());
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("errorIncentivos", e.getMessage());
+        }
         return "admin/dashboard";
     }
 

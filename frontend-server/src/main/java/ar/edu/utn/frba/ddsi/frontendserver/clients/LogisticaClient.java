@@ -8,6 +8,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Map;
 
 // Cliente HTTP de logisticas-service
 @Component
@@ -43,6 +44,22 @@ public class LogisticaClient extends ApiClient {
     public List<EntregaDTO> listarEntregas() {
         return llamar(() -> http.get().uri(BASE + "/entregas").retrieve()
                 .body(new ParameterizedTypeReference<List<EntregaDTO>>() {}));
+    }
+
+    public EntregaDTO obtenerEntrega(String id) {
+        return llamar(() -> http.get().uri(BASE + "/entregas/{id}", id).retrieve().body(EntregaDTO.class));
+    }
+
+    // La entidad confirma que recibió la entrega; fotos = URLs de las imágenes de evidencia
+    public void confirmarEntrega(String id, List<String> fotos) {
+        ejecutar(() -> http.post().uri(BASE + "/entregas/{id}/entrega-completada", id)
+                .body(Map.of("fotos", fotos)).retrieve().toBodilessEntity());
+    }
+
+    // La entidad informa que la entrega no llegó, con el motivo
+    public void marcarNoRecibida(String id, String motivo) {
+        ejecutar(() -> http.post().uri(BASE + "/entregas/{id}/no-recibida", id)
+                .body(Map.of("motivo", motivo)).retrieve().toBodilessEntity());
     }
 
     // Planifica ahora las entregas pendientes (lo mismo que hace el proceso nocturno)

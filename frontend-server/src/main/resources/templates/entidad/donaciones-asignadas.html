@@ -1,111 +1,60 @@
 <!DOCTYPE html>
+<!--
+  Entregas asignadas a la entidad (logisticas-service).
+  El EntidadController carga: entregas, estadoFiltro, sinVincular / errorServicio.
+  El detalle de cada donación (nombre, categoría, cantidad) se agrega al integrar el Servicio de Donaciones.
+-->
 <html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
 <th:block th:fragment="contenido">
       <div class="content-inner" style="max-width:980px">
       <nav th:replace="~{fragments/ui :: migas}"></nav>
 
-      <div th:replace="~{fragments/ui :: encabezado(icono='📦', titulo='Donaciones asignadas', subtitulo='Estado de las donaciones asignadas a tu organización, con su última actualización.', acciones=~{::acciones})}">
+      <div th:replace="~{fragments/ui :: encabezado(icono='📦', titulo='Donaciones asignadas', subtitulo='Estado de las entregas de las donaciones asignadas a tu organización.', acciones=~{::acciones})}">
         <div class="head-actions" th:ref="acciones">
-          <label class="visually-hidden" for="f-estado">Filtrar por estado</label>
-          <select class="input" id="f-estado" style="width:auto;min-width:200px" title="Filtrá las donaciones por su estado">
-            <option>Todos los estados</option>
-            <option>Asignada</option>
-            <option>Lista para entregar</option>
-            <option>En traslado</option>
-            <option>Entregada</option>
-          </select>
+          <!--/* Elegir un estado recarga la página con ?estado=... */-->
+          <form th:action="@{/entidad/donaciones-asignadas}" method="get">
+            <label class="visually-hidden" for="f-estado">Filtrar por estado</label>
+            <select class="input" id="f-estado" name="estado" style="width:auto;min-width:200px" title="Filtrá las entregas por su estado" onchange="this.form.submit()">
+              <option value="" th:selected="${estadoFiltro == null}">Todos los estados</option>
+              <option value="PENDIENTE" th:selected="${estadoFiltro == 'PENDIENTE'}">Asignada / lista para entregar</option>
+              <option value="EN_TRASLADO" th:selected="${estadoFiltro == 'EN_TRASLADO'}">En traslado</option>
+              <option value="ENTREGADA" th:selected="${estadoFiltro == 'ENTREGADA'}">Entregada</option>
+              <option value="NO_RECIBIDA" th:selected="${estadoFiltro == 'NO_RECIBIDA'}">No recibida</option>
+            </select>
+            <noscript><button class="btn btn-outline btn-sm" type="submit">Filtrar</button></noscript>
+          </form>
         </div>
       </div>
 
-      <!-- REQ 11: estado de las donaciones asignadas -->
-      <section aria-label="Listado de donaciones asignadas" data-skeleton="900">
-        <div class="skeleton" hidden aria-hidden="true">
-          <div class="sk-line lg"></div>
-          <div class="sk-line lg"></div>
-          <div class="sk-line lg"></div>
-          <div class="sk-line lg w-80"></div>
-        </div>
+      <div th:replace="${sinVincular} ? ~{fragments/ui :: sinVincular('entidad')} : ~{}"></div>
+      <p th:if="${errorServicio}" class="banner banner-danger" role="alert"><span aria-hidden="true">⚠</span> <span th:text="${errorServicio}">Logística no disponible</span></p>
 
-        <div class="lazy-content" style="display:grid;gap:var(--space-3)">
-          <article class="card card-pad" style="display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap">
-            <div style="flex:1;min-width:220px">
-              <h2 style="font-size:var(--text-base);margin-bottom:2px">Insumos mensuales para comedor</h2>
-              <p class="text-small text-muted" style="margin:0">#DON-010 · Alimentos (fideos secos) · 100 unidades<br>Última actualización: 26/10/2026</p>
-            </div>
-            <span class="badge badge-asignada" title="La donación fue asignada y espera planificación de ruta">Asignada</span>
-            <button class="btn btn-outline btn-sm" type="button" data-modal-open="#modal-detalle" data-fill-titulo="Insumos mensuales para comedor" data-fill-id="#DON-010" data-fill-categoria="Alimentos (fideos secos)" data-fill-cantidad="100 unidades" data-fill-estado="Asignada" data-badge="badge-asignada" data-fill-fecha="26/10/2026">Ver detalle</button>
-          </article>
+      <!-- REQ 11: estado de las entregas asignadas -->
+      <section th:unless="${sinVincular}" aria-label="Listado de entregas asignadas" style="display:grid;gap:var(--space-3)">
+        <p th:if="${errorServicio == null and #lists.isEmpty(entregas)}" class="card card-pad text-muted"
+           th:text="${estadoFiltro == null} ? 'Todavía no hay donaciones asignadas a tu organización.' : 'No hay entregas en ese estado.'">Todavía no hay donaciones asignadas.</p>
 
-          <article class="card card-pad" style="display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap">
-            <div style="flex:1;min-width:220px">
-              <h2 style="font-size:var(--text-base);margin-bottom:2px">Bancos para los niños</h2>
-              <p class="text-small text-muted" style="margin:0">#DON-011 · Mobiliario (sillas) · 30 unidades<br>Última actualización: 25/10/2026</p>
-            </div>
-            <span class="badge badge-traslado" title="El camión inició el recorrido hacia tu sede">En traslado</span>
-            <a class="btn btn-outline btn-sm" href="seguimiento.html" title="Seguí el camión en el mapa">🚚 Seguir</a>
-            <a class="btn btn-primary btn-sm" href="confirmar-recepcion.html" title="Confirmá la recepción cuando llegue">Confirmar recepción</a>
-          </article>
-
-          <article class="card card-pad" style="display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap">
-            <div style="flex:1;min-width:220px">
-              <h2 style="font-size:var(--text-base);margin-bottom:2px">Abrigo para el invierno</h2>
-              <p class="text-small text-muted" style="margin:0">#DON-012 · Vestimenta (camperas de abrigo) · 40 unidades<br>Última actualización: 24/10/2026</p>
-            </div>
-            <span class="badge badge-traslado" title="El camión inició el recorrido hacia tu sede">En traslado</span>
-            <a class="btn btn-outline btn-sm" href="seguimiento.html" title="Seguí el camión en el mapa">🚚 Seguir</a>
-            <a class="btn btn-primary btn-sm" href="confirmar-recepcion.html" title="Confirmá la recepción cuando llegue">Confirmar recepción</a>
-          </article>
-
-          <article class="card card-pad" style="display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap">
-            <div style="flex:1;min-width:220px">
-              <h2 style="font-size:var(--text-base);margin-bottom:2px">Camas</h2>
-              <p class="text-small text-muted" style="margin:0">#DON-013 · Mobiliario (camas) · 6 unidades<br>Última actualización: 23/10/2026</p>
-            </div>
-            <span class="badge badge-lista" title="La ruta de entrega ya fue planificada">Lista para entregar</span>
-            <button class="btn btn-outline btn-sm" type="button" data-modal-open="#modal-detalle" data-fill-titulo="Camas" data-fill-id="#DON-013" data-fill-categoria="Mobiliario (camas)" data-fill-cantidad="6 unidades" data-fill-estado="Lista para entregar" data-badge="badge-lista" data-fill-fecha="23/10/2026">Ver detalle</button>
-          </article>
-
-          <article class="card card-pad" style="display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap">
-            <div style="flex:1;min-width:220px">
-              <h2 style="font-size:var(--text-base);margin-bottom:2px">Artículos de higiene</h2>
-              <p class="text-small text-muted" style="margin:0">#DON-014 · Alimentos e higiene · 25 packs<br>Última actualización: 22/10/2026</p>
-            </div>
-            <span class="badge badge-entregada" title="Confirmaste la recepción de esta donación">Entregada</span>
-            <button class="btn btn-outline btn-sm" type="button" data-modal-open="#modal-detalle" data-fill-titulo="Artículos de higiene" data-fill-id="#DON-014" data-fill-categoria="Alimentos e higiene" data-fill-cantidad="25 packs" data-fill-estado="Entregada" data-badge="badge-entregada" data-fill-fecha="22/10/2026">Ver comprobante</button>
-          </article>
-
-          <div class="table-foot">
-            <p style="margin:0">Mostrando 1–5 de 8 donaciones asignadas</p>
-            <nav class="pagination" aria-label="Paginación del listado">
-              <span class="page disabled" aria-hidden="true">‹</span>
-              <a href="#" aria-current="page">1</a>
-              <a href="#" data-toast="Página 2 (demo del maquetado)." data-toast-type="info">2</a>
-              <a href="#" aria-label="Página siguiente" data-toast="Página 2 (demo del maquetado)." data-toast-type="info">›</a>
-            </nav>
+        <article class="card card-pad" style="display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap" th:each="e : ${entregas}">
+          <div style="flex:1;min-width:220px">
+            <h2 style="font-size:var(--text-base);margin-bottom:2px" th:text="'Entrega ' + ${e.codigo}">Entrega ENT-0001</h2>
+            <p class="text-small text-muted" style="margin:0">
+              <span th:text="'Donación #' + ${e.idDonacion}">Donación #8</span>
+              <span th:if="${e.patenteCamion != null}" th:text="' · camión ' + ${e.patenteCamion}"> · camión AB123CD</span>
+              <th:block th:if="${e.fechaEntrega != null}"><br><span th:text="'Entregada el ' + ${#temporals.format(e.fechaEntrega, 'dd/MM/yyyy HH:mm')}">Entregada el 06/09/2026</span></th:block>
+              <th:block th:if="${e.motivoNoEntrega != null}"><br><span th:text="'Motivo informado: ' + ${e.motivoNoEntrega}">Motivo</span></th:block>
+              <th:block th:if="${!#lists.isEmpty(e.fotos)}"><br>
+                <span>Fotos:</span>
+                <a th:each="foto, i : ${e.fotos}" th:href="${foto}" target="_blank" rel="noopener" th:text="'foto ' + ${i.count}" style="margin-left:var(--space-1)">foto 1</a>
+              </th:block>
+            </p>
           </div>
-        </div>
+          <th:block th:replace="~{fragments/ui :: estadoEntrega(${e})}"></th:block>
+          <th:block th:if="${e.estado == 'EN_TRASLADO'}">
+            <a class="btn btn-outline btn-sm" th:href="@{/entidad/seguimiento}" title="Seguí el camión en el mapa">🚚 Seguir</a>
+            <a class="btn btn-primary btn-sm" th:href="@{/entidad/confirmar-recepcion(entrega=${e.id})}" title="Confirmá la recepción cuando llegue">Confirmar recepción</a>
+          </th:block>
+        </article>
       </section>
       </div>
-
-      <!--/* Modales de la página: van dentro de "contenido" para que el layout los incluya */-->
-<!-- Modal: detalle / comprobante de una donación asignada (contenido dinámico) -->
-<div class="modal-backdrop" id="modal-detalle">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mdet-title">
-    <span class="modal-ico ok" aria-hidden="true">📦</span>
-    <h2 id="mdet-title" style="font-size:var(--text-xl)"><span data-slot="titulo">Donación</span></h2>
-    <p class="text-small text-muted">Donación <span data-slot="id">#DON-000</span> asignada a tu organización.</p>
-    <dl class="kv-box">
-      <div class="kv"><dt>Estado actual</dt><dd><span class="badge" data-slot="estado" data-slot-badge>—</span></dd></div>
-      <div class="kv"><dt>Categoría</dt><dd data-slot="categoria">—</dd></div>
-      <div class="kv"><dt>Cantidad</dt><dd data-slot="cantidad">—</dd></div>
-      <div class="kv"><dt>Última actualización</dt><dd data-slot="fecha">—</dd></div>
-    </dl>
-    <p class="hint">Vas a recibir una notificación con cada cambio de estado. Si la donación está en traslado podés seguirla en el mapa.</p>
-    <div class="modal-actions">
-      <button class="btn btn-outline" type="button" data-modal-close data-autofocus>Cerrar</button>
-      <a class="btn btn-primary" href="seguimiento.html">🚚 Seguimiento de entregas</a>
-    </div>
-  </div>
-</div>
 </th:block>
 </html>
