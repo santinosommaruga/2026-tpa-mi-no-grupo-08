@@ -67,7 +67,14 @@ public class SecurityConfig {
                             if (isAdmin) {
                                 response.sendRedirect("/admin/dashboard");
                             } else {
+                              String rol = (String) request.getSession().getAttribute("rol");
+                              if ("DONANTE".equalsIgnoreCase(rol)) {
+                                response.sendRedirect("/donante/dashboard");
+                              } else if ("ENTIDAD".equalsIgnoreCase(rol)) {
+                                response.sendRedirect("/entidad/dashboard");
+                              } else {
                                 response.sendRedirect("/mapa-donaciones.html");
+                              }
                             }
                         })
                         .permitAll()

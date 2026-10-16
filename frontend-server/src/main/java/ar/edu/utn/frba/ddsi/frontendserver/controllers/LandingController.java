@@ -91,7 +91,11 @@ public class LandingController {
         if (isAdmin) {
             return "redirect:/admin/dashboard";
         }
-        // Para usuarios autenticados con otros roles (ej: DONANTE, ENTIDAD):
+        if (session != null) {
+            String rol = (String) session.getAttribute("rol");
+            if ("DONANTE".equalsIgnoreCase(rol)) return "redirect:/donante/dashboard";
+            if ("ENTIDAD".equalsIgnoreCase(rol)) return "redirect:/entidad/dashboard";
+        }
         return "redirect:/mapa-donaciones.html";
     }
 }
