@@ -11,6 +11,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -86,6 +87,7 @@ public class DonacionSegmentada {
 
   public void marcarComoAsignada() {
     this.estadoActual = TipoEstadoDonacion.ASIGNADA;
+    this.agregarEstado(new EstadoDonacionSegmentada(null, null, this.estadoActual, LocalDateTime.now(), null));
   }
 
   public void agregarItemDonacion(ItemDonacion item) {
