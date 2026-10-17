@@ -8,10 +8,31 @@ entity "notificacion" as notificacion {
   * id : BIGINT <<PK>>
   --
   fecha_alta : DATETIME
-  completada : BOOLEAN
   destinatario : VARCHAR(255)
+  mensaje : TEXT
+  medio : VARCHAR(20)
+  tipo : VARCHAR(30)
+  estado : VARCHAR(20)
   fecha_enviado : DATETIME
-  mensaje : VARCHAR(1000)
-  tipo_notificacion : VARCHAR(20)
 }
+
+entity "evento_notificacion" as evento {
+  * id : BIGINT <<PK>>
+  --
+  notificacion_id : BIGINT <<FK>>
+  estado : VARCHAR(20)
+  fecha_hora : DATETIME
+  detalle : TEXT
+}
+
+entity "template_notificacion" as template {
+  * id : BIGINT <<PK>>
+  --
+  fecha_alta : DATETIME
+  tipo : VARCHAR(30) <<UNIQUE>>
+  cuerpo : TEXT
+}
+
+notificacion ||--o{ evento : "tiene"
+
 @enduml

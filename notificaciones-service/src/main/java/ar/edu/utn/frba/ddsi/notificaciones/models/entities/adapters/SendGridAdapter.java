@@ -39,10 +39,11 @@ public class SendGridAdapter implements NotificacionAdapter {
       if (response.getStatusCode() >= 200 && response.getStatusCode() < 300) {
         notificacion.marcarComoEnviada();
       } else {
-        notificacion.marcarComoFallida();
+        notificacion.marcarComoFallida("Error HTTP: " + response.getStatusCode());
         System.err.println("Error enviando email: " + response.getStatusCode());
       }
     } catch (IOException e) {
+      notificacion.marcarComoFallida("IOException: " + e.getMessage());
       System.err.println("Error enviando email: " + e.getMessage());
     }
   }

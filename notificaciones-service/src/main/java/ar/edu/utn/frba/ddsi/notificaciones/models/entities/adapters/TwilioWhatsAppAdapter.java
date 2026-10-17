@@ -21,13 +21,17 @@ public class TwilioWhatsAppAdapter implements NotificacionAdapter {
 
   @Override
   public void enviar(Notificacion notificacion) {
-    Twilio.init(accountSid, authToken);
-    Message message = Message.creator(
-        new PhoneNumber("whatsapp:" + notificacion.getDestinatario()),
-        new PhoneNumber(from),
-        notificacion.getMensaje()
-    ).create();
-    System.out.println("WhatsApp enviado con SID: " + message.getSid());
-    notificacion.marcarComoEnviada();
+    try {
+      Twilio.init(accountSid, authToken);
+      Message message = Message.creator(
+          new PhoneNumber("whatsapp:" + notificacion.getDestinatario()),
+          new PhoneNumber(from),
+          notificacion.getMensaje()
+      ).create();
+      System.out.println("WhatsApp enviado con SID: " + message.getSid());
+      notificacion.marcarComoEnviada();
+    } catch (Exception e) {
+      notificacion.marcarComoFallida("Error Twilio WhatsApp: " + e.getMessage());
+    }
   }
 }
