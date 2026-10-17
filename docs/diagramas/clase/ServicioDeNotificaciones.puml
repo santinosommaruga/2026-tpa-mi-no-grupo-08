@@ -1,22 +1,58 @@
 @startuml
 
 ' ════════════════════════════════
-' NOTIFICACION Y MEDIO
+' ENUMS
 ' ════════════════════════════════
-
-class Notificacion {
-    - tipoNotificacion: MedioNotificacion
-    - destinatario: String
-    - mensaje: String
-    - completada: boolean
-    - fechaEnviado: LocalDateTime
-    + marcarComoCompletada(): void
-}
 
 enum MedioNotificacion {
     EMAIL
     SMS
     WHATSAPP
+}
+
+enum TipoNotificacion {
+    BIENVENIDA
+    DONACION_RECIBIDA
+    MISION_COMPLETADA
+    RECORDATORIO
+    GENERICO
+}
+
+enum EstadoNotificacion {
+    PENDIENTE
+    EN_PROCESO
+    ENVIADA
+    FALLIDA
+}
+
+' ════════════════════════════════
+' ENTIDADES
+' ════════════════════════════════
+
+class Notificacion {
+    - medio: MedioNotificacion
+    - tipo: TipoNotificacion
+    - destinatario: String
+    - mensaje: String
+    - estado: EstadoNotificacion
+    - fechaEnviado: LocalDateTime
+    - historial: List<EventoNotificacion>
+    + marcarComoEnProceso(): void
+    + marcarComoEnviada(): void
+    + marcarComoFallida(motivo: String): void
+    + marcarComoFallida(): void
+}
+
+class EventoNotificacion {
+    - estado: EstadoNotificacion
+    - fechaHora: LocalDateTime
+    - detalle: String
+}
+
+class TemplateNotificacion {
+    - tipo: TipoNotificacion
+    - cuerpo: String
+    + aplicar(destinatario: String, mensaje: String): String
 }
 
 ' ════════════════════════════════
@@ -52,12 +88,21 @@ class NotificacionAdapterFactory {
 ' ════════════════════════════════
 
 Notificacion --> MedioNotificacion
+Notificacion --> TipoNotificacion
+Notificacion --> EstadoNotificacion
+Notificacion "1" *-- "0..*" EventoNotificacion
+
+EventoNotificacion --> EstadoNotificacion
+
+TemplateNotificacion --> TipoNotificacion
 
 NotificacionAdapter ..> Notificacion : <<usa>>
 
-NotificacionAdapterFactory --> SendGridAdapter
-NotificacionAdapterFactory --> TwilioWhatsAppAdapter
-NotificacionAdapterFactory --> SMSSimuladoAdapter
+NotificacionAdapterFactory ..> SendGridAdapter
+NotificacionAdapterFactory ..> TwilioWhatsAppAdapter
+NotificacionAdapterFactory ..> TwilioSMSAdapter
+NotificacionAdapterFactory ..> SMSSimuladoAdapter
 NotificacionAdapterFactory ..> MedioNotificacion
+NotificacionAdapterFactory ..> NotificacionAdapter
 
 @enduml
