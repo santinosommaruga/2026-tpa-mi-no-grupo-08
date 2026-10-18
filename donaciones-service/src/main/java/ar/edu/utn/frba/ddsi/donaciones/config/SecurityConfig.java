@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -61,7 +62,11 @@ public class SecurityConfig {
                         // 3. Documentación Swagger / OpenAPI
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
 
-                        // 4. Cualquier otra petición requiere autenticación con JWT
+                        // 4. Endpoints que consumen incentivos y logística entre servicios (todavía sin token)
+                        .requestMatchers(HttpMethod.GET, "/donantes/*/donaciones/segmentadas", "/subcategorias/*").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/donaciones/segmentadas/*/estado").permitAll()
+
+                        // 5. Cualquier otra petición requiere autenticación con JWT
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);

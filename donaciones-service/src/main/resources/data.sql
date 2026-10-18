@@ -21,6 +21,7 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- 1. DROP CLEAN DE TABLAS DEL DOMINIO
 -- ============================================================
 DROP TABLE IF EXISTS EstadoEntrega_Fotos;
+DROP TABLE IF EXISTS Estado_Entrega_Fotos;
 DROP TABLE IF EXISTS EstadoEntregaDonacionSegmentada;
 DROP TABLE IF EXISTS Estado_Entrega_Donacion_Segmentada;
 DROP TABLE IF EXISTS Estado_Donacion_Segmentada;
@@ -179,7 +180,7 @@ CREATE TABLE Estado_Donacion_Segmentada (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Trazabilidad de Entregas (Logística / Camiones)
-CREATE TABLE EstadoEntregaDonacionSegmentada (
+CREATE TABLE Estado_Entrega_Donacion_Segmentada (
                                                  id BIGINT AUTO_INCREMENT PRIMARY KEY,
                                                  id_camion BIGINT,
                                                  estado VARCHAR(50),
@@ -191,10 +192,10 @@ CREATE TABLE EstadoEntregaDonacionSegmentada (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Fotos de evidencia de la entrega realizada
-CREATE TABLE EstadoEntrega_Fotos (
-                                     EstadoEntrega_ID BIGINT NOT NULL,
+CREATE TABLE Estado_Entrega_Fotos (
+                                     Estado_Entrega_ID BIGINT NOT NULL,
                                      foto_url VARCHAR(500),
-                                     CONSTRAINT FK_EstadoEntrega_Fotos FOREIGN KEY (EstadoEntrega_ID) REFERENCES EstadoEntregaDonacionSegmentada (id)
+                                     CONSTRAINT FK_EstadoEntrega_Fotos FOREIGN KEY (Estado_Entrega_ID) REFERENCES Estado_Entrega_Donacion_Segmentada (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Solicitudes de asistencia de Entidades Beneficiarias
