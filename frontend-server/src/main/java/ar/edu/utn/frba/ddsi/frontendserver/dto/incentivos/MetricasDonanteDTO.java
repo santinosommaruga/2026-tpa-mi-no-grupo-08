@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontendserver.dto.incentivos;
 
-// Métricas de un donante (/incentivos-service/donantes/{id}/metricas). categoriaActual: COLABORADOR | SOSTENEDOR | TRANSFORMADOR
+// Métricas del donante. categoriaActual: COLABORADOR, SOSTENEDOR o TRANSFORMADOR
 public record MetricasDonanteDTO(
         Long idDonante,
         String categoriaActual,

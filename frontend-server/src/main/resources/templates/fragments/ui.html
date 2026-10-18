@@ -1,17 +1,9 @@
 <!DOCTYPE html>
-<!--
-  Componentes reutilizables del contenido de los paneles (como alumnos/fragments/ en gestion-alumnos-front-server).
-  Toman titulo, rol y paginaActiva del Model que carga el controller.
-  Se llaman con parámetros con nombre; los que no se pasan quedan en null o se leen del Model.
--->
+<!-- Fragmentos que usan las pantallas, como alumnos/fragments/ de gestion-alumnos. Leen titulo, rol y paginaActiva del Model -->
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<!--
-  ===== Breadcrumb: "Inicio / [padre /] titulo" =====
-  2 niveles: migas
-  3 niveles: migas(padre='deposito', tituloPadre='Donaciones en Depósito')
--->
+<!-- Breadcrumb. Con un nivel más: migas(padre='deposito', tituloPadre='Donaciones en Depósito') -->
 <nav th:fragment="migas" class="breadcrumb" aria-label="Ruta de navegación">
   <ol>
     <li><a th:href="@{/{r}/dashboard(r=${rol})}">Inicio</a></li>
@@ -20,27 +12,18 @@
   </ol>
 </nav>
 
-<!--
-  ===== Encabezado de página: icono + título + subtítulo [+ acciones] =====
-  encabezado(icono='📦', subtitulo='Filtrá y revisá…')        → usa el titulo del Model
-  encabezado(icono='🏠', titulo='Panel de administración')   → si el h1 es distinto al titulo de la pestaña
-  Con acciones: marcar el bloque en la página con th:ref="acciones" y pasar acciones=~{::acciones}
-  Opcional: estiloIcono='background:var(--color-warning-bg)' para cambiar el fondo del ícono
--->
+<!-- Encabezado: ícono, título y subtítulo. Si no se pasa titulo usa el del Model; los botones van en acciones=~{::acciones} -->
 <div th:fragment="encabezado" class="page-head">
   <span class="page-ico" aria-hidden="true" th:style="${estiloIcono}" th:text="${icono}">📄</span>
   <div>
     <h1 th:text="${titulo}">Título</h1>
     <p class="sub" th:if="${subtitulo != null}" th:text="${subtitulo}">Subtítulo</p>
   </div>
-  <!--/* Sin acciones, ~{} (fragmento vacío) elimina este div */-->
+  <!--/* Sin acciones, ~{} saca el div */-->
   <div th:replace="${acciones} ?: ~{}"></div>
 </div>
 
-<!--
-  ===== Chip de estado de una donación (TipoEstadoDonacion del Servicio de Donaciones) =====
-  estado('EN_CAMINO')  ·  estado(${donacion.estado})
--->
+<!-- Chip con el estado de una donación: estado(${donacion.estado}) -->
 <th:block th:fragment="estado(e)" th:switch="${e}">
   <span th:case="'EN_DEPOSITO'" class="badge badge-deposito">En depósito</span>
   <span th:case="'ASIGNADA'" class="badge badge-asignada">Asignada</span>
@@ -53,11 +36,8 @@
   <span th:case="*" class="badge" th:text="${e}">—</span>
 </th:block>
 
-<!--
-  ===== Chip de estado de una entrega (EstadoEntrega del Servicio de Logística) =====
-  estadoEntrega(${entrega})  ·  una entrega PENDIENTE con ruta ya está "Lista para entregar"
--->
-<!--/* Sin th:switch: un switch muestra solo el primer case que coincide y PENDIENTE tiene dos variantes */-->
+<!-- Chip con el estado de una entrega. Si está PENDIENTE y ya tiene ruta, está lista para entregar -->
+<!--/* Con th:if y no th:switch, porque PENDIENTE tiene dos casos */-->
 <th:block th:fragment="estadoEntrega(entrega)">
   <span th:if="${entrega.estado == 'PENDIENTE' and entrega.rutaId == null}" class="badge badge-asignada" title="La donación fue asignada y espera planificación de ruta">Asignada</span>
   <span th:if="${entrega.estado == 'PENDIENTE' and entrega.rutaId != null}" class="badge badge-lista" title="La ruta de entrega ya fue planificada">Lista para entregar</span>
@@ -66,10 +46,7 @@
   <span th:if="${entrega.estado == 'NO_RECIBIDA'}" class="badge badge-fallida" title="La entidad informó que no la recibió">No recibida</span>
 </th:block>
 
-<!--
-  ===== Aviso: el usuario todavía no está vinculado a un donante / una entidad =====
-  sinVincular('donante')  ·  sinVincular('entidad')
--->
+<!-- Aviso de usuario sin donante o entidad asociada: sinVincular('donante') o sinVincular('entidad') -->
 <div th:fragment="sinVincular(tipo)" class="banner banner-warning" role="status">
   <span aria-hidden="true">🔗</span>
   <span th:if="${tipo == 'entidad'}"><strong>Tu usuario todavía no está vinculado a una entidad beneficiaria.</strong> Cuando lo esté vas a ver acá las entregas que recibe tu organización.</span>

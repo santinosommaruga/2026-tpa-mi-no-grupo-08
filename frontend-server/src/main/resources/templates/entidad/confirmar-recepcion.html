@@ -1,9 +1,5 @@
 <!DOCTYPE html>
-<!--
-  Confirmación de recepción de una entrega (logisticas-service).
-  El EntidadController carga: entrega, recepcion (RecepcionForm), sinVincular / errorServicio.
-  POST /entidad/confirmar-recepcion/{id}: guarda las fotos y confirma, o informa que no llegó con el motivo.
--->
+<!-- La entidad confirma que recibió la entrega (con fotos) o avisa que no llegó -->
 <html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
 <th:block th:fragment="contenido">
       <div class="content-inner" style="max-width:760px">
@@ -69,7 +65,7 @@
       <p style="text-align:center;margin-top:var(--space-4)"><a th:href="@{/entidad/donaciones-asignadas}">← Volver a las donaciones asignadas</a></p>
       </div>
 
-<!-- Modal de confirmación (acción irreversible → doble confirmación) -->
+<!-- Modal para confirmar, porque no se puede deshacer -->
 <div class="modal-backdrop" id="modal-confirmar" th:if="${entrega != null and entrega.estado == 'EN_TRASLADO'}">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mc-title" aria-describedby="mc-desc">
     <span class="modal-ico ok" aria-hidden="true">✔️</span>

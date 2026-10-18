@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontendserver.dto.logistica;
 
-// Indicadores de logística para el dashboard de administración
+// Números de logística para el dashboard del admin
 public record ResumenLogisticaDTO(
         int camionesDisponibles,
         int camionesEnRuta,

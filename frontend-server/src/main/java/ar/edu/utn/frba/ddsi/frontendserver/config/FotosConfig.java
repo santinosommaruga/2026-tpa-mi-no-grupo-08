@@ -9,7 +9,7 @@ import org.springframework.util.unit.DataSize;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-// Sirve las fotos de evidencia de las entregas en /fotos/** y permite subir imágenes de hasta 5 MB
+// Sirve las fotos en /fotos/** y deja subir imágenes de hasta 5 MB
 @Configuration
 public class FotosConfig implements WebMvcConfigurer {
     private final FotoStorageService fotoStorageService;

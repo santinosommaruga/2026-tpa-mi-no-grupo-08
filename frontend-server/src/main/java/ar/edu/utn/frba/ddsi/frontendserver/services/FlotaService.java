@@ -17,10 +17,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * Flota de camiones, rutas y entregas para el panel de administración.
- * Valida los formularios antes de llamar a logisticas-service, que además hace sus propias validaciones.
- */
+// Camiones, rutas y entregas para las pantallas del admin. Valida los formularios antes de pegarle a logística
 @Service
 public class FlotaService {
     private final LogisticaClient logisticaClient;
@@ -29,7 +26,7 @@ public class FlotaService {
         this.logisticaClient = logisticaClient;
     }
 
-    // Camiones ordenados por patente, marcando los que tienen una ruta planificada o en curso
+    // Camiones por patente, marcando los que tienen ruta
     public List<CamionVistaDTO> obtenerFlota(List<RutaDTO> rutas) {
         Set<String> patentesOcupadas = rutas.stream()
                 .filter(RutaDTO::ocupaAlCamion)
@@ -41,7 +38,7 @@ public class FlotaService {
                 .toList();
     }
 
-    // Indicadores para el dashboard: se calculan con las listas que ya expone Logística
+    // Números del dashboard, sacados de las listas de logística
     public ResumenLogisticaDTO obtenerResumen() {
         List<RutaDTO> rutas = obtenerRutas();
         List<CamionVistaDTO> flota = obtenerFlota(rutas); //te trae los camiones sin entregas asignadas
@@ -123,7 +120,7 @@ public class FlotaService {
         }
     }
 
-    // Logística rechaza la patente repetida con 409: se muestra como error del campo "patente"
+    // Si la patente está repetida logística responde 409 y se muestra en el campo patente
     private RuntimeException comoErrorDeCampo(ApiException e) {
         if (e.esConflicto() && e.getMessage() != null && e.getMessage().toLowerCase().contains("patente")) {
             ValidationException errores = new ValidationException(e.getMessage());

@@ -1,15 +1,5 @@
 <!DOCTYPE html>
-<!--
-  Layout de los paneles (admin, donante, entidad), con el mismo esquema que layout/base.html
-  de gestion-alumnos-front-server: cada vista hace
-      <html th:replace="~{layout/panel :: html}">
-      <th:block th:fragment="contenido"> ... </th:block>
-  y el controller carga en el Model:
-      titulo        → <title> y título de la página
-      rol           → 'admin' | 'donante' | 'entidad' (arma topbar y sidebar)
-      paginaActiva  → ítem marcado en el sidebar y breadcrumb
-  Opcionales (flash attributes): mensaje, tipoMensaje ('success' | 'info' | 'warning' | 'danger')
--->
+<!-- Layout de los paneles, como layout/base.html de gestion-alumnos. El controller carga titulo, rol y paginaActiva -->
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8">
@@ -22,7 +12,7 @@
 <body>
 <a class="skip-link" href="#main">Saltar al contenido principal</a>
 
-<!-- ===== Topbar: marca, rol y persona logueada (usuarioActual lo agrega UsuarioActualAdvice) ===== -->
+<!-- Topbar -->
 <header th:fragment="topbar" class="topbar">
   <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Abrir menú de navegación">☰</button>
   <a class="brand" th:href="@{/{r}/dashboard(r=${rol})}"><span aria-hidden="true">🤝</span> DonaTrack</a>
@@ -47,7 +37,7 @@
 <div class="app-body">
   <div class="sidebar-scrim" aria-hidden="true"></div>
 
-  <!-- ===== Sidebar del rol: marca como actual el ítem de paginaActiva ===== -->
+  <!-- Sidebar según el rol -->
   <nav th:fragment="sidebar" id="sidebar" class="sidebar"
        th:attr="aria-label=${rol == 'admin'} ? 'Secciones del panel de administración' : (${rol == 'entidad'} ? 'Secciones del panel de entidad beneficiaria' : 'Secciones del panel de donante')">
     <div class="sidebar-nav">
@@ -78,7 +68,7 @@
           <li th:replace="~{layout/panel :: item('notificaciones', '🔔', 'Notificaciones')}"></li>
           <li th:replace="~{layout/panel :: item('seguimiento', '🚚', 'Seguimiento de Entregas')}"></li>
         </th:block>
-        <!--/* Spring Security exige POST a /logout; th:action agrega el token CSRF */-->
+        <!--/* El logout tiene que ser POST; th:action agrega el token CSRF */-->
         <li>
           <form th:action="@{/logout}" method="post">
             <button type="submit" class="nav-btn"><span class="nav-ico" aria-hidden="true">↩</span> Cerrar sesión</button>
@@ -92,10 +82,10 @@
     </div>
   </nav>
 
-  <!-- ===== Contenido principal: el fragmento "contenido" de cada vista ===== -->
+  <!-- Contenido de cada vista -->
   <main id="main" class="content">
     <div class="content-inner">
-      <!--/* Mensajes flash del controller (redirectAttributes.addFlashAttribute) */-->
+      <!--/* Mensajes flash del controller */-->
       <p th:if="${mensaje}" class="banner" th:classappend="${tipoMensaje != null} ? 'banner-' + ${tipoMensaje} : 'banner-info'" role="status" th:text="${mensaje}">Mensaje</p>
 
       <th:block th:replace="~{::contenido}"></th:block>
@@ -107,5 +97,5 @@
 </body>
 </html>
 
-<!--/* ===== Ítem del sidebar (uso interno del layout) ===== */-->
+<!--/* Ítem del sidebar */-->
 <li th:fragment="item(pagina, ico, texto)"><a th:href="@{/{r}/{p}(r=${rol},p=${pagina})}" th:attr="aria-current=${pagina == paginaActiva} ? 'page' : null"><span class="nav-ico" aria-hidden="true" th:text="${ico}">🏠</span> <th:block th:text="${texto}">Ítem</th:block></a></li>

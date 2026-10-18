@@ -15,10 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Guarda las fotos de evidencia de las entregas en una carpeta local (donatrack.fotos.dir)
- * y devuelve la URL pública con la que se sirven (/fotos/...). Logística guarda solo esas URLs.
- */
+// Guarda las fotos de las entregas en una carpeta y devuelve la URL (/fotos/...) que se le manda a logística
 @Service
 public class FotoStorageService {
     public static final String URL_BASE = "/fotos/";
@@ -35,7 +32,7 @@ public class FotoStorageService {
         return carpeta;
     }
 
-    // Devuelve las URLs de las fotos guardadas, en el mismo orden; ignora los inputs vacíos
+    // URLs de las fotos guardadas; saltea los inputs vacíos
     public List<String> guardar(List<MultipartFile> fotos) {
         List<MultipartFile> archivos = fotos == null ? List.of() : fotos.stream().filter(f -> f != null && !f.isEmpty()).toList();
         validar(archivos);
@@ -43,7 +40,7 @@ public class FotoStorageService {
         try {
             Files.createDirectories(carpeta);
             for (MultipartFile archivo : archivos) {
-                // Nombre aleatorio: no se puede pisar ni adivinar el archivo de otra entrega
+                // Nombre random para que no se pisen ni se puedan adivinar
                 String nombre = UUID.randomUUID() + EXTENSIONES.get(archivo.getContentType());
                 try (InputStream in = archivo.getInputStream()) {
                     Files.copy(in, carpeta.resolve(nombre), StandardCopyOption.REPLACE_EXISTING);

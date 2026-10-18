@@ -22,10 +22,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
-/**
- * Vistas del panel de la persona administradora.
- * Cada vista usa layout/panel, que necesita en el Model: titulo, rol y paginaActiva.
- */
+// Pantallas del admin
 @Controller
 @RequestMapping("/admin")
 public class AdminController {
@@ -38,13 +35,13 @@ public class AdminController {
         this.rankingService = rankingService;
     }
 
-    // Lo agrega a todas las vistas de este controller (arma la topbar y el sidebar)
+    // rol para la topbar y el sidebar
     @ModelAttribute("rol")
     public String rol() {
         return "admin";
     }
 
-    // Cada servicio se consulta por separado: si uno no responde, el resto del dashboard se muestra igual
+    // Si un servicio no responde, el resto del dashboard se muestra igual
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
         model.addAttribute("titulo", "Dashboard · Administración");
@@ -83,7 +80,7 @@ public class AdminController {
         return "admin/asignacion";
     }
 
-    // ===================== Administración de Entregas (logisticas-service) =====================
+    // Camiones y entregas
 
     @GetMapping("/camiones")
     public String camiones(Model model) {
@@ -107,7 +104,7 @@ public class AdminController {
         } catch (ApiException | ServicioNoDisponibleException e) {
             mostrarError(model, e.getMessage());
         }
-        // Vuelve a mostrar la página con el modal de alta abierto y los errores
+        // Vuelve a la página con el modal abierto y los errores
         model.addAttribute("camionEditado", new CamionForm());
         model.addAttribute("modalAbierto", "alta");
         return vistaCamiones(model);
@@ -159,8 +156,7 @@ public class AdminController {
         return "redirect:/admin/camiones";
     }
 
-    // Carga en el Model la flota, las rutas en curso y las entregas pendientes.
-    // Si Logística no responde, la página se muestra igual con un aviso.
+    // Flota, rutas y entregas pendientes; si logística no responde se muestra el aviso
     private String vistaCamiones(Model model) {
         model.addAttribute("titulo", "Administración de Entregas");
         model.addAttribute("paginaActiva", "camiones");
@@ -178,7 +174,7 @@ public class AdminController {
         return "admin/camiones";
     }
 
-    // ===================== Ranking de Donantes (incentivos-service) =====================
+    // Ranking
 
     @GetMapping("/ranking")
     public String ranking(@RequestParam(required = false) String mes, Model model) {
@@ -216,7 +212,7 @@ public class AdminController {
         return "admin/importar-csv";
     }
 
-    // Pasa los errores por campo al BindingResult (th:errors en la vista); el resto, como mensaje general
+    // Errores por campo al BindingResult (th:errors), el resto como mensaje
     private void convertirValidationExceptionABindingResult(ValidationException e, BindingResult bindingResult, Model model) {
         if (e.hasFieldErrors()) {
             e.getFieldErrors().forEach((campo, error) -> {

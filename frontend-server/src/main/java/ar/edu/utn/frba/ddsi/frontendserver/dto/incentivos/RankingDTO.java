@@ -2,7 +2,7 @@ package ar.edu.utn.frba.ddsi.frontendserver.dto.incentivos;
 
 import java.util.List;
 
-// Ranking mensual tal como lo devuelve incentivos-service (/incentivos-service/ranking/{mes})
+// Ranking de un mes
 public record RankingDTO(
         String mes,
         List<PosicionRankingDTO> posiciones

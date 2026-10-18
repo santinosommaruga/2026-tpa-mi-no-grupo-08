@@ -1,10 +1,5 @@
-/* ============================================================
-   DonaTrack · Seguimiento de entregas en tiempo real
-   - Mapa con Leaflet + OpenStreetMap con la última posición de cada camión
-   - Recibe las posiciones nuevas por WebSocket (SockJS + STOMP) desde logisticas-service:
-     /topic/rutas/{idRuta} → { rutaId, patenteCamion, latitud, longitud, ultimaActualizacion }
-   Los datos iniciales vienen en los atributos data-* de cada tarjeta [data-ruta-id] (los arma Thymeleaf).
-   ============================================================ */
+/* Seguimiento de entregas: mapa con Leaflet y las posiciones nuevas por WebSocket desde logística
+   (/topic/rutas/{idRuta}). La posición inicial viene en los data-* de cada tarjeta */
 (function () {
   "use strict";
   var contenedor = document.getElementById("mapa-seguimiento");
@@ -13,8 +8,7 @@
   var CENTRO_POR_DEFECTO = [-34.6037, -58.3816]; // CABA, si ningún camión informó posición todavía
   var tarjetas = document.querySelectorAll("[data-ruta-id]");
 
-  // La vista inicial se calcula antes de crear el mapa: así arranca directo en los camiones,
-  // sin cargar primero el zoom general y después saltar (se veía borroso durante la animación)
+  // La vista se calcula antes de crear el mapa, si no hace el zoom y se ve borroso
   var posiciones = Array.prototype.filter.call(tarjetas, function (t) { return t.dataset.lat && t.dataset.lng; })
     .map(function (t) { return [Number(t.dataset.lat), Number(t.dataset.lng)]; });
   var mapa = L.map(contenedor);

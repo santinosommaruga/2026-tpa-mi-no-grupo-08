@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ApiException;
 import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ServicioNoDisponibleException;
 import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ValidationException;
 import ar.edu.utn.frba.ddsi.frontendserver.services.RecepcionService;
+import ar.edu.utn.frba.ddsi.frontendserver.services.ResumenEntregasService;
 import ar.edu.utn.frba.ddsi.frontendserver.services.SeguimientoService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
@@ -21,12 +22,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Set;
 
-/**
- * Vistas del panel de la entidad beneficiaria.
- * Cada vista usa layout/panel, que necesita en el Model: titulo, rol y paginaActiva.
- * Las vistas con datos propios necesitan el id de la entidad (usuarioActual.idEntidadBeneficiaria);
- * si el usuario todavía no está vinculado a una entidad, se muestra un aviso (sinVincular).
- */
+// Pantallas de la entidad beneficiaria. Si el usuario no tiene una entidad asociada se muestra el aviso (sinVincular)
 @Controller
 @RequestMapping("/entidad")
 public class EntidadController {
@@ -34,17 +30,20 @@ public class EntidadController {
 
     private final RecepcionService recepcionService;
     private final SeguimientoService seguimientoService;
+    private final ResumenEntregasService resumenEntregasService;
     private final String logisticaWsUrl;
 
     public EntidadController(RecepcionService recepcionService,
                              SeguimientoService seguimientoService,
+                             ResumenEntregasService resumenEntregasService,
                              @Value("${logisticas.ws.url:http://localhost:8083/ws-logistica}") String logisticaWsUrl) {
         this.recepcionService = recepcionService;
         this.seguimientoService = seguimientoService;
+        this.resumenEntregasService = resumenEntregasService;
         this.logisticaWsUrl = logisticaWsUrl;
     }
 
-    // Lo agrega a todas las vistas de este controller (arma la topbar y el sidebar)
+    // rol para la topbar y el sidebar
     @ModelAttribute("rol")
     public String rol() {
         return "entidad";
@@ -54,6 +53,13 @@ public class EntidadController {
     public String dashboard(Model model) {
         model.addAttribute("titulo", "Dashboard · Entidad Beneficiaria");
         model.addAttribute("paginaActiva", "dashboard");
+        Long idEntidad = idEntidad(model);
+        if (idEntidad == null) return "entidad/dashboard";
+        try {
+            model.addAttribute("resumen", resumenEntregasService.deLaEntidad(idEntidad));
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("errorServicio", e.getMessage());
+        }
         return "entidad/dashboard";
     }
 
@@ -64,7 +70,7 @@ public class EntidadController {
         return "entidad/necesidades";
     }
 
-    // ===================== Entregas a la entidad (logisticas-service) =====================
+    // Entregas de la entidad
 
     @GetMapping("/donaciones-asignadas")
     public String donacionesAsignadas(@RequestParam(required = false) String estado, Model model) {
@@ -126,7 +132,7 @@ public class EntidadController {
         return vistaRecepcion(model, idEntrega, idEntidad, redirectAttributes);
     }
 
-    // Carga la entrega a confirmar; si no existe o no es de la entidad, vuelve al listado con el aviso
+    // Si la entrega no existe o no es de la entidad, vuelve al listado
     private String vistaRecepcion(Model model, String idEntrega, Long idEntidad, RedirectAttributes redirectAttributes) {
         model.addAttribute("titulo", "Confirmación de Recepción");
         model.addAttribute("paginaActiva", "confirmar-recepcion");
@@ -165,7 +171,7 @@ public class EntidadController {
         return "entidad/seguimiento";
     }
 
-    // Id de la entidad logueada (lo carga UsuarioActualAdvice); si falta, la vista muestra el aviso
+    // Id de la entidad que vino en el token; si es null la vista muestra el aviso
     private Long idEntidad(Model model) {
         UsuarioActualDTO usuario = (UsuarioActualDTO) model.getAttribute("usuarioActual");
         Long id = usuario == null ? null : usuario.idEntidadBeneficiaria();

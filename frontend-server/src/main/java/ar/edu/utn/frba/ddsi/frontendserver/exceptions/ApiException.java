@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontendserver.exceptions;
 
-// La API respondió con un error (400, 404, 409...). El mensaje es el que devuelve el servicio.
+// El servicio respondió con error; el mensaje es el que mandó el servicio
 public class ApiException extends RuntimeException {
     private final int status;
 

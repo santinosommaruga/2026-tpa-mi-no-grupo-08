@@ -2,29 +2,12 @@ package ar.edu.utn.frba.ddsi.frontendserver.controllers.advice;
 
 import ar.edu.utn.frba.ddsi.frontendserver.dto.UsuarioActualDTO;
 import jakarta.servlet.http.HttpSession;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
-/**
- * Agrega "usuarioActual" al modelo de todas las vistas, a partir de los datos que
- * el login (CustomAuthProvider y GoogleAuthController) guarda en la sesión.
- * Así la topbar y los paneles no tienen que repetir esta lógica en cada controller.
- *
- * El id del donante / de la entidad se toma de la sesión ("idDonante" / "idEntidadBeneficiaria"),
- * donde lo tiene que guardar el login cuando el token lo traiga. Mientras tanto, para probar,
- * se puede fijar con donatrack.dev.id-donante / donatrack.dev.id-entidad (vacío = sin vincular).
- */
+// Carga "usuarioActual" en todas las vistas con lo que el login guardó en la sesión (sacado del token)
 @ControllerAdvice
 public class UsuarioActualAdvice {
-    private final Long idDonantePrueba;
-    private final Long idEntidadPrueba;
-
-    public UsuarioActualAdvice(@Value("${donatrack.dev.id-donante:#{null}}") Long idDonantePrueba,
-                               @Value("${donatrack.dev.id-entidad:#{null}}") Long idEntidadPrueba) {
-        this.idDonantePrueba = idDonantePrueba;
-        this.idEntidadPrueba = idEntidadPrueba;
-    }
 
     @ModelAttribute("usuarioActual")
     public UsuarioActualDTO usuarioActual(HttpSession session) {
@@ -38,21 +21,20 @@ public class UsuarioActualAdvice {
             : username.toString();
         Object rol = session.getAttribute("rol");
         return new UsuarioActualDTO(nombre, iniciales(nombre), rol != null ? rol.toString() : null,
-                idDe(session, "idDonante", idDonantePrueba),
-                idDe(session, "idEntidadBeneficiaria", idEntidadPrueba));
+                idDe(session, "idDonante"),
+                idDe(session, "idEntidadBeneficiaria"));
     }
 
-    private Long idDe(HttpSession session, String atributo, Long valorDePrueba) {
+    // null si el usuario no está vinculado a un donante / entidad
+    private Long idDe(HttpSession session, String atributo) {
         Object valor = session.getAttribute(atributo);
         if (valor instanceof Number n) return n.longValue();
-        if (valor != null) {
-            try {
-                return Long.valueOf(valor.toString());
-            } catch (NumberFormatException e) {
-                return valorDePrueba;
-            }
+        if (valor == null) return null;
+        try {
+            return Long.valueOf(valor.toString());
+        } catch (NumberFormatException e) {
+            return null;
         }
-        return valorDePrueba;
     }
 
     // "Ana García" -> "AG", "comedor@mail.com" -> "CO"

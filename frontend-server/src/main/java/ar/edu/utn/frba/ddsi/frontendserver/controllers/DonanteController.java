@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.frontendserver.dto.UsuarioActualDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ApiException;
 import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ServicioNoDisponibleException;
 import ar.edu.utn.frba.ddsi.frontendserver.services.IncentivosDonanteService;
+import ar.edu.utn.frba.ddsi.frontendserver.services.ResumenEntregasService;
 import ar.edu.utn.frba.ddsi.frontendserver.services.SeguimientoService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
@@ -15,29 +16,27 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/**
- * Vistas del panel de la persona donante.
- * Cada vista usa layout/panel, que necesita en el Model: titulo, rol y paginaActiva.
- * Las vistas con datos propios necesitan el id del donante (usuarioActual.idDonante);
- * si el usuario todavía no está vinculado a un donante, se muestra un aviso (sinVincular).
- */
+// Pantallas del donante. Si el usuario no tiene un donante asociado se muestra el aviso (sinVincular)
 @Controller
 @RequestMapping("/donante")
 public class DonanteController {
 
     private final IncentivosDonanteService incentivosService;
     private final SeguimientoService seguimientoService;
+    private final ResumenEntregasService resumenEntregasService;
     private final String logisticaWsUrl;
 
     public DonanteController(IncentivosDonanteService incentivosService,
                              SeguimientoService seguimientoService,
+                             ResumenEntregasService resumenEntregasService,
                              @Value("${logisticas.ws.url:http://localhost:8083/ws-logistica}") String logisticaWsUrl) {
         this.incentivosService = incentivosService;
         this.seguimientoService = seguimientoService;
+        this.resumenEntregasService = resumenEntregasService;
         this.logisticaWsUrl = logisticaWsUrl;
     }
 
-    // Lo agrega a todas las vistas de este controller (arma la topbar y el sidebar)
+    // rol para la topbar y el sidebar
     @ModelAttribute("rol")
     public String rol() {
         return "donante";
@@ -47,6 +46,18 @@ public class DonanteController {
     public String dashboard(Model model) {
         model.addAttribute("titulo", "Dashboard · Donante");
         model.addAttribute("paginaActiva", "dashboard");
+        Long idDonante = idDonante(model);
+        if (idDonante == null) return "donante/dashboard";
+        // Si Incentivos no responde se muestra el resto igual, sin la categoría
+        try {
+            model.addAttribute("metricas", incentivosService.metricas(idDonante));
+        } catch (ApiException | ServicioNoDisponibleException ignorada) {
+        }
+        try {
+            model.addAttribute("resumen", resumenEntregasService.delDonante(idDonante));
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("errorServicio", e.getMessage());
+        }
         return "donante/dashboard";
     }
 
@@ -64,7 +75,7 @@ public class DonanteController {
         return "donante/entidades";
     }
 
-    // ===================== Incentivos (incentivos-service) =====================
+    // Incentivos
 
     @GetMapping("/incentivos")
     public String incentivos(Model model) {
@@ -75,7 +86,7 @@ public class DonanteController {
         try {
             model.addAttribute("panel", incentivosService.obtenerPanel(idDonante));
         } catch (ApiException e) {
-            // 404: el donante todavía no está dado de alta en el programa de incentivos
+            // 404: el donante todavía no está en incentivos
             model.addAttribute("errorServicio", e.getStatus() == 404
                     ? "Todavía no estás registrado en el programa de incentivos. Se te da de alta con tu primera donación."
                     : e.getMessage());
@@ -117,7 +128,7 @@ public class DonanteController {
         return "donante/notificaciones";
     }
 
-    // ===================== Seguimiento de entregas (logisticas-service) =====================
+    // Seguimiento
 
     @GetMapping("/seguimiento")
     public String seguimiento(Model model) {
@@ -134,7 +145,7 @@ public class DonanteController {
         return "donante/seguimiento";
     }
 
-    // Id del donante logueado (lo carga UsuarioActualAdvice); si falta, la vista muestra el aviso
+    // Id del donante que vino en el token; si es null la vista muestra el aviso
     private Long idDonante(Model model) {
         UsuarioActualDTO usuario = (UsuarioActualDTO) model.getAttribute("usuarioActual");
         Long id = usuario == null ? null : usuario.idDonante();

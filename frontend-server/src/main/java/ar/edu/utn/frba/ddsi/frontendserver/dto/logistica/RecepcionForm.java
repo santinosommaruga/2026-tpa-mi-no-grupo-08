@@ -7,7 +7,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.ArrayList;
 import java.util.List;
 
-// Formulario de confirmación de recepción de una entrega (th:object)
+// Formulario de confirmar recepción
 @Data
 @NoArgsConstructor
 public class RecepcionForm {

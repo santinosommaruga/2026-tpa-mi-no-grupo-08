@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontendserver.dto.logistica;
 
-// Camión tal como lo devuelve y lo recibe logisticas-service (/logisticas-service/camiones)
+// Camión como lo manda y lo recibe logística
 public record CamionDTO(
         String id,
         String patente,

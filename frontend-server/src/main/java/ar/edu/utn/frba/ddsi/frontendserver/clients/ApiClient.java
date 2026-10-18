@@ -10,14 +10,9 @@ import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Base de los clientes HTTP hacia los servicios del backend.
- * Traduce los errores HTTP a excepciones del front:
- *  - respuesta con error (400, 404, 409...) → ApiException con el mensaje que devolvió el servicio
- *  - servicio caído o inaccesible            → ServicioNoDisponibleException
- */
+// Base de los clientes HTTP: si el servicio responde con error tira ApiException, si está caído ServicioNoDisponibleException
 public abstract class ApiClient {
-    // Los servicios responden los errores como {"error": "...", "message": "...", "timestamp": "..."}
+    // Los servicios mandan el error con un campo "message"
     private static final Pattern MENSAJE = Pattern.compile("\"message\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
 
     protected final RestClient http;
