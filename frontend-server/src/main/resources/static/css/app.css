@@ -138,6 +138,7 @@ a:hover { color: var(--color-primary-strong); }
   cursor: pointer;
   position: relative;
   transition: background var(--dur-fast) var(--ease);
+  text-decoration: none;
 }
 .icon-btn:hover { background: rgba(255,255,255,0.16); }
 .icon-btn .badge-dot {
@@ -1346,4 +1347,28 @@ fieldset legend { font-size: var(--text-sm); font-weight: var(--weight-medium); 
   .topbar, .sidebar, .public-topbar, .toast-region, .skip-link, .map-zoom { display: none !important; }
   body { background: #fff; }
   .card { box-shadow: none; }
+}
+
+/* ---- Dark mode: mejoras de contraste ---- */
+[data-theme="dark"] .icon-btn .badge-dot {
+  border-color: #be123c;
+}
+
+[data-theme="dark"] .topbar,
+[data-theme="dark"] .topbar .brand,
+[data-theme="dark"] .topbar .user {
+  color: #ffffff;
+}
+
+[data-theme="dark"] .sidebar-nav a,
+[data-theme="dark"] .sidebar-nav .nav-btn {
+  color: var(--color-text);
+}
+
+[data-theme="dark"] .help-card {
+  background: var(--color-surface-2);
+}
+
+[data-theme="dark"] .help-card strong {
+  color: var(--color-text);
 }

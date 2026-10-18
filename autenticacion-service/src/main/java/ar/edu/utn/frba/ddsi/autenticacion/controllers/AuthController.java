@@ -46,6 +46,7 @@ public class AuthController {
       AuthResponse response = AuthResponse.builder()
           .accessToken(accessToken)
           .refreshToken(refreshToken)
+          .nombre(usuario.getNombre())
           .build();
 
       log.info("El usuario {} inició sesión.", username);

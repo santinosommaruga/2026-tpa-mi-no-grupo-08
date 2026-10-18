@@ -32,7 +32,10 @@ public class UsuarioActualAdvice {
         Object username = session.getAttribute("username");
         if (username == null) return null;
 
-        String nombre = username.toString();
+        Object nombreAttr = session.getAttribute("nombre");
+        String nombre = (nombreAttr != null && !nombreAttr.toString().isBlank())
+            ? nombreAttr.toString()
+            : username.toString();
         Object rol = session.getAttribute("rol");
         return new UsuarioActualDTO(nombre, iniciales(nombre), rol != null ? rol.toString() : null,
                 idDe(session, "idDonante", idDonantePrueba),

@@ -13,6 +13,36 @@
   "use strict";
   document.documentElement.classList.add("js");
 
+  /* ---- Tema claro / oscuro ---- */
+  var THEME_KEY = "dt-theme";
+
+  function getSavedTheme() {
+    try {
+      var saved = localStorage.getItem(THEME_KEY);
+      if (saved === "dark" || saved === "light") return saved;
+    } catch (e) {}
+    if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      return "dark";
+    }
+    return "light";
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    document.body.setAttribute("data-theme", theme);
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+    var icon = document.getElementById("theme-icon");
+    if (icon) icon.textContent = theme === "dark" ? "☀️" : "🌙";
+  }
+
+  window.toggleTheme = function (e) {
+    if (e) e.preventDefault();
+    var current = document.documentElement.getAttribute("data-theme") || getSavedTheme();
+    applyTheme(current === "dark" ? "light" : "dark");
+  };
+
+  applyTheme(getSavedTheme());
+
   /* ---------- Drawer móvil ---------- */
   var toggle = document.querySelector(".menu-toggle");
   var sidebar = document.querySelector(".sidebar");

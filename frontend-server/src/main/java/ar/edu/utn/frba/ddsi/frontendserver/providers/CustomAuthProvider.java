@@ -70,6 +70,7 @@ public class CustomAuthProvider implements AuthenticationProvider {
             Long idEntidad = jwtClaimsReader.obtenerEntidadId(claims);
 
             request.getSession().setAttribute("rol", rol);
+            request.getSession().setAttribute("nombre", authResponse.getNombre());
             request.getSession().setAttribute("permisos", permisos);
 
             request.getSession().setAttribute("idDonante", idDonante);

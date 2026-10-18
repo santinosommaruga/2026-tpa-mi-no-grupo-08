@@ -32,6 +32,7 @@
     <th:block th:case="*">Donante</th:block>
   </span>
   <div class="topbar-actions">
+    <button id="theme-toggle" class="icon-btn" type="button" onclick="toggleTheme(event)" title="Cambiar tema" aria-label="Cambiar tema claro/oscuro"><span id="theme-icon">🌙</span></button>
     <!--/* El admin todavía no tiene página de notificaciones */-->
     <a th:if="${rol != 'admin'}" class="icon-btn" th:href="@{/{r}/notificaciones(r=${rol})}" title="Notificaciones" aria-label="Notificaciones"><span aria-hidden="true">🔔</span><span class="badge-dot" aria-hidden="true"></span></a>
     <a th:if="${rol == 'admin'}" class="icon-btn" href="#" title="Notificaciones" aria-label="Notificaciones" data-toast="Centro de notificaciones del administrador (demo del maquetado)." data-toast-type="info"><span aria-hidden="true">🔔</span><span class="badge-dot" aria-hidden="true"></span></a>
