@@ -10,4 +10,5 @@ public interface NotificacionService {
   void enviar(NotificacionRequest request);
   List<Notificacion> listar();
   List<EventoNotificacion> obtenerHistorial(Long id);
+  List<Notificacion> listarPorDestinatario(String destinatario);
 }

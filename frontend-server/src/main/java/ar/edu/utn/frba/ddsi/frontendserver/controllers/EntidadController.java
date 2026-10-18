@@ -22,6 +22,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import ar.edu.utn.frba.ddsi.frontendserver.services.NotificacionesService;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.EntidadBeneficiariaDTO;
 
 import java.util.List;
 import java.util.Map;
@@ -38,17 +40,20 @@ public class EntidadController {
     private final ResumenEntregasService resumenEntregasService;
     private final DonacionesService donacionesService;
     private final String logisticaWsUrl;
+    private final NotificacionesService notificacionesService;
 
     public EntidadController(RecepcionService recepcionService,
                              SeguimientoService seguimientoService,
                              ResumenEntregasService resumenEntregasService,
                              DonacionesService donacionesService,
+                             NotificacionesService notificacionesService,
                              @Value("${logisticas.ws.url:http://localhost:8083/ws-logistica}") String logisticaWsUrl) {
         this.recepcionService = recepcionService;
         this.seguimientoService = seguimientoService;
         this.resumenEntregasService = resumenEntregasService;
         this.donacionesService = donacionesService;
         this.logisticaWsUrl = logisticaWsUrl;
+        this.notificacionesService = notificacionesService;
     }
 
     @ModelAttribute("rol")
@@ -189,6 +194,17 @@ public class EntidadController {
     public String notificaciones(Model model) {
         model.addAttribute("titulo", "Notificaciones");
         model.addAttribute("paginaActiva", "notificaciones");
+        Long idEntidad = idEntidad(model);
+        if (idEntidad == null) return "entidad/notificaciones";
+        try {
+            EntidadBeneficiariaDTO entidad = donacionesService.entidad(idEntidad);
+            if (!entidad.representantes().isEmpty()) {
+                String mail = entidad.representantes().get(0).mail();
+                model.addAttribute("notificaciones", notificacionesService.notificacionesDelUsuario(mail));
+            }
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("errorServicio", e.getMessage());
+        }
         return "entidad/notificaciones";
     }
 

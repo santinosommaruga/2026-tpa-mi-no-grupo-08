@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import ar.edu.utn.frba.ddsi.frontendserver.services.NotificacionesService;
 
 import java.util.List;
 
@@ -32,17 +33,20 @@ public class DonanteController {
     private final ResumenEntregasService resumenEntregasService;
     private final DonacionesService donacionesService;
     private final String logisticaWsUrl;
+    private final NotificacionesService notificacionesService;
 
     public DonanteController(IncentivosDonanteService incentivosService,
                              SeguimientoService seguimientoService,
                              ResumenEntregasService resumenEntregasService,
                              DonacionesService donacionesService,
+                             NotificacionesService notificacionesService,
                              @Value("${logisticas.ws.url:http://localhost:8083/ws-logistica}") String logisticaWsUrl) {
         this.incentivosService = incentivosService;
         this.seguimientoService = seguimientoService;
         this.resumenEntregasService = resumenEntregasService;
         this.donacionesService = donacionesService;
         this.logisticaWsUrl = logisticaWsUrl;
+        this.notificacionesService = notificacionesService;
     }
 
     @ModelAttribute("rol")
@@ -151,6 +155,14 @@ public class DonanteController {
     public String notificaciones(Model model) {
         model.addAttribute("titulo", "Notificaciones");
         model.addAttribute("paginaActiva", "notificaciones");
+        Long idDonante = idDonante(model);
+        if (idDonante == null) return "donante/notificaciones";
+        try {
+            String mail = donacionesService.donante(idDonante).mail();
+            model.addAttribute("notificaciones", notificacionesService.notificacionesDelUsuario(mail));
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("errorServicio", e.getMessage());
+        }
         return "donante/notificaciones";
     }
 

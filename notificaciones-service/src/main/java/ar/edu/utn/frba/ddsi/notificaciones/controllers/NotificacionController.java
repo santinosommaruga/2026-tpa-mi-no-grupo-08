@@ -26,7 +26,10 @@ public class NotificacionController {
   }
 
   @GetMapping
-  public List<Notificacion> listar() {
+  public List<Notificacion> listar(@RequestParam(required = false) String destinatario) {
+    if (destinatario != null && !destinatario.isBlank()) {
+      return notificacionService.listarPorDestinatario(destinatario);
+    }
     return notificacionService.listar();
   }
 

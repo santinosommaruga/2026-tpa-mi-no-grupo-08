@@ -60,4 +60,9 @@ public class NotificacionServiceImpl implements NotificacionService {
         .orElseThrow(() -> new ResourceNotFoundException("Notificación no encontrada con id: " + id));
     return notificacion.getHistorial();
   }
+
+  @Override
+  public List<Notificacion> listarPorDestinatario(String destinatario) {
+    return notificacionRepository.findByDestinatario(destinatario);
+  }
 }

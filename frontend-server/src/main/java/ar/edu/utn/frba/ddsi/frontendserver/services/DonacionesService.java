@@ -53,4 +53,8 @@ public class DonacionesService {
   public void crearNecesidad(Object request) {
     donacionesClient.crearNecesidad(request);
   }
+
+  public EntidadBeneficiariaDTO entidad(Long idEntidad) {
+    return donacionesClient.entidad(idEntidad);
+  }
 }
