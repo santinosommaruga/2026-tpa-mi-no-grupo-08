@@ -1,8 +1,5 @@
 <!DOCTYPE html>
-<!--
-  Incentivos del donante (incentivos-service).
-  El DonanteController carga: panel (PanelIncentivosDTO), sinVincular / errorServicio.
--->
+<!-- Incentivos del donante, con los datos del servicio de incentivos -->
 <html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
 <th:block th:fragment="contenido">
       <nav th:replace="~{fragments/ui :: migas}"></nav>
@@ -71,7 +68,7 @@
             </li>
           </ul>
 
-          <!--/* Visibilidad pública de las insignias (PUT /donantes/{id}/insignias-visibles) */-->
+          <!--/* Mostrar u ocultar las insignias */-->
           <form th:unless="${#lists.isEmpty(conInsignia)}" th:action="@{/donante/incentivos/insignias}" method="post"
                 style="display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap;margin-top:var(--space-4)">
             <input type="hidden" name="visibles" th:value="${!panel.insigniasVisibles}">

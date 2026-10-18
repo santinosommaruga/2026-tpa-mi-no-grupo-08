@@ -3,7 +3,7 @@ package ar.edu.utn.frba.ddsi.frontendserver.dto.logistica;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-// Objeto del formulario de alta / edición de camión (th:object + th:field)
+// Formulario de alta y edición de camión
 @Data
 @NoArgsConstructor
 public class CamionForm {

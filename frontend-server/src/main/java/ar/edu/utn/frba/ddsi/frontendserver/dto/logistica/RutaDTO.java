@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-// Ruta de un camión (/logisticas-service/rutas). estado: PLANIFICADA | EN_CURSO | FINALIZADA
+// Ruta de un camión. estado: PLANIFICADA, EN_CURSO o FINALIZADA
 public record RutaDTO(
         String id,
         String patenteCamion,

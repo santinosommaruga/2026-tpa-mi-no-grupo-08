@@ -82,8 +82,7 @@ public class NotificacionLogisticaServiceImpl implements NotificacionLogisticaSe
     publicar(new NotificacionRequest(contacto.getValor(), mensaje, contacto.getTipo().name()));
   }
 
-  // La notificación es un efecto secundario: si RabbitMQ falla, el cambio de estado
-  // de la entrega ya quedó guardado, así que se registra el error y no se corta la operación.
+  // Si RabbitMQ falla solo se loguea, el cambio de estado de la entrega ya quedó guardado
   private void publicar(NotificacionRequest request) {
     try {
       notificacionPublisher.publicar(request);

@@ -45,8 +45,7 @@ public class NotificacionIncentivosServiceImpl implements NotificacionIncentivos
     ));
   }
 
-  // La notificación es un efecto secundario: si RabbitMQ falla no se corta la operación,
-  // porque una excepción acá haría rollback del progreso del donante.
+  // Si RabbitMQ falla no se corta la operación, si no se haría rollback del progreso del donante
   private void publicar(NotificacionRequest request) {
     if (request.destinatario() == null || request.medioNotificacion() == null) {
       LOGGER.warn("El donante no tiene contacto o medio de notificación cargado; no se notifica");

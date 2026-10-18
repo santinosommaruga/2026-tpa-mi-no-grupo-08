@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 import java.util.Comparator;
 import java.util.List;
 
-// Misiones, progreso e insignias de un donante (incentivos-service)
+// Misiones, progreso e insignias del donante
 @Service
 public class IncentivosDonanteService {
     private final IncentivosClient incentivosClient;
@@ -20,10 +20,7 @@ public class IncentivosDonanteService {
         this.incentivosClient = incentivosClient;
     }
 
-    /**
-     * Arma la pantalla de incentivos. Si el donante no está registrado en Incentivos,
-     * la ApiException (404) llega al controller, que la muestra como aviso.
-     */
+    // Si el donante no está en incentivos, el 404 llega al controller y se muestra como aviso
     public PanelIncentivosDTO obtenerPanel(Long idDonante) {
         MetricasDonanteDTO metricas = incentivosClient.metricas(idDonante);
 
@@ -45,11 +42,16 @@ public class IncentivosDonanteService {
         return new PanelIncentivosDTO(metricas, mision, nombre(tipo), descripcion(tipo), icono(tipo), completadas, visibles);
     }
 
+    // Para el dashboard alcanza con las métricas (categoría y totales)
+    public MetricasDonanteDTO metricas(Long idDonante) {
+        return incentivosClient.metricas(idDonante);
+    }
+
     public void cambiarVisibilidadInsignias(Long idDonante, boolean visibles) {
         incentivosClient.cambiarVisibilidadInsignias(idDonante, visibles);
     }
 
-    // tipoMision es el nombre de la clase de la misión en incentivos-service
+    // tipoMision es el nombre de la clase de la misión en incentivos
     private String nombre(String tipo) {
         if (tipo == null) return null;
         return switch (tipo) {

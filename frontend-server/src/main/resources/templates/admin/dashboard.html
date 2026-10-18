@@ -1,10 +1,5 @@
 <!DOCTYPE html>
-<!--
-  Dashboard de administración.
-  El AdminController carga en el Model: resumen (logisticas-service) y podio (incentivos-service).
-  Si un servicio no responde llega errorLogistica / errorIncentivos y esa parte muestra un aviso.
-  Los indicadores del depósito (Donaciones) se agregan cuando se integre ese servicio.
--->
+<!-- Dashboard del admin. Falta lo del depósito, que sale del servicio de donaciones -->
 <html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
 <th:block th:fragment="contenido">
       <div th:replace="~{fragments/ui :: encabezado(icono='🏠', titulo='Panel de administración', subtitulo='Resumen operativo de la logística y accesos a las tareas frecuentes.')}"></div>
@@ -54,7 +49,7 @@
           <a class="btn btn-outline btn-block" th:href="@{/admin/camiones}">Administrar</a>
         </article>
 
-        <!-- Podio del último ranking (incentivos-service) -->
+        <!-- Podio del último ranking -->
         <article class="card card-pad">
           <h2 style="font-size:var(--text-base)"><span aria-hidden="true">🏆</span> Ranking de Donantes</h2>
           <p th:if="${errorIncentivos}" class="text-small text-muted" th:text="${errorIncentivos}">Incentivos no disponible</p>

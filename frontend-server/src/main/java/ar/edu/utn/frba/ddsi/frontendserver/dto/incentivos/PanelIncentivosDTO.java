@@ -2,10 +2,7 @@ package ar.edu.utn.frba.ddsi.frontendserver.dto.incentivos;
 
 import java.util.List;
 
-/**
- * Lo que muestra la pantalla de incentivos del donante.
- * misionActual / nombreMision / descripcionMision / iconoMision son null si ya completó todas las misiones.
- */
+// Datos de la pantalla de incentivos. Lo de la misión queda en null si ya completó todas
 public record PanelIncentivosDTO(
         MetricasDonanteDTO metricas,
         MisionActualDTO misionActual,

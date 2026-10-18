@@ -12,13 +12,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/**
- * Entregas que recibe una entidad beneficiaria (logisticas-service): listado, confirmación de
- * recepción con fotos y aviso de entrega no recibida. Siempre verifica que la entrega sea de esa entidad.
- */
+// Entregas de la entidad: listado, confirmar recepción y no recibida. Siempre chequea que la entrega sea de esa entidad
 @Service
 public class RecepcionService {
-    // Orden del listado: primero lo que requiere acción de la entidad
+    // Primero lo que la entidad tiene que confirmar
     private static final Map<String, Integer> ORDEN = Map.of("EN_TRASLADO", 0, "PENDIENTE", 1, "NO_RECIBIDA", 2, "ENTREGADA", 3);
 
     private final LogisticaClient logisticaClient;
@@ -29,7 +26,7 @@ public class RecepcionService {
         this.fotoStorageService = fotoStorageService;
     }
 
-    // estado: null = todas, o PENDIENTE | EN_TRASLADO | ENTREGADA | NO_RECIBIDA
+    // estado null trae todas
     public List<EntregaDTO> entregasDeLaEntidad(Long idEntidad, String estado) {
         return logisticaClient.listarEntregas().stream()
                 .filter(e -> Objects.equals(e.idEntidadBeneficiaria(), idEntidad))
@@ -39,7 +36,7 @@ public class RecepcionService {
                 .toList();
     }
 
-    // La entrega que se va a confirmar; ApiException 404 si no existe o no es de esta entidad
+    // 404 si la entrega no existe o no es de esta entidad
     public EntregaDTO entregaDeLaEntidad(String idEntrega, Long idEntidad) {
         EntregaDTO entrega = logisticaClient.obtenerEntrega(idEntrega);
         if (!Objects.equals(entrega.idEntidadBeneficiaria(), idEntidad)) {

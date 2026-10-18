@@ -1,19 +1,15 @@
 <!DOCTYPE html>
-<!--
-  Mapa de seguimiento de entregas en tiempo real, compartido por donante/seguimiento y entidad/seguimiento.
-  Usa del Model: seguimientos (List<SeguimientoDTO>), logisticaWsUrl, errorServicio y sinVincular.
-  Uso: <div th:replace="~{fragments/seguimiento :: mapa(tipo='donante', textoVacio='...')}"></div>
--->
+<!-- Mapa de seguimiento, lo usan el donante y la entidad: mapa(tipo='donante', textoVacio='...') -->
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <body>
 
 <th:block th:fragment="mapa">
-      <!--/* th:replace se evalúa antes que th:if: la condición va dentro de la expresión */-->
+      <!--/* th:replace va antes que th:if, por eso la condición va adentro */-->
       <div th:replace="${sinVincular} ? ~{fragments/ui :: sinVincular(${tipo})} : ~{}"></div>
       <p th:if="${errorServicio}" class="banner banner-danger" role="alert"><span aria-hidden="true">⚠</span> <span th:text="${errorServicio}">Logística no disponible</span></p>
 
       <th:block th:unless="${sinVincular}">
-      <!--/* Leaflet (mapa) y SockJS + STOMP (posiciones en vivo) */-->
+      <!--/* Leaflet para el mapa, SockJS y STOMP para las posiciones en vivo */-->
       <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 
       <div class="map-layout">

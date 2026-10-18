@@ -3,39 +3,44 @@
 <th:block th:fragment="contenido">
       <div th:replace="~{fragments/ui :: encabezado(icono='🏠', titulo=${'¡Hola, ' + (usuarioActual?.nombre ?: 'Comedor Escobar Sonrisas') + '!'}, subtitulo='Este es el resumen de tus necesidades y de las donaciones asignadas a tu organización.')}"></div>
 
-      <p class="banner banner-info">
+      <div th:replace="${sinVincular} ? ~{fragments/ui :: sinVincular('entidad')} : ~{}"></div>
+      <p th:if="${errorServicio}" class="banner banner-info" role="status"><span aria-hidden="true">ℹ️</span> <span th:text="${errorServicio}">Logística no disponible</span></p>
+
+      <!--/* Aviso solo si hay una entrega en traslado hacia la entidad */-->
+      <p th:if="${resumen?.enCamino != null}" class="banner banner-info" th:with="e=${resumen.enCamino}">
         <span aria-hidden="true">🚚</span>
-        <span><strong>Tenés una entrega en camino.</strong> El camión ABC-123 está en traslado hacia tu sede con “Bancos para los niños”.</span>
-        <span class="b-actions"><a class="btn btn-primary btn-sm" href="seguimiento.html">Seguir en el mapa</a></span>
+        <span><strong th:text="${resumen.enTraslado > 1} ? 'Tenés ' + ${resumen.enTraslado} + ' entregas en camino.' : 'Tenés una entrega en camino.'">Tenés una entrega en camino.</strong>
+          <th:block th:if="${e.patenteCamion != null}" th:text="'El camión ' + ${e.patenteCamion} + ' está en traslado hacia tu sede con la entrega ' + ${e.codigo} + '.'">El camión ABC-123 está en traslado hacia tu sede.</th:block></span>
+        <span class="b-actions"><a class="btn btn-primary btn-sm" th:href="@{/entidad/seguimiento}">Seguir en el mapa</a></span>
       </p>
 
-      <div class="grid grid-4" style="margin-top:var(--space-4)">
-        <div class="card stat"><span class="num">3</span><span class="lbl">Necesidades activas</span></div>
-        <div class="card stat"><span class="num">5</span><span class="lbl">Donaciones asignadas</span></div>
-        <div class="card stat"><span class="num">1</span><span class="lbl">Entregas en camino</span></div>
-        <div class="card stat"><span class="num">23</span><span class="lbl">Donaciones recibidas</span></div>
+      <div class="grid grid-4" style="margin-top:var(--space-4)" th:unless="${sinVincular}">
+        <div class="card stat"><span class="num" th:text="${resumen?.asignadas} ?: '—'">5</span><span class="lbl">Donaciones asignadas</span></div>
+        <div class="card stat"><span class="num" th:text="${resumen?.enTraslado} ?: '—'">1</span><span class="lbl">Entregas en camino</span></div>
+        <div class="card stat"><span class="num" th:text="${resumen?.entregadas} ?: '—'">23</span><span class="lbl">Donaciones recibidas</span></div>
+        <div class="card stat"><span class="num" th:text="${resumen?.noRecibidas} ?: '—'">0</span><span class="lbl">No recibidas</span></div>
       </div>
 
       <div class="grid grid-2" style="margin-top:var(--space-5)">
         <article class="card card-pad">
           <h2 style="font-size:var(--text-base)"><span aria-hidden="true">📋</span> Registrar Necesidades</h2>
           <p class="text-small text-muted">Declarás los bienes que tu entidad necesita recibir, ya sean consumos habituales o pedidos extraordinarios.</p>
-          <a class="btn btn-primary btn-block" href="necesidades.html">Registrar una necesidad</a>
+          <a class="btn btn-primary btn-block" th:href="@{/entidad/necesidades}">Registrar una necesidad</a>
         </article>
         <article class="card card-pad">
           <h2 style="font-size:var(--text-base)"><span aria-hidden="true">📦</span> Donaciones Asignadas</h2>
           <p class="text-small text-muted">Revisá el estado de las donaciones que fueron asignadas a tu organización.</p>
-          <a class="btn btn-outline btn-block" href="donaciones-asignadas.html">Ver donaciones asignadas</a>
+          <a class="btn btn-outline btn-block" th:href="@{/entidad/donaciones-asignadas}">Ver donaciones asignadas</a>
         </article>
         <article class="card card-pad">
           <h2 style="font-size:var(--text-base)"><span aria-hidden="true">✅</span> Confirmar Recepción</h2>
           <p class="text-small text-muted">Cuando recibas una donación, confirmá la recepción y adjuntá fotos como evidencia.</p>
-          <a class="btn btn-outline btn-block" href="confirmar-recepcion.html">Confirmar una recepción</a>
+          <a class="btn btn-outline btn-block" th:href="@{/entidad/donaciones-asignadas(estado='EN_TRASLADO')}">Confirmar una recepción</a>
         </article>
         <article class="card card-pad">
           <h2 style="font-size:var(--text-base)"><span aria-hidden="true">🚚</span> Seguimiento de Entregas</h2>
           <p class="text-small text-muted">Seguí en el mapa los camiones que traen las donaciones a tu sede.</p>
-          <a class="btn btn-outline btn-block" href="seguimiento.html">Abrir mapa</a>
+          <a class="btn btn-outline btn-block" th:href="@{/entidad/seguimiento}">Abrir mapa</a>
         </article>
       </div>
 </th:block>

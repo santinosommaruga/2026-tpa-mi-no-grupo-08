@@ -2,8 +2,7 @@ package ar.edu.utn.frba.ddsi.frontendserver.dto.incentivos;
 
 import java.time.LocalDateTime;
 
-// Misión en curso de un donante (/incentivos-service/donantes/{id}/mision-actual).
-// tipoMision: Racha | Completitud | DonacionesExitosas | HabilDonador · progreso: 0 a 100
+// Misión en curso del donante, progreso va de 0 a 100
 public record MisionActualDTO(
         Long idMision,
         String tipoMision,

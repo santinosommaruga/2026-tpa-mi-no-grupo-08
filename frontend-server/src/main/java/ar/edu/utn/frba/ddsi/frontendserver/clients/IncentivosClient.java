@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-// Cliente HTTP de incentivos-service
+// Le pega al servicio de incentivos
 @Component
 public class IncentivosClient extends ApiClient {
     private static final String BASE = "/incentivos-service";
@@ -34,7 +34,7 @@ public class IncentivosClient extends ApiClient {
         return llamar(() -> http.get().uri(BASE + "/ranking/top-3/{mes}", mes).retrieve().body(RankingDTO.class));
     }
 
-    // ---------- Incentivos de un donante ----------
+    // Donante
 
     public MetricasDonanteDTO metricas(Long idDonante) {
         return llamar(() -> http.get().uri(BASE + "/donantes/{id}/metricas", idDonante).retrieve().body(MetricasDonanteDTO.class));

@@ -13,10 +13,7 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
-/**
- * Entregas en traslado con la ruta (y la última posición) del camión que las lleva.
- * Lo usan las pantallas de seguimiento del donante y de la entidad beneficiaria.
- */
+// Entregas en traslado con la ruta del camión, para el seguimiento del donante y de la entidad
 @Service
 public class SeguimientoService {
     private final LogisticaClient logisticaClient;

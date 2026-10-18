@@ -13,11 +13,11 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
-// Ranking mensual de donantes (incentivos-service) para el panel de administración
+// Ranking mensual de donantes para el admin
 @Service
 public class RankingService {
     private static final DateTimeFormatter FORMATO_MES = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("es-AR"));
-    // Cantidad de meses anteriores que se muestran en el historial
+    // Meses anteriores que se muestran en el historial
     private static final int MESES_HISTORIAL = 6;
 
     private final IncentivosClient incentivosClient;
