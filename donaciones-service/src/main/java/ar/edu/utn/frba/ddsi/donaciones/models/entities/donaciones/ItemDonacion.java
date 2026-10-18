@@ -43,12 +43,10 @@ public class ItemDonacion {
         TipoBienEnum tipoEste = this.bien.getTipoBien();
         TipoBienEnum tipoOtro = otro.getBien().getTipoBien();
 
-        // Si no son del mismo tipo, nunca son compatibles
         if (tipoEste != tipoOtro) {
             return false;
         }
-
-        // 2. Evaluar condiciones según el tipo de bien
+        
         return switch (tipoEste) {
             case PERECEDERO -> Objects.equals(this.fechaVencimiento, otro.getFechaVencimiento());
             case ESTADO_USO -> Objects.equals(this.usado, otro.getUsado());

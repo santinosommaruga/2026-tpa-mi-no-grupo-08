@@ -1,4 +1,3 @@
-Registro actual
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -7,24 +6,23 @@ Registro actual
   <meta name="description" content="Creá tu cuenta en DonaTrack como persona donante o entidad beneficiaria.">
   <title>Crear cuenta · DonaTrack</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
-  <!-- Tipografía Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/tokens.css" th:href="@{/css/tokens.css}">
   <link rel="stylesheet" href="/css/styles.css" th:href="@{/css/styles.css}">
+  <script src="//accounts.google.com/gsi/client" async defer></script>
 </head>
 <body style="display:flex;flex-direction:column;min-height:100vh">
 <a class="skip-link" href="#main" data-i18n="skip_link">Saltar al contenido principal</a>
 
-<header th:replace="~{fragments/topbar :: topbar}"></header>
+<header th:replace="~{fragments/topbar :: topbar(page='registro')}"></header>
 
 <div class="auth-layout">
   <!-- Panel de beneficios (onboarding hints) -->
-  <!-- Panel lateral de beneficios adaptable a Modo Claro y Oscuro -->
-  <aside class="auth-aside auth-aside-register" aria-label="Beneficios de registrarte"
+  <aside class="auth-aside" aria-label="Beneficios de registrarte"
          th:style="|background-image: var(--auth-aside-overlay), url('@{/img/login-foto.png}');|">
-    <div class="auth-aside-content auth-aside-benefits-content">
+    <div class="auth-aside-content">
       <div class="auth-aside-header">
         <h1 data-i18n="register_aside_title">Sumate a DonaTrack</h1>
         <p data-i18n="register_aside_desc">Registrate y empezá a hacer la diferencia. Tu donación puede cambiar la realidad de muchas familias.</p>
@@ -55,16 +53,30 @@ Registro actual
   <main id="main" class="auth-main">
     <div class="card card-pad auth-card">
       <h1 style="font-size:var(--text-xl);margin:0 0 var(--space-1)" data-i18n="register_title">Crear cuenta</h1>
-      <p class="section-sub" style="margin:0 0 var(--space-5)" data-i18n="register_subtitle">Completá los datos según tu tipo de perfil.</p>
+      <p class="section-sub" style="margin:0 0 var(--space-4)" data-i18n="register_subtitle">Completá los datos según tu tipo de perfil.</p>
 
       <!-- Selector de Pestañas (Tabs) -->
-      <div class="tabs" role="tablist" aria-label="Tipo de perfil" data-i18n-aria="register_tablist_aria">
+      <div class="tabs" role="tablist" aria-label="Tipo de perfil" data-i18n-aria="register_tablist_aria" style="margin-bottom:var(--space-4)">
         <button type="button" role="tab" id="tab-donante" aria-selected="true" aria-controls="panel-donante" class="tab-btn is-active" onclick="switchRegisterTab('donante')">
           <span aria-hidden="true">🤲</span> <span data-i18n="register_tab_donor">Persona donante</span>
         </button>
         <button type="button" role="tab" id="tab-entidad" aria-selected="false" aria-controls="panel-entidad" tabindex="-1" class="tab-btn" onclick="switchRegisterTab('entidad')">
           <span aria-hidden="true">🏢</span> <span data-i18n="register_tab_entity">Entidad beneficiaria</span>
         </button>
+      </div>
+
+      <!-- Botón de Registro Rápido con Google -->
+      <div style="margin-bottom:var(--space-5);text-align:center">
+        <div id="g_id_onload"
+             th:data-client_id="${@environment.getProperty('google.client-id')}"
+             data-callback="handleGoogleRegisterResponse">
+        </div>
+        <div class="g_id_signin" data-type="standard" data-size="large" data-theme="outline" data-text="signup_with" data-shape="rectangular" data-logo_alignment="left" style="display:flex;justify-content:center"></div>
+        <div style="display:flex;align-items:center;margin-top:var(--space-4)">
+          <hr style="flex:1;border:0;border-top:1px solid var(--color-border, #e2e8f0)">
+          <span style="padding:0 var(--space-2);font-size:0.8rem;color:var(--color-text-muted, #64748b)">o completá el formulario</span>
+          <hr style="flex:1;border:0;border-top:1px solid var(--color-border, #e2e8f0)">
+        </div>
       </div>
 
       <!-- ============ PANEL DONANTE ============ -->
@@ -74,170 +86,174 @@ Registro actual
             <legend class="visually-hidden">Tipo de persona donante</legend>
             <div class="segmented" data-switch-group="tipo-persona">
               <label class="seg">
-                <input type="radio" name="tipo-persona" value="humana" checked data-show="#donante-humana" data-hide="#donante-juridica">
-                <span class="soft"><span aria-hidden="true">👤</span> <span data-i18n="register_person_human">Persona Humana</span></span>
+                <input type="radio" name="tipo-persona" value="fisica" checked onclick="switchDonorType('fisica')">
+                <span>Persona humana</span>
               </label>
               <label class="seg">
-                <input type="radio" name="tipo-persona" value="juridica" data-show="#donante-juridica" data-hide="#donante-humana">
-                <span class="soft"><span aria-hidden="true">🏢</span> <span data-i18n="register_person_legal">Persona Jurídica</span></span>
+                <input type="radio" name="tipo-persona" value="juridica" onclick="switchDonorType('juridica')">
+                <span>Empresa / Organización</span>
               </label>
             </div>
           </fieldset>
 
-          <p class="banner banner-info"><span aria-hidden="true">ℹ️</span><span>Si ya tenés usuario, <a href="login.html" th:href="@{/login}" data-i18n="register_login_link">iniciá sesión</a> en lugar de registrarte nuevamente.</span></p>
-
-          <!-- Persona humana -->
-          <div id="donante-humana">
-            <div class="form-grid">
-              <div class="field">
-                <label for="d-nombre">Nombre <span class="req" aria-hidden="true">*</span></label>
-                <input class="input" id="d-nombre" name="nombre" type="text" placeholder="Ej: Ana" required autocomplete="given-name">
-              </div>
-              <div class="field">
-                <label for="d-apellido">Apellido <span class="req" aria-hidden="true">*</span></label>
-                <input class="input" id="d-apellido" name="apellido" type="text" placeholder="Ej: García" required autocomplete="family-name">
-              </div>
-              <div class="field">
-                <label for="d-edad">Edad <span class="req" aria-hidden="true">*</span></label>
-                <input class="input" id="d-edad" name="edad" type="number" inputmode="numeric" min="18" max="120" placeholder="Ej: 26" required>
-              </div>
-              <div class="field">
-                <label for="d-doc">Nro. Documento <span class="req" aria-hidden="true">*</span></label>
-                <input class="input" id="d-doc" name="documento" type="text" inputmode="numeric" placeholder="Ej: 12 345 678" required>
-              </div>
-              <div class="field">
-                <label for="d-genero">Género <span class="req" aria-hidden="true">*</span></label>
-                <select class="input" id="d-genero" name="genero" required>
-                  <option value="">No seleccionado</option>
-                  <option>Femenino</option>
-                  <option>Masculino</option>
-                  <option>No binario</option>
-                  <option>Prefiero no decirlo</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="d-direccion">Dirección <span class="req" aria-hidden="true">*</span></label>
-                <input class="input" id="d-direccion" name="direccion" type="text" placeholder="Ej: Av. Corrientes 1234" required autocomplete="street-address">
-              </div>
-            </div>
-          </div>
-
-          <!-- Persona jurídica -->
-          <div id="donante-juridica" hidden>
-            <div class="form-grid">
-              <div class="field">
-                <label for="j-razon">Razón social <span class="req" aria-hidden="true">*</span></label>
-                <input class="input" id="j-razon" name="razon-social" type="text" placeholder="Ej: Arcos Plateados S.A." autocomplete="organization">
-              </div>
-              <div class="field">
-                <label for="j-cuit">CUIT <span class="req" aria-hidden="true">*</span></label>
-                <input class="input" id="j-cuit" name="cuit" type="text" inputmode="numeric" placeholder="Ej: 30-12345678-9">
-              </div>
-              <div class="field">
-                <label for="j-tipo">Tipo de organización <span class="req" aria-hidden="true">*</span></label>
-                <select class="input" id="j-tipo" name="tipo-organizacion">
-                  <option value="">No seleccionado</option>
-                  <option>Gubernamental</option>
-                  <option>ONG</option>
-                  <option>Empresa</option>
-                  <option>Institución</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="j-rubro">Rubro <span class="req" aria-hidden="true">*</span></label>
-                <input class="input" id="j-rubro" name="rubro" type="text" placeholder="Ej: Alimenticio">
-              </div>
-              <div class="field full">
-                <label for="j-representante">Persona representante habilitada <span class="req" aria-hidden="true">*</span></label>
-                <input class="input" id="j-representante" name="representante" type="text" placeholder="Ej: Ana García (DNI 12.345.678)">
-                <p class="hint">La organización podrá tener más de una persona representante habilitada a operar en su nombre.</p>
-              </div>
-            </div>
-          </div>
-
-          <h2 style="font-size:var(--text-sm);letter-spacing:0.6px;text-transform:uppercase;color:var(--color-text-2);border-bottom:1px solid var(--color-border);padding-bottom:var(--space-2);margin:var(--space-6) 0 var(--space-4)" data-i18n="register_contact_title">Medios de contacto</h2>
-
           <div class="form-grid">
+            <div class="field full" id="field-nombre-humana">
+              <label for="d-nombre">Nombre y Apellido</label>
+              <input class="input" id="d-nombre" type="text" placeholder="Ej: Ana María González" required>
+            </div>
+            <div class="field full" id="field-razon-social" style="display:none">
+              <label for="d-razon">Razón social</label>
+              <input class="input" id="d-razon" type="text" placeholder="Ej: Empresa Ejemplo S.A.">
+            </div>
+
+            <div class="field" id="field-doc-humana">
+              <label for="d-doc">Documento (DNI/LC/LE)</label>
+              <input class="input" id="d-doc" type="text" placeholder="Sin puntos: 12345678">
+            </div>
+            <div class="field" id="field-cuit-juridica" style="display:none">
+              <label for="d-cuit">CUIT / CUIL</label>
+              <input class="input" id="d-cuit" type="text" placeholder="Sin guiones: 30123456789">
+            </div>
+
+            <div class="field">
+              <label for="d-email">Correo electrónico</label>
+              <input class="input" id="d-email" type="email" placeholder="ejemplo@email.com" required>
+            </div>
+            <div class="field">
+              <label for="d-pass">Contraseña</label>
+              <input class="input" id="d-pass" type="password" placeholder="Mínimo 8 caracteres" required>
+            </div>
+
             <div class="field full">
-              <label for="d-email">Correo electrónico <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="d-email" name="email" type="email" placeholder="Ej: ana@email.com" required autocomplete="email" aria-describedby="hint-bienvenida">
+              <label for="d-dir">Dirección de retiro habitual</label>
+              <input class="input" id="d-dir" type="text" placeholder="Calle, número, localidad">
             </div>
-            <div class="field">
-              <label for="d-tel">Teléfono <span class="text-muted">(Opcional)</span></label>
-              <input class="input" id="d-tel" name="telefono" type="tel" placeholder="Ej: +54 9 11 1234-5678" autocomplete="tel">
-            </div>
-            <div class="field">
-              <label for="d-wsp">WhatsApp <span class="text-muted">(Opcional)</span></label>
-              <input class="input" id="d-wsp" name="whatsapp" type="tel" placeholder="Ej: +54 9 11 1234-5678">
-            </div>
-            <fieldset class="full">
-              <legend>Medio de contacto preferido <span class="req" aria-hidden="true">*</span></legend>
-              <div class="segmented">
-                <label class="seg"><input type="radio" name="medio-preferido" value="email" checked><span class="soft"><span aria-hidden="true">📧</span> Email</span></label>
-                <label class="seg"><input type="radio" name="medio-preferido" value="telefono"><span class="soft"><span aria-hidden="true">📞</span> Teléfono</span></label>
-                <label class="seg"><input type="radio" name="medio-preferido" value="whatsapp"><span class="soft"><span aria-hidden="true">💬</span> WhatsApp</span></label>
-              </div>
-              <p class="hint" id="hint-bienvenida">Se enviará un email de bienvenida con las credenciales al registrarte.</p>
-            </fieldset>
           </div>
 
-          <div class="form-actions">
-            <p class="left text-small" style="margin:0;align-self:center">¿Ya tenés cuenta? <a href="login.html" th:href="@{/login}" data-i18n="register_login_link">Iniciá sesión</a></p>
-            <button class="btn btn-primary" type="submit" data-i18n="register_btn_donor">＋ Registrarme</button>
+          <div style="margin-top:var(--space-5)">
+            <button class="btn btn-primary btn-block" type="submit">Completar registro como donante →</button>
           </div>
         </form>
       </section>
 
-      <!-- ============ PANEL ENTIDAD BENEFICIARIA ============ -->
-      <section id="panel-entidad" role="tabpanel" aria-labelledby="tab-entidad" hidden>
+      <!-- ============ PANEL ENTIDAD ============ -->
+      <section id="panel-entidad" role="tabpanel" aria-labelledby="tab-entidad" style="display:none">
         <form th:action="@{/login}" method="get" novalidate>
-          <p class="banner banner-info"><span aria-hidden="true">ℹ️</span><span data-i18n="register_banner_entity_desc">Las entidades beneficiarias son organizaciones sin fines de lucro (escuelas rurales, comedores, espacios de tutoría, entre otros) que se registran para recibir donaciones.</span></p>
-
           <div class="form-grid">
-            <div class="field">
-              <label for="e-razon">Razón social <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="e-razon" name="razon-social" type="text" placeholder="Ej: Comedor Infantil Escobar Sonrisas" required autocomplete="organization">
+            <div class="field full">
+              <label for="e-razon">Nombre / Razón social de la organización</label>
+              <input class="input" id="e-razon" type="text" placeholder="Ej: Comedor Comunitario Los Halcones" required>
             </div>
             <div class="field">
-              <label for="e-tipo">Tipo de entidad <span class="req" aria-hidden="true">*</span></label>
-              <select class="input" id="e-tipo" name="tipo-entidad" required>
-                <option value="">No seleccionado</option>
-                <option>Escuela</option>
-                <option>Comedor</option>
-                <option>Hogar</option>
-                <option>Centro comunitario</option>
-                <option>Otro</option>
-              </select>
+              <label for="e-cuit">CUIT de la institución</label>
+              <input class="input" id="e-cuit" type="text" placeholder="30-12345678-9" required>
+            </div>
+            <div class="field">
+              <label for="e-tel">Teléfono de contacto</label>
+              <input class="input" id="e-tel" type="tel" placeholder="011 4000-0000" required>
+            </div>
+            <div class="field">
+              <label for="e-email">Correo electrónico institucional</label>
+              <input class="input" id="e-email" type="email" placeholder="contacto@organizacion.org" required>
+            </div>
+            <div class="field">
+              <label for="e-pass">Contraseña</label>
+              <input class="input" id="e-pass" type="password" placeholder="Mínimo 8 caracteres" required>
             </div>
             <div class="field full">
-              <label for="e-direccion">Dirección completa <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="e-direccion" name="direccion" type="text" placeholder="Ej: Camino Vecinal S/N, La Esperanza" required autocomplete="street-address">
-            </div>
-            <div class="field">
-              <label for="e-tel">Teléfono <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="e-tel" name="telefono" type="tel" placeholder="Ej: +54 9 11 1234-5678" required autocomplete="tel">
-            </div>
-            <div class="field">
-              <label for="e-email">Correo de contacto <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="e-email" name="email" type="email" placeholder="Ej: contacto@entidad.org" required autocomplete="email">
-            </div>
-            <div class="field full">
-              <label for="e-representantes">Personas representantes designadas <span class="req" aria-hidden="true">*</span></label>
-              <textarea class="input" id="e-representantes" name="representantes" placeholder="Ej: Laura Fernández — laura@entidad.org&#10;Pedro Giménez — pedro@entidad.org" aria-describedby="hint-repr" required></textarea>
-              <p class="hint" id="hint-repr">Ingresá nombre y correo de cada representante, una persona por línea.</p>
+              <label for="e-dir">Dirección de la sede / punto de recepción</label>
+              <input class="input" id="e-dir" type="text" placeholder="Calle, número, partido, provincia" required>
             </div>
           </div>
 
-          <div class="form-actions">
-            <p class="left text-small" style="margin:0;align-self:center">¿Ya tenés cuenta? <a href="login.html" th:href="@{/login}" data-i18n="register_login_link">Iniciá sesión</a></p>
-            <button class="btn btn-primary" type="submit" data-i18n="register_btn_entity">＋ Registrar mi organización</button>
+          <div style="margin-top:var(--space-5)">
+            <button class="btn btn-primary btn-block" type="submit">Completar registro de organización →</button>
           </div>
         </form>
       </section>
+
+      <p style="text-align:center;margin:var(--space-4) 0 0" class="text-small text-muted">
+        ¿Ya tenés cuenta? <a href="login.html" th:href="@{/login}" style="font-weight:var(--weight-semibold);color:var(--color-primary)">Iniciar sesión</a>
+      </p>
     </div>
   </main>
 </div>
 
 <script src="/js/app.js" th:src="@{/js/app.js}"></script>
+<script>
+  let activeProfile = 'DONANTE';
+
+  function switchRegisterTab(tab) {
+    const btnDonante = document.getElementById('tab-donante');
+    const btnEntidad = document.getElementById('tab-entidad');
+    const panelDonante = document.getElementById('panel-donante');
+    const panelEntidad = document.getElementById('panel-entidad');
+
+    if (tab === 'donante') {
+      activeProfile = 'DONANTE';
+      btnDonante.classList.add('is-active');
+      btnDonante.setAttribute('aria-selected', 'true');
+      btnEntidad.classList.remove('is-active');
+      btnEntidad.setAttribute('aria-selected', 'false');
+      panelDonante.style.display = 'block';
+      panelEntidad.style.display = 'none';
+    } else {
+      activeProfile = 'ENTIDAD';
+      btnEntidad.classList.add('is-active');
+      btnEntidad.setAttribute('aria-selected', 'true');
+      btnDonante.classList.remove('is-active');
+      btnDonante.setAttribute('aria-selected', 'false');
+      panelEntidad.style.display = 'block';
+      panelDonante.style.display = 'none';
+    }
+  }
+
+  function switchDonorType(tipo) {
+    const fieldNombre = document.getElementById('field-nombre-humana');
+    const fieldRazon = document.getElementById('field-razon-social');
+    const fieldDoc = document.getElementById('field-doc-humana');
+    const fieldCuit = document.getElementById('field-cuit-juridica');
+
+    if (tipo === 'fisica') {
+      fieldNombre.style.display = 'block';
+      fieldRazon.style.display = 'none';
+      fieldDoc.style.display = 'block';
+      fieldCuit.style.display = 'none';
+    } else {
+      fieldNombre.style.display = 'none';
+      fieldRazon.style.display = 'block';
+      fieldDoc.style.display = 'none';
+      fieldCuit.style.display = 'block';
+    }
+  }
+
+  function handleGoogleRegisterResponse(response) {
+    if (!response || !response.credential) return;
+
+    fetch('/auth/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken: response.credential, perfil: activeProfile })
+    })
+            .then(function(res) {
+              if (res.ok) return res.json();
+              throw new Error('Error al registrarse con Google.');
+            })
+            .then(function(data) {
+              if (data && data.redirectUrl) {
+                window.location.href = data.redirectUrl;
+              }
+            })
+            .catch(function(err) {
+              alert(err.message);
+            });
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    if (window.location.hash === '#entidad') {
+      switchRegisterTab('entidad');
+    }
+  });
+</script>
 </body>
 </html>

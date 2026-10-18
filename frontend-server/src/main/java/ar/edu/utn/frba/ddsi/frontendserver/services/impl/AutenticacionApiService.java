@@ -13,13 +13,13 @@ public class AutenticacionApiService {
     private final WebClient webClient;
     private final String backendBaseUrl;
 
-    public AutenticacionApiService(@Value("${autenticacion.service.url}") String backendBaseUrl) {
+    public AutenticacionApiService(@Value("${autenticacion.service.url:http://localhost:8080}") String backendBaseUrl) {
         this.webClient = WebClient.builder().build();
         this.backendBaseUrl = backendBaseUrl;
     }
 
     /**
-     * Autenticación tradicional por usuario y contraseña contra el backend
+     * Autenticación tradicional por usuario y contraseña contra el servicio de autenticación
      */
     public AuthResponse login(String username, String password) {
         LoginRequest request = new LoginRequest(username, password);
@@ -32,10 +32,10 @@ public class AutenticacionApiService {
     }
 
     /**
-     * Autenticación Social Login (Google ID Token)
+     * Autenticación y Registro Social con Google (Google ID Token + Perfil Opcional)
      */
-    public AuthResponse loginGoogle(String idToken) {
-        GoogleLoginRequest request = new GoogleLoginRequest(idToken);
+    public AuthResponse loginGoogle(String idToken, String perfil) {
+        GoogleLoginRequest request = new GoogleLoginRequest(idToken, perfil);
         return webClient.post()
                 .uri(backendBaseUrl + "/api/auth/google")
                 .bodyValue(request)

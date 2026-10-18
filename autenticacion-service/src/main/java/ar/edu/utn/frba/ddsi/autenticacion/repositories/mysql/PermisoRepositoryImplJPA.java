@@ -1,13 +1,14 @@
-package ar.edu.utn.frba.ddsi.donaciones.repositories.mysql;
+package ar.edu.utn.frba.ddsi.autenticacion.repositories.mysql;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.usuarios.Permiso;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.PermisoRepository;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.spring.PermisoRepositorySpringData;
+import ar.edu.utn.frba.ddsi.autenticacion.models.entities.usuarios.Permiso;
+import ar.edu.utn.frba.ddsi.autenticacion.repositories.interfaces.PermisoRepository;
+import ar.edu.utn.frba.ddsi.autenticacion.repositories.interfaces.spring.PermisoRepositorySpringData;
 import lombok.AllArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+
 @Repository
 @Profile({"dev", "default"})
 @AllArgsConstructor

@@ -7,14 +7,17 @@
     </div>
 
     <nav class="topbar-center" aria-label="Navegación principal" data-i18n-aria="nav_main_aria">
-        <!-- Si el usuario NO está logueado: botones Registrarse e Iniciar sesión centrados en el medio -->
+        <!-- Si la página es login o registro, mostrar botón "Volver al inicio" -->
         <ul th:if="${session.username == null and (#authentication == null or #authentication.name == 'anonymousUser')}" class="topbar-center-guest-nav">
-            <li>
+            <li th:if="${page == 'login' or page == 'registro'}">
+                <a href="/" th:href="@{/}" class="topbar-nav-link" style="margin-right:8px" data-i18n="login_back_home">← Volver al inicio</a>
+            </li>
+            <li th:if="${page == null or page != 'registro'}">
                 <a class="btn-nav-outline" href="registro.html" th:href="@{/registro.html}" data-i18n="nav_register">
                     Registrarse
                 </a>
             </li>
-            <li>
+            <li th:if="${page == null or page != 'login'}">
                 <a class="cta btn-nav-primary" href="login.html" th:href="@{/login}" data-i18n="nav_login">
                     Iniciar sesión
                 </a>
@@ -41,34 +44,40 @@
             <span id="theme-icon" aria-hidden="true">🌙</span>
         </button>
 
-        <!-- Menú de Usuario (SOLO se muestra si el usuario está logueado) -->
-        <!-- Contenedor dinámico que muestra el nombre del usuario en una sola línea -->
-        <div th:if="${session.username != null or (#authentication != null and #authentication.name != 'anonymousUser')}" class="user-dropdown">
-            <button id="user-btn" class="user-profile-btn" aria-expanded="false" aria-haspopup="true" aria-label="Menú de usuario" data-i18n-aria="user_menu_aria" onclick="toggleUserMenu(event)">
-        <span class="user-avatar-circle" aria-hidden="true">
-          <svg class="user-icon-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-            <circle cx="12" cy="7" r="4"></circle>
-          </svg>
-        </span>
-                <span class="user-name-label" th:text="${session.username != null ? session.username : #authentication.name}">usuario@email.com</span>
-                <span class="user-caret" aria-hidden="true">▾</span>
+        <!-- Menú Desplegable de Usuario (Logueado / Invitado) -->
+        <div class="user-dropdown">
+            <button id="user-btn" class="icon-btn btn-ghost user-btn" aria-expanded="false" aria-haspopup="true" aria-label="Menú de usuario" data-i18n-aria="user_menu_aria" onclick="toggleUserMenu(event)">
+                <svg class="user-icon-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
             </button>
 
             <div id="user-menu" class="dropdown-menu user-dropdown-menu" role="menu">
-                <div class="user-menu-header">
-                    <div class="user-menu-name" th:text="${session.username != null ? session.username : #authentication.name}">usuario@email.com</div>
-                    <div class="user-menu-badge" th:text="${session.rol != null ? session.rol : 'DONANTE'}">DONANTE</div>
-                </div>
-                <div class="user-menu-divider"></div>
-                <a class="dropdown-item" th:href="${session.rol == 'ADMIN' ? '/admin/dashboard' : '/mapa-donaciones.html'}" role="menuitem">
-                    <span aria-hidden="true">👤</span> <span data-i18n="menu_profile">Mi panel</span>
-                </a>
-                <form th:action="@{/logout}" method="post" style="margin:0;padding:0;">
-                    <button type="submit" class="dropdown-item logout-item" role="menuitem" style="border:none;background:transparent;width:100%;text-align:left;cursor:pointer;font:inherit;">
+                <!-- 1. VISTA SI EL USUARIO ESTÁ LOGUEADO -->
+                <div th:if="${session.username != null or (#authentication != null and #authentication.name != 'anonymousUser')}" class="user-menu-logged">
+                    <div class="user-menu-header">
+                        <div class="user-menu-name" th:text="${session.username != null ? session.username : #authentication.name}">usuario@email.com</div>
+                        <div class="user-menu-badge" th:text="${session.rol != null ? session.rol : 'DONANTE'}">DONANTE</div>
+                    </div>
+                    <div class="user-menu-divider"></div>
+                    <a class="dropdown-item" th:href="${session.rol == 'ADMIN' ? '/admin/dashboard' : '/'}" role="menuitem">
+                        <span aria-hidden="true">👤</span> <span data-i18n="menu_profile">Mi panel</span>
+                    </a>
+                    <a class="dropdown-item logout-item" href="/logout" th:href="@{/logout}" role="menuitem">
                         <span aria-hidden="true">🚪</span> <span data-i18n="menu_logout">Cerrar sesión</span>
-                    </button>
-                </form>
+                    </a>
+                </div>
+
+                <!-- 2. VISTA SI EL USUARIO NO ESTÁ LOGUEADO (Invitado) -->
+                <div th:if="${session.username == null and (#authentication == null or #authentication.name == 'anonymousUser')}" class="user-menu-guest">
+                    <a th:if="${page == null or page != 'login'}" class="dropdown-item" href="/login" th:href="@{/login}" role="menuitem">
+                        <span aria-hidden="true">🔑</span> <span data-i18n="nav_login">Iniciar sesión</span>
+                    </a>
+                    <a th:if="${page == null or page != 'registro'}" class="dropdown-item" href="registro.html" th:href="@{/registro.html}" role="menuitem">
+                        <span aria-hidden="true">📝</span> <span data-i18n="nav_register">Registrarse</span>
+                    </a>
+                </div>
             </div>
         </div>
     </div>

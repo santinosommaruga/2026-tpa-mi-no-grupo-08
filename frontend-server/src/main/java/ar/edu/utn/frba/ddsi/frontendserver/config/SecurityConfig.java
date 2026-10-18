@@ -14,9 +14,7 @@ import org.springframework.security.web.SecurityFilterChain;
 /**
  * Configuración de Seguridad para el Frontend Server (DonaTrack).
  * - Autenticación con CustomAuthProvider y soporte para Social Login (Google).
- * - Redirección inteligente post-login: Administradores a /admin/dashboard, demás usuarios a /mapa-donaciones.html.
- * - Persistencia de sesión con cookies HTTP y soporte para 'Recordarme' (Remember-Me) durante 30 días.
- * - Cierre de sesión limpio (/logout) que invalida sesión y elimina cookies de forma nativa sin dependencias extra.
+ * - Redirección inteligente post-login según el rol del usuario.
  */
 @Configuration
 @EnableMethodSecurity(prePostEnabled = true)
@@ -41,16 +39,21 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                // Deshabilitar la protección CSRF específicamente para el endpoint de Google Login
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/auth/google"))
                 .authorizeHttpRequests(auth -> auth
                         // 1. Rutas públicas de la aplicación
-                        .requestMatchers("/", "/index", "/index.html", "/mapa-donaciones.html", "/registro.html", "/registro", "/templates/registro.html", "/legal.html").permitAll()
+                        .requestMatchers(
+                                "/", "/index", "/index.html",
+                                "/mapa-donaciones.html",
+                                "/registro.html", "/registro", "/templates/registro.html",
+                                "/registro-google.html", "/registro-google", "/templates/registro-google.html",
+                                "/legal.html"
+                        ).permitAll()
 
                         // 2. Rutas de autenticación y manejo de errores
                         .requestMatchers("/login", "/auth/google", "/error", "/404", "/403").permitAll()
 
-                        // 3. Recursos estáticos (CSS, JS, Imágenes, Favicon, Webjars) y fotos de evidencia de las entregas
+                        // 3. Recursos estáticos y fotos de evidencia
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/img/**", "/favicon.ico", "/webjars/**", "/fotos/**").permitAll()
 
                         // 4. Secciones según rol
@@ -67,14 +70,14 @@ public class SecurityConfig {
                             if (isAdmin) {
                                 response.sendRedirect("/admin/dashboard");
                             } else {
-                              String rol = (String) request.getSession().getAttribute("rol");
-                              if ("DONANTE".equalsIgnoreCase(rol)) {
-                                response.sendRedirect("/donante/dashboard");
-                              } else if ("ENTIDAD".equalsIgnoreCase(rol)) {
-                                response.sendRedirect("/entidad/dashboard");
-                              } else {
-                                response.sendRedirect("/mapa-donaciones.html");
-                              }
+                                String rol = (String) request.getSession().getAttribute("rol");
+                                if ("DONANTE".equalsIgnoreCase(rol)) {
+                                    response.sendRedirect("/donante/dashboard");
+                                } else if ("ENTIDAD".equalsIgnoreCase(rol)) {
+                                    response.sendRedirect("/entidad/dashboard");
+                                } else {
+                                    response.sendRedirect("/mapa-donaciones.html");
+                                }
                             }
                         })
                         .permitAll()
@@ -82,7 +85,7 @@ public class SecurityConfig {
                 .rememberMe(remember -> remember
                         .key("donatrack-remember-me-key-2026")
                         .rememberMeParameter("remember-me")
-                        .tokenValiditySeconds(60 * 60 * 24 * 30) // 30 días de persistencia
+                        .tokenValiditySeconds(60 * 60 * 24 * 30)
                 )
                 .logout(logout -> logout
                         .logoutUrl("/logout")

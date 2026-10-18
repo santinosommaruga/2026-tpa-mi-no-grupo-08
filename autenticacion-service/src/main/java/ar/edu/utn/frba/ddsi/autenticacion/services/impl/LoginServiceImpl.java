@@ -45,7 +45,7 @@ public class LoginServiceImpl implements LoginService {
       throw new ResourceNotFoundException("Usuario", username);
     }
 
-    if (!passwordEncoder.matches(password, usuario.getContrasenia())) {
+    if (usuario.getContrasenia() != null && !passwordEncoder.matches(password, usuario.getContrasenia())) {
       throw new InvalidPasswordException(username);
     }
 
@@ -54,34 +54,85 @@ public class LoginServiceImpl implements LoginService {
 
   @Override
   @Transactional
-  public AuthResponse autenticarConGoogle(String idToken) throws Exception {
+  public AuthResponse autenticarConGoogle(String idToken, String perfil) throws Exception {
+    // 1. Validar el idToken con Google
     GoogleIdToken.Payload payload = googleAuthService.verificarToken(idToken);
     String email = payload.getEmail();
     String nombre = (String) payload.get("name");
 
+    // 2. Buscar si el usuario ya existe en la BD
     Usuario usuario = usuarioRepository.findByNombreUsuario(email);
 
     if (usuario == null) {
+      // Si no existe y no vino perfil, lanzamos ResourceNotFoundException (HTTP 404) para derivar a registro-google.html
+      if (perfil == null || perfil.isBlank()) {
+        throw new ResourceNotFoundException("Usuario no registrado", email);
+      }
+
       usuario = new Usuario();
       usuario.setNombre(nombre != null ? nombre : email);
       usuario.setNombreDeUsuario(email);
       usuario.setContrasenia(passwordEncoder.encode(UUID.randomUUID().toString()));
 
-      Rol rolPorDefecto = rolRepository.findByNombre("DONANTE");
-      if (rolPorDefecto == null) {
-        rolPorDefecto = rolRepository.findByID(1L);
+      String nombreRol = perfil.toUpperCase();
+      Rol rol = rolRepository.findByNombre(nombreRol);
+      if (rol == null) {
+        rol = rolRepository.findByNombre("DONANTE");
       }
-      usuario.setRol(rolPorDefecto);
+      if (rol == null) {
+        rol = rolRepository.findByID(1L);
+      }
+      usuario.setRol(rol);
+
+      // Primero guardamos para generar el ID primario en la BD
       usuario = usuarioRepository.save(usuario);
+
+      // Asignamos el ID único de perfil correspondiente al rol (idDonante, idEntidad, idAdmin)
+      asignarPerfilIdUnico(usuario, rol.getNombre());
+      usuario = usuarioRepository.save(usuario);
+
+    } else if (perfil != null && !perfil.isBlank()) {
+      // Si el usuario ya existía pero está registrando/actualizando su perfil desde el formulario
+      String nombreRol = perfil.toUpperCase();
+      Rol rol = rolRepository.findByNombre(nombreRol);
+      if (rol != null) {
+        usuario.setRol(rol);
+        asignarPerfilIdUnico(usuario, rol.getNombre());
+        usuario = usuarioRepository.save(usuario);
+      }
     }
 
+    // 3. Generar Access Token y Refresh Token con los claims (rol, idDonante, idEntidad, idAdmin, idRepartidor)
     String accessToken = jwtUtil.generarAccessToken(usuario);
     String refreshToken = jwtUtil.generarRefreshToken(email);
 
     return AuthResponse.builder()
-        .accessToken(accessToken)
-        .refreshToken(refreshToken)
-        .build();
+            .accessToken(accessToken)
+            .refreshToken(refreshToken)
+            .build();
+  }
+
+  /**
+   * Asigna un ID único y limpio para el perfil del usuario utilizando su propio ID autogenerado,
+   * garantizando que cada usuario tenga su propio idDonante / idEntidad / idAdmin sin duplicar.
+   */
+  private void asignarPerfilIdUnico(Usuario usuario, String nombreRol) {
+    usuario.setDonanteId(null);
+    usuario.setEntidadId(null);
+    usuario.setRepartidorId(null);
+    usuario.setAdminId(null);
+
+    Long uniqueId = usuario.getId();
+
+    if ("ADMIN".equalsIgnoreCase(nombreRol)) {
+      usuario.setAdminId(uniqueId);
+    } else if ("ENTIDAD".equalsIgnoreCase(nombreRol)) {
+      usuario.setEntidadId(uniqueId);
+    } else if ("REPARTIDOR".equalsIgnoreCase(nombreRol)) {
+      usuario.setRepartidorId(uniqueId);
+    } else {
+      usuario.setDonanteId(uniqueId);
+    }
   }
 
   @Override
@@ -114,9 +165,9 @@ public class LoginServiceImpl implements LoginService {
     }
 
     return UserRolesPermissionsDTO.builder()
-        .username(usuario.getNombreDeUsuario())
-        .rol(usuario.getRol())
-        .permisos(usuario.getRol().getPermisos().stream().toList())
-        .build();
+            .username(usuario.getNombreDeUsuario())
+            .rol(usuario.getRol())
+            .permisos(usuario.getRol().getPermisos().stream().toList())
+            .build();
   }
 }

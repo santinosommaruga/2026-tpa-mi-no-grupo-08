@@ -5,8 +5,6 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.Entid
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.NotificacionAsignacionService;
 import org.springframework.stereotype.Service;
 
-//import ar.edu.utn.frba.ddsi.donaciones.services.AsignacionService;
-
 @Service
 public class AsignacionServiceImpl /*implements AsignacionService*/ {
 
