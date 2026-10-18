@@ -1,7 +1,9 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.asignaciones.PropuestaAsignacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.asignaciones.PropuestaCruce;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.asignaciones.PropuestasDashboardResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.DonacionesSegmentadasSegunDonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
@@ -22,6 +24,7 @@ import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.DonacionSegmentadaSer
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.DonacionService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.DonanteService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.ItemDonacionService;
+import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.NotificacionAsignacionService;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,8 +32,11 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -46,16 +52,20 @@ public class DonacionServiceImpl implements DonacionService {
     private final NecesidadRepository necesidadRepository;
     private final PropuestaAsignacionRepository propuestaAsignacionRepository;
     private final List<AlgoritmoMatchmaking> algoritmosMatchmaking;
+    private final NotificacionAsignacionService notificacionAsignacionService;
 
-    public DonacionServiceImpl(@Lazy DonanteService donanteService,
-                               @Lazy DonacionSegmentadaService donacionSegmentadaService,
-                               @Lazy BienService bienService,
-                               ItemDonacionService itemDonacionService,
-                               DonacionRepository donacionRepository,
-                               DonacionSegmentadaRepository donacionSegmentadaRepository,
-                               NecesidadRepository necesidadRepository,
-                               PropuestaAsignacionRepository propuestaAsignacionRepository,
-                               List<AlgoritmoMatchmaking> algoritmosMatchmaking) {
+    public DonacionServiceImpl(
+        @Lazy DonanteService donanteService,
+        @Lazy DonacionSegmentadaService donacionSegmentadaService,
+        @Lazy BienService bienService,
+        ItemDonacionService itemDonacionService,
+        DonacionRepository donacionRepository,
+        DonacionSegmentadaRepository donacionSegmentadaRepository,
+        NecesidadRepository necesidadRepository,
+        PropuestaAsignacionRepository propuestaAsignacionRepository,
+        List<AlgoritmoMatchmaking> algoritmosMatchmaking,
+        NotificacionAsignacionService notificacionAsignacionService
+        ) {
         this.donanteService = donanteService;
         this.donacionSegmentadaService = donacionSegmentadaService;
         this.bienService = bienService;
@@ -65,6 +75,7 @@ public class DonacionServiceImpl implements DonacionService {
         this.necesidadRepository = necesidadRepository;
         this.propuestaAsignacionRepository = propuestaAsignacionRepository;
         this.algoritmosMatchmaking = algoritmosMatchmaking;
+        this.notificacionAsignacionService = notificacionAsignacionService;
     }
 
     private void validateRequest(DonacionRequest request) {
@@ -218,7 +229,7 @@ public class DonacionServiceImpl implements DonacionService {
     @Override
     @Transactional
         public void asignarDonacionDePropuesta(Long idPropuesta) {
-            PropuestaAsignacion asignacion = propuestaAsignacionRepository.findByID(idPropuesta);
+            PropuestaAsignacion asignacion = propuestaAsignacionRepository.findById(idPropuesta);
             if (asignacion == null) {
                 throw new ResourceNotFoundException("No se encontró la propuesta de asignación con id: " + idPropuesta);
             }
@@ -232,6 +243,10 @@ public class DonacionServiceImpl implements DonacionService {
             propuestaAsignacionRepository.save(asignacion);
             donacionSegmentadaRepository.save(donacion);
             necesidadRepository.save(necesidad);
+
+            notificacionAsignacionService.notificarEntidad(donacion, necesidad.getSolicitud().getEntidadSolicitante());
+
+            notificacionAsignacionService.notificarDonante(donacion, necesidad.getSolicitud().getEntidadSolicitante());
         }
 
     private void buscarCoincidenciasYPersistir(
@@ -290,5 +305,25 @@ public class DonacionServiceImpl implements DonacionService {
         if (!propuestasAPersistir.isEmpty()) {
             propuestaAsignacionRepository.saveAll(propuestasAPersistir);
         }
+    }
+
+    public PropuestasDashboardResponse obtenerPropuestasParaDashboard() {
+        List<PropuestaAsignacion> vigentes = propuestaAsignacionRepository.findByVigenteTrue();
+
+        List<PropuestaAsignacionResponse> coincidencias = vigentes.stream()
+            .filter(PropuestaAsignacion::isCoincideConTodos)
+            .sorted(Comparator.comparingDouble(PropuestaAsignacion::getScore).reversed())
+            .map(PropuestaAsignacionResponse::fromEntity)
+            .toList();
+
+        Map<String, List<PropuestaAsignacionResponse>> porAlgoritmo = vigentes.stream()
+            .sorted(Comparator.comparingDouble(PropuestaAsignacion::getScore).reversed())
+            .collect(Collectors.groupingBy(
+                PropuestaAsignacion::getNombreAlgoritmo,
+                LinkedHashMap::new,
+                Collectors.mapping(PropuestaAsignacionResponse::fromEntity, Collectors.toList())
+            ));
+
+        return new PropuestasDashboardResponse(coincidencias, porAlgoritmo);
     }
 }
