@@ -8,6 +8,7 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.ItemDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.PropuestaAsignacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.TipoEstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.algoritmos.AlgoritmoMatchmaking;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
@@ -27,7 +28,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class DonacionServiceImpl implements DonacionService {
@@ -39,7 +44,7 @@ public class DonacionServiceImpl implements DonacionService {
     private final DonacionRepository donacionRepository;
     private final DonacionSegmentadaRepository donacionSegmentadaRepository;
     private final NecesidadRepository necesidadRepository;
-    //private final PropuestaAsignacionRepository propuestaAsignacionRepository;
+    private final PropuestaAsignacionRepository propuestaAsignacionRepository;
     private final List<AlgoritmoMatchmaking> algoritmosMatchmaking;
 
     public DonacionServiceImpl(@Lazy DonanteService donanteService,
@@ -49,7 +54,7 @@ public class DonacionServiceImpl implements DonacionService {
                                DonacionRepository donacionRepository,
                                DonacionSegmentadaRepository donacionSegmentadaRepository,
                                NecesidadRepository necesidadRepository,
-                               //PropuestaAsignacionRepository propuestaAsignacionRepository,
+                               PropuestaAsignacionRepository propuestaAsignacionRepository,
                                List<AlgoritmoMatchmaking> algoritmosMatchmaking) {
         this.donanteService = donanteService;
         this.donacionSegmentadaService = donacionSegmentadaService;
@@ -58,7 +63,7 @@ public class DonacionServiceImpl implements DonacionService {
         this.donacionRepository = donacionRepository;
         this.donacionSegmentadaRepository = donacionSegmentadaRepository;
         this.necesidadRepository = necesidadRepository;
-        //this.propuestaAsignacionRepository = propuestaAsignacionRepository;
+        this.propuestaAsignacionRepository = propuestaAsignacionRepository;
         this.algoritmosMatchmaking = algoritmosMatchmaking;
     }
 
@@ -212,6 +217,78 @@ public class DonacionServiceImpl implements DonacionService {
 
     @Override
     @Transactional
-    public void asignarDonacionDePropuesta(Long idPropuesta) {
+        public void asignarDonacionDePropuesta(Long idPropuesta) {
+            PropuestaAsignacion asignacion = propuestaAsignacionRepository.findByID(idPropuesta);
+            if (asignacion == null) {
+                throw new ResourceNotFoundException("No se encontró la propuesta de asignación con id: " + idPropuesta);
+            }
+            DonacionSegmentada donacion = asignacion.getDonacion();
+            Necesidad necesidad = asignacion.getNecesidad();
+
+            asignacion.marcarComoAsignada();
+            donacion.marcarComoAsignada();
+            necesidad.marcarComoCubierta();
+
+            propuestaAsignacionRepository.save(asignacion);
+            donacionSegmentadaRepository.save(donacion);
+            necesidadRepository.save(necesidad);
+        }
+
+    private void buscarCoincidenciasYPersistir(
+        DonacionSegmentada donacion,
+        List<List<PropuestaCruce>> rankingsPorAlgoritmo
+    ) {
+        Set<Long> idsComunesATodos = calcularInterseccionIds(rankingsPorAlgoritmo);
+
+        for (List<PropuestaCruce> propuestasDeAlgoritmo : rankingsPorAlgoritmo) {
+            analizarYGuardarPropuestas(propuestasDeAlgoritmo, idsComunesATodos, donacion);
+        }
+    }
+
+    private Set<Long> calcularInterseccionIds(List<List<PropuestaCruce>> rankingsPorAlgoritmo) {
+        if (rankingsPorAlgoritmo.isEmpty()) {
+            return Collections.emptySet();
+        }
+
+        // Inicializamos la intersección con los IDs del primer algoritmo
+        Set<Long> interseccion = new HashSet<>(extraerIdsNecesidades(rankingsPorAlgoritmo.get(0)));
+
+        // Retenemos únicamente los IDs que también existan en los rankings restantes
+        for (int i = 1; i < rankingsPorAlgoritmo.size(); i++) {
+            interseccion.retainAll(extraerIdsNecesidades(rankingsPorAlgoritmo.get(i)));
+        }
+
+        return interseccion;
+    }
+
+    private Set<Long> extraerIdsNecesidades(List<PropuestaCruce> propuestas) {
+        return propuestas.stream()
+            .map(propuesta -> propuesta.necesidad().getId())
+            .collect(Collectors.toSet());
+    }
+
+    private void analizarYGuardarPropuestas(
+        List<PropuestaCruce> propuestas,
+        Set<Long> idsComunesATodos,
+        DonacionSegmentada donacion
+    ) {
+        LocalDate hoy = LocalDate.now();
+        List<PropuestaAsignacion> propuestasAPersistir = propuestas.stream()
+            .map(propuesta -> new PropuestaAsignacion(
+                null,
+                donacion,
+                propuesta.necesidad(),
+                propuesta.score(),
+                propuesta.nombreAlgoritmo(),
+                idsComunesATodos.contains(propuesta.necesidad().getId()),
+                false, // asignada
+                true,  // vigente
+                hoy
+            ))
+            .toList();
+
+        if (!propuestasAPersistir.isEmpty()) {
+            propuestaAsignacionRepository.saveAll(propuestasAPersistir);
+        }
     }
 }

@@ -1,7 +1,5 @@
 package ar.edu.utn.frba.ddsi.donaciones.utils;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.usuarios.Permiso;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.usuarios.Usuario;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
@@ -23,44 +21,10 @@ public class JwtUtil {
     public static final String CLAIM_TYPE = "type";
     public static final String TYPE_REFRESH = "refresh";
 
-    private static final long ACCESS_TOKEN_VALIDITY = 15 * 60 * 1000; // 15 minutos
-    private static final long REFRESH_TOKEN_VALIDITY = 7 * 24 * 60 * 60 * 1000; // 7 días
-
     private final Key key;
 
     public JwtUtil(@Value("${jwt.secret:EstaEsUnaClaveSecretaMuyLargaYSeguraParaFirmarLosTokensJWT123456}") String secret) {
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
-    }
-
-    public String generarAccessToken(Usuario usuario) {
-        List<String> permisos = (usuario.getRol() != null && usuario.getRol().getPermisos() != null)
-                ? usuario.getRol().getPermisos().stream()
-                  .map(Permiso::getNombre)
-                  .collect(Collectors.toList())
-                : List.of();
-
-        String rolNombre = (usuario.getRol() != null) ? usuario.getRol().getNombre() : "";
-
-        return Jwts.builder()
-                .setSubject(usuario.getNombreDeUsuario())
-                .setIssuer("donatrack-backend")
-                .claim(CLAIM_ROL, rolNombre)
-                .claim(CLAIM_PERMISOS, permisos)
-                .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + ACCESS_TOKEN_VALIDITY))
-                .signWith(key, SignatureAlgorithm.HS256)
-                .compact();
-    }
-
-    public String generarRefreshToken(String username) {
-        return Jwts.builder()
-                .setSubject(username)
-                .setIssuer("donatrack-backend")
-                .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + REFRESH_TOKEN_VALIDITY))
-                .claim(CLAIM_TYPE, TYPE_REFRESH)
-                .signWith(key, SignatureAlgorithm.HS256)
-                .compact();
     }
 
     public Claims parsearClaims(String token) {

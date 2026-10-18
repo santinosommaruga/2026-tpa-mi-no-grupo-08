@@ -6,7 +6,7 @@ import ar.edu.utn.frba.ddsi.autenticacion.models.entities.usuarios.Usuario;
 
 public interface LoginService {
   Usuario autenticarUsuario(String username, String password);
-  AuthResponse autenticarConGoogle(String idToken) throws Exception;
+  AuthResponse autenticarConGoogle(String idToken, String perfil) throws Exception;
   String generarAccessToken(Usuario usuario);
   String generarRefreshToken(String username);
   String generarAccessTokenPorUsername(String username);

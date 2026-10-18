@@ -19,6 +19,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
@@ -35,7 +37,7 @@ public class AuthController {
       String password = loginRequest.getPassword();
 
       if (username == null || username.trim().isEmpty() ||
-          password == null || password.trim().isEmpty()) {
+              password == null || password.trim().isEmpty()) {
         return ResponseEntity.badRequest().build();
       }
 
@@ -59,15 +61,18 @@ public class AuthController {
   }
 
   @PostMapping("/google")
-  public ResponseEntity<AuthResponse> loginGoogle(@RequestBody GoogleLoginRequest request) {
+  public ResponseEntity<?> loginGoogle(@RequestBody GoogleLoginRequest request) {
     try {
       if (request == null || request.getIdToken() == null || request.getIdToken().trim().isEmpty()) {
         return ResponseEntity.badRequest().build();
       }
 
-      AuthResponse response = loginService.autenticarConGoogle(request.getIdToken());
-      log.info("Inicio de sesión con Google exitoso.");
+      AuthResponse response = loginService.autenticarConGoogle(request.getIdToken(), request.getPerfil());
+      log.info("Autenticación con Google exitosa.");
       return ResponseEntity.ok(response);
+    } catch (ResourceNotFoundException e) {
+      log.warn("Usuario de Google no registrado: {}", e.getMessage());
+      return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
     } catch (Exception e) {
       log.error("Error en autenticación con Google", e);
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();

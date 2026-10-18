@@ -31,11 +31,21 @@ public class Usuario {
   @Column(name = "entidad_id")
   private Long entidadId;
 
+  @Column(name = "repartidor_id")
+  private Long repartidorId;
+
+  @Column(name = "admin_id")
+  private Long adminId;
+
+  /**
+   * Evalúa si el usuario cuenta con un permiso específico.
+   * Si el usuario tiene asignado el permiso "TODOS", devuelve true automáticamente.
+   */
   public boolean tienePermiso(String nombrePermiso) {
     if (this.rol == null || this.rol.getPermisos() == null) {
       return false;
     }
     return this.rol.getPermisos().stream()
-        .anyMatch(p -> p.getNombre().equals(nombrePermiso));
+            .anyMatch(p -> "TODOS".equalsIgnoreCase(p.getNombre()) || p.getNombre().equalsIgnoreCase(nombrePermiso));
   }
 }
