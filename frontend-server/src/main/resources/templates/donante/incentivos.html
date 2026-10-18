@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!-- Incentivos del donante, con los datos del servicio de incentivos -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
+<th:block th:fragment="contenido">
+      <nav th:replace="~{fragments/ui :: migas}"></nav>
+
+      <div th:replace="~{fragments/ui :: encabezado(icono='🏆', subtitulo='Consultá tus misiones, tu progreso y las insignias obtenidas.')}"></div>
+
+      <div th:replace="${sinVincular} ? ~{fragments/ui :: sinVincular('donante')} : ~{}"></div>
+      <p th:if="${errorServicio}" class="banner banner-info" role="status"><span aria-hidden="true">ℹ️</span> <span th:text="${errorServicio}">Incentivos no disponible</span></p>
+
+      <th:block th:if="${panel != null}" th:with="m=${panel.metricas}, mision=${panel.misionActual}">
+      <!-- REQ 7: categoría actual y misión en curso -->
+      <section class="card card-pad" aria-labelledby="cat-title">
+        <div style="display:flex;gap:var(--space-4);align-items:center;flex-wrap:wrap">
+          <span class="page-ico" style="background:var(--gradient-hero);color:#fff" aria-hidden="true">🏆</span>
+          <div style="flex:1;min-width:220px">
+            <h2 id="cat-title" style="margin-bottom:2px;font-size:var(--text-lg)">Tu categoría actual:
+              <th:block th:switch="${m.categoriaActual}"><th:block th:case="'SOSTENEDOR'">Sostenedor</th:block><th:block th:case="'TRANSFORMADOR'">Transformador</th:block><th:block th:case="*">Colaborador</th:block></th:block></h2>
+            <p class="text-small text-muted" style="margin:0" th:switch="${m.categoriaActual}">
+              <th:block th:case="'TRANSFORMADOR'">¡Llegaste a la categoría más alta del programa!</th:block>
+              <th:block th:case="'SOSTENEDOR'">¡Seguí así para convertirte en <strong>Transformador</strong>! Completá las misiones en orden para subir de categoría.</th:block>
+              <th:block th:case="*">¡Seguí así para convertirte en <strong>Sostenedor</strong>! Completá las misiones en orden para subir de categoría.</th:block>
+            </p>
+          </div>
+        </div>
+
+        <!--/* Misión en curso (null si ya completó todas) */-->
+        <div th:if="${mision != null}" style="margin-top:var(--space-4)">
+          <div style="display:flex;gap:var(--space-3);align-items:center;margin-bottom:var(--space-3)">
+            <span class="n-ico" aria-hidden="true" th:text="${panel.iconoMision}">📅</span>
+            <div>
+              <h3 style="margin:0;font-size:var(--text-base)" th:text="'Misión actual: ' + ${panel.nombreMision}">Misión actual: Racha de Donaciones</h3>
+              <p class="text-small text-muted" style="margin:0" th:text="${panel.descripcionMision}">Doná durante meses consecutivos.</p>
+            </div>
+          </div>
+          <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+               th:attr="aria-valuenow=${mision.progreso},aria-label='Progreso de la misión ' + ${panel.nombreMision}"
+               th:style="'--p:' + ${mision.progreso} + '%'">
+            <div class="bar"></div>
+          </div>
+          <div class="progress-lbl">
+            <span th:text="${mision.fechaIniciada != null} ? 'Empezaste el ' + ${#temporals.format(mision.fechaIniciada, 'dd/MM/yyyy')} : ''">Empezaste el 01/10/2026</span>
+            <span th:text="'Progreso: ' + ${mision.progreso} + '%'">Progreso: 30%</span>
+          </div>
+        </div>
+        <p th:if="${mision == null}" class="banner banner-success" style="margin-top:var(--space-4)"><span aria-hidden="true">🎉</span> ¡Completaste todas las misiones disponibles!</p>
+      </section>
+
+      <!-- Métricas de actividad -->
+      <div class="grid grid-4" style="margin-top:var(--space-5)">
+        <div class="card stat"><span class="num" th:text="${m.donacionesTotales}">15</span><span class="lbl">Donaciones realizadas</span></div>
+        <div class="card stat"><span class="num" th:text="${m.donacionesEntregadasTotales}">12</span><span class="lbl">Donaciones entregadas</span></div>
+        <div class="card stat"><span class="num" th:text="${m.bienesDonadosTotales}">48</span><span class="lbl">Bienes donados</span></div>
+        <div class="card stat"><span class="num" th:text="${m.misionesCompletadasTotales}">3</span><span class="lbl">Misiones completadas</span></div>
+      </div>
+
+      <!-- Insignias obtenidas al completar misiones -->
+      <section aria-labelledby="insignias-title" style="margin-top:var(--space-5)">
+        <h2 id="insignias-title">Insignias obtenidas</h2>
+        <div class="card card-pad" th:with="conInsignia=${panel.misionesCompletadas.?[insignia != null]}">
+          <p th:if="${#lists.isEmpty(conInsignia)}" class="text-muted">Todavía no obtuviste insignias. Completá tu misión actual para ganar la primera.</p>
+          <ul th:unless="${#lists.isEmpty(conInsignia)}" style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--space-3)">
+            <li class="insignia" th:each="c : ${conInsignia}" th:title="${c.insignia.textoDescriptivo}">
+              <span class="medal" aria-hidden="true">🎖️</span>
+              <span class="i-name" th:text="${c.insignia.nombre}">Donante Inicial</span>
+              <span class="i-date" th:text="${c.fechaCompletada != null} ? ${#temporals.format(c.fechaCompletada, 'dd/MM/yyyy')} : ''">10/10/2026</span>
+            </li>
+          </ul>
+
+          <!--/* Mostrar u ocultar las insignias */-->
+          <form th:unless="${#lists.isEmpty(conInsignia)}" th:action="@{/donante/incentivos/insignias}" method="post"
+                style="display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap;margin-top:var(--space-4)">
+            <input type="hidden" name="visibles" th:value="${!panel.insigniasVisibles}">
+            <span class="text-small" th:text="${panel.insigniasVisibles} ? 'Tus insignias se muestran públicamente.' : 'Tus insignias son privadas.'">Tus insignias son privadas.</span>
+            <button class="btn btn-outline btn-sm" type="submit" th:text="${panel.insigniasVisibles} ? 'Ocultar mis insignias' : 'Mostrar mis insignias'">Mostrar mis insignias</button>
+          </form>
+        </div>
+      </section>
+      </th:block>
+</th:block>
+</html>

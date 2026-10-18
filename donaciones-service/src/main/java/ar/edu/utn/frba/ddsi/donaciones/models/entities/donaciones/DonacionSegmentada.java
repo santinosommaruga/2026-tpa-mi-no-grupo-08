@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.EstadoDonacionSegmentada;
@@ -12,28 +11,36 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Stack;
+
 @Entity
 @Table(name = "DonacionSegmentada")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class DonacionSegmentada {
-  @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
-
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "Bien_ID")
-  private Bien bien;
-
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "Subcategoria_ID")
-  private Subcategoria subcategoria;
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "Donacion_ID")
   private Donacion donacion;
+
+  @ManyToMany
+  @JoinTable(
+          name = "DonacionSegmentada_ItemDonacion",
+          joinColumns = @JoinColumn(name = "DonacionSegmentada_ID"),
+          inverseJoinColumns = @JoinColumn(name = "ItemDonacion_ID")
+  )
+  private List<ItemDonacion> itemsADonar = new ArrayList<>();
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "Subcategoria_ID")
+  private Subcategoria subcategoria;
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "Donante_ID")
@@ -44,22 +51,35 @@ public class DonacionSegmentada {
 
   @Enumerated(EnumType.STRING)
   private Unidad unidad;
-  private Float cantidad;
+
+  private Double cantidad;
   // Datos físicos del bulto, necesarios para planificar las rutas en Logística
   private Double peso; // kg
   @Embedded
   private Dimensiones dimensiones;
+
   private LocalDate fechaRegistro;
 
   @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
   @JoinColumn(name = "DonacionSegmentada_ID")
   @OrderBy("timestamp ASC")
-  private List<EstadoEntregaDonacionSegmentada> historialEntregas;
+  private List<EstadoEntregaDonacionSegmentada> historialEntregas = new ArrayList<>();
 
   @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
   @JoinColumn(name = "DonacionSegmentada_ID")
   @OrderBy("timestamp ASC")
-  private List<EstadoDonacionSegmentada> historialEstados;
+  private List<EstadoDonacionSegmentada> historialEstados = new ArrayList<>();
+
+  public DonacionSegmentada(Donacion donacion, Subcategoria subcategoria, Donante donante, Unidad unidad, Double cantidad) {
+    this.donacion = donacion;
+    this.subcategoria = subcategoria;
+    this.donante = donante;
+    this.unidad = unidad;
+    this.cantidad = cantidad;
+    this.fechaRegistro = LocalDate.now();
+    this.estadoActual = TipoEstadoDonacion.EN_DEPOSITO;
+  }
+
 
   public void agregarEstado(EstadoDonacionSegmentada estado) {
     this.historialEstados.add(estado);
@@ -68,7 +88,18 @@ public class DonacionSegmentada {
   public void agregarEstadoEntrega(EstadoEntregaDonacionSegmentada estadoEntrega) {
     this.historialEntregas.add(estadoEntrega);
   }
-public void marcarComoAsignada(){
+
+  public void marcarComoAsignada() {
     this.estadoActual = TipoEstadoDonacion.ASIGNADA;
-}
+    this.agregarEstado(new EstadoDonacionSegmentada(null, null, this.estadoActual, LocalDateTime.now(), null));
+  }
+
+  public void agregarItemDonacion(ItemDonacion item) {
+    this.itemsADonar.add(item);
+  }
+
+  public void agregarCantidad(Double cantidad) {
+    this.cantidad += cantidad;
+  }
+
 }

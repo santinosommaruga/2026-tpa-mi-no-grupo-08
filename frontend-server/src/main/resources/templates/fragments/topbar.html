@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="topbar" class="public-topbar">
+    <div class="topbar-left">
+        <a class="brand" href="/" th:href="@{/}"><span aria-hidden="true">🤝</span> DonaTrack</a>
+    </div>
+
+    <nav class="topbar-center" aria-label="Navegación principal" data-i18n-aria="nav_main_aria">
+        <!-- Si la página es login o registro, mostrar botón "Volver al inicio" -->
+        <ul th:if="${session.username == null and (#authentication == null or #authentication.name == 'anonymousUser')}" class="topbar-center-guest-nav">
+            <li th:if="${page == 'login' or page == 'registro'}">
+                <a href="/" th:href="@{/}" class="topbar-nav-link" style="margin-right:8px" data-i18n="login_back_home">← Volver al inicio</a>
+            </li>
+            <li th:if="${page == null or page != 'registro'}">
+                <a class="btn-nav-outline" href="registro.html" th:href="@{/registro.html}" data-i18n="nav_register">
+                    Registrarse
+                </a>
+            </li>
+            <li th:if="${page == null or page != 'login'}">
+                <a class="cta btn-nav-primary" href="login.html" th:href="@{/login}" data-i18n="nav_login">
+                    Iniciar sesión
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="topbar-right">
+        <div class="lang-dropdown">
+            <button id="lang-btn" class="icon-btn btn-ghost" aria-expanded="false" aria-haspopup="true" aria-label="Seleccionar idioma" data-i18n-aria="lang_btn_aria" onclick="toggleLangMenu(event)" style="display:inline-flex;align-items:center;gap:6px;width:auto;padding:0 10px;">
+                <span id="current-flag"><svg class="flag-icon" viewBox="0 0 60 40" width="20" height="14" aria-hidden="true" style="border-radius:2px;vertical-align:middle;box-shadow:0 0 1px rgba(0,0,0,0.35);display:inline-block"><rect width="60" height="40" rx="2" fill="#74acdf"/><rect y="13.33" width="60" height="13.33" fill="#ffffff"/><circle cx="30" cy="20" r="4.5" fill="#f6b40e"/><circle cx="30" cy="20" r="2.5" fill="#855416"/></svg></span> <span id="current-lang-code" class="text-small" style="font-weight:var(--weight-bold)">ES</span> ▾
+            </button>
+            <div id="lang-menu" class="dropdown-menu" role="menu">
+                <button class="dropdown-item" data-lang="es" onclick="setLanguage('es')" role="menuitem">
+                    <span class="flag"><svg class="flag-icon" viewBox="0 0 60 40" width="20" height="14" aria-hidden="true" style="border-radius:2px;vertical-align:middle;box-shadow:0 0 1px rgba(0,0,0,0.35);display:inline-block"><rect width="60" height="40" rx="2" fill="#74acdf"/><rect y="13.33" width="60" height="13.33" fill="#ffffff"/><circle cx="30" cy="20" r="4.5" fill="#f6b40e"/><circle cx="30" cy="20" r="2.5" fill="#855416"/></svg></span> Español
+                </button>
+                <button class="dropdown-item" data-lang="en" onclick="setLanguage('en')" role="menuitem">
+                    <span class="flag"><svg class="flag-icon" viewBox="0 0 60 40" width="20" height="14" aria-hidden="true" style="border-radius:2px;vertical-align:middle;box-shadow:0 0 1px rgba(0,0,0,0.35);display:inline-block"><clipPath id="uk-clip-menu"><rect width="60" height="40" rx="2"/></clipPath><g clip-path="url(#uk-clip-menu)"><path d="M0,0 v40 h60 v-40 z" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#c8102e" stroke-width="4"/><path d="M30,0 v40 M0,20 h60" stroke="#fff" stroke-width="12"/><path d="M30,0 v40 M0,20 h60" stroke="#c8102e" stroke-width="7"/></g></svg></span> English
+                </button>
+            </div>
+        </div>
+
+        <button id="theme-toggle" class="icon-btn btn-ghost" aria-label="Cambiar modo oscuro o claro" data-i18n-aria="theme_toggle_aria" onclick="toggleTheme(event)">
+            <span id="theme-icon" aria-hidden="true">🌙</span>
+        </button>
+
+        <!-- Menú Desplegable de Usuario (Logueado / Invitado) -->
+        <div class="user-dropdown">
+            <button id="user-btn" class="icon-btn btn-ghost user-btn" aria-expanded="false" aria-haspopup="true" aria-label="Menú de usuario" data-i18n-aria="user_menu_aria" onclick="toggleUserMenu(event)">
+                <svg class="user-icon-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            </button>
+
+            <div id="user-menu" class="dropdown-menu user-dropdown-menu" role="menu">
+                <!-- 1. VISTA SI EL USUARIO ESTÁ LOGUEADO -->
+                <div th:if="${session.username != null or (#authentication != null and #authentication.name != 'anonymousUser')}" class="user-menu-logged">
+                    <div class="user-menu-header">
+                        <div class="user-menu-name" th:text="${session.username != null ? session.username : #authentication.name}">usuario@email.com</div>
+                        <div class="user-menu-badge" th:text="${session.rol != null ? session.rol : 'DONANTE'}">DONANTE</div>
+                    </div>
+                    <div class="user-menu-divider"></div>
+                    <a class="dropdown-item" th:href="${session.rol == 'ADMIN' ? '/admin/dashboard' : '/'}" role="menuitem">
+                        <span aria-hidden="true">👤</span> <span data-i18n="menu_profile">Mi panel</span>
+                    </a>
+                    <a class="dropdown-item logout-item" href="/logout" th:href="@{/logout}" role="menuitem">
+                        <span aria-hidden="true">🚪</span> <span data-i18n="menu_logout">Cerrar sesión</span>
+                    </a>
+                </div>
+
+                <!-- 2. VISTA SI EL USUARIO NO ESTÁ LOGUEADO (Invitado) -->
+                <div th:if="${session.username == null and (#authentication == null or #authentication.name == 'anonymousUser')}" class="user-menu-guest">
+                    <a th:if="${page == null or page != 'login'}" class="dropdown-item" href="/login" th:href="@{/login}" role="menuitem">
+                        <span aria-hidden="true">🔑</span> <span data-i18n="nav_login">Iniciar sesión</span>
+                    </a>
+                    <a th:if="${page == null or page != 'registro'}" class="dropdown-item" href="registro.html" th:href="@{/registro.html}" role="menuitem">
+                        <span aria-hidden="true">📝</span> <span data-i18n="nav_register">Registrarse</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+</body>
+</html>

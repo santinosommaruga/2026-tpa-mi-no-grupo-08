@@ -16,8 +16,7 @@ public class DonacionRepositoryImplJPA implements DonacionRepository {
 
     @Override
     public List<Donacion> saveAll(List<Donacion> donaciones) {
-        // Las donaciones traen el id de Donaciones, así que save() hace merge:
-        // actualiza la copia si ya existe o la inserta si es nueva.
+        // Como las donaciones traen el id de Donaciones, save() hace merge: actualiza o inserta
         return springDataRepository.saveAll(donaciones);
     }
 }

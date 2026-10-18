@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
+<th:block th:fragment="contenido">
+      <nav th:replace="~{fragments/ui :: migas}"></nav>
+
+      <div th:replace="~{fragments/ui :: encabezado(icono='📦', subtitulo='Filtrá y revisá el estado de todas las donaciones que realizaste.')}"></div>
+
+      <!-- REQ 5: filtros por estado y categoría / subcategoría -->
+      <form class="card card-pad" aria-label="Filtros de donaciones">
+        <div class="filters">
+          <div class="field">
+            <label for="f-estado">Estado</label>
+            <select class="input" id="f-estado" title="Filtrá por el estado actual de la donación">
+              <option>Todos los estados</option>
+              <option>En depósito</option>
+              <option>Asignada</option>
+              <option>Lista para entregar</option>
+              <option>En traslado</option>
+              <option>Entregada</option>
+              <option>Entrega fallida</option>
+              <option>Vencida</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-categoria">Categoría</label>
+            <select class="input" id="f-categoria">
+              <option>Todas las categorías</option>
+              <option>Alimentos</option>
+              <option>Vestimenta</option>
+              <option>Mobiliario</option>
+              <option>Juguetes</option>
+              <option>Libros</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-subcategoria">Subcategoría</label>
+            <select class="input" id="f-subcategoria" aria-describedby="hint-sub">
+              <option>Todas las subcategorías</option>
+              <option>Arroz y legumbres</option>
+              <option>Fideos secos</option>
+              <option>Ropa de abrigo</option>
+              <option>Sillas</option>
+              <option>Didácticos</option>
+              <option>Material educativo</option>
+            </select>
+            <p class="hint" id="hint-sub">La subcategoría es la unidad mínima de asignación.</p>
+          </div>
+          <div class="field">
+            <label for="f-fecha-desde">Fecha de donación (desde)</label>
+            <input class="input" id="f-fecha-desde" type="date" value="2026-01-01">
+          </div>
+          <div class="field">
+            <label for="f-fecha-hasta">Fecha de donación (hasta)</label>
+            <input class="input" id="f-fecha-hasta" type="date" value="2026-12-31">
+          </div>
+          <div class="filter-actions">
+            <button class="btn btn-outline" type="reset" data-toast="Se limpiaron los filtros." data-toast-type="info" title="Restablece todos los filtros"><span aria-hidden="true">↺</span> Limpiar</button>
+            <button class="btn btn-primary" type="button" data-toast="Filtros aplicados: se actualizaron los resultados." data-spin><span class="spinner" aria-hidden="true"></span><span aria-hidden="true">🔍</span> Aplicar filtros</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Listado con skeleton de carga (indicador asincrónico) -->
+      <section class="card card-pad" style="margin-top:var(--space-5)" aria-label="Listado de donaciones" data-skeleton="1000">
+        <div class="skeleton" hidden aria-hidden="true">
+          <div class="sk-line w-40"></div>
+          <div class="sk-line lg"></div>
+          <div class="sk-line lg"></div>
+          <div class="sk-line lg"></div>
+          <div class="sk-line lg w-80"></div>
+        </div>
+
+        <div class="lazy-content">
+          <div class="table-wrap">
+            <table class="table">
+              <caption class="visually-hidden">Listado de tus donaciones con su estado, categoría, entidad beneficiaria, fecha y bienes.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Donación</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Categoría</th>
+                  <th scope="col">Entidad Beneficiaria</th>
+                  <th scope="col">Fecha</th>
+                  <th scope="col">Bienes</th>
+                  <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span aria-hidden="true">🌾</span> <span class="cell-strong">#DON-001</span></td>
+                  <td><span class="badge badge-deposito" title="Disponible en el depósito para ser asignada">En depósito</span></td>
+                  <td><span class="cell-strong">Alimentos</span><span class="cell-sub">Arroz y legumbres</span></td>
+                  <td>—</td>
+                  <td><span class="nowrap">26 Oct 2026</span></td>
+                  <td>5 bienes</td>
+                  <td><button class="btn btn-outline btn-sm" type="button" data-modal-open="#modal-detalle" data-fill-id="#DON-001" data-fill-estado="En depósito" data-badge="badge-deposito" data-fill-categoria="Alimentos" data-fill-subcategoria="Arroz y legumbres" data-fill-entidad="Sin asignar todavía" data-fill-fecha="26 Oct 2026" data-fill-bienes="5 bienes (arroz largo fino, lentejas, garbanzos)">👁 Ver detalle</button></td>
+                </tr>
+                <tr>
+                  <td><span aria-hidden="true">🧥</span> <span class="cell-strong">#DON-002</span></td>
+                  <td><span class="badge badge-asignada" title="Ya tiene entidad beneficiaria asignada">Asignada</span></td>
+                  <td><span class="cell-strong">Vestimenta</span><span class="cell-sub">Ropa de abrigo</span></td>
+                  <td><span class="cell-strong">Hogar de Niños</span><span class="cell-sub">Hogar</span></td>
+                  <td><span class="nowrap">20 Oct 2026</span></td>
+                  <td>12 bienes</td>
+                  <td><button class="btn btn-outline btn-sm" type="button" data-modal-open="#modal-detalle" data-fill-id="#DON-002" data-fill-estado="Asignada" data-badge="badge-asignada" data-fill-categoria="Vestimenta" data-fill-subcategoria="Ropa de abrigo" data-fill-entidad="Hogar de Niños (Hogar)" data-fill-fecha="20 Oct 2026" data-fill-bienes="12 bienes (camperas y buzos de abrigo)">👁 Ver detalle</button></td>
+                </tr>
+                <tr>
+                  <td><span aria-hidden="true">🚚</span> <span class="cell-strong">#DON-003</span></td>
+                  <td><span class="badge badge-traslado" title="El camión inició el recorrido de entrega">En traslado</span></td>
+                  <td><span class="cell-strong">Juguetes</span><span class="cell-sub">Didácticos</span></td>
+                  <td><span class="cell-strong">Escuela N° 123</span><span class="cell-sub">Escuela</span></td>
+                  <td><span class="nowrap">15 Oct 2026</span></td>
+                  <td>8 bienes</td>
+                  <td><a class="btn btn-outline btn-sm" href="seguimiento.html" title="Seguí esta entrega en el mapa">🚚 Seguir entrega</a></td>
+                </tr>
+                <tr>
+                  <td><span aria-hidden="true">🧸</span> <span class="cell-strong">#DON-004</span></td>
+                  <td><span class="badge badge-entregada" title="La entidad beneficiaria confirmó la recepción">Entregada</span></td>
+                  <td><span class="cell-strong">Juguetes</span><span class="cell-sub">Didácticos</span></td>
+                  <td><span class="cell-strong">Escuela N° 123</span><span class="cell-sub">Escuela</span></td>
+                  <td><span class="nowrap">10 Oct 2026</span></td>
+                  <td>8 bienes</td>
+                  <td><button class="btn btn-outline btn-sm" type="button" data-modal-open="#modal-detalle" data-fill-id="#DON-004" data-fill-estado="Entregada" data-badge="badge-entregada" data-fill-categoria="Juguetes" data-fill-subcategoria="Didácticos" data-fill-entidad="Escuela N° 123 (Escuela)" data-fill-fecha="10 Oct 2026" data-fill-bienes="8 bienes (rompecabezas y juegos de mesa)">👁 Ver detalle</button></td>
+                </tr>
+                <tr>
+                  <td><span aria-hidden="true">📚</span> <span class="cell-strong">#DON-005</span></td>
+                  <td><span class="badge badge-deposito" title="Disponible en el depósito para ser asignada">En depósito</span></td>
+                  <td><span class="cell-strong">Libros</span><span class="cell-sub">Material educativo</span></td>
+                  <td>—</td>
+                  <td><span class="nowrap">05 Oct 2026</span></td>
+                  <td>15 bienes</td>
+                  <td><button class="btn btn-outline btn-sm" type="button" data-modal-open="#modal-detalle" data-fill-id="#DON-005" data-fill-estado="En depósito" data-badge="badge-deposito" data-fill-categoria="Libros" data-fill-subcategoria="Material educativo" data-fill-entidad="Sin asignar todavía" data-fill-fecha="05 Oct 2026" data-fill-bienes="15 bienes (manuales escolares y cuentos)">👁 Ver detalle</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-foot">
+            <p style="margin:0">Mostrando 1–5 de 12 donaciones</p>
+            <div style="display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap">
+              <label class="text-small" for="per-page">Por página:</label>
+              <select class="input" id="per-page" style="width:auto;min-width:80px">
+                <option>5</option>
+                <option selected>10</option>
+                <option>25</option>
+              </select>
+              <nav class="pagination" aria-label="Paginación del listado">
+                <span class="page disabled" aria-hidden="true">‹</span>
+                <a href="#" aria-current="page">1</a>
+                <a href="#" data-toast="Página 2 (demo del maquetado)." data-toast-type="info">2</a>
+                <a href="#" aria-label="Página siguiente" data-toast="Página 2 (demo del maquetado)." data-toast-type="info">›</a>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!--/* Modales de la página: van dentro de "contenido" para que el layout los incluya */-->
+<!-- Modal: detalle de una donación (contenido dinámico según la fila) -->
+<div class="modal-backdrop" id="modal-detalle">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mdet-title">
+    <span class="modal-ico ok" aria-hidden="true">📦</span>
+    <h2 id="mdet-title">Detalle de la donación <span data-slot="id">#DON-000</span></h2>
+    <p class="text-small text-muted">Información registrada en el Servicio de Donaciones.</p>
+    <dl class="kv-box">
+      <div class="kv"><dt>Estado actual</dt><dd><span class="badge" data-slot="estado" data-slot-badge>—</span></dd></div>
+      <div class="kv"><dt>Categoría</dt><dd data-slot="categoria">—</dd></div>
+      <div class="kv"><dt>Subcategoría</dt><dd data-slot="subcategoria">—</dd></div>
+      <div class="kv"><dt>Entidad beneficiaria</dt><dd data-slot="entidad">—</dd></div>
+      <div class="kv"><dt>Fecha de donación</dt><dd data-slot="fecha">—</dd></div>
+      <div class="kv"><dt>Bienes</dt><dd data-slot="bienes">—</dd></div>
+    </dl>
+    <p class="hint">La trazabilidad completa de estados se integrará con la API en la Entrega 5.</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" type="button" data-modal-close data-autofocus>Cerrar</button>
+      <a class="btn btn-primary" href="seguimiento.html">🚚 Ver seguimiento</a>
+    </div>
+  </div>
+</div>
+</th:block>
+</html>

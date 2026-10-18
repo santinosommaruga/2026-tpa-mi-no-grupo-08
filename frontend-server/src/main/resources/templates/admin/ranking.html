@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<!-- Ranking mensual de donantes del servicio de incentivos -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
+<th:block th:fragment="contenido">
+      <div class="content-inner" style="max-width:980px">
+      <nav th:replace="~{fragments/ui :: migas}"></nav>
+
+      <div th:replace="~{fragments/ui :: encabezado(icono='🏆', subtitulo='Donantes más activos del mes y el historial de rankings anteriores.', acciones=~{::acciones})}">
+        <div class="head-actions" th:ref="acciones">
+          <!--/* Elegir otro mes recarga la página con ?mes=2026-09 */-->
+          <form th:if="${!#lists.isEmpty(meses)}" th:action="@{/admin/ranking}" method="get">
+            <label class="visually-hidden" for="sel-mes">Mes del ranking</label>
+            <select class="input" id="sel-mes" name="mes" style="width:auto;min-width:200px" title="Elegí el mes del ranking" onchange="this.form.submit()">
+              <option th:each="m : ${meses}" th:value="${m.clave}" th:text="${m.etiqueta}"
+                      th:selected="${mesSeleccionado != null and m.clave == mesSeleccionado.clave}">Agosto 2026</option>
+            </select>
+            <noscript><button class="btn btn-outline btn-sm" type="submit">Ver</button></noscript>
+          </form>
+        </div>
+      </div>
+
+      <!--/* Incentivos no respondió: la página se muestra igual, sin datos */-->
+      <p th:if="${errorServicio}" class="banner banner-danger" role="alert"><span aria-hidden="true">⚠</span> <span th:text="${errorServicio}">Incentivos no disponible</span></p>
+
+      <!--/* Todavía no se calculó ningún ranking */-->
+      <div th:if="${errorServicio == null and #lists.isEmpty(meses)}" class="card card-pad" style="text-align:center">
+        <p class="text-muted">Todavía no hay rankings calculados. El ranking de cada mes se genera automáticamente al cierre del período.</p>
+      </div>
+
+      <!-- REQ 19: ranking mensual de donantes más activos -->
+      <section th:if="${ranking != null}" class="card card-pad" aria-labelledby="activos-title">
+        <h2 id="activos-title" class="section-title" style="font-size:var(--text-lg)"><span aria-hidden="true">🔥</span> Donantes más activos — <span th:text="${mesSeleccionado.etiqueta}">Agosto 2026</span></h2>
+        <p class="section-sub">Calculado al cierre de cada mes según la cantidad de misiones cumplidas en el período, sin importar la categoría. Los tres primeros se destacan en la aplicación.</p>
+
+        <p th:if="${#lists.isEmpty(ranking.posiciones)}" class="text-muted">Ningún donante completó misiones en este mes.</p>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(ranking.posiciones)}">
+          <table class="table" style="min-width:480px">
+            <caption class="visually-hidden" th:text="'Ranking de donantes más activos de ' + ${mesSeleccionado.etiqueta}">Ranking del mes</caption>
+            <thead>
+              <tr>
+                <th scope="col">Ranking</th>
+                <th scope="col">Nombre del donante</th>
+                <th scope="col">Misiones cumplidas</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="p : ${ranking.posiciones}"
+                  th:style="${p.posicion == 1} ? 'background:var(--color-warning-bg)' : (${p.posicion <= 3} ? 'background:var(--color-surface-2)' : null)">
+                <td>
+                  <span aria-hidden="true" th:switch="${p.posicion}"><th:block th:case="1">🥇</th:block><th:block th:case="2">🥈</th:block><th:block th:case="3">🥉</th:block></span>
+                  <span th:text="${p.posicion}">1</span>
+                </td>
+                <td class="cell-strong" th:text="${p.nombreUsuario} ?: ('Donante #' + ${p.idDonante})">Juan Pérez</td>
+                <td th:text="${p.misionesCompletadas}">6</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- REQ 19: historial de rankings anteriores -->
+      <section th:if="${!#lists.isEmpty(historial)}" class="card card-pad" style="margin-top:var(--space-5)" aria-labelledby="historico-title">
+        <h2 id="historico-title" class="section-title" style="font-size:var(--text-lg)"><span aria-hidden="true">📜</span> Historial de rankings anteriores</h2>
+        <p class="section-sub">Podio de cada mes cerrado. El sistema persiste el ranking al cierre de cada período.</p>
+        <div class="table-wrap">
+          <table class="table" style="min-width:640px">
+            <caption class="visually-hidden">Historial de podios mensuales</caption>
+            <thead>
+              <tr>
+                <th scope="col">Mes</th>
+                <th scope="col">🥇 1° puesto</th>
+                <th scope="col">🥈 2° puesto</th>
+                <th scope="col">🥉 3° puesto</th>
+                <th scope="col"><span class="visually-hidden">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="podio : ${historial}">
+                <td class="cell-strong" th:text="${podio.mes.etiqueta}">Julio 2026</td>
+                <td th:each="i : ${#numbers.sequence(0, 2)}"
+                    th:text="${#lists.size(podio.top) > i} ? (${podio.top[i].nombreUsuario} ?: ('Donante #' + ${podio.top[i].idDonante})) : '—'">Empresa Solidaria S.A.</td>
+                <td><a class="btn btn-outline btn-sm" th:href="@{/admin/ranking(mes=${podio.mes.clave})}">Ver completo</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      </div>
+</th:block>
+</html>

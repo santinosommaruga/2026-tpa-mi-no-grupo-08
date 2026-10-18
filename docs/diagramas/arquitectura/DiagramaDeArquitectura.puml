@@ -1,4 +1,5 @@
 @startuml
+
 ' Estilos globales para los Componentes
 skinparam component {
     BackgroundColor #D5F5E3
@@ -13,7 +14,22 @@ skinparam node {
 
 node "localhost" {
   [Servicio de Donaciones] as SD
+  [Servicio de Incentivos] as SI
+  [Servicio de Logística] as SL
   [Servicio de Notificaciones] as SN
+
+  queue "Cola de Mensajes" as MQ
 }
+
+[Planificador de Rutas] --> SL : Callback (Rutas calculadas)
+SL --> [Planificador de Rutas]
+
+SD <-- SI
+SD <-- SL
+
+SD --> MQ
+SI --> MQ
+SL --> MQ
+MQ --> SN
 
 @enduml

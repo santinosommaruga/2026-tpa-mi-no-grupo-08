@@ -46,7 +46,7 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "bad_request", "El cuerpo de la request es inválido o está mal formado");
     }
 
-    // Falla de un servicio externo (API de planificación, otros servicios del sistema)
+    // Falló otro servicio o la API de planificación
     @ExceptionHandler(ErrorAPIException.class)
     public ResponseEntity<ErrorResponse> handleBadGateway(ErrorAPIException ex) {
         LOGGER.warn("Error en servicio externo: {}", ex.getMessage());
@@ -62,8 +62,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) {
-        // Las excepciones propias de Spring MVC (ruta inexistente, método no soportado, etc.)
-        // ya traen su código HTTP; se respeta en vez de devolver 500.
+        // Las excepciones de Spring (ruta que no existe, método no soportado) ya traen su código, así no devuelve 500
         if (ex instanceof org.springframework.web.ErrorResponse springError) {
             HttpStatus status = HttpStatus.valueOf(springError.getStatusCode().value());
             return build(status, status.name().toLowerCase(), ex.getMessage());

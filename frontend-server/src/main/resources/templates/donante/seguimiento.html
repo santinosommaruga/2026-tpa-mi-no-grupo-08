@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!-- Seguimiento en el mapa de las donaciones del donante -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
+<th:block th:fragment="contenido">
+      <nav th:replace="~{fragments/ui :: migas}"></nav>
+
+      <div th:replace="~{fragments/ui :: encabezado(icono='🚚', subtitulo='Seguí en el mapa las entregas activas de tus donaciones: camión asociado, ubicación y última actualización.', acciones=~{::acciones})}">
+        <div class="head-actions" th:ref="acciones">
+          <a class="btn btn-outline" th:href="@{/donante/seguimiento}" title="Volver a cargar las entregas en camino"><span aria-hidden="true">↻</span> Actualizar</a>
+        </div>
+      </div>
+
+      <!-- REQ 9: mapa con camiones en tiempo real -->
+      <div th:replace="~{fragments/seguimiento :: mapa(tipo='donante', textoVacio='Ninguna de tus donaciones está en camino en este momento.')}"></div>
+</th:block>
+</html>

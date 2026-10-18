@@ -13,8 +13,10 @@
     <module>common-lib</module>
     <module>donaciones-service</module>
     <module>notificaciones-service</module>
-      <module>incentivos-service</module>
-      <module>logisticas-service</module>
+    <module>incentivos-service</module>
+    <module>logisticas-service</module>
+    <module>autenticacion-service</module>
+    <module>frontend-server</module>
   </modules>
 
   <properties>

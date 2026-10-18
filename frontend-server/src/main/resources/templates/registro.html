@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Creá tu cuenta en DonaTrack como persona donante o entidad beneficiaria.">
+  <title>Crear cuenta · DonaTrack</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css" th:href="@{/css/tokens.css}">
+  <link rel="stylesheet" href="/css/styles.css" th:href="@{/css/styles.css}">
+  <script src="//accounts.google.com/gsi/client" async defer></script>
+</head>
+<body style="display:flex;flex-direction:column;min-height:100vh">
+<a class="skip-link" href="#main" data-i18n="skip_link">Saltar al contenido principal</a>
+
+<header th:replace="~{fragments/topbar :: topbar(page='registro')}"></header>
+
+<div class="auth-layout">
+  <!-- Panel de beneficios (onboarding hints) -->
+  <aside class="auth-aside" aria-label="Beneficios de registrarte"
+         th:style="|background-image: var(--auth-aside-overlay), url('@{/img/login-foto.png}');|">
+    <div class="auth-aside-content">
+      <div class="auth-aside-header">
+        <h1 data-i18n="register_aside_title">Sumate a DonaTrack</h1>
+        <p data-i18n="register_aside_desc">Registrate y empezá a hacer la diferencia. Tu donación puede cambiar la realidad de muchas familias.</p>
+      </div>
+
+      <ul class="auth-benefits">
+        <li>
+          <span class="b-ico" aria-hidden="true">📦</span>
+          <span><strong data-i18n="register_benefit1_title">Seguí tus donaciones</strong><span class="d" data-i18n="register_benefit1_desc">Rastreá el estado de cada donación en tiempo real.</span></span>
+        </li>
+        <li>
+          <span class="b-ico" aria-hidden="true">🏅</span>
+          <span><strong data-i18n="register_benefit2_title">Ganá insignias</strong><span class="d" data-i18n="register_benefit2_desc">Completá misiones y subí de categoría como donante.</span></span>
+        </li>
+        <li>
+          <span class="b-ico" aria-hidden="true">🔔</span>
+          <span><strong data-i18n="register_benefit3_title">Recibí notificaciones</strong><span class="d" data-i18n="register_benefit3_desc">Enterate cuando tu donación llegue a destino.</span></span>
+        </li>
+        <li>
+          <span class="b-ico" aria-hidden="true">🗺️</span>
+          <span><strong data-i18n="register_benefit4_title">Seguí la entrega en el mapa</strong><span class="d" data-i18n="register_benefit4_desc">Mirá en tiempo real el recorrido del camión.</span></span>
+        </li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- REQ 3: registro de personas donantes y entidades beneficiarias -->
+  <main id="main" class="auth-main">
+    <div class="card card-pad auth-card">
+      <h1 style="font-size:var(--text-xl);margin:0 0 var(--space-1)" data-i18n="register_title">Crear cuenta</h1>
+      <p class="section-sub" style="margin:0 0 var(--space-4)" data-i18n="register_subtitle">Completá los datos según tu tipo de perfil.</p>
+
+      <!-- Selector de Pestañas (Tabs) -->
+      <div class="tabs" role="tablist" aria-label="Tipo de perfil" data-i18n-aria="register_tablist_aria" style="margin-bottom:var(--space-4)">
+        <button type="button" role="tab" id="tab-donante" aria-selected="true" aria-controls="panel-donante" class="tab-btn is-active" onclick="switchRegisterTab('donante')">
+          <span aria-hidden="true">🤲</span> <span data-i18n="register_tab_donor">Persona donante</span>
+        </button>
+        <button type="button" role="tab" id="tab-entidad" aria-selected="false" aria-controls="panel-entidad" tabindex="-1" class="tab-btn" onclick="switchRegisterTab('entidad')">
+          <span aria-hidden="true">🏢</span> <span data-i18n="register_tab_entity">Entidad beneficiaria</span>
+        </button>
+      </div>
+
+      <!-- Botón de Registro Rápido con Google -->
+      <div style="margin-bottom:var(--space-5);text-align:center">
+        <div id="g_id_onload"
+             th:data-client_id="${@environment.getProperty('google.client-id')}"
+             data-callback="handleGoogleRegisterResponse">
+        </div>
+        <div class="g_id_signin" data-type="standard" data-size="large" data-theme="outline" data-text="signup_with" data-shape="rectangular" data-logo_alignment="left" style="display:flex;justify-content:center"></div>
+        <div style="display:flex;align-items:center;margin-top:var(--space-4)">
+          <hr style="flex:1;border:0;border-top:1px solid var(--color-border, #e2e8f0)">
+          <span style="padding:0 var(--space-2);font-size:0.8rem;color:var(--color-text-muted, #64748b)">o completá el formulario</span>
+          <hr style="flex:1;border:0;border-top:1px solid var(--color-border, #e2e8f0)">
+        </div>
+      </div>
+
+      <!-- ============ PANEL DONANTE ============ -->
+      <section id="panel-donante" role="tabpanel" aria-labelledby="tab-donante">
+        <form th:action="@{/login}" method="get" novalidate>
+          <fieldset style="margin-bottom:var(--space-4)">
+            <legend class="visually-hidden">Tipo de persona donante</legend>
+            <div class="segmented" data-switch-group="tipo-persona">
+              <label class="seg">
+                <input type="radio" name="tipo-persona" value="fisica" checked onclick="switchDonorType('fisica')">
+                <span>Persona humana</span>
+              </label>
+              <label class="seg">
+                <input type="radio" name="tipo-persona" value="juridica" onclick="switchDonorType('juridica')">
+                <span>Empresa / Organización</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="form-grid">
+            <div class="field full" id="field-nombre-humana">
+              <label for="d-nombre">Nombre y Apellido</label>
+              <input class="input" id="d-nombre" type="text" placeholder="Ej: Ana María González" required>
+            </div>
+            <div class="field full" id="field-razon-social" style="display:none">
+              <label for="d-razon">Razón social</label>
+              <input class="input" id="d-razon" type="text" placeholder="Ej: Empresa Ejemplo S.A.">
+            </div>
+
+            <div class="field" id="field-doc-humana">
+              <label for="d-doc">Documento (DNI/LC/LE)</label>
+              <input class="input" id="d-doc" type="text" placeholder="Sin puntos: 12345678">
+            </div>
+            <div class="field" id="field-cuit-juridica" style="display:none">
+              <label for="d-cuit">CUIT / CUIL</label>
+              <input class="input" id="d-cuit" type="text" placeholder="Sin guiones: 30123456789">
+            </div>
+
+            <div class="field">
+              <label for="d-email">Correo electrónico</label>
+              <input class="input" id="d-email" type="email" placeholder="ejemplo@email.com" required>
+            </div>
+            <div class="field">
+              <label for="d-pass">Contraseña</label>
+              <input class="input" id="d-pass" type="password" placeholder="Mínimo 8 caracteres" required>
+            </div>
+
+            <div class="field full">
+              <label for="d-dir">Dirección de retiro habitual</label>
+              <input class="input" id="d-dir" type="text" placeholder="Calle, número, localidad">
+            </div>
+          </div>
+
+          <div style="margin-top:var(--space-5)">
+            <button class="btn btn-primary btn-block" type="submit">Completar registro como donante →</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ============ PANEL ENTIDAD ============ -->
+      <section id="panel-entidad" role="tabpanel" aria-labelledby="tab-entidad" style="display:none">
+        <form th:action="@{/login}" method="get" novalidate>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="e-razon">Nombre / Razón social de la organización</label>
+              <input class="input" id="e-razon" type="text" placeholder="Ej: Comedor Comunitario Los Halcones" required>
+            </div>
+            <div class="field">
+              <label for="e-cuit">CUIT de la institución</label>
+              <input class="input" id="e-cuit" type="text" placeholder="30-12345678-9" required>
+            </div>
+            <div class="field">
+              <label for="e-tel">Teléfono de contacto</label>
+              <input class="input" id="e-tel" type="tel" placeholder="011 4000-0000" required>
+            </div>
+            <div class="field">
+              <label for="e-email">Correo electrónico institucional</label>
+              <input class="input" id="e-email" type="email" placeholder="contacto@organizacion.org" required>
+            </div>
+            <div class="field">
+              <label for="e-pass">Contraseña</label>
+              <input class="input" id="e-pass" type="password" placeholder="Mínimo 8 caracteres" required>
+            </div>
+            <div class="field full">
+              <label for="e-dir">Dirección de la sede / punto de recepción</label>
+              <input class="input" id="e-dir" type="text" placeholder="Calle, número, partido, provincia" required>
+            </div>
+          </div>
+
+          <div style="margin-top:var(--space-5)">
+            <button class="btn btn-primary btn-block" type="submit">Completar registro de organización →</button>
+          </div>
+        </form>
+      </section>
+
+      <p style="text-align:center;margin:var(--space-4) 0 0" class="text-small text-muted">
+        ¿Ya tenés cuenta? <a href="login.html" th:href="@{/login}" style="font-weight:var(--weight-semibold);color:var(--color-primary)">Iniciar sesión</a>
+      </p>
+    </div>
+  </main>
+</div>
+
+<script src="/js/app.js" th:src="@{/js/app.js}"></script>
+<script>
+  let activeProfile = 'DONANTE';
+
+  function switchRegisterTab(tab) {
+    const btnDonante = document.getElementById('tab-donante');
+    const btnEntidad = document.getElementById('tab-entidad');
+    const panelDonante = document.getElementById('panel-donante');
+    const panelEntidad = document.getElementById('panel-entidad');
+
+    if (tab === 'donante') {
+      activeProfile = 'DONANTE';
+      btnDonante.classList.add('is-active');
+      btnDonante.setAttribute('aria-selected', 'true');
+      btnEntidad.classList.remove('is-active');
+      btnEntidad.setAttribute('aria-selected', 'false');
+      panelDonante.style.display = 'block';
+      panelEntidad.style.display = 'none';
+    } else {
+      activeProfile = 'ENTIDAD';
+      btnEntidad.classList.add('is-active');
+      btnEntidad.setAttribute('aria-selected', 'true');
+      btnDonante.classList.remove('is-active');
+      btnDonante.setAttribute('aria-selected', 'false');
+      panelEntidad.style.display = 'block';
+      panelDonante.style.display = 'none';
+    }
+  }
+
+  function switchDonorType(tipo) {
+    const fieldNombre = document.getElementById('field-nombre-humana');
+    const fieldRazon = document.getElementById('field-razon-social');
+    const fieldDoc = document.getElementById('field-doc-humana');
+    const fieldCuit = document.getElementById('field-cuit-juridica');
+
+    if (tipo === 'fisica') {
+      fieldNombre.style.display = 'block';
+      fieldRazon.style.display = 'none';
+      fieldDoc.style.display = 'block';
+      fieldCuit.style.display = 'none';
+    } else {
+      fieldNombre.style.display = 'none';
+      fieldRazon.style.display = 'block';
+      fieldDoc.style.display = 'none';
+      fieldCuit.style.display = 'block';
+    }
+  }
+
+  function handleGoogleRegisterResponse(response) {
+    if (!response || !response.credential) return;
+
+    fetch('/auth/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken: response.credential, perfil: activeProfile })
+    })
+            .then(function(res) {
+              if (res.ok) return res.json();
+              throw new Error('Error al registrarse con Google.');
+            })
+            .then(function(data) {
+              if (data && data.redirectUrl) {
+                window.location.href = data.redirectUrl;
+              }
+            })
+            .catch(function(err) {
+              alert(err.message);
+            });
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    if (window.location.hash === '#entidad') {
+      switchRegisterTab('entidad');
+    }
+  });
+</script>
+</body>
+</html>

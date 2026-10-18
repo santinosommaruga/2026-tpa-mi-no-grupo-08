@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<!-- Camiones, rutas y entregas pendientes del servicio de logística -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
+<th:block th:fragment="contenido">
+      <nav th:replace="~{fragments/ui :: migas}"></nav>
+
+      <div th:replace="~{fragments/ui :: encabezado(icono='🚚', subtitulo='Gestioná la flota de camiones y seguí las rutas y entregas del día.', acciones=~{::acciones})}">
+        <div class="head-actions" th:ref="acciones">
+          <button class="btn btn-primary" type="button" data-modal-open="#modal-agregar-camion">＋ Agregar camión</button>
+        </div>
+      </div>
+
+      <!--/* Logística no respondió: la página se muestra igual, sin datos */-->
+      <p th:if="${errorServicio}" class="banner banner-danger" role="alert"><span aria-hidden="true">⚠</span> <span th:text="${errorServicio}">Logística no disponible</span></p>
+
+      <!-- REQ 18: administración de la flota de camiones -->
+      <section aria-labelledby="flota-title">
+        <h2 id="flota-title">Flota</h2>
+
+        <div th:if="${#lists.isEmpty(flota)} and ${errorServicio == null}" class="card card-pad" style="text-align:center">
+          <p class="text-muted">Todavía no hay camiones cargados.</p>
+          <button class="btn btn-primary" type="button" data-modal-open="#modal-agregar-camion">＋ Agregar el primer camión</button>
+        </div>
+
+        <div class="grid grid-3" th:unless="${#lists.isEmpty(flota)}">
+          <article class="card truck-card" th:each="item : ${flota}" th:with="c=${item.camion}">
+            <div class="t-head">
+              <span class="t-ico" aria-hidden="true">🚚</span> <span th:text="${c.patente}">AB 123 CD</span>
+              <span th:if="${item.ocupado}" class="badge badge-traslado" style="margin-left:auto">En ruta</span>
+              <span th:unless="${item.ocupado}" class="badge badge-success" style="margin-left:auto">Disponible</span>
+            </div>
+            <dl>
+              <div><dt>Capacidad de carga</dt><dd th:text="${#numbers.formatDecimal(c.capacidadCarga, 1, 'POINT', 0, 'COMMA')} + ' kg'">1.000 kg</dd></div>
+              <div><dt>Volumen</dt><dd th:text="${#numbers.formatDecimal(c.capacidadVolumen, 1, 'POINT', 1, 'COMMA')} + ' m³'">12,0 m³</dd></div>
+              <div><dt>Altura</dt><dd th:text="${#numbers.formatDecimal(c.altura, 1, 'POINT', 1, 'COMMA')} + ' m'">2,2 m</dd></div>
+            </dl>
+            <!--/* data-fill-* precarga el modal de edición con los datos de este camión (panel.js) */-->
+            <button class="btn btn-outline btn-block" type="button" data-modal-open="#modal-editar-camion"
+                    th:attr="data-fill-id=${c.id},data-fill-titulo=${c.patente},data-fill-patente=${c.patente},data-fill-carga=${c.capacidadCarga},data-fill-volumen=${c.capacidadVolumen},data-fill-altura=${c.altura}">✏️ Editar datos</button>
+            <!--/* Thymeleaf no permite texto dinámico en onsubmit: el mensaje va en data-confirmar */-->
+            <form th:action="@{/admin/camiones/{id}/eliminar(id=${c.id})}" method="post"
+                  th:attr="data-confirmar=|¿Eliminar el camión ${c.patente} de la flota?|" onsubmit="return confirm(this.dataset.confirmar)">
+              <button class="btn btn-ghost btn-sm btn-block" type="submit" th:disabled="${item.ocupado}"
+                      th:title="${item.ocupado} ? 'No se puede eliminar: tiene una ruta planificada o en curso' : 'Eliminar de la flota'">🗑 Eliminar</button>
+            </form>
+          </article>
+        </div>
+        <p class="hint" style="margin-top:var(--space-3)">Todos los camiones parten desde el depósito central para realizar las entregas del día.</p>
+      </section>
+
+      <!-- Camiones en ruta (rutas EN_CURSO) -->
+      <section aria-labelledby="ruta-title" style="margin-top:var(--space-6)">
+        <h2 id="ruta-title">En ruta</h2>
+        <p th:if="${#lists.isEmpty(rutasEnCurso)}" class="text-muted">No hay camiones en ruta en este momento.</p>
+        <div class="grid grid-3" th:unless="${#lists.isEmpty(rutasEnCurso)}">
+          <article class="card truck-card" style="border-left:4px solid var(--color-info)" th:each="ruta : ${rutasEnCurso}">
+            <div class="t-head"><span class="t-ico" aria-hidden="true">🚚</span> <span th:text="${ruta.patenteCamion}">MN 012 OP</span> <span class="badge badge-traslado" style="margin-left:auto">En ruta</span></div>
+            <dl>
+              <div><dt>Paradas</dt><dd th:text="${ruta.paradas == null ? 0 : #lists.size(ruta.paradas)}">3</dd></div>
+              <div><dt>Salió de</dt><dd th:text="${ruta.origen}">Depósito central</dd></div>
+              <div><dt>Última actualización</dt>
+                <dd th:text="${ruta.ultimaActualizacion != null} ? ${#temporals.format(ruta.ultimaActualizacion, 'dd/MM/yyyy HH:mm')} : 'Sin datos del GPS todavía'">hace 2 minutos</dd></div>
+            </dl>
+          </article>
+        </div>
+      </section>
+
+      <!-- REQ 18: entregas pendientes -->
+      <section aria-labelledby="pend-title" style="margin-top:var(--space-6)">
+        <h2 id="pend-title">Entregas pendientes</h2>
+        <p th:if="${#lists.isEmpty(entregasPendientes)}" class="text-muted">No hay entregas pendientes.</p>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(entregasPendientes)}">
+          <table class="table">
+            <caption class="visually-hidden">Entregas pendientes de salir del depósito</caption>
+            <thead>
+              <tr>
+                <th scope="col">Entrega</th>
+                <th scope="col">Donación</th>
+                <th scope="col">Entidad beneficiaria</th>
+                <th scope="col">Ruta</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="entrega : ${entregasPendientes}">
+                <td class="cell-strong" th:text="${entrega.codigo}">ENT-0001</td>
+                <td th:text="'#' + ${entrega.idDonacion}">#8</td>
+                <td th:text="'#' + ${entrega.idEntidadBeneficiaria}">#3</td>
+                <td>
+                  <span th:if="${entrega.rutaId != null}" class="badge badge-lista" th:text="'Planificada · ' + ${entrega.patenteCamion}">Planificada</span>
+                  <span th:if="${entrega.rutaId == null}" class="badge badge-deposito">Sin ruta</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="banner banner-info" style="margin-top:var(--space-4)">
+          <span aria-hidden="true">🕑</span>
+          <span>Las rutas del día siguiente se generan automáticamente en horarios de baja carga con el planificador externo. Si hace falta, podés pedir la planificación ahora.</span>
+          <form th:action="@{/admin/camiones/planificar}" method="post" style="margin-left:auto">
+            <button class="btn btn-outline btn-sm" type="submit">Planificar ahora</button>
+          </form>
+        </div>
+      </section>
+
+<!-- Modal: alta de camión (REQ 18: administración de la flota) -->
+<div class="modal-backdrop" id="modal-agregar-camion" th:classappend="${modalAbierto == 'alta'} ? 'is-open'">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mac-title" aria-describedby="mac-desc">
+    <span class="modal-ico ok" aria-hidden="true">🚚</span>
+    <h2 id="mac-title">Agregar camión a la flota</h2>
+    <p id="mac-desc" class="text-small text-muted">Completá los datos del camión. Todos los camiones parten desde el depósito central para realizar las entregas del día.</p>
+    <form th:action="@{/admin/camiones/crear}" th:object="${camionNuevo}" method="post" novalidate>
+      <div class="form-grid" style="margin-top:var(--space-4)">
+        <div class="field" th:classappend="${#fields.hasErrors('patente')} ? 'has-error'">
+          <label for="c-patente">Patente <span class="req" aria-hidden="true">*</span></label>
+          <input class="input" id="c-patente" type="text" th:field="*{patente}" placeholder="Ej: AB 123 CD" data-autofocus>
+          <p class="error-msg" th:errors="*{patente}">Error en la patente</p>
+        </div>
+        <div class="field" th:classappend="${#fields.hasErrors('capacidadCarga')} ? 'has-error'">
+          <label for="c-carga">Capacidad de carga (kg) <span class="req" aria-hidden="true">*</span></label>
+          <input class="input" id="c-carga" type="number" min="1" step="any" th:field="*{capacidadCarga}" placeholder="Ej: 1000">
+          <p class="error-msg" th:errors="*{capacidadCarga}">Error en la carga</p>
+        </div>
+        <div class="field" th:classappend="${#fields.hasErrors('capacidadVolumen')} ? 'has-error'">
+          <label for="c-volumen">Capacidad en volumen (m³) <span class="req" aria-hidden="true">*</span></label>
+          <input class="input" id="c-volumen" type="number" min="0.1" step="any" th:field="*{capacidadVolumen}" placeholder="Ej: 12">
+          <p class="error-msg" th:errors="*{capacidadVolumen}">Error en el volumen</p>
+        </div>
+        <div class="field" th:classappend="${#fields.hasErrors('altura')} ? 'has-error'">
+          <label for="c-altura">Altura (m) <span class="req" aria-hidden="true">*</span></label>
+          <input class="input" id="c-altura" type="number" min="0.1" step="any" th:field="*{altura}" placeholder="Ej: 2,2">
+          <p class="hint">Se usa para validar restricciones de las rutas.</p>
+          <p class="error-msg" th:errors="*{altura}">Error en la altura</p>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" type="button" data-modal-close>Cancelar</button>
+        <button class="btn btn-primary" type="submit">＋ Agregar camión</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: edición de camión (precargado con los datos de la tarjeta) -->
+<div class="modal-backdrop" id="modal-editar-camion" th:classappend="${modalAbierto == 'edicion'} ? 'is-open'">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mec-title">
+    <span class="modal-ico ok" aria-hidden="true">✏️</span>
+    <h2 id="mec-title">Editar camión <span data-slot="titulo" th:text="${camionEditado.patente}"></span></h2>
+    <p class="text-small text-muted">Modificá los datos del vehículo. Los cambios impactan en la planificación de rutas.</p>
+    <form th:action="@{/admin/camiones/actualizar}" th:object="${camionEditado}" method="post" novalidate>
+      <input type="hidden" th:field="*{id}" data-slot="id">
+      <div class="form-grid" style="margin-top:var(--space-4)">
+        <div class="field" th:classappend="${#fields.hasErrors('patente')} ? 'has-error'">
+          <label for="ec-patente">Patente <span class="req" aria-hidden="true">*</span></label>
+          <input class="input" id="ec-patente" type="text" th:field="*{patente}" data-slot="patente" data-autofocus>
+          <p class="error-msg" th:errors="*{patente}">Error en la patente</p>
+        </div>
+        <div class="field" th:classappend="${#fields.hasErrors('capacidadCarga')} ? 'has-error'">
+          <label for="ec-carga">Capacidad de carga (kg) <span class="req" aria-hidden="true">*</span></label>
+          <input class="input" id="ec-carga" type="number" min="1" step="any" th:field="*{capacidadCarga}" data-slot="carga">
+          <p class="error-msg" th:errors="*{capacidadCarga}">Error en la carga</p>
+        </div>
+        <div class="field" th:classappend="${#fields.hasErrors('capacidadVolumen')} ? 'has-error'">
+          <label for="ec-volumen">Capacidad en volumen (m³) <span class="req" aria-hidden="true">*</span></label>
+          <input class="input" id="ec-volumen" type="number" min="0.1" step="any" th:field="*{capacidadVolumen}" data-slot="volumen">
+          <p class="error-msg" th:errors="*{capacidadVolumen}">Error en el volumen</p>
+        </div>
+        <div class="field" th:classappend="${#fields.hasErrors('altura')} ? 'has-error'">
+          <label for="ec-altura">Altura (m) <span class="req" aria-hidden="true">*</span></label>
+          <input class="input" id="ec-altura" type="number" min="0.1" step="any" th:field="*{altura}" data-slot="altura">
+          <p class="error-msg" th:errors="*{altura}">Error en la altura</p>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" type="button" data-modal-close>Cancelar</button>
+        <button class="btn btn-primary" type="submit">Guardar cambios</button>
+      </div>
+    </form>
+  </div>
+</div>
+</th:block>
+</html>

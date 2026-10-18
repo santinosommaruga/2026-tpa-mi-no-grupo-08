@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!-- Mapa de seguimiento, lo usan el donante y la entidad: mapa(tipo='donante', textoVacio='...') -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<th:block th:fragment="mapa">
+      <!--/* th:replace va antes que th:if, por eso la condición va adentro */-->
+      <div th:replace="${sinVincular} ? ~{fragments/ui :: sinVincular(${tipo})} : ~{}"></div>
+      <p th:if="${errorServicio}" class="banner banner-danger" role="alert"><span aria-hidden="true">⚠</span> <span th:text="${errorServicio}">Logística no disponible</span></p>
+
+      <th:block th:unless="${sinVincular}">
+      <!--/* Leaflet para el mapa, SockJS y STOMP para las posiciones en vivo */-->
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+
+      <div class="map-layout">
+        <div class="card" style="overflow:hidden">
+          <div id="mapa-seguimiento" class="map-frame" style="min-height:520px;border:none" th:attr="data-ws-url=${logisticaWsUrl}"
+               role="region" aria-label="Mapa con la posición de los camiones"></div>
+        </div>
+
+        <aside class="map-side" aria-label="Entregas en camino">
+          <div class="card card-pad">
+            <h2 style="font-size:var(--text-lg)"><span aria-hidden="true">🛰️</span> Entregas en camino</h2>
+            <div style="display:grid;gap:var(--space-3)">
+              <p th:if="${#lists.isEmpty(seguimientos)}" class="text-muted" th:text="${textoVacio}">No hay entregas en camino.</p>
+
+              <article class="card truck-card" th:each="s : ${seguimientos}" th:with="r=${s.ruta}, e=${s.entrega}"
+                       th:attr="data-ruta-id=${r.id},data-patente=${r.patenteCamion},data-lat=${r.posicionActual?.latitud},data-lng=${r.posicionActual?.longitud}">
+                <div class="t-head"><span class="t-ico" aria-hidden="true">🚚</span> Camión <span th:text="${r.patenteCamion}">ABC-123</span>
+                  <span style="margin-left:auto"><th:block th:replace="~{fragments/ui :: estadoEntrega(${e})}">En traslado</th:block></span></div>
+                <dl>
+                  <div><dt>Entrega</dt><dd th:text="${e.codigo} + ' · donación #' + ${e.idDonacion}">ENT-1 · donación #8</dd></div>
+                  <div th:if="${tipo == 'donante'}"><dt>Destino</dt><dd th:text="'Entidad #' + ${e.idEntidadBeneficiaria}">Entidad #3</dd></div>
+                  <div><dt>Ubicación actual</dt>
+                    <dd data-coordenadas th:text="${r.posicionActual != null} ? ${#numbers.formatDecimal(r.posicionActual.latitud, 1, 5, 'POINT')} + ', ' + ${#numbers.formatDecimal(r.posicionActual.longitud, 1, 5, 'POINT')} : 'Sin datos del GPS todavía'">-34.60370, -58.38160</dd></div>
+                  <div><dt>Última actualización</dt>
+                    <dd data-ultima th:text="${r.ultimaActualizacion != null} ? ${#temporals.format(r.ultimaActualizacion, 'dd/MM HH:mm')} : 'Sin datos del GPS todavía'">hace 2 minutos</dd></div>
+                </dl>
+                <button class="btn btn-outline btn-sm" type="button" data-ver-en-mapa th:disabled="${r.posicionActual == null}">Ver en el mapa</button>
+              </article>
+
+              <p th:unless="${#lists.isEmpty(seguimientos)}" class="banner banner-info" id="estado-conexion"><span aria-hidden="true">ℹ️</span> Conectando para recibir las posiciones en tiempo real…</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+      <script src="/js/seguimiento.js" th:src="@{/js/seguimiento.js}"></script>
+      </th:block>
+</th:block>
+
+</body>
+</html>

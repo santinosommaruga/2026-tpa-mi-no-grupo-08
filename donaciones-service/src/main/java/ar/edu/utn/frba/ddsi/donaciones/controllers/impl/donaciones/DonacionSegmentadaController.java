@@ -40,7 +40,8 @@ public class DonacionSegmentadaController {
      * */
 
     @GetMapping
-    public ColeccionDonacionSegmentadaResponse findAll(LocalDate fechaInicio, LocalDate fechaFin) {
+    public ColeccionDonacionSegmentadaResponse findAll(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaInicio,
+                                                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin) {
         return service.findAll(fechaInicio, fechaFin);
     }
     @GetMapping("/{idDonacionSegmentada}")

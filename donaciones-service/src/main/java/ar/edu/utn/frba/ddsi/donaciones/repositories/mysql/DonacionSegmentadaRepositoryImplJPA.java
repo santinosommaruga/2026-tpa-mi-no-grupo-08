@@ -64,6 +64,11 @@ public class DonacionSegmentadaRepositoryImplJPA implements DonacionSegmentadaRe
     }
 
     @Override
+    public List<DonacionSegmentada> findByTipoEstadoDonacion(TipoEstadoDonacion estado) {
+        return springDataRepository.findByEstadoAndRangoFechas(estado, null, null);
+    }
+
+    @Override
     public List<DonacionSegmentada> findByEstadoEntrega(TipoEstadoDonacion estado, LocalDate fechaInicio, LocalDate fechaFin) {
         return springDataRepository.findByEstadoEntregaAndRangoFechas(estado, fechaInicio, fechaFin);
     }

@@ -75,6 +75,8 @@ public class EntregaController {
                 entrega.getRutaId(),
                 entrega.getPatenteCamion(),
                 entrega.getDonacion() == null ? null : entrega.getDonacion().getId(),
+                // Para que el front le muestre a cada donante solo sus entregas
+                entrega.getDonacion() == null || entrega.getDonacion().getDonante() == null ? null : entrega.getDonacion().getDonante().getId(),
                 entrega.getEntidadBeneficiaria() == null ? null : entrega.getEntidadBeneficiaria().getId(),
                 entrega.getFechaEntrega(),
                 entrega.getFotos(),

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!-- Fragmentos que usan las pantallas, como alumnos/fragments/ de gestion-alumnos. Leen titulo, rol y paginaActiva del Model -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Breadcrumb. Con un nivel más: migas(padre='deposito', tituloPadre='Donaciones en Depósito') -->
+<nav th:fragment="migas" class="breadcrumb" aria-label="Ruta de navegación">
+  <ol>
+    <li><a th:href="@{/{r}/dashboard(r=${rol})}">Inicio</a></li>
+    <li th:if="${padre != null}"><a th:href="@{/{r}/{p}(r=${rol},p=${padre})}" th:text="${tituloPadre}">Sección</a></li>
+    <li><a th:href="@{/{r}/{p}(r=${rol},p=${paginaActiva})}" aria-current="page" th:text="${titulo}">Página</a></li>
+  </ol>
+</nav>
+
+<!-- Encabezado: ícono, título y subtítulo. Si no se pasa titulo usa el del Model; los botones van en acciones=~{::acciones} -->
+<div th:fragment="encabezado" class="page-head">
+  <span class="page-ico" aria-hidden="true" th:style="${estiloIcono}" th:text="${icono}">📄</span>
+  <div>
+    <h1 th:text="${titulo}">Título</h1>
+    <p class="sub" th:if="${subtitulo != null}" th:text="${subtitulo}">Subtítulo</p>
+  </div>
+  <!--/* Sin acciones, ~{} saca el div */-->
+  <div th:replace="${acciones} ?: ~{}"></div>
+</div>
+
+<!-- Chip con el estado de una donación: estado(${donacion.estado}) -->
+<th:block th:fragment="estado(e)" th:switch="${e}">
+  <span th:case="'EN_DEPOSITO'" class="badge badge-deposito">En depósito</span>
+  <span th:case="'ASIGNADA'" class="badge badge-asignada">Asignada</span>
+  <span th:case="'LISTA'" class="badge badge-lista">Lista para entregar</span>
+  <span th:case="'EN_CAMINO'" class="badge badge-traslado">En traslado</span>
+  <span th:case="'ENTREGADA'" class="badge badge-entregada">Entregada</span>
+  <span th:case="'ENTREGA_FALLIDA'" class="badge badge-fallida">Entrega fallida</span>
+  <span th:case="'VENCIDA'" class="badge badge-vencida">Vencida</span>
+  <span th:case="'CANCELADA'" class="badge badge-danger">Cancelada</span>
+  <span th:case="*" class="badge" th:text="${e}">—</span>
+</th:block>
+
+<!-- Chip con el estado de una entrega. Si está PENDIENTE y ya tiene ruta, está lista para entregar -->
+<!--/* Con th:if y no th:switch, porque PENDIENTE tiene dos casos */-->
+<th:block th:fragment="estadoEntrega(entrega)">
+  <span th:if="${entrega.estado == 'PENDIENTE' and entrega.rutaId == null}" class="badge badge-asignada" title="La donación fue asignada y espera planificación de ruta">Asignada</span>
+  <span th:if="${entrega.estado == 'PENDIENTE' and entrega.rutaId != null}" class="badge badge-lista" title="La ruta de entrega ya fue planificada">Lista para entregar</span>
+  <span th:if="${entrega.estado == 'EN_TRASLADO'}" class="badge badge-traslado" title="El camión inició el recorrido">En traslado</span>
+  <span th:if="${entrega.estado == 'ENTREGADA'}" class="badge badge-entregada" title="La recepción fue confirmada">Entregada</span>
+  <span th:if="${entrega.estado == 'NO_RECIBIDA'}" class="badge badge-fallida" title="La entidad informó que no la recibió">No recibida</span>
+</th:block>
+
+<!-- Aviso de usuario sin donante o entidad asociada: sinVincular('donante') o sinVincular('entidad') -->
+<div th:fragment="sinVincular(tipo)" class="banner banner-warning" role="status">
+  <span aria-hidden="true">🔗</span>
+  <span th:if="${tipo == 'entidad'}"><strong>Tu usuario todavía no está vinculado a una entidad beneficiaria.</strong> Cuando lo esté vas a ver acá las entregas que recibe tu organización.</span>
+  <span th:unless="${tipo == 'entidad'}"><strong>Tu usuario todavía no está vinculado a un donante.</strong> Cuando lo esté vas a ver acá tus propios datos.</span>
+</div>
+
+</body>
+</html>

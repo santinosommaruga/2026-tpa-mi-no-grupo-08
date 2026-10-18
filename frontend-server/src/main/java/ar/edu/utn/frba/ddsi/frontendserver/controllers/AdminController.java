@@ -1,0 +1,310 @@
+package ar.edu.utn.frba.ddsi.frontendserver.controllers;
+
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionForm;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionSegmentadaDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteForm;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.incentivos.MesRankingDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.CamionDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.CamionForm;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.RutaDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ApiException;
+import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ServicioNoDisponibleException;
+import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ValidationException;
+import ar.edu.utn.frba.ddsi.frontendserver.services.DonacionesService;
+import ar.edu.utn.frba.ddsi.frontendserver.services.FlotaService;
+import ar.edu.utn.frba.ddsi.frontendserver.services.RankingService;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
+
+@Controller
+@RequestMapping("/admin")
+public class AdminController {
+
+    private final FlotaService flotaService;
+    private final RankingService rankingService;
+    private final DonacionesService donacionesService;
+
+    public AdminController(FlotaService flotaService, RankingService rankingService,
+                           DonacionesService donacionesService) {
+        this.flotaService = flotaService;
+        this.rankingService = rankingService;
+        this.donacionesService = donacionesService;
+    }
+
+    @ModelAttribute("rol")
+    public String rol() {
+        return "admin";
+    }
+
+    @GetMapping("/dashboard")
+    public String dashboard(Model model) {
+        model.addAttribute("titulo", "Dashboard · Administración");
+        model.addAttribute("paginaActiva", "dashboard");
+        try {
+            model.addAttribute("resumen", flotaService.obtenerResumen());
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("errorLogistica", e.getMessage());
+        }
+        try {
+            model.addAttribute("podio", rankingService.ultimoPodio());
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("errorIncentivos", e.getMessage());
+        }
+        return "admin/dashboard";
+    }
+
+    @GetMapping("/registrar-donacion")
+    public String registrarDonacion(Model model) {
+        model.addAttribute("titulo", "Registro de Donantes y Donaciones");
+        model.addAttribute("paginaActiva", "registrar-donacion");
+        if (!model.containsAttribute("donanteForm")) {
+            model.addAttribute("donanteForm", new DonanteForm());
+        }
+        if (!model.containsAttribute("donacionForm")) {
+            model.addAttribute("donacionForm", new DonacionForm());
+        }
+        try {
+            model.addAttribute("categorias", donacionesService.categorias());
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("categorias", List.of());
+            model.addAttribute("errorCategorias", e.getMessage());
+        }
+        try {
+            model.addAttribute("subcategorias", donacionesService.todasLasSubcategorias());
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("subcategorias", List.of());
+        }
+        try {
+            model.addAttribute("donantes", donacionesService.listarDonantes());
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("donantes", List.of());
+            model.addAttribute("errorDonantes", e.getMessage());
+        }
+        return "admin/registrar-donacion";
+    }
+
+    @PostMapping("/donantes")
+    public String registrarDonante(@ModelAttribute("donanteForm") DonanteForm form,
+                                   RedirectAttributes redirectAttributes) {
+        try {
+            var donante = donacionesService.registrarDonante(form);
+            redirectAttributes.addFlashAttribute("mensaje",
+                "Donante registrado correctamente (ID: " + donante.idDonante() + ").");
+            redirectAttributes.addFlashAttribute("tipoMensaje", "success");
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
+            redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
+            redirectAttributes.addFlashAttribute("donanteForm", form);
+            redirectAttributes.addFlashAttribute("tabActiva", "donante");
+        }
+        return "redirect:/admin/registrar-donacion";
+    }
+
+    @PostMapping("/donaciones")
+    public String registrarDonacion(@ModelAttribute("donacionForm") DonacionForm form,
+                                    RedirectAttributes redirectAttributes) {
+        try {
+            donacionesService.registrarDonacion(form);
+            redirectAttributes.addFlashAttribute("mensaje", "Donación registrada correctamente.");
+            redirectAttributes.addFlashAttribute("tipoMensaje", "success");
+            return "redirect:/admin/deposito";
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
+            redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
+            redirectAttributes.addFlashAttribute("donacionForm", form);
+            redirectAttributes.addFlashAttribute("tabActiva", "donacion");
+        }
+        return "redirect:/admin/registrar-donacion";
+    }
+
+    @GetMapping("/deposito")
+    public String deposito(Model model) {
+        model.addAttribute("titulo", "Donaciones en Depósito");
+        model.addAttribute("paginaActiva", "deposito");
+        try {
+            List<DonacionSegmentadaDTO> donaciones = donacionesService.donacionesEnDeposito();
+            model.addAttribute("donacionesSegmentadas", donaciones);
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("errorServicio", e.getMessage());
+        }
+        return "admin/deposito";
+    }
+
+    @GetMapping("/asignacion")
+    public String asignacion(Model model) {
+        model.addAttribute("titulo", "Asignación de Donaciones");
+        model.addAttribute("paginaActiva", "asignacion");
+        try {
+            List<DonacionSegmentadaDTO> pendientes = donacionesService.donacionesPendientesAsignacion();
+            model.addAttribute("donacionesPendientes", pendientes);
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("errorServicio", e.getMessage());
+        }
+        return "admin/asignacion";
+    }
+
+    @PostMapping("/asignacion/generar")
+    public String generarAsignacion(RedirectAttributes redirectAttributes) {
+        try {
+            donacionesService.generarAsignacion();
+            redirectAttributes.addFlashAttribute("mensaje", "Matchmaking ejecutado correctamente.");
+            redirectAttributes.addFlashAttribute("tipoMensaje", "success");
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
+            redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
+        }
+        return "redirect:/admin/asignacion";
+    }
+
+    @GetMapping("/camiones")
+    public String camiones(Model model) {
+        model.addAttribute("camionNuevo", new CamionForm());
+        model.addAttribute("camionEditado", new CamionForm());
+        return vistaCamiones(model);
+    }
+
+    @PostMapping("/camiones/crear")
+    public String crearCamion(@ModelAttribute("camionNuevo") CamionForm form,
+                              BindingResult bindingResult,
+                              Model model,
+                              RedirectAttributes redirectAttributes) {
+        try {
+            CamionDTO creado = flotaService.crearCamion(form);
+            redirectAttributes.addFlashAttribute("mensaje", "Camión " + creado.patente() + " agregado a la flota.");
+            redirectAttributes.addFlashAttribute("tipoMensaje", "success");
+            return "redirect:/admin/camiones";
+        } catch (ValidationException e) {
+            convertirValidationExceptionABindingResult(e, bindingResult, model);
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            mostrarError(model, e.getMessage());
+        }
+        model.addAttribute("camionEditado", new CamionForm());
+        model.addAttribute("modalAbierto", "alta");
+        return vistaCamiones(model);
+    }
+
+    @PostMapping("/camiones/actualizar")
+    public String actualizarCamion(@ModelAttribute("camionEditado") CamionForm form,
+                                   BindingResult bindingResult,
+                                   Model model,
+                                   RedirectAttributes redirectAttributes) {
+        try {
+            CamionDTO actualizado = flotaService.actualizarCamion(form);
+            redirectAttributes.addFlashAttribute("mensaje", "Datos del camión " + actualizado.patente() + " actualizados.");
+            redirectAttributes.addFlashAttribute("tipoMensaje", "success");
+            return "redirect:/admin/camiones";
+        } catch (ValidationException e) {
+            convertirValidationExceptionABindingResult(e, bindingResult, model);
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            mostrarError(model, e.getMessage());
+        }
+        model.addAttribute("camionNuevo", new CamionForm());
+        model.addAttribute("modalAbierto", "edicion");
+        return vistaCamiones(model);
+    }
+
+    @PostMapping("/camiones/{id}/eliminar")
+    public String eliminarCamion(@PathVariable String id, RedirectAttributes redirectAttributes) {
+        try {
+            flotaService.eliminarCamion(id);
+            redirectAttributes.addFlashAttribute("mensaje", "Camión eliminado de la flota.");
+            redirectAttributes.addFlashAttribute("tipoMensaje", "success");
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
+            redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
+        }
+        return "redirect:/admin/camiones";
+    }
+
+    @PostMapping("/camiones/planificar")
+    public String planificarEntregas(RedirectAttributes redirectAttributes) {
+        try {
+            flotaService.planificarPendientes();
+            redirectAttributes.addFlashAttribute("mensaje", "Se pidió la planificación de las entregas pendientes. Las rutas aparecen cuando responde el planificador.");
+            redirectAttributes.addFlashAttribute("tipoMensaje", "info");
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
+            redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
+        }
+        return "redirect:/admin/camiones";
+    }
+
+    private String vistaCamiones(Model model) {
+        model.addAttribute("titulo", "Administración de Entregas");
+        model.addAttribute("paginaActiva", "camiones");
+        try {
+            List<RutaDTO> rutas = flotaService.obtenerRutas();
+            model.addAttribute("flota", flotaService.obtenerFlota(rutas));
+            model.addAttribute("rutasEnCurso", flotaService.rutasEnCurso(rutas));
+            model.addAttribute("entregasPendientes", flotaService.obtenerEntregasPendientes());
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("errorServicio", e.getMessage());
+            model.addAttribute("flota", List.of());
+            model.addAttribute("rutasEnCurso", List.of());
+            model.addAttribute("entregasPendientes", List.of());
+        }
+        return "admin/camiones";
+    }
+
+    @GetMapping("/ranking")
+    public String ranking(@RequestParam(required = false) String mes, Model model) {
+        model.addAttribute("titulo", "Ranking de Donantes");
+        model.addAttribute("paginaActiva", "ranking");
+        try {
+            List<MesRankingDTO> meses = rankingService.mesesConRanking();
+            model.addAttribute("meses", meses);
+            if (meses.isEmpty()) {
+                return "admin/ranking";
+            }
+            String pedido = rankingService.normalizarMes(mes);
+            MesRankingDTO seleccionado = meses.stream()
+                .filter(m -> m.clave().equals(pedido))
+                .findFirst()
+                .orElse(meses.get(0));
+            if (mes != null && !seleccionado.clave().equals(pedido)) {
+                model.addAttribute("mensaje", "No hay ranking para ese mes; se muestra el más reciente.");
+                model.addAttribute("tipoMensaje", "info");
+            }
+            model.addAttribute("mesSeleccionado", seleccionado);
+            model.addAttribute("ranking", rankingService.ranking(seleccionado.clave()));
+            model.addAttribute("historial", rankingService.historial(meses, seleccionado.clave()));
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("errorServicio", e.getMessage());
+        }
+        return "admin/ranking";
+    }
+
+    @GetMapping("/importar-csv")
+    public String importarCsv(Model model) {
+        model.addAttribute("titulo", "Importar Donantes (CSV)");
+        model.addAttribute("paginaActiva", "importar-csv");
+        return "admin/importar-csv";
+    }
+
+    private void convertirValidationExceptionABindingResult(ValidationException e, BindingResult bindingResult, Model model) {
+        if (e.hasFieldErrors()) {
+            e.getFieldErrors().forEach((campo, error) -> {
+                if (!bindingResult.hasFieldErrors(campo)) {
+                    bindingResult.rejectValue(campo, "error." + campo, error);
+                }
+            });
+        } else {
+            mostrarError(model, e.getMessage());
+        }
+    }
+
+    private void mostrarError(Model model, String mensaje) {
+        model.addAttribute("mensaje", mensaje);
+        model.addAttribute("tipoMensaje", "danger");
+    }
+}

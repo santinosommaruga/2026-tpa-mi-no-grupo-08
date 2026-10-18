@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Mapa interactivo de donaciones entregadas por DonaTrack. Acceso público sin inicio de sesión.">
+<title>Donaciones entregadas · DonaTrack</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+  <link rel="stylesheet" href="/css/tokens.css"
+        th:href="@{/css/tokens.css}">
+  <link rel="stylesheet" href="/css/app.css"
+        th:href="@{/css/app.css}">
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido principal</a>
+
+<header class="public-topbar">
+  <a class="brand" href="index.html"><span aria-hidden="true">🤝</span> DonaTrack</a>
+  <nav aria-label="Navegación principal">
+    <ul>
+      <li><a href="index.html">← Volver al inicio</a></li>
+      <li><a class="cta" href="login.html">Iniciar sesión</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main" class="content">
+  <div class="content-inner">
+
+    <div class="page-head">
+      <span class="page-ico" aria-hidden="true">🗺️</span>
+      <div>
+        <h1>Donaciones entregadas</h1>
+        <p class="sub">Hacé clic en un marcador para ver los detalles de la entrega.</p>
+      </div>
+      <div class="head-actions">
+        <span class="badge badge-success">148 entregas este mes</span>
+      </div>
+    </div>
+
+    <!-- REQ 2: mapa interactivo con detalle por marcador -->
+    <div class="map-layout">
+      <div class="card" style="overflow:hidden">
+        <div class="map-frame" style="min-height:560px;border:none;border-radius:var(--radius-lg);background:#39619c url('/img/mapa-gta.jpg') center/cover no-repeat" role="group" aria-label="Mapa de donaciones entregadas (representación del maquetado)">
+          <button class="map-marker" type="button" style="left:20%;top:24%" data-popup-target="#popup-fideos" aria-haspopup="dialog" title="Ver detalle de la entrega">
+            <span class="m-label">Escobar Sonrisas</span>
+            <span class="pin"></span>
+          </button>
+          <button class="map-marker" type="button" style="left:68%;top:40%" data-popup-target="#popup-sillas" aria-haspopup="dialog" title="Ver detalle de la entrega">
+            <span class="m-label">Escuela Rural N°10</span>
+            <span class="pin"></span>
+          </button>
+          <button class="map-marker" type="button" style="left:42%;top:66%" data-popup-target="#popup-arroz" aria-haspopup="dialog" title="Ver detalle de la entrega">
+            <span class="m-label">Centro Comunitario</span>
+            <span class="pin"></span>
+          </button>
+
+          <!-- Popup de detalle (REQ 2) -->
+          <div class="map-popup" id="popup-fideos" style="left:12%;top:28%" role="dialog" aria-label="Detalle de la entrega en Comedor Infantil Escobar Sonrisas">
+            <span class="chip">Alimentos</span>
+            <h3 style="margin:var(--space-2) 0 2px">100 paquetes de fideos secos</h3>
+            <p class="text-small" style="color:var(--color-primary-strong);font-weight:var(--weight-medium)"><span aria-hidden="true">📍</span> Comedor Infantil Escobar Sonrisas</p>
+            <dl style="margin:var(--space-2) 0">
+              <div class="kv"><dt>Fecha de entrega</dt><dd>05/04/2026</dd></div>
+              <div class="kv"><dt>Cantidad</dt><dd>100 unidades</dd></div>
+              <div class="kv"><dt>Donante</dt><dd>Pastas del Sur S.A.</dd></div>
+            </dl>
+            <button class="btn btn-primary btn-block" type="button" data-modal-open="#modal-fotos" data-fill-detalle="100 paquetes de fideos secos" data-fill-entidad="Comedor Infantil Escobar Sonrisas" data-fill-fecha="05/04/2026"><span aria-hidden="true">🖼️</span> Ver fotos de la entrega</button>
+            <button class="btn btn-ghost btn-block" type="button" data-popup-close>Cerrar</button>
+          </div>
+          <div class="map-popup" id="popup-sillas" style="left:46%;top:44%" role="dialog" aria-label="Detalle de la entrega en Escuela Rural N°10" hidden>
+            <span class="chip">Mobiliario</span>
+            <h3 style="margin:var(--space-2) 0 2px">Sillas y bancos escolares</h3>
+            <p class="text-small" style="color:var(--color-primary-strong);font-weight:var(--weight-medium)"><span aria-hidden="true">📍</span> Escuela Rural N°10</p>
+            <dl style="margin:var(--space-2) 0">
+              <div class="kv"><dt>Fecha de entrega</dt><dd>28/03/2026</dd></div>
+              <div class="kv"><dt>Cantidad</dt><dd>30 unidades</dd></div>
+              <div class="kv"><dt>Donante</dt><dd>Arcos Plateados S.A.</dd></div>
+            </dl>
+            <button class="btn btn-primary btn-block" type="button" data-modal-open="#modal-fotos" data-fill-detalle="Sillas y bancos escolares" data-fill-entidad="Escuela Rural N°10" data-fill-fecha="28/03/2026"><span aria-hidden="true">🖼️</span> Ver fotos de la entrega</button>
+            <button class="btn btn-ghost btn-block" type="button" data-popup-close>Cerrar</button>
+          </div>
+          <div class="map-popup" id="popup-arroz" style="left:34%;top:52%" role="dialog" aria-label="Detalle de la entrega en Centro Comunitario Unión Vecinal" hidden>
+            <span class="chip">Alimentos</span>
+            <h3 style="margin:var(--space-2) 0 2px">Arroz · 50 kg</h3>
+            <p class="text-small" style="color:var(--color-primary-strong);font-weight:var(--weight-medium)"><span aria-hidden="true">📍</span> Centro Comunitario Unión Vecinal</p>
+            <dl style="margin:var(--space-2) 0">
+              <div class="kv"><dt>Fecha de entrega</dt><dd>25/03/2026</dd></div>
+              <div class="kv"><dt>Cantidad</dt><dd>50 kg</dd></div>
+              <div class="kv"><dt>Donante</dt><dd>Carlos Ruiz</dd></div>
+            </dl>
+            <button class="btn btn-primary btn-block" type="button" data-modal-open="#modal-fotos" data-fill-detalle="Arroz · 50 kg" data-fill-entidad="Centro Comunitario Unión Vecinal" data-fill-fecha="25/03/2026"><span aria-hidden="true">🖼️</span> Ver fotos de la entrega</button>
+            <button class="btn btn-ghost btn-block" type="button" data-popup-close>Cerrar</button>
+          </div>
+
+          <div class="map-zoom">
+            <button type="button" aria-label="Acercar el mapa">+</button>
+            <button type="button" aria-label="Alejar el mapa">−</button>
+            <button type="button" aria-label="Centrar el mapa">⌖</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel lateral: entregas recientes -->
+      <aside class="card card-pad map-side" aria-labelledby="recientes-title">
+        <h2 id="recientes-title" class="section-title" style="font-size:var(--text-lg)"><span aria-hidden="true">📦</span> Entregas recientes</h2>
+
+        <div class="field">
+          <label class="visually-hidden" for="buscar-entrega">Buscar por entidad o categoría</label>
+          <div class="input-icon-wrap">
+            <span class="in-ico" aria-hidden="true">🔍</span>
+            <input class="input" id="buscar-entrega" type="search" placeholder="Buscar por entidad o categoría…">
+          </div>
+        </div>
+
+        <div data-skeleton="900">
+          <div class="skeleton" hidden aria-hidden="true">
+            <div class="sk-line lg"></div>
+            <div class="sk-line lg"></div>
+            <div class="sk-line lg"></div>
+            <div class="sk-line lg w-80"></div>
+          </div>
+          <ul class="lazy-content" style="list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)">
+            <li>
+              <button class="notif" type="button" style="width:100%;text-align:left;cursor:pointer;font:inherit;background:var(--color-primary-softer)" data-popup-target="#popup-fideos">
+                <span class="n-body">
+                  <span style="display:flex;justify-content:space-between;gap:var(--space-2);align-items:baseline"><strong class="text-small">Fideos secos · 100 unid.</strong><span class="chip">Alimentos</span></span>
+                  <span class="text-small" style="color:var(--color-primary-strong)"><span aria-hidden="true">📍</span> Escobar Sonrisas</span><br>
+                  <span class="n-time">05/04/2026 · Pastas del Sur S.A.</span>
+                </span>
+              </button>
+            </li>
+            <li>
+              <button class="notif" type="button" style="width:100%;text-align:left;cursor:pointer;font:inherit" data-toast="Esta entrega está fuera del área visible del mapa (demo)." data-toast-type="info">
+                <span class="n-body">
+                  <span style="display:flex;justify-content:space-between;gap:var(--space-2);align-items:baseline"><strong class="text-small">Camperas de abrigo · 30 unid.</strong><span class="chip">Vestimenta</span></span>
+                  <span class="text-small" style="color:var(--color-primary-strong)"><span aria-hidden="true">📍</span> Hogar San Martín</span><br>
+                  <span class="n-time">02/04/2026 · Ana Pérez</span>
+                </span>
+              </button>
+            </li>
+            <li>
+              <button class="notif" type="button" style="width:100%;text-align:left;cursor:pointer;font:inherit" data-popup-target="#popup-sillas">
+                <span class="n-body">
+                  <span style="display:flex;justify-content:space-between;gap:var(--space-2);align-items:baseline"><strong class="text-small">Sillas escolares · 30 unid.</strong><span class="chip">Mobiliario</span></span>
+                  <span class="text-small" style="color:var(--color-primary-strong)"><span aria-hidden="true">📍</span> Escuela Rural N°10</span><br>
+                  <span class="n-time">28/03/2026 · Arcos Plateados S.A.</span>
+                </span>
+              </button>
+            </li>
+            <li>
+              <button class="notif" type="button" style="width:100%;text-align:left;cursor:pointer;font:inherit" data-popup-target="#popup-arroz">
+                <span class="n-body">
+                  <span style="display:flex;justify-content:space-between;gap:var(--space-2);align-items:baseline"><strong class="text-small">Arroz · 50 kg</strong><span class="chip">Alimentos</span></span>
+                  <span class="text-small" style="color:var(--color-primary-strong)"><span aria-hidden="true">📍</span> Centro Comunitario</span><br>
+                  <span class="n-time">25/03/2026 · Carlos Ruiz</span>
+                </span>
+              </button>
+            </li>
+            <li>
+              <button class="notif" type="button" style="width:100%;text-align:left;cursor:pointer;font:inherit" data-toast="Esta entrega está fuera del área visible del mapa (demo)." data-toast-type="info">
+                <span class="n-body">
+                  <span style="display:flex;justify-content:space-between;gap:var(--space-2);align-items:baseline"><strong class="text-small">Ropa infantil · 20 unid.</strong><span class="chip">Vestimenta</span></span>
+                  <span class="text-small" style="color:var(--color-primary-strong)"><span aria-hidden="true">📍</span> Hospital Gandulfo</span><br>
+                  <span class="n-time">20/03/2026 · María López</span>
+                </span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<!-- Modal: fotos de la entrega (galería con marcadores de posición) -->
+<div class="modal-backdrop" id="modal-fotos">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mf-title">
+    <span class="modal-ico ok" aria-hidden="true">🖼️</span>
+    <h2 id="mf-title">Fotos de la entrega</h2>
+    <p class="text-small text-muted"><strong data-slot="detalle">—</strong><br><span aria-hidden="true">📍</span> <span data-slot="entidad">—</span> · Entregada el <span data-slot="fecha">—</span></p>
+    <div class="thumbs" aria-label="Fotos de la donación entregada">
+      <div class="thumb" style="width:140px;height:140px" title="Foto 1 de la entrega"><span aria-hidden="true">📷</span></div>
+      <div class="thumb" style="width:140px;height:140px" title="Foto 2 de la entrega"><span aria-hidden="true">📷</span></div>
+      <div class="thumb" style="width:140px;height:140px" title="Foto 3 de la entrega"><span aria-hidden="true">📷</span></div>
+    </div>
+    <p class="hint">Imágenes ilustrativas del maquetado. Las fotos reales las carga la entidad beneficiaria al confirmar la recepción de la donación.</p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" type="button" data-modal-close data-autofocus>Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/panel.js" th:src="@{/js/panel.js}"></script>
+</body>
+</html>

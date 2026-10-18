@@ -5,26 +5,33 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.asignaciones.PropuestaCruce;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.DonacionesSegmentadasSegunDonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.DonacionSegmentada;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.ItemDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.PropuestaAsignacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.TipoEstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.algoritmos.AlgoritmoMatchmaking;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonacionRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonacionSegmentadaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.PropuestaAsignacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.BienService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.DonacionSegmentadaService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.DonacionService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.DonanteService;
-import lombok.AllArgsConstructor;
+import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.ItemDonacionService;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -33,46 +40,56 @@ public class DonacionServiceImpl implements DonacionService {
     private final DonanteService donanteService;
     private final DonacionSegmentadaService donacionSegmentadaService;
     private final BienService bienService;
-
+    private final ItemDonacionService itemDonacionService;
     private final DonacionRepository donacionRepository;
-
-    /*private final PropuestaAsignacionRepository propuestaAsignacionRepository;
-    private final List<AlgoritmoMatchmaking> algoritmosMatchmaking;*/
+    private final DonacionSegmentadaRepository donacionSegmentadaRepository;
+    private final NecesidadRepository necesidadRepository;
+    private final PropuestaAsignacionRepository propuestaAsignacionRepository;
+    private final List<AlgoritmoMatchmaking> algoritmosMatchmaking;
 
     public DonacionServiceImpl(@Lazy DonanteService donanteService,
                                @Lazy DonacionSegmentadaService donacionSegmentadaService,
                                @Lazy BienService bienService,
-                               DonacionRepository donacionRepository/*,
+                               ItemDonacionService itemDonacionService,
+                               DonacionRepository donacionRepository,
+                               DonacionSegmentadaRepository donacionSegmentadaRepository,
+                               NecesidadRepository necesidadRepository,
                                PropuestaAsignacionRepository propuestaAsignacionRepository,
-                               List<AlgoritmoMatchmaking> algoritmosMatchmaking*/) {
+                               List<AlgoritmoMatchmaking> algoritmosMatchmaking) {
         this.donanteService = donanteService;
         this.donacionSegmentadaService = donacionSegmentadaService;
         this.bienService = bienService;
+        this.itemDonacionService = itemDonacionService;
         this.donacionRepository = donacionRepository;
-        /*this.propuestaAsignacionRepository = propuestaAsignacionRepository;
-        this.algoritmosMatchmaking = algoritmosMatchmaking == null? new ArrayList<>() : algoritmosMatchmaking;*/
+        this.donacionSegmentadaRepository = donacionSegmentadaRepository;
+        this.necesidadRepository = necesidadRepository;
+        this.propuestaAsignacionRepository = propuestaAsignacionRepository;
+        this.algoritmosMatchmaking = algoritmosMatchmaking;
     }
 
     private void validateRequest(DonacionRequest request) {
-
-        if(request == null) throw new BusinessException("El body de la request no debe ser nulo");
-        if(request.idDonante() == null) throw new BusinessException("El idDonante de la Donacion no debe ser nulo");
-        if(request.descripcion() == null || request.descripcion().isEmpty()) throw new BusinessException("La donacion debe tener una descripcion");
-        if(request.bienes() == null || request.bienes().isEmpty()) throw  new BusinessException("La donacion debe contener al menos un bien");
+        if (request == null) throw new BusinessException("El body de la request no debe ser nulo");
+        if (request.idDonante() == null) throw new BusinessException("El idDonante de la Donacion no debe ser nulo");
+        if (request.descripcion() == null || request.descripcion().isEmpty()) throw new BusinessException("La donacion debe tener una descripcion");
+        if (request.itemsADonar() == null || request.itemsADonar().isEmpty()) throw new BusinessException("La donacion debe contener al menos un ItemDonacion");
     }
+
     @Override
     public DonacionResponse create(DonacionRequest request) {
         validateRequest(request);
 
         Donante donante = donanteService.getDonante(request.idDonante());
-        List<Bien> bienes = bienService.getBienes(request.bienes());
+        List<ItemDonacion> items = request.itemsADonar().stream()
+                .map(itemDonacionService::getOrCreate)
+                .toList();
+
         LocalDate fecha = LocalDate.now();
 
         Donacion donacion = new Donacion(null,
                 donante,
                 fecha,
                 request.descripcion(),
-                bienes);
+                items);
 
         donacion = donacionRepository.save(donacion);
 
@@ -84,6 +101,12 @@ public class DonacionServiceImpl implements DonacionService {
         validateRequest(request);
         Donacion donacion = this.getDonacion(idDonacion);
         donacion.setDescripcion(request.descripcion());
+        if (request.itemsADonar() != null && !request.itemsADonar().isEmpty()) {
+            List<ItemDonacion> items = request.itemsADonar().stream()
+                    .map(itemDonacionService::getOrCreate)
+                    .toList();
+            donacion.setItemsADonar(items);
+        }
         donacionRepository.save(donacion);
         return toResponse(donacion);
     }
@@ -91,9 +114,9 @@ public class DonacionServiceImpl implements DonacionService {
     @Override
     public ColeccionDonacionesResponse findAll(LocalDate fechaInicio, LocalDate fechaFin) {
         List<DonacionResponse> donaciones = donacionRepository.findAll(fechaInicio, fechaFin)
-                                                .stream()
-                                                .map(this::toResponse)
-                                                .toList();
+                .stream()
+                .map(this::toResponse)
+                .toList();
         return new ColeccionDonacionesResponse(fechaInicio, fechaFin, donaciones);
     }
 
@@ -126,6 +149,7 @@ public class DonacionServiceImpl implements DonacionService {
                 donaciones
         );
     }
+
     @Override
     public DonacionesSegunBienResponse findByBien(Long idBien, LocalDate fechaInicio, LocalDate fechaFin) {
         List<DonacionResponse> donaciones = donacionRepository.findByBien(idBien, fechaInicio, fechaFin).stream().map(this::toResponse).toList();
@@ -140,7 +164,7 @@ public class DonacionServiceImpl implements DonacionService {
     @Override
     public Donacion getDonacion(Long idDonacion) {
         Donacion donacion = donacionRepository.findByID(idDonacion);
-        if(donacion == null) throw new ResourceNotFoundException("La Donación con idSolicitud " + idDonacion + " no se encuentra en el repositorio");
+        if (donacion == null) throw new ResourceNotFoundException("La Donación con id " + idDonacion + " no se encuentra en el repositorio");
         return donacion;
     }
 
@@ -155,6 +179,7 @@ public class DonacionServiceImpl implements DonacionService {
         donacionSegmentadaService.deleteByDonacion(idDonacion);
         donacionRepository.delete(idDonacion);
     }
+
     @Override
     public void deleteByDonante(Long idDonante) {
         this.findByDonante(idDonante, null, null)
@@ -171,38 +196,43 @@ public class DonacionServiceImpl implements DonacionService {
                 donacion.getDonante().getId(),
                 donacion.getDescripcion(),
                 donacion.getFechaRegistro(),
-                bienService.toResponse(donacion.getBienes())
+                itemDonacionService.toResponse(donacion.getItemsADonar()).items()
         );
     }
 
     @Override
     @Transactional
-    public void procesoMatchmaking(){
-        /*List<DonacionSegmentada> donacionesPendientes = new ArrayList<>(); //TODO: revisar donacionSegmentadaRepository.findByEstado(EstadoDonacionSegmentada.EN_DEPOSITO);
-        List<Necesidad> necesidadesActivas = new ArrayList<>();//TODO: revisar necesidadRepository.findNecesidadesActivas();
+    public void procesoMatchmaking() {
+        List<DonacionSegmentada> donacionesPendientes = donacionSegmentadaRepository.findByTipoEstadoDonacion(TipoEstadoDonacion.EN_DEPOSITO);
+        List<Necesidad> necesidadesActivas = necesidadRepository.findNecesidadesActivas();
 
         for (DonacionSegmentada donacion : donacionesPendientes) {
             List<List<PropuestaCruce>> rankingsPorAlgoritmo = new ArrayList<>();
             for (AlgoritmoMatchmaking algoritmo : this.algoritmosMatchmaking) {
                 rankingsPorAlgoritmo.add(algoritmo.generarRanking(necesidadesActivas, donacion));
             }
-            buscarCoincidenciasYPersistir(donacion, rankingsPorAlgoritmo);
-        }*/
+            //buscarCoincidenciasYPersistir(donacion, rankingsPorAlgoritmo);
+        }
     }
+
     @Override
     @Transactional
-    public void asignarDonacionDePropuesta(Long idPropuesta) {
-        /*PropuestaAsignacion asignacion = propuestaAsignacionRepository.findById(idPropuesta);
-        DonacionSegmentada donacion = asignacion.getDonacion();
-        Necesidad necesidad = asignacion.getNecesidad();
+        public void asignarDonacionDePropuesta(Long idPropuesta) {
+            PropuestaAsignacion asignacion = propuestaAsignacionRepository.findByID(idPropuesta);
+            if (asignacion == null) {
+                throw new ResourceNotFoundException("No se encontró la propuesta de asignación con id: " + idPropuesta);
+            }
+            DonacionSegmentada donacion = asignacion.getDonacion();
+            Necesidad necesidad = asignacion.getNecesidad();
 
-        asignacion.marcarComoAsignada();
-        donacion.marcarComoAsignada();
-        necesidad.marcarComoCubierta();
+            asignacion.marcarComoAsignada();
+            donacion.marcarComoAsignada();
+            necesidad.marcarComoCubierta();
 
-        propuestaAsignacionRepository.save(asignacion);
-*/
-    }
+            propuestaAsignacionRepository.save(asignacion);
+            donacionSegmentadaRepository.save(donacion);
+            necesidadRepository.save(necesidad);
+        }
 
     private void buscarCoincidenciasYPersistir(
         DonacionSegmentada donacion,
@@ -242,20 +272,23 @@ public class DonacionServiceImpl implements DonacionService {
         Set<Long> idsComunesATodos,
         DonacionSegmentada donacion
     ) {
-        /*for (PropuestaCruce propuesta : propuestas) {
-            boolean apareceEnTodos = idsComunesATodos.contains(propuesta.necesidad().getId());
-
-            PropuestaAsignacion propuestaAPersistir = new PropuestaAsignacion(
+        LocalDate hoy = LocalDate.now();
+        List<PropuestaAsignacion> propuestasAPersistir = propuestas.stream()
+            .map(propuesta -> new PropuestaAsignacion(
                 null,
                 donacion,
                 propuesta.necesidad(),
                 propuesta.score(),
                 propuesta.nombreAlgoritmo(),
-                apareceEnTodos,
-                false,
-                LocalDate.now()
-            );
-            propuestaAsignacionRepository.save(propuestaAPersistir);
-        }*/
+                idsComunesATodos.contains(propuesta.necesidad().getId()),
+                false, // asignada
+                true,  // vigente
+                hoy
+            ))
+            .toList();
+
+        if (!propuestasAPersistir.isEmpty()) {
+            propuestaAsignacionRepository.saveAll(propuestasAPersistir);
+        }
     }
 }

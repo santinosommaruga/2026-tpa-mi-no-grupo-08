@@ -21,8 +21,7 @@ public interface PosicionRankingRepositorySpringData extends JpaRepository<Posic
     @Query("SELECT DISTINCT p.mes FROM PosicionRanking p ORDER BY p.mes DESC")
     List<YearMonth> mesesConRanking();
 
-    // DELETE en bloque: se ejecuta en el momento, antes de insertar el ranking nuevo
-    // (con deleteBy derivado Hibernate inserta antes de borrar y choca con la unique)
+    // DELETE en bloque antes de insertar el ranking nuevo (con deleteBy Hibernate inserta primero y choca con la unique)
     @Modifying
     @Query("DELETE FROM PosicionRanking p WHERE p.mes = :mes")
     void borrarPorMes(@Param("mes") YearMonth mes);

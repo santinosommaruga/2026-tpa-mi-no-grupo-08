@@ -5,11 +5,9 @@
 class Bien {
     - id: long
     - descripcion: String
-    - path_foto: String
     - subcategoria: Subcategoria
     - tipoBien: TipoBienEnum
-    - usado: Boolean
-    - fechaVencimiento: LocalDate
+    ' No sé si este metodo "estaDisponible" no iria quizás en ItemDonacion
     + estaDisponible(LocalDate fecha, Boolean nuevo): bool
 }
 enum TipoBienEnum {
@@ -54,25 +52,34 @@ class Donacion {
     - donante: Donante
     - fechaRegistro: LocalDate
     - descripcion: String
-    - bienesADonar: List<Bien>
+    - itemsADonar: List<ItemDonacion>
 }
 class SegmentadorDonaciones {
     + segmentarDonacion(Donacion): List<DonacionSegmentada>
 }
 class DonacionSegmentada {
     - id: long
-    - bien: Bien
+    - itemsADonar: List<ItemDonacion>
     - subcategoria: Subcategoria
     - donacion: Donacion
     - fechaRegistro: LocalDate
     - donante: Donante
     - estadoActual: EstadoDonacion
     - unidad: Unidad
-    - cantidad: float
+    - cantidad: Double
     - peso: Double
     - dimensiones: Dimensiones
-    - historialEntregas: List<EstadoEntregaDonacion>
     - historialEstados: List<EstadoDonacion>
+    - historialEntregas: List<EstadoEntregaDonacion>
+}
+
+class ItemDonacion {
+    - id: Long
+    - path_foto: String
+    - bien: Bien
+    - cantidad: Double
+    - usado: Boolean
+    - fechaVencimiento: DateTime
 }
 
 class Dimensiones {
@@ -84,7 +91,7 @@ class Dimensiones {
 ' Esto es para ir trazando los estados de la donación
 class EstadoDonacion {
     - id: long
-    - idDonacionSegmentada: long
+    - DonacionSegmentada: DonacionSegmentada
     - estado: TipoEstadoDonacion
     - fechaHora: LocalDateTime
     - descripcion: String
@@ -114,10 +121,10 @@ enum TipoEstadoDonacion {
     VENCIDA
 }
 Donacion --> Donante
-Donacion --> "*" Bien
+Donacion --> "*" ItemDonacion
 SegmentadorDonaciones ..> DonacionSegmentada
 SegmentadorDonaciones ..> Donacion
-DonacionSegmentada --> Bien
+DonacionSegmentada --> ItemDonacion
 DonacionSegmentada --> Subcategoria
 DonacionSegmentada --> Donacion
 DonacionSegmentada --> Donante
@@ -127,6 +134,7 @@ DonacionSegmentada *-- Dimensiones
 DonacionSegmentada -u-> "*" EstadoEntregaDonacion
 EstadoEntregaDonacion --> TipoEstadoDonacion
 EstadoDonacion --> TipoEstadoDonacion
+ItemDonacion --> Bien
 
 ' ════════════════════════════════
 ' DONANTES

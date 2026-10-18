@@ -14,6 +14,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.TipoDonante;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.DonanteService;
 import lombok.AllArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -28,6 +29,7 @@ public class DonanteController{
      * */
 
     @PostMapping
+    @PreAuthorize("hasAuthority('CREAR_DONANTE')")
     public DonanteResponse create(@RequestBody DonanteRequest request) {
         return service.create(request);
     }

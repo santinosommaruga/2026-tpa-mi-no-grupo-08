@@ -6,8 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-// Medidas del bulto de una donación segmentada, en metros.
-// Las usa el Servicio de Logística para planificar la carga de los camiones.
+// Medidas del bulto en metros, las usa logística para cargar los camiones
 @Embeddable
 @Data
 @NoArgsConstructor

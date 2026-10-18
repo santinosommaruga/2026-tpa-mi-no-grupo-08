@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!-- La entidad confirma que recibió la entrega (con fotos) o avisa que no llegó -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
+<th:block th:fragment="contenido">
+      <div class="content-inner" style="max-width:760px">
+      <nav th:replace="~{fragments/ui :: migas(padre='donaciones-asignadas', tituloPadre='Donaciones Asignadas')}"></nav>
+
+      <div th:replace="${sinVincular} ? ~{fragments/ui :: sinVincular('entidad')} : ~{}"></div>
+      <p th:if="${errorServicio}" class="banner banner-danger" role="alert"><span aria-hidden="true">⚠</span> <span th:text="${errorServicio}">Logística no disponible</span></p>
+
+      <!-- REQ 12: confirmación de recepción con carga de fotos -->
+      <form th:if="${entrega != null}" id="form-recepcion" class="card card-pad" novalidate method="post" enctype="multipart/form-data"
+            th:action="@{/entidad/confirmar-recepcion/{id}(id=${entrega.id})}" th:object="${recepcion}">
+        <div style="text-align:center;margin-bottom:var(--space-4)">
+          <span class="page-ico" style="background:var(--color-success-bg)" aria-hidden="true">✔️</span>
+          <h1 style="margin-top:var(--space-3)">Confirmación de recepción</h1>
+          <p class="sub text-muted" style="margin:0">Completá los datos para confirmar la recepción y adjuntar evidencia.</p>
+        </div>
+
+        <p class="banner banner-info">
+          <span aria-hidden="true">📦</span>
+          <span>Estás confirmando la entrega <strong th:text="${entrega.codigo}">ENT-0001</strong>
+            (donación <span th:text="'#' + ${entrega.idDonacion}">#11</span>)<th:block th:if="${entrega.patenteCamion != null}">, que trae el camión <strong th:text="${entrega.patenteCamion}">ABC-123</strong></th:block>.</span>
+        </p>
+
+        <!--/* Logística solo acepta confirmar o rechazar una entrega en traslado */-->
+        <p th:if="${entrega.estado != 'EN_TRASLADO'}" class="banner banner-warning">
+          <span aria-hidden="true">⚠</span>
+          <span>Esta entrega está <th:block th:replace="~{fragments/ui :: estadoEntrega(${entrega})}"></th:block>: solo se puede confirmar o rechazar cuando el camión está en camino.</span>
+        </p>
+
+        <th:block th:if="${entrega.estado == 'EN_TRASLADO'}">
+        <h2 class="form-section-band"><span aria-hidden="true">☑️</span> Estado de la recepción</h2>
+        <div class="form-grid">
+          <fieldset class="field full" style="border:0;padding:0;margin:0">
+            <legend>¿Recibieron la donación? <span class="req" aria-hidden="true">*</span></legend>
+            <label style="display:flex;gap:var(--space-2);align-items:center"><input type="radio" th:field="*{resultado}" value="RECIBIDA"> Sí, la recibimos</label>
+            <label style="display:flex;gap:var(--space-2);align-items:center"><input type="radio" th:field="*{resultado}" value="NO_RECIBIDA"> No llegó</label>
+          </fieldset>
+          <div class="field full" th:classappend="${#fields.hasErrors('motivo')} ? 'has-error'">
+            <label for="r-motivo">Motivo <span class="text-muted">(obligatorio si no llegó)</span></label>
+            <textarea class="input" id="r-motivo" th:field="*{motivo}" placeholder="Ej: Tocaron timbre pero no había nadie para recibir"></textarea>
+            <p class="error-msg" th:errors="*{motivo}">Error en el motivo</p>
+          </div>
+        </div>
+
+        <h2 class="form-section-band"><span aria-hidden="true">📷</span> Evidencia fotográfica</h2>
+        <div class="field" th:classappend="${#fields.hasErrors('fotos')} ? 'has-error'">
+          <label class="dropzone" style="position:relative">
+            <span class="dz-ico" aria-hidden="true">📤</span>
+            <strong>Adjuntar imágenes de la donación recibida</strong>
+            <span class="hint">JPG o PNG · hasta 5 MB por imagen</span>
+            <input type="file" name="fotos" multiple accept=".jpg,.jpeg,.png,image/jpeg,image/png" data-output="#fotos-out" aria-label="Adjuntar imágenes de la donación recibida">
+          </label>
+          <p class="hint" id="fotos-out" aria-live="polite"></p>
+          <p class="error-msg" th:errors="*{fotos}">Error en las fotos</p>
+        </div>
+
+        <div class="form-actions" style="justify-content:center">
+          <button class="btn btn-success" type="button" data-modal-open="#modal-confirmar"><span aria-hidden="true">☑️</span> Enviar</button>
+        </div>
+        </th:block>
+      </form>
+
+      <p style="text-align:center;margin-top:var(--space-4)"><a th:href="@{/entidad/donaciones-asignadas}">← Volver a las donaciones asignadas</a></p>
+      </div>
+
+<!-- Modal para confirmar, porque no se puede deshacer -->
+<div class="modal-backdrop" id="modal-confirmar" th:if="${entrega != null and entrega.estado == 'EN_TRASLADO'}">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mc-title" aria-describedby="mc-desc">
+    <span class="modal-ico ok" aria-hidden="true">✔️</span>
+    <h2 id="mc-title">Confirmar</h2>
+    <p id="mc-desc" class="text-small text-muted">Si confirmás que la recibieron, la donación pasa a <strong>Entregada</strong> y se notifica a la persona donante.
+      Si informás que no llegó, la administración revisa el caso.</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" type="button" data-modal-close>Cancelar</button>
+      <!--/* form="form-recepcion": el modal está fuera del <form> pero envía ese formulario */-->
+      <button class="btn btn-success" type="submit" form="form-recepcion" data-autofocus>Sí, enviar</button>
+    </div>
+  </div>
+</div>
+</th:block>
+</html>

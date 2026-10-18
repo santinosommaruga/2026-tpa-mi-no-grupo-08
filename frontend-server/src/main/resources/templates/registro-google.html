@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Completá tu registro con Google en DonaTrack seleccionando tu tipo de perfil.">
+    <title>Registro con Google · DonaTrack</title>
+    <link rel="icon" href="data:image/svg+xml,<svg viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+    <link rel="stylesheet" href="/css/tokens.css" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" href="/css/styles.css" th:href="@{/css/styles.css}">
+</head>
+<body style="display:flex;flex-direction:column;min-height:100vh">
+<a class="skip-link" href="#main" data-i18n="skip_link">Saltar al contenido principal</a>
+
+<header th:replace="~{fragments/topbar :: topbar(page='registro')}"></header>
+
+<div class="app-layout" style="flex:1;display:flex;align-items:center;justify-content:center;padding:var(--space-6) var(--space-4)">
+    <main id="main" class="auth-main" style="width:100%;max-width:540px">
+        <div class="card card-pad auth-card">
+            <div style="text-align:center;margin-bottom:var(--space-5)">
+                <p style="font-size:2.5rem;margin:0 0 var(--space-2)" aria-hidden="true">🤝</p>
+                <h1 style="font-size:var(--text-xl);margin:var(--space-2) 0 var(--space-1)">Registro con Google</h1>
+                <p class="text-small text-muted" style="margin:0">Seleccioná tu perfil para completar la creación de tu cuenta.</p>
+            </div>
+
+            <!-- Alert when session is missing -->
+            <div id="google-alert" class="alert alert-warning" style="display:none;margin-bottom:var(--space-4)" role="alert">
+                No se encontró el token de Google. Por favor, iniciá sesión nuevamente desde la página de login.
+            </div>
+
+            <!-- 3 Viñetas: Donante, Entidad u Admin -->
+            <div style="display:flex;flex-direction:column;gap:var(--space-3);margin-bottom:var(--space-5)">
+
+                <!-- Opción 1: Persona donante -->
+                <div id="option-donante" class="google-profile-card is-active" onclick="selectGoogleProfile('DONANTE')">
+                    <div style="display:flex;align-items:flex-start;gap:var(--space-3)">
+                        <input type="radio" name="google-perfil-radio" id="radio-donante" value="DONANTE" checked style="margin-top:4px">
+                        <div>
+                            <label for="radio-donante" class="card-title" style="cursor:pointer">
+                                <span aria-hidden="true">🤲</span> Persona donante
+                            </label>
+                            <p class="card-desc">Deseo realizar donaciones de bienes materiales o insumos a comedores y entidades beneficiarias.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Opción 2: Entidad beneficiaria -->
+                <div id="option-entidad" class="google-profile-card" onclick="selectGoogleProfile('ENTIDAD')">
+                    <div style="display:flex;align-items:flex-start;gap:var(--space-3)">
+                        <input type="radio" name="google-perfil-radio" id="radio-entidad" value="ENTIDAD" style="margin-top:4px">
+                        <div>
+                            <label for="radio-entidad" class="card-title" style="cursor:pointer">
+                                <span aria-hidden="true">🏢</span> Entidad beneficiaria
+                            </label>
+                            <p class="card-desc">Represento a un comedor, hogar u organización que necesita solicitar y recibir donaciones.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Opción 3: Administrador (Prueba) -->
+                <div id="option-admin" class="google-profile-card" onclick="selectGoogleProfile('ADMIN')">
+                    <div style="display:flex;align-items:flex-start;gap:var(--space-3)">
+                        <input type="radio" name="google-perfil-radio" id="radio-admin" value="ADMIN" style="margin-top:4px">
+                        <div>
+                            <label for="radio-admin" class="card-title" style="cursor:pointer">
+                                <span aria-hidden="true">⚙️</span> Administrador
+                            </label>
+                            <p class="card-desc">Acceso de gestión general, administración de la plataforma y logística.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Botones de Acción -->
+            <div style="display:flex;gap:var(--space-3);justify-content:space-between;align-items:center">
+                <a href="/" th:href="@{/}" class="btn btn-outline" style="flex:1;text-align:center">← Volver al inicio</a>
+                <button type="button" id="btn-completar-google" class="btn btn-primary" style="flex:1" onclick="completarRegistroGoogle()">Registrarse →</button>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<script src="/js/app.js" th:src="@{/js/app.js}"></script>
+<script>
+    let selectedPerfil = 'DONANTE';
+
+    function selectGoogleProfile(perfil) {
+        selectedPerfil = perfil;
+        const profiles = ['DONANTE', 'ENTIDAD', 'ADMIN'];
+
+        profiles.forEach(function(p) {
+            const opt = document.getElementById('option-' + p.toLowerCase());
+            const rad = document.getElementById('radio-' + p.toLowerCase());
+            if (p === perfil) {
+                rad.checked = true;
+                opt.classList.add('is-active');
+            } else {
+                rad.checked = false;
+                opt.classList.remove('is-active');
+            }
+        });
+    }
+
+    function completarRegistroGoogle() {
+        const idToken = sessionStorage.getItem('google_id_token');
+        if (!idToken) {
+            document.getElementById('google-alert').style.display = 'block';
+            return;
+        }
+
+        const btn = document.getElementById('btn-completar-google');
+        btn.disabled = true;
+        btn.textContent = 'Registrando...';
+
+        fetch('/auth/google', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ idToken: idToken, perfil: selectedPerfil })
+        })
+            .then(function(res) {
+                if (res.ok) return res.json();
+                throw new Error('No se pudo completar el registro. Intentalo de nuevo.');
+            })
+            .then(function(data) {
+                sessionStorage.removeItem('google_id_token');
+                window.location.href = (data && data.redirectUrl) ? data.redirectUrl : '/mapa-donaciones.html';
+            })
+            .catch(function(err) {
+                btn.disabled = false;
+                btn.textContent = 'Registrarse →';
+                alert(err.message);
+            });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const idToken = sessionStorage.getItem('google_id_token');
+        if (!idToken) {
+            document.getElementById('google-alert').style.display = 'block';
+        }
+    });
+</script>
+</body>
+</html>

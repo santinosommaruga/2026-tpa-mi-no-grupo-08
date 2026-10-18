@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Iniciá sesión en DonaTrack como persona donante, entidad beneficiaria o administrador.">
+  <title>Iniciar sesión · DonaTrack</title>
+  <link rel="icon" href="data:image/svg+xml,<svg viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+  <link rel="stylesheet" href="/css/tokens.css" th:href="@{/css/tokens.css}">
+  <link rel="stylesheet" href="/css/styles.css" th:href="@{/css/styles.css}">
+  <script src="//accounts.google.com/gsi/client" async defer></script>
+</head>
+<body style="display:flex;flex-direction:column;min-height:100vh">
+<a class="skip-link" href="#main" data-i18n="skip_link">Saltar al contenido principal</a>
+
+<header th:replace="~{fragments/topbar :: topbar(page='login')}"></header>
+
+<div class="auth-layout">
+  <aside class="auth-aside" aria-label="Bienvenida"
+         th:style="|background-image: var(--auth-aside-overlay), url('@{/img/login-foto.png}');|">
+    <div class="auth-aside-content">
+      <div class="auth-aside-header">
+        <h1 data-i18n="auth_welcome_title">Inicio de sesión</h1>
+        <p data-i18n="auth_welcome_desc">Tu participación hace la diferencia. Iniciá sesión para ver el estado de tus donaciones, seguir las entregas en el mapa y mucho más.</p>
+      </div>
+
+      <!-- Lista de Métricas con tarjetas tipo auth-benefits -->
+      <ul class="auth-benefits">
+        <li>
+          <span class="b-ico" aria-hidden="true">📦</span>
+          <span>
+            <strong th:text="${donacionesEntregadasCount != null ? #numbers.formatInteger(donacionesEntregadasCount, 1, 'POINT') : '0'}">0</strong>
+            <span class="d" data-i18n="stat_delivered">Donaciones entregadas</span>
+          </span>
+        </li>
+        <li>
+          <span class="b-ico" aria-hidden="true">🏢</span>
+          <span>
+            <strong th:text="${entidadesCount != null ? #numbers.formatInteger(entidadesCount, 1, 'POINT') : '0'}">0</strong>
+            <span class="d" data-i18n="stat_entities">Entidades beneficiarias</span>
+          </span>
+        </li>
+        <li>
+          <span class="b-ico" aria-hidden="true">🤲</span>
+          <span>
+            <strong th:text="${donantesActivosCount != null ? #numbers.formatInteger(donantesActivosCount, 1, 'POINT') : '0'}">0</strong>
+            <span class="d" data-i18n="stat_donors">Donantes activos</span>
+          </span>
+        </li>
+        <li>
+          <span class="b-ico" aria-hidden="true">🗓️</span>
+          <span>
+            <strong th:text="${donacionesEsteMesCount != null ? #numbers.formatInteger(donacionesEsteMesCount, 1, 'POINT') : '0'}">0</strong>
+            <span class="d" data-i18n="stat_this_month">Donaciones este mes</span>
+          </span>
+        </li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- REQ 4: inicio de sesión de donantes, entidades y administradores -->
+  <main id="main" class="auth-main">
+    <div class="card card-pad auth-card narrow">
+      <div style="text-align:center;margin-bottom:var(--space-5)">
+        <h2 style="font-size:var(--text-lg);font-weight:var(--weight-semibold);color:var(--color-text);margin:0" data-i18n="login_subtitle">Ingresá con tus credenciales para acceder</h2>
+      </div>
+
+      <!-- Formulario de Inicio de Sesión procesado por Spring Security -->
+      <form th:action="@{/login}" method="post">
+
+        <!-- Mensajes de alerta dinámicos -->
+        <div th:if="${param.error}" class="alert alert-danger" role="alert" data-i18n="alert_bad_credentials">
+          Usuario o contraseña incorrectos.
+        </div>
+        <div th:if="${param.unauthorized}" class="alert alert-warning" role="alert" data-i18n="alert_unauthorized">
+          Iniciá sesión para acceder a este recurso.
+        </div>
+        <div th:if="${param.logout}" class="alert alert-success" role="alert" data-i18n="alert_logout">
+          Ha cerrado sesión correctamente.
+        </div>
+
+        <!-- Campo Correo Electrónico (name="username") -->
+        <div class="field" style="margin-bottom:var(--space-4)">
+          <label for="l-username" data-i18n="login_label_email">Correo electrónico</label>
+          <input class="input" id="l-username" name="username" type="email" placeholder="ejemplo@email.com" autocomplete="email" required autofocus>
+        </div>
+
+        <!-- Campo Contraseña (name="password") -->
+        <div class="field" style="margin-bottom:var(--space-3)">
+          <label for="l-pass" data-i18n="login_label_pass">Contraseña</label>
+          <div style="position:relative">
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" style="padding-right:2.8rem">
+            <button type="button" onclick="togglePassword()" aria-label="Mostrar u ocultar contraseña"
+                    style="position:absolute;right:0.6rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1.1rem;padding:0.2rem;color:var(--color-text-2)">
+              <span id="eye-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap;margin-bottom:var(--space-3)">
+          <label class="check"><input type="checkbox" name="remember-me"> <span data-i18n="login_remember">Recordarme</span></label>
+          <a class="text-small" href="#" style="display:inline-flex;align-items:center;min-height:var(--hit-area)" data-i18n="login_forgot">¿Olvidaste tu contraseña?</a>
+        </div>
+
+        <button class="btn btn-primary btn-block" type="submit" id="login-btn" data-i18n="login_btn">Iniciar sesión →</button>
+      </form>
+
+      <!-- Botón de Google Social Login -->
+      <div style="margin-top:var(--space-4);text-align:center">
+        <div style="display:flex;align-items:center;margin-bottom:var(--space-3)">
+          <hr style="flex:1;border:0;border-top:1px solid var(--color-border, #e2e8f0)">
+          <span style="padding:0 var(--space-2);font-size:0.8rem;color:var(--color-text-muted, #64748b)" data-i18n="login_or_continue">O continuar con</span>
+          <hr style="flex:1;border:0;border-top:1px solid var(--color-border, #e2e8f0)">
+        </div>
+
+        <div id="g_id_onload"
+             th:data-client_id="${@environment.getProperty('google.client-id')}"
+             data-callback="handleGoogleCredentialResponse">
+        </div>
+        <div class="g_id_signin" data-type="standard" data-size="large" data-theme="outline" data-text="sign_in_with" data-shape="rectangular" data-logo_alignment="left" style="display:flex;justify-content:center"></div>
+      </div>
+
+      <!-- Pie de página simplificado -->
+      <p style="text-align:center;margin:var(--space-4) 0 0" class="text-small text-muted">
+        ¿No tenés cuenta? <a href="registro.html" th:href="@{/registro.html}" style="font-weight:var(--weight-semibold);color:var(--color-primary)" data-i18n="login_register_link">Registrate</a>
+      </p>
+    </div>
+  </main>
+</div>
+
+<script src="/js/app.js" th:src="@{/js/app.js}"></script>
+<script>
+  function togglePassword() {
+    var input = document.getElementById('password');
+    var icon = document.getElementById('eye-icon');
+    var eyeOpen = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    var eyeOff = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.innerHTML = eyeOpen;
+    } else {
+      input.type = 'password';
+      icon.innerHTML = eyeOff;
+    }
+  }
+</script>
+</body>
+<script>
+  function handleGoogleCredentialResponse(response) {
+    if (!response || !response.credential) return;
+
+    fetch('/auth/google', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ idToken: response.credential })
+    })
+            .then(function(res) {
+              if (res.ok) {
+                return res.json();
+              } else if (res.status === 404) {
+                sessionStorage.setItem('google_id_token', response.credential);
+                window.location.href = '/registro-google.html';
+                return null;
+              } else {
+                throw new Error('Error en la autenticación con Google');
+              }
+            })
+            .then(function(data) {
+              if (data && data.redirectUrl) {
+                window.location.href = data.redirectUrl;
+              }
+            })
+            .catch(function(err) {
+              alert('No se pudo iniciar sesión con Google. ' + err.message);
+            });
+  }
+</script>
+</body>
+</html>

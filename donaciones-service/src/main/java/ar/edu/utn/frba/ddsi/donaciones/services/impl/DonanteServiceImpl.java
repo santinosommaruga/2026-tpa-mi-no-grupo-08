@@ -14,7 +14,6 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.representantes.RepresentantesSegunDon
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.TipoContactoEnum;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.TipoDonante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.TipoJuridico;
@@ -30,6 +29,7 @@ import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
 import ar.edu.utn.frba.ddsi.donaciones.utils.ImportadorDonantesUtil;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -49,35 +49,40 @@ public class DonanteServiceImpl implements DonanteService {
     private final DonanteRepository donanteRepository;
 
     private void validateRequest(ImportacionDonantesRequest request) {
-        if(request == null) throw new BusinessException("El body de la request no debe ser nulo");
-        if(request.path() == null || request.path().isEmpty()) throw new BusinessException("El path del archivo no debe ser nulo");
+        if (request == null) throw new BusinessException("El body de la request no debe ser nulo");
+        if (request.path() == null || request.path().isEmpty()) throw new BusinessException("El path del archivo no debe ser nulo");
     }
+
     private void validateRequest(DonanteRequest request) {
-        if(request == null) throw new BusinessException("El body de la request no debe ser nulo");
-        if(request.tipoDonante() == null || request.tipoDonante().isEmpty()) throw new BusinessException("El tipo de donante no debe ser nulo");
-        if(request.nombreORazonSocial() == null || request.nombreORazonSocial().isEmpty()) throw new BusinessException("El donante debe tener un nombre o razon social");
-        if(request.numeroDocumentoOCuil() == null) throw new BusinessException("El donante debe tener un DNI o CUIL");
-        if(request.direccion() == null || request.direccion().isEmpty()) throw new BusinessException("El donante debe tener una dirección");
-        if( (request.telefono() == null || request.telefono().isEmpty()) &&
-            (request.mail() == null || request.mail().isEmpty()) &&
-            (request.whatsapp() == null || request.whatsapp().isEmpty()) &&
-            (request.representantes() == null || request.representantes().isEmpty())) throw new BusinessException("El Donante debe proveer al menos un medio de contacto");
+        if (request == null) throw new BusinessException("El body de la request no debe ser nulo");
+        if (request.tipoDonante() == null || request.tipoDonante().isEmpty()) throw new BusinessException("El tipo de donante no debe ser nulo");
+        if (request.nombreORazonSocial() == null || request.nombreORazonSocial().isEmpty()) throw new BusinessException("El donante debe tener un nombre o razon social");
+        if (request.numeroDocumentoOCuil() == null) throw new BusinessException("El donante debe tener un DNI o CUIL");
+        if (request.direccion() == null || request.direccion().isEmpty()) throw new BusinessException("El donante debe tener una dirección");
+        if ((request.telefono() == null || request.telefono().isEmpty()) &&
+                (request.mail() == null || request.mail().isEmpty()) &&
+                (request.whatsapp() == null || request.whatsapp().isEmpty()) &&
+                (request.representantes() == null || request.representantes().isEmpty())) throw new BusinessException("El Donante debe proveer al menos un medio de contacto");
     }
 
     private TipoDonante getTipoDonante(String tipoDonante) {
         return EnumHandler.getEnumValueOrThrow(TipoDonante.class, tipoDonante);
     }
+
     private TipoJuridico getTipoJuridico(String tipoJuridico) {
+        if (tipoJuridico == null || tipoJuridico.isBlank()) return null;
         return EnumHandler.getEnumValueOrThrow(TipoJuridico.class, tipoJuridico);
     }
 
     @Override
+    @Transactional
     public DonanteResponse create(DonanteRequest request) {
         this.validateRequest(request);
 
         TipoDonante tipoDonante = this.getTipoDonante(request.tipoDonante());
         LocalDate fechaRegistro = LocalDate.now();
 
+        // Corrección de orden de parámetros en contactoHandler.getContactosOrThrow
         Donante donante = new Donante(
                 null,
                 request.nombreORazonSocial(),
@@ -89,15 +94,19 @@ public class DonanteServiceImpl implements DonanteService {
                 request.direccion(),
                 tipoDonante == TipoDonante.JURIDICO ? this.getTipoJuridico(request.tipoJuridico()) : null,
                 request.rubro(),
-                contactoHandler.getContactosOrThrow(request.tipoContactoPreferido(), request.telefono(), request.mail(), request.whatsapp()),
+                contactoHandler.getContactosOrThrow(request.tipoContactoPreferido(), request.mail(), request.telefono(), request.whatsapp()),
                 new ArrayList<>()
         );
 
         donante = donanteRepository.save(donante);
         List<Representante> representantes = new ArrayList<>();
 
-        if (request.representantes() != null) {
-            List<RepresentanteResponse> representantesResponse = representanteService.createOrUpdate(donante.getId(), TipoRepresentado.DONANTE_JURIDICO.name(), request.representantes());
+        if (tipoDonante == TipoDonante.JURIDICO && request.representantes() != null && !request.representantes().isEmpty()) {
+            List<RepresentanteResponse> representantesResponse = representanteService.createOrUpdate(
+                    donante.getId(),
+                    TipoRepresentado.DONANTE_JURIDICO.name(),
+                    request.representantes()
+            );
             representantes = representantesResponse
                     .stream()
                     .map(representanteResponse -> representanteService.getRepresentante(representanteResponse.idRepresentante()))
@@ -105,19 +114,22 @@ public class DonanteServiceImpl implements DonanteService {
         }
 
         donante.setRepresentantes(representantes);
-
         donante = donanteRepository.save(donante);
+
         return toResponse(donante);
     }
 
     @Override
+    @Transactional
     public DonanteResponse update(Long idDonante, DonanteRequest request) {
         this.validateRequest(request);
         Donante donante = this.getDonante(idDonante);
         TipoDonante tipoDonante = this.getTipoDonante(request.tipoDonante());
+
         donante.setNombreORazonSocial(request.nombreORazonSocial());
         donante.setDocumentoOCuil(request.numeroDocumentoOCuil());
-        if(tipoDonante == TipoDonante.JURIDICO) {
+
+        if (tipoDonante == TipoDonante.JURIDICO) {
             donante.setTipoJuridico(this.getTipoJuridico(request.tipoJuridico()));
             donante.setRubro(request.rubro());
             if (request.representantes() != null) {
@@ -131,13 +143,14 @@ public class DonanteServiceImpl implements DonanteService {
             } else {
                 representanteService.deleteByRepresentado(donante.getId(), TipoRepresentado.DONANTE_JURIDICO.name());
             }
-        }
-        else {
+        } else {
             donante.setGenero(request.genero());
+            donante.setTipoJuridico(null);
+            donante.setRubro(null);
         }
+
         donante.setDireccion(request.direccion());
         donante.setContactos(contactoHandler.getContactosOrThrow(request.tipoContactoPreferido(), request.mail(), request.telefono(), request.whatsapp()));
-
 
         donante = donanteRepository.save(donante);
         return toResponse(donante);
@@ -150,7 +163,6 @@ public class DonanteServiceImpl implements DonanteService {
         Long cantidadTotalRegistros = importadorDonantesUtil.obtenerCantidadDonantes(request.path());
         List<Donante> donantes = new ArrayList<>();
         for (long cantidadDonantesCargados = 0L; cantidadDonantesCargados < cantidadTotalRegistros; cantidadDonantesCargados += cantidadMaximaRegistros) {
-
             donantes = importadorDonantesUtil.importarDonantes(
                     cantidadDonantesCargados,
                     cantidadMaximaRegistros,
@@ -163,18 +175,15 @@ public class DonanteServiceImpl implements DonanteService {
 
     @Override
     public ImportacionDonantesResponse toResponse(String pathArchivo, Long cantidadImportada) {
-        return new ImportacionDonantesResponse(
-                pathArchivo,
-                cantidadImportada
-        );
+        return new ImportacionDonantesResponse(pathArchivo, cantidadImportada);
     }
 
     @Override
     public ColeccionDonantesResponse findAll(LocalDate fechaInicio, LocalDate fechaFin) {
         List<DonanteResponse> donantes = donanteRepository.findAll(fechaInicio, fechaFin)
-                                                .stream()
-                                                .map(this::toResponse)
-                                                .toList();
+                .stream()
+                .map(this::toResponse)
+                .toList();
         return new ColeccionDonantesResponse(fechaInicio, fechaFin, donantes);
     }
 
@@ -183,6 +192,7 @@ public class DonanteServiceImpl implements DonanteService {
         Donante donante = this.getDonante(idDonante);
         return toResponse(donante);
     }
+
     @Override
     public DonanteResponse findOrCreate(DonanteRequest donanteRequest) {
         if (donanteRequest == null) return null;
@@ -231,7 +241,7 @@ public class DonanteServiceImpl implements DonanteService {
     @Override
     public Donante getDonante(Long idDonante) {
         Donante donante = donanteRepository.findByID(idDonante);
-        if(donante == null) throw new ResourceNotFoundException("El Donante con id " + idDonante + " no se encuentra en el repositorio");
+        if (donante == null) throw new ResourceNotFoundException("El Donante con id " + idDonante + " no se encuentra en el repositorio");
         return donante;
     }
 
@@ -243,29 +253,42 @@ public class DonanteServiceImpl implements DonanteService {
 
     @Override
     public DonanteResponse toResponse(Donante donante) {
+        if (donante == null) return null;
+
+        String tipoDonanteStr = donante.getTipoDonante() != null ? donante.getTipoDonante().name() : null;
+        String tipoJuridicoStr = (donante.getTipoDonante() == TipoDonante.JURIDICO && donante.getTipoJuridico() != null)
+                ? donante.getTipoJuridico().name()
+                : null;
+
+        List<RepresentanteResponse> representantesResp = (donante.getRepresentantes() != null && !donante.getRepresentantes().isEmpty())
+                ? representanteService.toResponse(donante.getRepresentantes())
+                : new ArrayList<>();
+
         return new DonanteResponse(
                 donante.getId(),
-                donante.getTipoDonante().name(),
+                tipoDonanteStr,
                 donante.getNombreORazonSocial(),
                 donante.getDocumentoOCuil(),
-                donante.getTipoDonante() == TipoDonante.JURIDICO? donante.getTipoJuridico().name() : null,
-                donante.getRubro() != null ? donante.getRubro() : null,
+                tipoJuridicoStr,
+                donante.getRubro(),
                 donante.getFechaRegistro(),
-                donante.getFechaNacimiento() != null ? donante.getFechaNacimiento() : null,
-                donante.getGenero() != null ? donante.getGenero() : null,
+                donante.getFechaNacimiento(),
+                donante.getGenero(),
                 donante.getDireccion(),
                 contactoHandler.getContactoPreferido(donante.getContactos()),
                 contactoHandler.getContacto(donante.getContactos(), TipoContactoEnum.TELEFONO),
                 contactoHandler.getContacto(donante.getContactos(), TipoContactoEnum.MAIL),
                 contactoHandler.getContacto(donante.getContactos(), TipoContactoEnum.WHATSAPP),
-                donante.getRepresentantes() != null ? representanteService.toResponse(donante.getRepresentantes()) : null
+                representantesResp
         );
     }
 
     @Override
     public void delete(Long idDonante) {
         Donante donante = this.getDonante(idDonante);
-        if(donante.getTipoDonante() == TipoDonante.JURIDICO) representanteService.deleteByRepresentado(idDonante, TipoRepresentado.DONANTE_JURIDICO.name());
+        if (donante.getTipoDonante() == TipoDonante.JURIDICO) {
+            representanteService.deleteByRepresentado(idDonante, TipoRepresentado.DONANTE_JURIDICO.name());
+        }
         donacionService.deleteByDonante(idDonante);
         donanteRepository.delete(idDonante);
     }

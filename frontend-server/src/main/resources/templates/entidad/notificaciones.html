@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
+<th:block th:fragment="contenido">
+      <div class="content-inner" style="max-width:980px">
+      <nav th:replace="~{fragments/ui :: migas}"></nav>
+
+      <div th:replace="~{fragments/ui :: encabezado(icono='🔔', subtitulo='Mantenete al tanto de las donaciones asignadas y entregas confirmadas.')}"></div>
+
+      <!-- REQ 13: notificaciones por asignación y confirmación de recepción -->
+      <div class="card card-pad">
+        <form aria-label="Filtros de notificaciones">
+          <div class="filters filters-5">
+            <div class="field">
+              <label for="fn-tipo">Tipo</label>
+              <select class="input" id="fn-tipo">
+                <option>Todas</option>
+                <option>Asignaciones</option>
+                <option>Entregas</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fn-lectura">Lectura</label>
+              <select class="input" id="fn-lectura">
+                <option>Todas</option>
+                <option>No leídas</option>
+                <option>Leídas</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fn-desde">Desde</label>
+              <input class="input" id="fn-desde" type="date">
+            </div>
+            <div class="field">
+              <label for="fn-hasta">Hasta</label>
+              <input class="input" id="fn-hasta" type="date">
+            </div>
+            <div class="filter-actions">
+              <button class="btn btn-primary" type="button" data-toast="Filtros aplicados: se actualizaron las notificaciones." data-spin><span class="spinner" aria-hidden="true"></span><span aria-hidden="true">▼</span> Aplicar filtros</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="notif-list" style="margin-top:var(--space-4)">
+          <article class="notif">
+            <span class="n-ico" aria-hidden="true">📦</span>
+            <div class="n-body">
+              <p class="n-title"><strong>Nueva donación asignada.</strong> Se te asignó una donación de alimentos.</p>
+              <span class="n-time">hace 5 minutos</span>
+              <div class="n-actions">
+                <a class="btn btn-primary btn-sm" href="donaciones-asignadas.html">Ver detalle</a>
+                <button class="btn btn-ghost btn-sm" type="button" data-mark-read>Marcar como leída</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="notif">
+            <span class="n-ico" aria-hidden="true">✅</span>
+            <div class="n-body">
+              <p class="n-title"><strong>Recepción confirmada.</strong> Se confirmó la entrega de ropa.</p>
+              <span class="n-time">hace 10 minutos</span>
+              <div class="n-actions">
+                <a class="btn btn-primary btn-sm" href="donaciones-asignadas.html">Ver detalle</a>
+                <button class="btn btn-ghost btn-sm" type="button" data-mark-read>Marcar como leída</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="notif is-read">
+            <span class="n-ico" aria-hidden="true">📦</span>
+            <div class="n-body">
+              <p class="n-title"><strong>Nueva donación asignada.</strong> Se te asignó una donación de libros.</p>
+              <span class="n-time">hace 1 hora</span>
+              <div class="n-actions">
+                <a class="btn btn-primary btn-sm" href="donaciones-asignadas.html">Ver detalle</a>
+                <button class="btn btn-ghost btn-sm" type="button" data-mark-read>Marcar como no leída</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="notif is-read">
+            <span class="n-ico" aria-hidden="true">✅</span>
+            <div class="n-body">
+              <p class="n-title"><strong>Recepción confirmada.</strong> Se confirmó la entrega de juguetes.</p>
+              <span class="n-time">hace 2 horas</span>
+              <div class="n-actions">
+                <a class="btn btn-primary btn-sm" href="donaciones-asignadas.html">Ver detalle</a>
+                <button class="btn btn-ghost btn-sm" type="button" data-mark-read>Marcar como no leída</button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" type="button" data-mark-all-read><span aria-hidden="true">✓✓</span> Marcar todas como leídas</button>
+        </div>
+      </div>
+      </div>
+</th:block>
+</html>

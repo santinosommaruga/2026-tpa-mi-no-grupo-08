@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
+<th:block th:fragment="contenido">
+      <nav th:replace="~{fragments/ui :: migas}"></nav>
+
+      <div th:replace="~{fragments/ui :: encabezado(icono='⚠️', estiloIcono='background:var(--color-warning-bg)', subtitulo='Revisá y actualizá el estado de las donaciones disponibles. Marcá como vencidas las que corresponda.')}"></div>
+
+      <!-- REQ 16: filtros -->
+      <form class="card card-pad" aria-label="Filtros de donaciones en depósito">
+        <h2 class="section-title" style="font-size:var(--text-base)"><span aria-hidden="true">🔍</span> Filtros</h2>
+        <p class="section-sub">Filtrá las donaciones para encontrar las que necesitan revisión.</p>
+        <div class="filters filters-4">
+          <div class="field">
+            <label for="fd-cat">Categoría</label>
+            <select class="input" id="fd-cat">
+              <option>Todas las categorías</option>
+              <option>Alimentos</option>
+              <option>Vestimenta</option>
+              <option>Mobiliario</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fd-sub">Subcategoría</label>
+            <select class="input" id="fd-sub">
+              <option>Todas las subcategorías</option>
+              <option>Fideos secos</option>
+              <option>Arroz</option>
+              <option>Legumbres secas</option>
+              <option>Sillas</option>
+              <option>Camperas de abrigo</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fd-vto-desde">Vencimiento desde</label>
+            <input class="input" id="fd-vto-desde" type="date" value="2026-01-01">
+          </div>
+          <div class="field">
+            <label for="fd-vto-hasta">Vencimiento hasta</label>
+            <input class="input" id="fd-vto-hasta" type="date" value="2026-12-31">
+          </div>
+          <div class="field span-2">
+            <label for="fd-donante">Donante</label>
+            <div class="input-icon-wrap">
+              <span class="in-ico" aria-hidden="true">🔍</span>
+              <input class="input" id="fd-donante" type="search" placeholder="Buscar por nombre o documento…">
+            </div>
+          </div>
+          <div class="filter-actions">
+            <button class="btn btn-outline" type="reset" data-toast="Se limpiaron los filtros." data-toast-type="info">Limpiar</button>
+            <button class="btn btn-primary" type="button" data-toast="Filtros aplicados: se actualizó el listado." data-spin><span class="spinner" aria-hidden="true"></span><span aria-hidden="true">🔍</span> Aplicar filtros</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Barra de acción masiva -->
+      <p class="banner banner-danger" style="margin-top:var(--space-4)" role="status">
+        <span aria-hidden="true">⚠</span>
+        <span><strong id="sel-count">2 donaciones seleccionadas.</strong> Podés marcarlas como vencidas de forma masiva.</span>
+        <span class="b-actions"><button class="btn btn-danger btn-sm" type="button" data-modal-open="#modal-vencidas">✕ Marcar como vencidas</button></span>
+      </p>
+
+      <!-- REQ 16: listado de donaciones en depósito -->
+      <section class="card card-pad" style="margin-top:var(--space-4)" aria-label="Donaciones en depósito" data-skeleton="1000">
+        <h2 class="section-title" style="font-size:var(--text-base)"><span aria-hidden="true">📋</span> Donaciones en depósito</h2>
+        <p class="section-sub">Mostrando 5 de 12 donaciones · Ordenadas por fecha de vencimiento.</p>
+
+        <div class="skeleton" hidden aria-hidden="true">
+          <div class="sk-line lg"></div>
+          <div class="sk-line lg"></div>
+          <div class="sk-line lg"></div>
+          <div class="sk-line lg w-80"></div>
+        </div>
+
+        <div class="lazy-content">
+          <div class="table-wrap">
+            <table class="table">
+              <caption class="visually-hidden">Donaciones en depósito con donante, categoría, cantidad, vencimiento y acciones.</caption>
+              <thead>
+                <tr>
+                  <th scope="col"><span class="check" style="min-height:auto"><input type="checkbox" aria-label="Seleccionar todas las donaciones de la página"></span></th>
+                  <th scope="col">Donación</th>
+                  <th scope="col">Donante</th>
+                  <th scope="col">Categoría</th>
+                  <th scope="col">Cant. / Unidad</th>
+                  <th scope="col">Vencimiento</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="row-selected">
+                  <td><span class="check" style="min-height:auto"><input type="checkbox" checked aria-label="Seleccionar donación DON-001"></span></td>
+                  <td><a href="asignacion.html" class="cell-strong">#DON-001</a></td>
+                  <td>Ana Pérez</td>
+                  <td><span class="cell-strong">Alimentos</span><span class="cell-sub">Fideos secos</span></td>
+                  <td>50 unidades</td>
+                  <td><span class="deadline-warn" title="Vencida: la fecha ya pasó">⚠ 15/01/2026</span></td>
+                  <td><span th:replace="~{fragments/ui :: estado('EN_DEPOSITO')}">En depósito</span></td>
+                  <td><button class="btn btn-danger-outline btn-sm" type="button" data-modal-open="#modal-vencida-1">✕ Marcar vencida</button></td>
+                </tr>
+                <tr class="row-selected">
+                  <td><span class="check" style="min-height:auto"><input type="checkbox" checked aria-label="Seleccionar donación DON-002"></span></td>
+                  <td><a href="asignacion.html" class="cell-strong">#DON-002</a></td>
+                  <td>Carlos Ruiz</td>
+                  <td><span class="cell-strong">Alimentos</span><span class="cell-sub">Arroz</span></td>
+                  <td>20 kg</td>
+                  <td><span class="deadline-warn" title="Vencida: la fecha ya pasó">⚠ 20/01/2026</span></td>
+                  <td><span th:replace="~{fragments/ui :: estado('EN_DEPOSITO')}">En depósito</span></td>
+                  <td><button class="btn btn-danger-outline btn-sm" type="button" data-modal-open="#modal-vencida-1">✕ Marcar vencida</button></td>
+                </tr>
+                <tr>
+                  <td><span class="check" style="min-height:auto"><input type="checkbox" aria-label="Seleccionar donación DON-003"></span></td>
+                  <td><a href="asignacion.html" class="cell-strong">#DON-003</a></td>
+                  <td>Arcos Plateados S.A.</td>
+                  <td><span class="cell-strong">Mobiliario</span><span class="cell-sub">Sillas</span></td>
+                  <td>6 unidades</td>
+                  <td>—</td>
+                  <td><span th:replace="~{fragments/ui :: estado('EN_DEPOSITO')}">En depósito</span></td>
+                  <td><button class="btn btn-danger-outline btn-sm" type="button" data-modal-open="#modal-vencida-1">✕ Marcar vencida</button></td>
+                </tr>
+                <tr>
+                  <td><span class="check" style="min-height:auto"><input type="checkbox" aria-label="Seleccionar donación DON-004"></span></td>
+                  <td><a href="asignacion.html" class="cell-strong">#DON-004</a></td>
+                  <td>María López</td>
+                  <td><span class="cell-strong">Alimentos</span><span class="cell-sub">Legumbres secas</span></td>
+                  <td>30 unidades</td>
+                  <td><span class="deadline-soon" title="Vence pronto">⏳ 10/03/2026</span></td>
+                  <td><span th:replace="~{fragments/ui :: estado('EN_DEPOSITO')}">En depósito</span></td>
+                  <td><button class="btn btn-danger-outline btn-sm" type="button" data-modal-open="#modal-vencida-1">✕ Marcar vencida</button></td>
+                </tr>
+                <tr>
+                  <td><span class="check" style="min-height:auto"><input type="checkbox" aria-label="Seleccionar donación DON-005"></span></td>
+                  <td><a href="asignacion.html" class="cell-strong">#DON-005</a></td>
+                  <td>Juan Torres</td>
+                  <td><span class="cell-strong">Vestimenta</span><span class="cell-sub">Camperas de abrigo</span></td>
+                  <td>10 unidades</td>
+                  <td>—</td>
+                  <td><span th:replace="~{fragments/ui :: estado('EN_DEPOSITO')}">En depósito</span></td>
+                  <td><button class="btn btn-danger-outline btn-sm" type="button" data-modal-open="#modal-vencida-1">✕ Marcar vencida</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-foot">
+            <p style="margin:0">Mostrando 1–5 de 12 donaciones</p>
+            <nav class="pagination" aria-label="Paginación del listado">
+              <span class="page disabled" aria-hidden="true">‹</span>
+              <a href="#" aria-current="page">1</a>
+              <a href="#" data-toast="Página 2 (demo del maquetado)." data-toast-type="info">2</a>
+              <a href="#" data-toast="Página 3 (demo del maquetado)." data-toast-type="info">3</a>
+              <a href="#" aria-label="Página siguiente" data-toast="Página 2 (demo del maquetado)." data-toast-type="info">›</a>
+            </nav>
+          </div>
+        </div>
+      </section>
+
+      <!--/* Modales de la página: van dentro de "contenido" para que el layout los incluya */-->
+<!-- Modal: confirmación individual -->
+<div class="modal-backdrop" id="modal-vencida-1">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mv-title" aria-describedby="mv-desc">
+    <span class="modal-ico" aria-hidden="true">⚠️</span>
+    <h2 id="mv-title">Confirmar cambio de estado</h2>
+    <p id="mv-desc" class="text-small text-muted">Estás por marcar esta donación como <strong>Vencida</strong>. Esta acción no se puede deshacer. El sistema la retirará del proceso de asignación.</p>
+    <dl class="kv-box">
+      <div class="kv"><dt>Donación</dt><dd>#DON-001</dd></div>
+      <div class="kv"><dt>Bien</dt><dd>Fideos secos · 50 unidades</dd></div>
+      <div class="kv"><dt>Donante</dt><dd>Ana Pérez</dd></div>
+      <div class="kv"><dt>Vencimiento</dt><dd><span class="deadline-warn">15/01/2026</span></dd></div>
+    </dl>
+    <div class="modal-actions">
+      <button class="btn btn-outline" type="button" data-modal-close data-autofocus>Cancelar</button>
+      <button class="btn btn-danger" type="button" data-modal-confirm="La donación #DON-001 se marcó como Vencida." data-toast-type="error"><span class="spinner" aria-hidden="true"></span> ✕ Confirmar vencimiento</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: confirmación masiva -->
+<div class="modal-backdrop" id="modal-vencidas">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mvm-title" aria-describedby="mvm-desc">
+    <span class="modal-ico" aria-hidden="true">⚠️</span>
+    <h2 id="mvm-title">Marcar donaciones como vencidas</h2>
+    <p id="mvm-desc" class="text-small text-muted">Estás por marcar <strong>2 donaciones</strong> como <strong>Vencidas</strong>. Esta acción no se puede deshacer y las retirará del proceso de asignación.</p>
+    <dl class="kv-box">
+      <div class="kv"><dt>#DON-001</dt><dd>Fideos secos · 50 unidades · venció el 15/01/2026</dd></div>
+      <div class="kv"><dt>#DON-002</dt><dd>Arroz · 20 kg · venció el 20/01/2026</dd></div>
+    </dl>
+    <div class="modal-actions">
+      <button class="btn btn-outline" type="button" data-modal-close data-autofocus>Cancelar</button>
+      <button class="btn btn-danger" type="button" data-modal-confirm="2 donaciones se marcaron como Vencidas." data-toast-type="error"><span class="spinner" aria-hidden="true"></span> ✕ Marcar como vencidas</button>
+    </div>
+  </div>
+</div>
+</th:block>
+</html>

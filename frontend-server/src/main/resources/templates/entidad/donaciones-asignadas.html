@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!-- Entregas asignadas a la entidad. Falta el detalle de la donación, que sale del servicio de donaciones -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
+<th:block th:fragment="contenido">
+      <div class="content-inner" style="max-width:980px">
+      <nav th:replace="~{fragments/ui :: migas}"></nav>
+
+      <div th:replace="~{fragments/ui :: encabezado(icono='📦', titulo='Donaciones asignadas', subtitulo='Estado de las entregas de las donaciones asignadas a tu organización.', acciones=~{::acciones})}">
+        <div class="head-actions" th:ref="acciones">
+          <!--/* Elegir un estado recarga la página con ?estado=... */-->
+          <form th:action="@{/entidad/donaciones-asignadas}" method="get">
+            <label class="visually-hidden" for="f-estado">Filtrar por estado</label>
+            <select class="input" id="f-estado" name="estado" style="width:auto;min-width:200px" title="Filtrá las entregas por su estado" onchange="this.form.submit()">
+              <option value="" th:selected="${estadoFiltro == null}">Todos los estados</option>
+              <option value="PENDIENTE" th:selected="${estadoFiltro == 'PENDIENTE'}">Asignada / lista para entregar</option>
+              <option value="EN_TRASLADO" th:selected="${estadoFiltro == 'EN_TRASLADO'}">En traslado</option>
+              <option value="ENTREGADA" th:selected="${estadoFiltro == 'ENTREGADA'}">Entregada</option>
+              <option value="NO_RECIBIDA" th:selected="${estadoFiltro == 'NO_RECIBIDA'}">No recibida</option>
+            </select>
+            <noscript><button class="btn btn-outline btn-sm" type="submit">Filtrar</button></noscript>
+          </form>
+        </div>
+      </div>
+
+      <div th:replace="${sinVincular} ? ~{fragments/ui :: sinVincular('entidad')} : ~{}"></div>
+      <p th:if="${errorServicio}" class="banner banner-danger" role="alert"><span aria-hidden="true">⚠</span> <span th:text="${errorServicio}">Logística no disponible</span></p>
+
+      <!-- REQ 11: estado de las entregas asignadas -->
+      <section th:unless="${sinVincular}" aria-label="Listado de entregas asignadas" style="display:grid;gap:var(--space-3)">
+        <p th:if="${errorServicio == null and #lists.isEmpty(entregas)}" class="card card-pad text-muted"
+           th:text="${estadoFiltro == null} ? 'Todavía no hay donaciones asignadas a tu organización.' : 'No hay entregas en ese estado.'">Todavía no hay donaciones asignadas.</p>
+
+        <article class="card card-pad" style="display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap" th:each="e : ${entregas}">
+          <div style="flex:1;min-width:220px">
+            <h2 style="font-size:var(--text-base);margin-bottom:2px" th:text="'Entrega ' + ${e.codigo}">Entrega ENT-0001</h2>
+            <p class="text-small text-muted" style="margin:0">
+              <span th:text="'Donación #' + ${e.idDonacion}">Donación #8</span>
+              <span th:if="${e.patenteCamion != null}" th:text="' · camión ' + ${e.patenteCamion}"> · camión AB123CD</span>
+              <th:block th:if="${e.fechaEntrega != null}"><br><span th:text="'Entregada el ' + ${#temporals.format(e.fechaEntrega, 'dd/MM/yyyy HH:mm')}">Entregada el 06/09/2026</span></th:block>
+              <th:block th:if="${e.motivoNoEntrega != null}"><br><span th:text="'Motivo informado: ' + ${e.motivoNoEntrega}">Motivo</span></th:block>
+              <th:block th:if="${!#lists.isEmpty(e.fotos)}"><br>
+                <span>Fotos:</span>
+                <a th:each="foto, i : ${e.fotos}" th:href="${foto}" target="_blank" rel="noopener" th:text="'foto ' + ${i.count}" style="margin-left:var(--space-1)">foto 1</a>
+              </th:block>
+            </p>
+          </div>
+          <th:block th:replace="~{fragments/ui :: estadoEntrega(${e})}"></th:block>
+          <th:block th:if="${e.estado == 'EN_TRASLADO'}">
+            <a class="btn btn-outline btn-sm" th:href="@{/entidad/seguimiento}" title="Seguí el camión en el mapa">🚚 Seguir</a>
+            <a class="btn btn-primary btn-sm" th:href="@{/entidad/confirmar-recepcion(entrega=${e.id})}" title="Confirmá la recepción cuando llegue">Confirmar recepción</a>
+          </th:block>
+        </article>
+      </section>
+      </div>
+</th:block>
+</html>

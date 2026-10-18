@@ -1,7 +1,10 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.algoritmos.variables;
 
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.DonacionSegmentada;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.ItemDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
+import java.util.List;
 
 public class VariableSimilitudTextual {
 
@@ -16,18 +19,18 @@ public class VariableSimilitudTextual {
    * de la necesidad contra todos los bienes de la donación, quedándose con el mejor resultado.
    */
   public static double calcular(DonacionSegmentada donacion, Necesidad necesidad) {
-    String descripcionNecesidad = ""; // TODO: revisar necesidad.getBien().getDescripcion();
+    String descripcionNecesidad = necesidad.getDescripcion();
 
     if (esTextoInvalido(descripcionNecesidad)) {
       return SCORE_MINIMO_POR_DEFECTO;
     }
 
     double maximoScoreEncontrado = SCORE_MINIMO_POR_DEFECTO;
-    // TODO: revisar List<ItemDonacion> itemsDonados = donacion.getItemsDonacion();
 
+    List<ItemDonacion> itemsADonar = donacion.getItemsADonar();
 
-    for(int index = 0; index <1; index++) {// TODO: revisar for (ItemDonacion item : itemsDonados) {
-      String nombreDelBien = ""; // TODO: revisar item.getBien().getDescripcion();
+    for (ItemDonacion item : itemsADonar) {
+      String nombreDelBien = item.getBien().getDescripcion();
 
       if (esTextoInvalido(nombreDelBien)) {
         continue;
