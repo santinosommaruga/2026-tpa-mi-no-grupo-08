@@ -16,7 +16,7 @@
       <h2 id="reg-donante-title" class="section-title"><span aria-hidden="true">👤</span> Registrar donante</h2>
       <p class="section-sub">Completá los datos para registrar un nuevo donante.</p>
 
-      <form th:action="@{/admin/donantes}" th:object="${donanteForm}" method="post">
+      <form th:action="@{/admin/donantes}" th:object="${donanteForm}" method="post" novalidate>
 
         <fieldset style="margin-bottom:var(--space-4)">
           <legend class="visually-hidden">Tipo de persona donante</legend>
@@ -117,8 +117,8 @@
           <legend>Medio de contacto preferido <span class="req" aria-hidden="true">*</span></legend>
           <div class="segmented">
             <label class="seg">
-              <input type="radio" name="tipoContactoPreferido" value="EMAIL"
-                     th:checked="${donanteForm.tipoContactoPreferido == 'EMAIL' or donanteForm.tipoContactoPreferido == null}">
+              <input type="radio" name="tipoContactoPreferido" value="MAIL"
+                     th:checked="${donanteForm.tipoContactoPreferido == 'MAIL' or donanteForm.tipoContactoPreferido == null}">
               <span class="soft"><span aria-hidden="true">📧</span> Email</span>
             </label>
             <label class="seg">
