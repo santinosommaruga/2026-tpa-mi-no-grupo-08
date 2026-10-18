@@ -13,7 +13,7 @@
 <body style="display:flex;flex-direction:column;min-height:100vh">
 <a class="skip-link" href="#main" data-i18n="skip_link">Saltar al contenido principal</a>
 
-<header th:replace="~{fragments/topbar :: topbar}"></header>
+<header th:replace="~{fragments/topbar :: topbar(page='login')}"></header>
 
 <div class="auth-layout">
   <aside class="auth-aside" aria-label="Bienvenida"
@@ -24,25 +24,37 @@
         <p data-i18n="auth_welcome_desc">Tu participación hace la diferencia. Iniciá sesión para ver el estado de tus donaciones, seguir las entregas en el mapa y mucho más.</p>
       </div>
 
-      <!-- Métricas ordenadas de 2 en 2 conectadas con el backend y responsive -->
-      <div class="auth-stats">
-        <div class="auth-stat-item">
-          <span class="num" th:text="${donacionesEntregadasCount != null ? #numbers.formatInteger(donacionesEntregadasCount, 1, 'POINT') : '0'}">0</span>
-          <span class="lbl" data-i18n="stat_delivered">Donaciones entregadas</span>
-        </div>
-        <div class="auth-stat-item">
-          <span class="num" th:text="${entidadesCount != null ? #numbers.formatInteger(entidadesCount, 1, 'POINT') : '0'}">0</span>
-          <span class="lbl" data-i18n="stat_entities">Entidades beneficiarias</span>
-        </div>
-        <div class="auth-stat-item">
-          <span class="num" th:text="${donantesActivosCount != null ? #numbers.formatInteger(donantesActivosCount, 1, 'POINT') : '0'}">0</span>
-          <span class="lbl" data-i18n="stat_donors">Donantes activos</span>
-        </div>
-        <div class="auth-stat-item">
-          <span class="num" th:text="${donacionesEsteMesCount != null ? #numbers.formatInteger(donacionesEsteMesCount, 1, 'POINT') : '0'}">0</span>
-          <span class="lbl" data-i18n="stat_this_month">Donaciones este mes</span>
-        </div>
-      </div>
+      <!-- Lista de Métricas con tarjetas tipo auth-benefits -->
+      <ul class="auth-benefits">
+        <li>
+          <span class="b-ico" aria-hidden="true">📦</span>
+          <span>
+            <strong th:text="${donacionesEntregadasCount != null ? #numbers.formatInteger(donacionesEntregadasCount, 1, 'POINT') : '0'}">0</strong>
+            <span class="d" data-i18n="stat_delivered">Donaciones entregadas</span>
+          </span>
+        </li>
+        <li>
+          <span class="b-ico" aria-hidden="true">🏢</span>
+          <span>
+            <strong th:text="${entidadesCount != null ? #numbers.formatInteger(entidadesCount, 1, 'POINT') : '0'}">0</strong>
+            <span class="d" data-i18n="stat_entities">Entidades beneficiarias</span>
+          </span>
+        </li>
+        <li>
+          <span class="b-ico" aria-hidden="true">🤲</span>
+          <span>
+            <strong th:text="${donantesActivosCount != null ? #numbers.formatInteger(donantesActivosCount, 1, 'POINT') : '0'}">0</strong>
+            <span class="d" data-i18n="stat_donors">Donantes activos</span>
+          </span>
+        </li>
+        <li>
+          <span class="b-ico" aria-hidden="true">🗓️</span>
+          <span>
+            <strong th:text="${donacionesEsteMesCount != null ? #numbers.formatInteger(donacionesEsteMesCount, 1, 'POINT') : '0'}">0</strong>
+            <span class="d" data-i18n="stat_this_month">Donaciones este mes</span>
+          </span>
+        </li>
+      </ul>
     </div>
   </aside>
 
@@ -50,7 +62,7 @@
   <main id="main" class="auth-main">
     <div class="card card-pad auth-card narrow">
       <div style="text-align:center;margin-bottom:var(--space-5)">
-        <h2 style="font-size:var(--text-lg);font-weight:var(--weight-semibold);color:var(--color-text);margin:0" data-i18n="login_subtitle">Seleccioná tu perfil para acceder</h2>
+        <h2 style="font-size:var(--text-lg);font-weight:var(--weight-semibold);color:var(--color-text);margin:0" data-i18n="login_subtitle">Ingresá con tus credenciales para acceder</h2>
       </div>
 
       <!-- Formulario de Inicio de Sesión procesado por Spring Security -->
@@ -102,9 +114,9 @@
         <div class="g_id_signin" data-type="standard" data-size="large" data-theme="outline" data-text="sign_in_with" data-shape="rectangular" data-logo_alignment="left" style="display:flex;justify-content:center"></div>
       </div>
 
-      <p class="login-register-prompt">
-        <span class="text-muted" data-i18n="login_no_account">¿No tenés cuenta?</span>
-        <a href="registro.html" th:href="@{/registro.html}" class="login-register-link" data-i18n="login_register_link">Registrate</a>
+      <!-- Pie de página simplificado -->
+      <p style="text-align:center;margin:var(--space-4) 0 0" class="text-small text-muted">
+        ¿No tenés cuenta? <a href="registro.html" th:href="@{/registro.html}" style="font-weight:var(--weight-semibold);color:var(--color-primary)" data-i18n="login_register_link">Registrate</a>
       </p>
     </div>
   </main>
@@ -125,12 +137,18 @@
             .then(function(res) {
               if (res.ok) {
                 return res.json();
+              } else if (res.status === 404) {
+                sessionStorage.setItem('google_id_token', response.credential);
+                window.location.href = '/registro-google.html';
+                return null;
               } else {
                 throw new Error('Error en la autenticación con Google');
               }
             })
             .then(function(data) {
-              window.location.href = data.redirectUrl || '/admin/dashboard';
+              if (data && data.redirectUrl) {
+                window.location.href = data.redirectUrl;
+              }
             })
             .catch(function(err) {
               alert('No se pudo iniciar sesión con Google. ' + err.message);

@@ -1,6 +1,6 @@
-package ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.spring;
+package ar.edu.utn.frba.ddsi.autenticacion.repositories.interfaces.spring;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.usuarios.Permiso;
+import ar.edu.utn.frba.ddsi.autenticacion.models.entities.usuarios.Permiso;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

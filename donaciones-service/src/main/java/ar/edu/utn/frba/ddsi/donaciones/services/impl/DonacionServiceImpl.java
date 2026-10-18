@@ -44,7 +44,7 @@ public class DonacionServiceImpl implements DonacionService {
     private final DonacionRepository donacionRepository;
     private final DonacionSegmentadaRepository donacionSegmentadaRepository;
     private final NecesidadRepository necesidadRepository;
-    //private final PropuestaAsignacionRepository propuestaAsignacionRepository;
+    private final PropuestaAsignacionRepository propuestaAsignacionRepository;
     private final List<AlgoritmoMatchmaking> algoritmosMatchmaking;
 
     public DonacionServiceImpl(@Lazy DonanteService donanteService,
@@ -54,7 +54,7 @@ public class DonacionServiceImpl implements DonacionService {
                                DonacionRepository donacionRepository,
                                DonacionSegmentadaRepository donacionSegmentadaRepository,
                                NecesidadRepository necesidadRepository,
-                               //PropuestaAsignacionRepository propuestaAsignacionRepository,
+                               PropuestaAsignacionRepository propuestaAsignacionRepository,
                                List<AlgoritmoMatchmaking> algoritmosMatchmaking) {
         this.donanteService = donanteService;
         this.donacionSegmentadaService = donacionSegmentadaService;
@@ -63,7 +63,7 @@ public class DonacionServiceImpl implements DonacionService {
         this.donacionRepository = donacionRepository;
         this.donacionSegmentadaRepository = donacionSegmentadaRepository;
         this.necesidadRepository = necesidadRepository;
-        //this.propuestaAsignacionRepository = propuestaAsignacionRepository;
+        this.propuestaAsignacionRepository = propuestaAsignacionRepository;
         this.algoritmosMatchmaking = algoritmosMatchmaking;
     }
 

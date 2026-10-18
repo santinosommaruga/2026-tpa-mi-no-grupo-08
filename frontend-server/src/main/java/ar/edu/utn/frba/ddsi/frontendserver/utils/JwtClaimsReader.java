@@ -10,10 +10,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.util.List;
 
-/**
- * Lee y verifica los claims del JWT generado por el backend (donaciones-service).
- * Permite extraer el rol (String) y los permisos (List<String>) sin realizar llamadas HTTP adicionales.
- */
 @Component
 public class JwtClaimsReader {
 
@@ -22,7 +18,7 @@ public class JwtClaimsReader {
 
     private final Key key;
 
-    public JwtClaimsReader(@Value("${jwt.secret}") String secret) {
+    public JwtClaimsReader(@Value("${jwt.secret:EstaEsUnaClaveSecretaMuyLargaYSeguraParaFirmarLosTokensJWT123456}") String secret) {
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
@@ -40,17 +36,30 @@ public class JwtClaimsReader {
     }
 
     public Long obtenerDonanteId(Claims claims) {
-        Object val = claims.get("idDonante");
-        if (val == null) return null;
-        if (val instanceof Number n) return n.longValue();
-        try { return Long.valueOf(val.toString()); } catch (NumberFormatException e) { return null; }
+        return parseLongClaim(claims, "idDonante");
     }
 
     public Long obtenerEntidadId(Claims claims) {
-        Object val = claims.get("idEntidadBeneficiaria");
+        return parseLongClaim(claims, "idEntidadBeneficiaria");
+    }
+
+    public Long obtenerRepartidorId(Claims claims) {
+        return parseLongClaim(claims, "idRepartidor");
+    }
+
+    public Long obtenerAdminId(Claims claims) {
+        return parseLongClaim(claims, "idAdmin");
+    }
+
+    private Long parseLongClaim(Claims claims, String keyName) {
+        Object val = claims.get(keyName);
         if (val == null) return null;
         if (val instanceof Number n) return n.longValue();
-        try { return Long.valueOf(val.toString()); } catch (NumberFormatException e) { return null; }
+        try {
+            return Long.valueOf(val.toString());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     @SuppressWarnings("unchecked")

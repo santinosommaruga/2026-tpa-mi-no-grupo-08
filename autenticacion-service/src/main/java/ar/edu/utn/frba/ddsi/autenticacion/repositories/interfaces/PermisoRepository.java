@@ -1,7 +1,6 @@
-package ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces;
+package ar.edu.utn.frba.ddsi.autenticacion.repositories.interfaces;
 
-
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.usuarios.Permiso;
+import ar.edu.utn.frba.ddsi.autenticacion.models.entities.usuarios.Permiso;
 
 import java.util.List;
 
