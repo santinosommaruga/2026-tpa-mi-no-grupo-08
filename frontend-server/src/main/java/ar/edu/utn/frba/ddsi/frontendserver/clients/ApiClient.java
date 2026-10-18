@@ -5,14 +5,14 @@ import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ServicioNoDisponibleExcept
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-// Base de los clientes HTTP: si el servicio responde con error tira ApiException, si está caído ServicioNoDisponibleException
 public abstract class ApiClient {
-    // Los servicios mandan el error con un campo "message"
     private static final Pattern MENSAJE = Pattern.compile("\"message\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
 
     protected final RestClient http;
@@ -38,6 +38,17 @@ public abstract class ApiClient {
             llamada.run();
             return null;
         });
+    }
+
+    protected String tokenDeSesion() {
+        try {
+            ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+            if (attrs == null) return null;
+            var session = attrs.getRequest().getSession(false);
+            return session != null ? (String) session.getAttribute("accessToken") : null;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private String mensajeDe(RestClientResponseException e) {

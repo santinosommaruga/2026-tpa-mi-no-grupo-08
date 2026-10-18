@@ -1,251 +1,242 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
 <th:block th:fragment="contenido">
-      <div class="content-inner" style="max-width:980px">
-      <nav th:replace="~{fragments/ui :: migas}"></nav>
+  <div class="content-inner" style="max-width:980px">
+    <nav th:replace="~{fragments/ui :: migas}"></nav>
 
-      <div th:replace="~{fragments/ui :: encabezado(icono='📝', subtitulo='Completá los datos para registrar un nuevo donante y su donación en el depósito.')}"></div>
+    <div th:replace="~{fragments/ui :: encabezado(icono='📝', subtitulo='Completá los datos para registrar un nuevo donante y su donación en el depósito.')}"></div>
 
-      <!-- REQ 15 (parte 1): registrar / buscar donante -->
-      <section class="card card-pad" aria-labelledby="reg-donante-title">
-        <h2 id="reg-donante-title" class="section-title"><span aria-hidden="true">👤</span> Registrar donante</h2>
-        <p class="section-sub">Buscá si ya existe o completá los datos para registrar uno nuevo.</p>
+    <!-- Flash messages -->
+    <div th:if="${mensaje}" th:class="'banner banner-' + ${tipoMensaje}" role="alert" style="margin-bottom:var(--space-4)">
+      <span th:text="${mensaje}"></span>
+    </div>
 
-        <p class="banner banner-info"><span aria-hidden="true">ℹ️</span> Si la persona ya tiene usuario, buscala por email o documento para registrar la donación a su nombre.</p>
+    <!-- REQ 15 (parte 1): registrar donante -->
+    <section class="card card-pad" aria-labelledby="reg-donante-title">
+      <h2 id="reg-donante-title" class="section-title"><span aria-hidden="true">👤</span> Registrar donante</h2>
+      <p class="section-sub">Completá los datos para registrar un nuevo donante.</p>
 
-        <div class="field" style="margin:var(--space-4) 0">
-          <label for="buscar-donante">Buscar donante existente</label>
-          <div class="input-icon-wrap">
-            <span class="in-ico" aria-hidden="true">🔍</span>
-            <input class="input" id="buscar-donante" type="search" placeholder="Ingresá email o número de documento…">
-          </div>
-        </div>
-
-        <div class="found-box" role="status">
-          <span class="avatar" aria-hidden="true">AP</span>
-          <div class="f-body">
-            <strong>Ana Pérez</strong> <span class="badge badge-success no-dot">Colaboradora</span><br>
-            <span class="text-muted">DNI 12.345.678 · ana@mail.com · +54 11 5555-5555</span>
-          </div>
-          <button class="btn btn-ghost btn-sm" type="button" data-toast="Podés buscar otra persona donante." data-toast-type="info">Cambiar</button>
-        </div>
-
-        <p style="text-align:center;margin:var(--space-4) 0;color:var(--color-text-3);font-size:var(--text-xs);letter-spacing:1px;font-weight:var(--weight-medium)">— O REGISTRAR NUEVO DONANTE —</p>
+      <form th:action="@{/admin/donantes}" th:object="${donanteForm}" method="post">
 
         <fieldset style="margin-bottom:var(--space-4)">
           <legend class="visually-hidden">Tipo de persona donante</legend>
           <div class="segmented">
-            <label class="seg"><input type="radio" name="tipo-persona" checked data-show="#adm-humana" data-hide="#adm-juridica"><span>Persona Humana</span></label>
-            <label class="seg"><input type="radio" name="tipo-persona" data-show="#adm-juridica" data-hide="#adm-humana"><span>Persona Jurídica</span></label>
+            <label class="seg">
+              <input type="radio" name="tipoDonante" value="HUMANO"
+                     th:checked="${donanteForm.tipoDonante == 'HUMANO' or donanteForm.tipoDonante == null}"
+                     data-show="#adm-humana" data-hide="#adm-juridica">
+              <span>Persona Humana</span>
+            </label>
+            <label class="seg">
+              <input type="radio" name="tipoDonante" value="JURIDICO"
+                     th:checked="${donanteForm.tipoDonante == 'JURIDICO'}"
+                     data-show="#adm-juridica" data-hide="#adm-humana">
+              <span>Persona Jurídica</span>
+            </label>
           </div>
         </fieldset>
 
+        <!-- Persona Humana -->
         <div id="adm-humana">
           <div class="form-grid">
             <div class="field">
               <label for="rd-nombre">Nombre <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="rd-nombre" type="text" placeholder="Ej: Ana">
+              <input class="input" id="rd-nombre" type="text" th:field="*{nombre}" placeholder="Ej: Ana">
             </div>
             <div class="field">
               <label for="rd-apellido">Apellido <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="rd-apellido" type="text" placeholder="Ej: García">
-            </div>
-            <div class="field">
-              <label for="rd-edad">Edad <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="rd-edad" type="number" min="18" max="120" placeholder="Ej: 26">
+              <input class="input" id="rd-apellido" type="text" th:field="*{apellido}" placeholder="Ej: García">
             </div>
             <div class="field">
               <label for="rd-doc">Nro. Documento <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="rd-doc" type="text" inputmode="numeric" placeholder="Ej: 12 345 678">
+              <input class="input" id="rd-doc" type="text" inputmode="numeric" th:field="*{documento}" placeholder="Ej: 12345678">
             </div>
             <div class="field">
-              <label for="rd-genero">Género <span class="req" aria-hidden="true">*</span></label>
-              <select class="input" id="rd-genero">
+              <label for="rd-genero">Género</label>
+              <select class="input" id="rd-genero" th:field="*{genero}">
                 <option value="">No seleccionado</option>
-                <option>Femenino</option>
-                <option>Masculino</option>
-                <option>No binario</option>
-                <option>Prefiero no decirlo</option>
+                <option value="F">Femenino</option>
+                <option value="M">Masculino</option>
+                <option value="X">No binario / Prefiero no decirlo</option>
               </select>
             </div>
             <div class="field">
-              <label for="rd-dir">Dirección <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="rd-dir" type="text" placeholder="Ej: Av. Corrientes 1234">
+              <label for="rd-dir">Dirección</label>
+              <input class="input" id="rd-dir" type="text" th:field="*{direccion}" placeholder="Ej: Av. Corrientes 1234">
             </div>
             <div class="field">
               <label for="rd-email">Correo electrónico <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="rd-email" type="email" placeholder="Ej: ana@email.com">
+              <input class="input" id="rd-email" type="email" th:field="*{mail}" placeholder="Ej: ana@email.com">
             </div>
             <div class="field">
               <label for="rd-tel">Teléfono <span class="text-muted">(Opcional)</span></label>
-              <input class="input" id="rd-tel" type="tel" placeholder="Ej: +54 9 11 1234-5678">
+              <input class="input" id="rd-tel" type="tel" th:field="*{telefono}" placeholder="Ej: +54 9 11 1234-5678">
             </div>
           </div>
         </div>
 
-        <div id="adm-juridica" hidden>
+        <!-- Persona Jurídica -->
+        <div id="adm-juridica" th:hidden="${donanteForm.tipoDonante != 'JURIDICO'}">
           <div class="form-grid">
             <div class="field">
               <label for="rj-razon">Razón social <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="rj-razon" type="text" placeholder="Ej: Pastas del Sur S.A.">
+              <input class="input" id="rj-razon" type="text" th:field="*{razonSocial}" placeholder="Ej: Pastas del Sur S.A.">
             </div>
             <div class="field">
               <label for="rj-cuit">CUIT <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="rj-cuit" type="text" placeholder="Ej: 30-12345678-9">
+              <input class="input" id="rj-cuit" type="text" inputmode="numeric" name="documento"
+                     th:value="*{documento}" placeholder="Ej: 30123456789">
             </div>
             <div class="field">
-              <label for="rj-tipo">Tipo <span class="req" aria-hidden="true">*</span></label>
-              <select class="input" id="rj-tipo">
+              <label for="rj-tipo">Tipo</label>
+              <select class="input" id="rj-tipo" th:field="*{tipoJuridico}">
                 <option value="">No seleccionado</option>
-                <option>Gubernamental</option>
-                <option>ONG</option>
-                <option>Empresa</option>
-                <option>Institución</option>
+                <option value="GUBERNAMENTAL">Gubernamental</option>
+                <option value="ONG">ONG</option>
+                <option value="EMPRESA">Empresa</option>
+                <option value="INSTITUCION">Institución</option>
               </select>
             </div>
             <div class="field">
-              <label for="rj-rubro">Rubro <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="rj-rubro" type="text" placeholder="Ej: Alimenticio">
+              <label for="rj-rubro">Rubro</label>
+              <input class="input" id="rj-rubro" type="text" th:field="*{rubro}" placeholder="Ej: Alimenticio">
             </div>
             <div class="field">
               <label for="rj-email">Correo electrónico <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="rj-email" type="email" placeholder="Ej: contacto@empresa.com">
+              <input class="input" id="rj-email" type="email" th:field="*{mail}" placeholder="Ej: contacto@empresa.com">
             </div>
             <div class="field">
-              <label for="rj-repr">Persona representante <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="rj-repr" type="text" placeholder="Ej: Ana García (DNI 12.345.678)">
+              <label for="rj-tel">Teléfono <span class="text-muted">(Opcional)</span></label>
+              <input class="input" id="rj-tel" type="tel" th:field="*{telefono}" placeholder="Ej: +54 11 5555-5555">
             </div>
           </div>
         </div>
 
+        <!-- Medio de contacto preferido -->
         <fieldset style="margin-top:var(--space-4)">
           <legend>Medio de contacto preferido <span class="req" aria-hidden="true">*</span></legend>
           <div class="segmented">
-            <label class="seg"><input type="radio" name="rd-medio" checked><span class="soft"><span aria-hidden="true">📧</span> Email</span></label>
-            <label class="seg"><input type="radio" name="rd-medio"><span class="soft"><span aria-hidden="true">📞</span> Teléfono</span></label>
-            <label class="seg"><input type="radio" name="rd-medio"><span class="soft"><span aria-hidden="true">💬</span> WhatsApp</span></label>
+            <label class="seg">
+              <input type="radio" name="tipoContactoPreferido" value="EMAIL"
+                     th:checked="${donanteForm.tipoContactoPreferido == 'EMAIL' or donanteForm.tipoContactoPreferido == null}">
+              <span class="soft"><span aria-hidden="true">📧</span> Email</span>
+            </label>
+            <label class="seg">
+              <input type="radio" name="tipoContactoPreferido" value="TELEFONO"
+                     th:checked="${donanteForm.tipoContactoPreferido == 'TELEFONO'}">
+              <span class="soft"><span aria-hidden="true">📞</span> Teléfono</span>
+            </label>
+            <label class="seg">
+              <input type="radio" name="tipoContactoPreferido" value="WHATSAPP"
+                     th:checked="${donanteForm.tipoContactoPreferido == 'WHATSAPP'}">
+              <span class="soft"><span aria-hidden="true">💬</span> WhatsApp</span>
+            </label>
           </div>
-          <p class="hint">Se enviará un email de bienvenida con las credenciales al registrar.</p>
         </fieldset>
 
-        <div class="form-actions" style="justify-content:flex-start">
-          <button class="btn btn-primary" type="button" data-toast="Donante registrado. Se envió el correo de bienvenida con sus credenciales." data-spin><span class="spinner" aria-hidden="true"></span> ＋ Registrar donante</button>
+        <div class="form-actions" style="justify-content:flex-start;margin-top:var(--space-4)">
+          <button class="btn btn-primary" type="submit">＋ Registrar donante</button>
         </div>
-      </section>
+      </form>
+    </section>
 
-      <!-- REQ 15 (parte 2): registrar la donación asociada -->
-      <section class="card card-pad" style="margin-top:var(--space-5)" aria-labelledby="reg-donacion-title">
-        <h2 id="reg-donacion-title" class="section-title"><span aria-hidden="true">🎁</span> Registrar donación</h2>
-        <p class="section-sub">Completá los bienes que el donante está entregando en el depósito.</p>
+    <!-- REQ 15 (parte 2): registrar la donación -->
+    <section class="card card-pad" style="margin-top:var(--space-5)" aria-labelledby="reg-donacion-title">
+      <h2 id="reg-donacion-title" class="section-title"><span aria-hidden="true">🎁</span> Registrar donación</h2>
+      <p class="section-sub">Completá los bienes que el donante está entregando en el depósito.</p>
+
+      <form th:action="@{/admin/donaciones}" th:object="${donacionForm}" method="post">
 
         <div class="form-grid">
           <div class="field">
             <label for="don-persona">Persona donante <span class="req" aria-hidden="true">*</span></label>
-            <select class="input" id="don-persona" required>
-              <option selected>Ana Pérez — DNI 12.345.678</option>
-              <option>Pastas del Sur S.A. — CUIT 30-12345678-9</option>
-              <option>Carlos Ruiz — DNI 23.456.789</option>
+            <select class="input" id="don-persona" th:field="*{idDonante}" required>
+              <option value="">— Seleccioná un donante —</option>
+              <option th:each="d : ${donantes}"
+                      th:value="${d.idDonante}"
+                      th:text="${d.nombreORazonSocial + ' — ' + (d.numeroDocumentoOCuil != null ? d.numeroDocumentoOCuil : '')}">
+              </option>
             </select>
           </div>
           <div class="field">
             <label for="don-desc">Descripción general</label>
-            <input class="input" id="don-desc" type="text" placeholder="Ej: 10 kg de arroz, 5 pares de zapatillas talle 38…">
+            <input class="input" id="don-desc" type="text" th:field="*{descripcion}"
+                   placeholder="Ej: 10 kg de arroz, 5 pares de zapatillas…">
           </div>
         </div>
 
-        <div id="lista-bienes" style="margin-top:var(--space-4)">
-        <div class="bien-block">
-          <div class="bien-head"><h3>Bien 1</h3></div>
-          <div class="form-grid">
-            <div class="field">
-              <label for="b1-desc">Descripción <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="b1-desc" type="text" placeholder="Ej: Fideos Don Vicente 500 g">
-            </div>
-            <div class="field">
-              <label for="b1-img">Adjuntar imagen <span class="text-muted">(Opcional)</span></label>
-              <label class="dropzone" style="padding:var(--space-3);position:relative">
-                <strong style="font-size:var(--text-sm)"><span aria-hidden="true">📎</span> Adjuntar imagen</strong>
-                <span class="hint">JPG, PNG · hasta 5 MB</span>
-                <input id="b1-img" type="file" accept=".jpg,.jpeg,.png" data-output="#b1-img-out">
-              </label>
-              <p class="hint" id="b1-img-out" aria-live="polite"></p>
-            </div>
-            <div class="field">
-              <label for="b1-cat">Categoría <span class="req" aria-hidden="true">*</span></label>
-              <select class="input" id="b1-cat">
-                <option value="">No seleccionado</option>
-                <option>Alimentos</option>
-                <option>Vestimenta</option>
-                <option>Mobiliario</option>
-                <option>Juguetes</option>
-                <option>Libros</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="b1-sub">Subcategoría <span class="req" aria-hidden="true">*</span></label>
-              <select class="input" id="b1-sub">
-                <option value="">No seleccionado</option>
-                <option>Fideos secos</option>
-                <option>Arroz</option>
-                <option>Legumbres secas</option>
-                <option>Ropa de abrigo</option>
-                <option>Sillas</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="b1-cant">Cantidad <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="b1-cant" type="number" min="1" value="1">
-            </div>
-            <div class="field">
-              <label for="b1-unidad">Unidad <span class="req" aria-hidden="true">*</span></label>
-              <select class="input" id="b1-unidad">
-                <option>Unidades</option>
-                <option>Kilogramos</option>
-                <option>Litros</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="b1-estado">Estado del bien</label>
-              <select class="input" id="b1-estado" aria-describedby="hint-estado">
-                <option>No aplica</option>
-                <option>Nuevo</option>
-                <option>Usado</option>
-              </select>
-              <p class="hint" id="hint-estado">Obligatorio para mobiliario o vestimenta.</p>
-            </div>
-            <div class="field">
-              <label for="b1-vto">Fecha de vencimiento</label>
-              <input class="input" id="b1-vto" type="date" aria-describedby="hint-vto">
-              <p class="hint" id="hint-vto">Solo para bienes perecederos.</p>
+        <div style="margin-top:var(--space-4)">
+          <div class="bien-block">
+            <div class="bien-head"><h3>Bien 1</h3></div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="b1-desc">Descripción del bien <span class="req" aria-hidden="true">*</span></label>
+                <input class="input" id="b1-desc" type="text" th:field="*{descripcionBien}"
+                       placeholder="Ej: Fideos Don Vicente 500 g">
+              </div>
+              <div class="field">
+                <label for="b1-cat">Categoría</label>
+                <select class="input" id="b1-cat">
+                  <option value="">No seleccionado</option>
+                  <option th:each="cat : ${categorias}"
+                          th:value="${cat.idCategoria}"
+                          th:text="${cat.nombre}">
+                  </option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="b1-sub">Subcategoría <span class="req" aria-hidden="true">*</span></label>
+                <select class="input" id="b1-sub" th:field="*{idSubcategoria}" required>
+                  <option value="">No seleccionado</option>
+                  <option th:each="sub : ${subcategorias}"
+                          th:value="${sub.idSubcategoria}"
+                          th:text="${sub.nombre + (sub.unidad != null ? ' (' + sub.unidad + ')' : '')}">
+                  </option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="b1-cant">Cantidad <span class="req" aria-hidden="true">*</span></label>
+                <input class="input" id="b1-cant" type="number" min="0.1" step="0.1" th:field="*{cantidad}">
+              </div>
+              <div class="field">
+                <label for="b1-estado">Estado del bien</label>
+                <select class="input" id="b1-estado" th:field="*{usado}">
+                  <option value="false">Nuevo / No aplica</option>
+                  <option value="true">Usado</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="b1-vto">Fecha de vencimiento <span class="text-muted">(solo perecederos)</span></label>
+                <input class="input" id="b1-vto" type="date" th:field="*{fechaVencimiento}">
+              </div>
             </div>
           </div>
         </div>
 
-        </div>
-
-        <p style="margin-top:var(--space-3)">
-          <button class="btn btn-ghost" type="button" data-add-bien="#lista-bienes">＋ Agregar bien</button>
+        <p class="banner banner-info" style="margin-top:var(--space-4)">
+          <span aria-hidden="true">🧩</span>
+          <span>Al registrar, el sistema segmentará automáticamente la carga en
+              <strong>posibles donaciones independientes agrupadas por subcategoría</strong>
+              (y por fecha de vencimiento en el caso de perecederos).</span>
         </p>
 
-        <p class="banner banner-info"><span aria-hidden="true">🧩</span> <span>Al registrar, el sistema segmentará automáticamente la carga en <strong>posibles donaciones independientes agrupadas por subcategoría</strong> (y por fecha de vencimiento en el caso de perecederos).</span></p>
-
         <div class="form-actions">
-          <a class="btn btn-outline left" href="dashboard.html">Cancelar</a>
-          <button class="btn btn-primary" type="button" data-toast="Donación registrada: quedó En depósito y ya puede ser asignada." data-spin><span class="spinner" aria-hidden="true"></span> ✓ Registrar donación</button>
+          <a class="btn btn-outline left" th:href="@{/admin/dashboard}">Cancelar</a>
+          <button class="btn btn-primary" type="submit">✓ Registrar donación</button>
         </div>
-      </section>
-      </div>
+      </form>
+    </section>
+  </div>
 
-      <!--/* Script propio de la página */-->
-<script>
-  document.querySelectorAll('input[name="tipo-persona"]').forEach(function (radio) {
-    radio.addEventListener('change', function () {
-      var show = document.querySelector(radio.getAttribute('data-show'));
-      var hide = document.querySelector(radio.getAttribute('data-hide'));
-      if (show) show.hidden = false;
-      if (hide) hide.hidden = true;
+  <script>
+    document.querySelectorAll('input[name="tipoDonante"]').forEach(function (radio) {
+      radio.addEventListener('change', function () {
+        var show = document.querySelector(radio.getAttribute('data-show'));
+        var hide = document.querySelector(radio.getAttribute('data-hide'));
+        if (show) show.hidden = false;
+        if (hide) hide.hidden = true;
+      });
     });
-  });
-</script>
+  </script>
 </th:block>
 </html>

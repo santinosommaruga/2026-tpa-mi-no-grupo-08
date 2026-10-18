@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.ddsi.frontendserver.controllers;
 
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionForm;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionSegmentadaDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteForm;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.incentivos.MesRankingDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.CamionDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.CamionForm;
@@ -24,7 +26,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
-// Pantallas del admin
 @Controller
 @RequestMapping("/admin")
 public class AdminController {
@@ -66,7 +67,64 @@ public class AdminController {
     public String registrarDonacion(Model model) {
         model.addAttribute("titulo", "Registro de Donantes y Donaciones");
         model.addAttribute("paginaActiva", "registrar-donacion");
+        if (!model.containsAttribute("donanteForm")) {
+            model.addAttribute("donanteForm", new DonanteForm());
+        }
+        if (!model.containsAttribute("donacionForm")) {
+            model.addAttribute("donacionForm", new DonacionForm());
+        }
+        try {
+            model.addAttribute("categorias", donacionesService.categorias());
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("categorias", List.of());
+            model.addAttribute("errorCategorias", e.getMessage());
+        }
+        try {
+            model.addAttribute("subcategorias", donacionesService.todasLasSubcategorias());
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("subcategorias", List.of());
+        }
+        try {
+            model.addAttribute("donantes", donacionesService.listarDonantes());
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("donantes", List.of());
+            model.addAttribute("errorDonantes", e.getMessage());
+        }
         return "admin/registrar-donacion";
+    }
+
+    @PostMapping("/donantes")
+    public String registrarDonante(@ModelAttribute("donanteForm") DonanteForm form,
+                                   RedirectAttributes redirectAttributes) {
+        try {
+            var donante = donacionesService.registrarDonante(form);
+            redirectAttributes.addFlashAttribute("mensaje",
+                "Donante registrado correctamente (ID: " + donante.idDonante() + ").");
+            redirectAttributes.addFlashAttribute("tipoMensaje", "success");
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
+            redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
+            redirectAttributes.addFlashAttribute("donanteForm", form);
+            redirectAttributes.addFlashAttribute("tabActiva", "donante");
+        }
+        return "redirect:/admin/registrar-donacion";
+    }
+
+    @PostMapping("/donaciones")
+    public String registrarDonacion(@ModelAttribute("donacionForm") DonacionForm form,
+                                    RedirectAttributes redirectAttributes) {
+        try {
+            donacionesService.registrarDonacion(form);
+            redirectAttributes.addFlashAttribute("mensaje", "Donación registrada correctamente.");
+            redirectAttributes.addFlashAttribute("tipoMensaje", "success");
+            return "redirect:/admin/deposito";
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
+            redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
+            redirectAttributes.addFlashAttribute("donacionForm", form);
+            redirectAttributes.addFlashAttribute("tabActiva", "donacion");
+        }
+        return "redirect:/admin/registrar-donacion";
     }
 
     @GetMapping("/deposito")
