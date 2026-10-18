@@ -1,8 +1,12 @@
 package ar.edu.utn.frba.ddsi.frontendserver.controllers;
 
 import ar.edu.utn.frba.ddsi.frontendserver.dto.UsuarioActualDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ApiException;
 import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ServicioNoDisponibleException;
+import ar.edu.utn.frba.ddsi.frontendserver.services.DonacionesService;
 import ar.edu.utn.frba.ddsi.frontendserver.services.IncentivosDonanteService;
 import ar.edu.utn.frba.ddsi.frontendserver.services.ResumenEntregasService;
 import ar.edu.utn.frba.ddsi.frontendserver.services.SeguimientoService;
@@ -16,6 +20,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List;
+
 // Pantallas del donante. Si el usuario no tiene un donante asociado se muestra el aviso (sinVincular)
 @Controller
 @RequestMapping("/donante")
@@ -24,19 +30,21 @@ public class DonanteController {
     private final IncentivosDonanteService incentivosService;
     private final SeguimientoService seguimientoService;
     private final ResumenEntregasService resumenEntregasService;
+    private final DonacionesService donacionesService;
     private final String logisticaWsUrl;
 
     public DonanteController(IncentivosDonanteService incentivosService,
                              SeguimientoService seguimientoService,
                              ResumenEntregasService resumenEntregasService,
+                             DonacionesService donacionesService,
                              @Value("${logisticas.ws.url:http://localhost:8083/ws-logistica}") String logisticaWsUrl) {
         this.incentivosService = incentivosService;
         this.seguimientoService = seguimientoService;
         this.resumenEntregasService = resumenEntregasService;
+        this.donacionesService = donacionesService;
         this.logisticaWsUrl = logisticaWsUrl;
     }
 
-    // rol para la topbar y el sidebar
     @ModelAttribute("rol")
     public String rol() {
         return "donante";
@@ -48,7 +56,6 @@ public class DonanteController {
         model.addAttribute("paginaActiva", "dashboard");
         Long idDonante = idDonante(model);
         if (idDonante == null) return "donante/dashboard";
-        // Si Incentivos no responde se muestra el resto igual, sin la categoría
         try {
             model.addAttribute("metricas", incentivosService.metricas(idDonante));
         } catch (ApiException | ServicioNoDisponibleException ignorada) {
@@ -65,6 +72,14 @@ public class DonanteController {
     public String misDonaciones(Model model) {
         model.addAttribute("titulo", "Mis Donaciones");
         model.addAttribute("paginaActiva", "mis-donaciones");
+        Long idDonante = idDonante(model);
+        if (idDonante == null) return "donante/mis-donaciones";
+        try {
+            List<DonacionDTO> donaciones = donacionesService.donacionesDelDonante(idDonante);
+            model.addAttribute("donaciones", donaciones);
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("errorServicio", e.getMessage());
+        }
         return "donante/mis-donaciones";
     }
 
@@ -72,10 +87,14 @@ public class DonanteController {
     public String entidades(Model model) {
         model.addAttribute("titulo", "Entidades Beneficiarias");
         model.addAttribute("paginaActiva", "entidades");
+        try {
+            List<EntidadBeneficiariaDTO> entidades = donacionesService.entidades();
+            model.addAttribute("entidades", entidades);
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("errorServicio", e.getMessage());
+        }
         return "donante/entidades";
     }
-
-    // Incentivos
 
     @GetMapping("/incentivos")
     public String incentivos(Model model) {
@@ -86,10 +105,9 @@ public class DonanteController {
         try {
             model.addAttribute("panel", incentivosService.obtenerPanel(idDonante));
         } catch (ApiException e) {
-            // 404: el donante todavía no está en incentivos
             model.addAttribute("errorServicio", e.getStatus() == 404
-                    ? "Todavía no estás registrado en el programa de incentivos. Se te da de alta con tu primera donación."
-                    : e.getMessage());
+                ? "Todavía no estás registrado en el programa de incentivos. Se te da de alta con tu primera donación."
+                : e.getMessage());
         } catch (ServicioNoDisponibleException e) {
             model.addAttribute("errorServicio", e.getMessage());
         }
@@ -103,8 +121,8 @@ public class DonanteController {
             try {
                 incentivosService.cambiarVisibilidadInsignias(idDonante, visibles);
                 redirectAttributes.addFlashAttribute("mensaje", visibles
-                        ? "Tus insignias ahora se muestran públicamente."
-                        : "Tus insignias ya no se muestran públicamente.");
+                    ? "Tus insignias ahora se muestran públicamente."
+                    : "Tus insignias ya no se muestran públicamente.");
                 redirectAttributes.addFlashAttribute("tipoMensaje", "success");
             } catch (ApiException | ServicioNoDisponibleException e) {
                 redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
@@ -118,6 +136,14 @@ public class DonanteController {
     public String perfil(Model model) {
         model.addAttribute("titulo", "Mi Perfil");
         model.addAttribute("paginaActiva", "perfil");
+        Long idDonante = idDonante(model);
+        if (idDonante == null) return "donante/perfil";
+        try {
+            DonanteDTO donante = donacionesService.donante(idDonante);
+            model.addAttribute("donante", donante);
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("errorServicio", e.getMessage());
+        }
         return "donante/perfil";
     }
 
@@ -127,8 +153,6 @@ public class DonanteController {
         model.addAttribute("paginaActiva", "notificaciones");
         return "donante/notificaciones";
     }
-
-    // Seguimiento
 
     @GetMapping("/seguimiento")
     public String seguimiento(Model model) {
@@ -145,7 +169,6 @@ public class DonanteController {
         return "donante/seguimiento";
     }
 
-    // Id del donante que vino en el token; si es null la vista muestra el aviso
     private Long idDonante(Model model) {
         UsuarioActualDTO usuario = (UsuarioActualDTO) model.getAttribute("usuarioActual");
         Long id = usuario == null ? null : usuario.idDonante();
