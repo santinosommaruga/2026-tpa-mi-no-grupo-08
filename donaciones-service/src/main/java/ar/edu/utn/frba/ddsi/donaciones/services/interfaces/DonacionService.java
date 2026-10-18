@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.interfaces;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.*;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.asignaciones.PropuestasDashboardResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.DonacionesSegmentadasSegunDonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 
@@ -31,5 +32,6 @@ public interface DonacionService{
 
     void procesoMatchmaking();
     void asignarDonacionDePropuesta(Long idPropuesta);
+    PropuestasDashboardResponse obtenerPropuestasParaDashboard();
 
 }

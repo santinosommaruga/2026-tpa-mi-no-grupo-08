@@ -6,21 +6,20 @@ import java.util.List;
 public interface PropuestaAsignacionRepository {
     List<PropuestaAsignacion> findAll();
 
-    PropuestaAsignacion findByID(Long idPropuesta);
+    PropuestaAsignacion findById(Long idPropuesta);
 
-    List<PropuestaAsignacion> findByID(List<Long> idsPropuestas);
+    List<PropuestaAsignacion> findById(List<Long> idsPropuestas);
 
     List<PropuestaAsignacion> findByDonacion(Long idDonacion);
 
     List<PropuestaAsignacion> findByNecesidad(Long idNecesidad);
+
+    List<PropuestaAsignacion> findByVigenteTrue();
 
     PropuestaAsignacion save(PropuestaAsignacion propuesta);
 
     List<PropuestaAsignacion> saveAll(List<PropuestaAsignacion> propuestasAPersistir);
 
     void delete(Long idPropuesta);
-
-    default PropuestaAsignacion findById(Long idPropuesta) {
-        return findByID(idPropuesta);
-    }
+    
 }
