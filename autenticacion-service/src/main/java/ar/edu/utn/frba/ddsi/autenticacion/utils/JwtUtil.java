@@ -46,7 +46,7 @@ public class JwtUtil {
     String rolNombre = (usuario.getRol() != null) ? usuario.getRol().getNombre() : "";
 
     return Jwts.builder()
-            .setSubject(usuario.getNombreDeUsuario())
+            .setSubject(usuario.getMail())
             .setIssuer("donatrack-auth")
             .claim(CLAIM_ROL, rolNombre)
             .claim(CLAIM_PERMISOS, permisos)

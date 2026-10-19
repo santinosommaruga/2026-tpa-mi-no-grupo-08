@@ -1,80 +1,81 @@
 <!DOCTYPE html>
-<!-- Dashboard del admin. Falta lo del depósito, que sale del servicio de donaciones -->
+<!-- Dashboard del admin. Resumen operativo y accesos rápidos -->
 <html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
 <th:block th:fragment="contenido">
-      <div th:replace="~{fragments/ui :: encabezado(icono='🏠', titulo='Panel de administración', subtitulo='Resumen operativo de la logística y accesos a las tareas frecuentes.')}"></div>
+  <div th:replace="~{fragments/ui :: encabezado(icono='🏠', titulo='Panel de administración', subtitulo='Resumen operativo de la logística y accesos a las tareas frecuentes.')}"></div>
 
-      <!--/* Logística no respondió */-->
-      <p th:if="${errorLogistica}" class="banner banner-danger" role="alert"><span aria-hidden="true">⚠</span> <span th:text="${errorLogistica}">Logística no disponible</span></p>
+  <!-- Logística no respondió -->
+  <p th:if="${errorLogistica}" class="banner banner-danger" role="alert"><span aria-hidden="true">⚠</span> <span th:text="${errorLogistica}">Logística no disponible</span></p>
 
-      <!--/* Hay entregas esperando ruta: se puede pedir la planificación desde acá */-->
-      <div th:if="${resumen != null and resumen.entregasPendientesSinRuta > 0}" class="banner banner-warning">
-        <span aria-hidden="true">⚠</span>
-        <span><strong th:text="${resumen.entregasPendientesSinRuta == 1} ? '1 entrega pendiente no tiene ruta.' : ${resumen.entregasPendientesSinRuta} + ' entregas pendientes no tienen ruta.'">2 entregas pendientes no tienen ruta.</strong>
+  <!-- Entregas esperando ruta -->
+  <div th:if="${resumen != null and resumen.entregasPendientesSinRuta > 0}" class="banner banner-warning">
+    <span aria-hidden="true">⚠</span>
+    <span><strong th:text="${resumen.entregasPendientesSinRuta == 1} ? '1 entrega pendiente no tiene ruta.' : ${resumen.entregasPendientesSinRuta} + ' entregas pendientes no tienen ruta.'">2 entregas pendientes no tienen ruta.</strong>
           Se planifican automáticamente en horarios de baja carga, o podés pedirlo ahora.</span>
-        <span class="b-actions">
+    <span class="b-actions">
           <form th:action="@{/admin/camiones/planificar}" method="post">
             <button class="btn btn-primary btn-sm" type="submit">Planificar ahora</button>
           </form>
         </span>
-      </div>
+  </div>
 
-      <!-- Indicadores de logística -->
-      <div class="grid grid-4" style="margin-top:var(--space-4)">
-        <div class="card stat"><span class="num" th:text="${resumen != null} ? ${resumen.camionesDisponibles} : '—'">3</span><span class="lbl">Camiones disponibles</span></div>
-        <div class="card stat"><span class="num" th:text="${resumen != null} ? ${resumen.camionesEnRuta} : '—'">1</span><span class="lbl">Camiones en ruta</span></div>
-        <div class="card stat"><span class="num" th:text="${resumen != null} ? ${resumen.entregasPendientes} : '—'">4</span><span class="lbl">Entregas pendientes</span></div>
-        <div class="card stat"><span class="num" th:text="${resumen != null} ? ${resumen.entregasRealizadasEsteMes} : '—'">148</span><span class="lbl">Entregas realizadas este mes</span></div>
-      </div>
+  <!-- Indicadores de logística -->
+  <div class="grid grid-4" style="margin-top:var(--space-4)">
+    <div class="card stat"><span class="num" th:text="${resumen != null} ? ${resumen.camionesDisponibles} : '—'">3</span><span class="lbl">Camiones disponibles</span></div>
+    <div class="card stat"><span class="num" th:text="${resumen != null} ? ${resumen.camionesEnRuta} : '—'">1</span><span class="lbl">Camiones en ruta</span></div>
+    <div class="card stat"><span class="num" th:text="${resumen != null} ? ${resumen.entregasPendientes} : '—'">4</span><span class="lbl">Entregas pendientes</span></div>
+    <div class="card stat"><span class="num" th:text="${resumen != null} ? ${resumen.entregasRealizadasEsteMes} : '—'">148</span><span class="lbl">Entregas realizadas este mes</span></div>
+  </div>
 
-      <div class="grid grid-3" style="margin-top:var(--space-5)">
-        <article class="card card-pad">
-          <h2 style="font-size:var(--text-base)"><span aria-hidden="true">📝</span> Registrar Donación</h2>
-          <p class="text-small text-muted">Registrá donantes y las donaciones que traen al depósito.</p>
-          <a class="btn btn-primary btn-block" th:href="@{/admin/registrar-donacion}">Registrar</a>
-        </article>
-        <article class="card card-pad">
-          <h2 style="font-size:var(--text-base)"><span aria-hidden="true">📦</span> Donaciones en Depósito</h2>
-          <p class="text-small text-muted">Actualizá el estado de las donaciones disponibles y marcá vencidas.</p>
-          <a class="btn btn-outline btn-block" th:href="@{/admin/deposito}">Ver depósito</a>
-        </article>
-        <article class="card card-pad">
-          <h2 style="font-size:var(--text-base)"><span aria-hidden="true">🎯</span> Asignación de Donaciones</h2>
-          <p class="text-small text-muted">Seleccioná la entidad final a partir del ranking de los algoritmos.</p>
-          <a class="btn btn-outline btn-block" th:href="@{/admin/asignacion}">Asignar</a>
-        </article>
-        <article class="card card-pad">
-          <h2 style="font-size:var(--text-base)"><span aria-hidden="true">🚚</span> Administración de Entregas</h2>
-          <p class="text-small text-muted">Gestioná la flota de camiones y las entregas pendientes.</p>
-          <a class="btn btn-outline btn-block" th:href="@{/admin/camiones}">Administrar</a>
-        </article>
+  <!-- Accesos a módulos del Administrador -->
+  <div class="grid grid-3" style="margin-top:var(--space-5)">
+    <article class="card card-pad">
+      <h2 style="font-size:var(--text-base)"><span aria-hidden="true">📝</span> Registrar Donación</h2>
+      <p class="text-small text-muted">Registrá donantes y las donaciones que traen al depósito.</p>
+      <a class="btn btn-primary btn-block" th:href="@{/admin/registrar-donacion}">Registrar</a>
+    </article>
+    <article class="card card-pad">
+      <h2 style="font-size:var(--text-base)"><span aria-hidden="true">📦</span> Donaciones en Depósito</h2>
+      <p class="text-small text-muted">Actualizá el estado de las donaciones disponibles y marcá vencidas.</p>
+      <a class="btn btn-outline btn-block" th:href="@{/admin/deposito}">Ver depósito</a>
+    </article>
+    <article class="card card-pad">
+      <h2 style="font-size:var(--text-base)"><span aria-hidden="true">🎯</span> Asignación de Donaciones</h2>
+      <p class="text-small text-muted">Seleccioná la entidad final a partir del ranking de los algoritmos.</p>
+      <a class="btn btn-outline btn-block" th:href="@{/admin/asignacion}">Asignar</a>
+    </article>
+    <article class="card card-pad">
+      <h2 style="font-size:var(--text-base)"><span aria-hidden="true">🚚</span> Administración de Entregas</h2>
+      <p class="text-small text-muted">Gestioná la flota de camiones y las entregas pendientes.</p>
+      <a class="btn btn-outline btn-block" th:href="@{/admin/camiones}">Administrar</a>
+    </article>
 
-        <!-- Podio del último ranking -->
-        <article class="card card-pad">
-          <h2 style="font-size:var(--text-base)"><span aria-hidden="true">🏆</span> Ranking de Donantes</h2>
-          <p th:if="${errorIncentivos}" class="text-small text-muted" th:text="${errorIncentivos}">Incentivos no disponible</p>
-          <th:block th:if="${errorIncentivos == null}">
-            <p th:if="${podio == null}" class="text-small text-muted">Todavía no hay rankings calculados.</p>
-            <th:block th:if="${podio != null}">
-              <p class="text-small text-muted" th:text="'Podio de ' + ${podio.mes.etiqueta}">Podio de Septiembre 2026</p>
-              <p th:if="${#lists.isEmpty(podio.top)}" class="text-small text-muted">Ningún donante completó misiones ese mes.</p>
-              <ol th:unless="${#lists.isEmpty(podio.top)}" style="list-style:none;padding:0;margin:0 0 var(--space-3)">
-                <li th:each="p : ${podio.top}" class="text-small">
-                  <span aria-hidden="true" th:switch="${p.posicion}"><th:block th:case="1">🥇</th:block><th:block th:case="2">🥈</th:block><th:block th:case="3">🥉</th:block></span>
-                  <strong th:text="${p.nombreUsuario} ?: ('Donante #' + ${p.idDonante})">Juan Pérez</strong>
-                  <span class="text-muted" th:text="'· ' + ${p.misionesCompletadas} + ' misiones'">· 6 misiones</span>
-                </li>
-              </ol>
-            </th:block>
-          </th:block>
-          <a class="btn btn-outline btn-block" th:href="@{/admin/ranking}">Ver ranking</a>
-        </article>
+    <!-- Podio del último ranking -->
+    <article class="card card-pad">
+      <h2 style="font-size:var(--text-base)"><span aria-hidden="true">🏆</span> Ranking de Donantes</h2>
+      <p th:if="${errorIncentivos}" class="text-small text-muted" th:text="${errorIncentivos}">Incentivos no disponible</p>
+      <th:block th:if="${errorIncentivos == null}">
+        <p th:if="${podio == null}" class="text-small text-muted">Todavía no hay rankings calculados.</p>
+        <th:block th:if="${podio != null}">
+          <p class="text-small text-muted" th:text="'Podio de ' + ${podio.mes.etiqueta}">Podio de Septiembre 2026</p>
+          <p th:if="${#lists.isEmpty(podio.top)}" class="text-small text-muted">Ningún donante completó misiones ese mes.</p>
+          <ol th:unless="${#lists.isEmpty(podio.top)}" style="list-style:none;padding:0;margin:0 0 var(--space-3)">
+            <li th:each="p : ${podio.top}" class="text-small">
+              <span aria-hidden="true" th:switch="${p.posicion}"><th:block th:case="1">🥇</th:block><th:block th:case="2">🥈</th:block><th:block th:case="3">🥉</th:block></span>
+              <strong th:text="${p.nombreUsuario} ?: ('Donante #' + ${p.idDonante})">Juan Pérez</strong>
+              <span class="text-muted" th:text="'· ' + ${p.misionesCompletadas} + ' misiones'">· 6 misiones</span>
+            </li>
+          </ol>
+        </th:block>
+      </th:block>
+      <a class="btn btn-outline btn-block" th:href="@{/admin/ranking}">Ver ranking</a>
+    </article>
 
-        <article class="card card-pad">
-          <h2 style="font-size:var(--text-base)"><span aria-hidden="true">📄</span> Importar Donantes (CSV)</h2>
-          <p class="text-small text-muted">Migrá donantes históricos desde un archivo CSV de gran volumen.</p>
-          <a class="btn btn-outline btn-block" th:href="@{/admin/importar-csv}">Importar</a>
-        </article>
-      </div>
+    <article class="card card-pad">
+      <h2 style="font-size:var(--text-base)"><span aria-hidden="true">📄</span> Importar Donantes (CSV)</h2>
+      <p class="text-small text-muted">Migrá donantes históricos desde un archivo CSV de gran volumen.</p>
+      <a class="btn btn-outline btn-block" th:href="@{/admin/importar-csv}">Importar</a>
+    </article>
+  </div>
 </th:block>
 </html>

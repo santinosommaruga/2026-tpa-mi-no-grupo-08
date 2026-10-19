@@ -28,8 +28,7 @@ import java.util.Map;
 /**
  * Controlador para Social Login y Registro con Google (Frontend Server).
  * Valida el ID Token de Google invocando a autenticacion-service,
- * recupera los claims del JWT (rol, permisos, idDonante, idEntidad, idAdmin, idRepartidor)
- * y establece la sesión HTTP local en Spring Security.
+ * recupera los claims del JWT y establece la sesión HTTP local en Spring Security.
  */
 @RestController
 @RequestMapping("/auth")
@@ -74,6 +73,10 @@ public class GoogleAuthController {
             session.setAttribute("accessToken", authResponse.getAccessToken());
             session.setAttribute("refreshToken", authResponse.getRefreshToken());
             session.setAttribute("username", username);
+            session.setAttribute("mail", username);
+            if (authResponse.getNombre() != null && !authResponse.getNombre().isBlank()) {
+                session.setAttribute("nombre", authResponse.getNombre());
+            }
             session.setAttribute("rol", rol);
             session.setAttribute("permisos", permisos);
             if (idDonante != null) session.setAttribute("idDonante", idDonante);
@@ -132,12 +135,8 @@ public class GoogleAuthController {
             log.error("Error WebClient en API de autenticación: {}", e.getMessage());
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
-            if (e.getMessage() != null && e.getMessage().contains("404")) {
-                log.info("Usuario de Google no registrado. Retornando 404 al frontend para derivar a registro-google.html");
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Usuario no registrado"));
-            }
-            log.error("Error procesando Social Login con Google: {}", e.getMessage());
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Error al validar el token de Google: " + e.getMessage()));
+            log.error("Error inesperado en login con Google: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "Error interno en servidor"));
         }
     }
 }

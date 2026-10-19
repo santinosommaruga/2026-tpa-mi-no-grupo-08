@@ -39,7 +39,7 @@ public class LoginServiceImpl implements LoginService {
 
   @Override
   public Usuario autenticarUsuario(String username, String password) {
-    Usuario usuario = usuarioRepository.findByNombreUsuario(username);
+    Usuario usuario = usuarioRepository.findByMail(username);
 
     if (usuario == null) {
       throw new ResourceNotFoundException("Usuario", username);
@@ -61,17 +61,16 @@ public class LoginServiceImpl implements LoginService {
     String nombre = (String) payload.get("name");
 
     // 2. Buscar si el usuario ya existe en la BD
-    Usuario usuario = usuarioRepository.findByNombreUsuario(email);
+    Usuario usuario = usuarioRepository.findByMail(email);
 
     if (usuario == null) {
-      // Si no existe y no vino perfil, lanzamos ResourceNotFoundException (HTTP 404) para derivar a registro-google.html
       if (perfil == null || perfil.isBlank()) {
         throw new ResourceNotFoundException("Usuario no registrado", email);
       }
 
       usuario = new Usuario();
       usuario.setNombre(nombre != null ? nombre : email);
-      usuario.setNombreDeUsuario(email);
+      usuario.setMail(email);
       usuario.setContrasenia(passwordEncoder.encode(UUID.randomUUID().toString()));
 
       String nombreRol = perfil.toUpperCase();
@@ -84,38 +83,21 @@ public class LoginServiceImpl implements LoginService {
       }
       usuario.setRol(rol);
 
-      // Primero guardamos para generar el ID primario en la BD
       usuario = usuarioRepository.save(usuario);
-
-      // Asignamos el ID único de perfil correspondiente al rol (idDonante, idEntidad, idAdmin)
       asignarPerfilIdUnico(usuario, rol.getNombre());
       usuario = usuarioRepository.save(usuario);
-
-    } else if (perfil != null && !perfil.isBlank()) {
-      // Si el usuario ya existía pero está registrando/actualizando su perfil desde el formulario
-      String nombreRol = perfil.toUpperCase();
-      Rol rol = rolRepository.findByNombre(nombreRol);
-      if (rol != null) {
-        usuario.setRol(rol);
-        asignarPerfilIdUnico(usuario, rol.getNombre());
-        usuario = usuarioRepository.save(usuario);
-      }
     }
 
-    // 3. Generar Access Token y Refresh Token con los claims (rol, idDonante, idEntidad, idAdmin, idRepartidor)
     String accessToken = jwtUtil.generarAccessToken(usuario);
-    String refreshToken = jwtUtil.generarRefreshToken(email);
+    String refreshToken = jwtUtil.generarRefreshToken(usuario.getMail());
 
     return AuthResponse.builder()
             .accessToken(accessToken)
             .refreshToken(refreshToken)
+            .nombre(usuario.getNombre())
             .build();
   }
 
-  /**
-   * Asigna un ID único y limpio para el perfil del usuario utilizando su propio ID autogenerado,
-   * garantizando que cada usuario tenga su propio idDonante / idEntidad / idAdmin sin duplicar.
-   */
   private void asignarPerfilIdUnico(Usuario usuario, String nombreRol) {
     usuario.setDonanteId(null);
     usuario.setEntidadId(null);
@@ -147,7 +129,7 @@ public class LoginServiceImpl implements LoginService {
 
   @Override
   public String generarAccessTokenPorUsername(String username) {
-    Usuario usuario = usuarioRepository.findByNombreUsuario(username);
+    Usuario usuario = usuarioRepository.findByMail(username);
 
     if (usuario == null) {
       throw new ResourceNotFoundException("Usuario", username);
@@ -158,14 +140,14 @@ public class LoginServiceImpl implements LoginService {
 
   @Override
   public UserRolesPermissionsDTO obtenerRolesYPermisosUsuario(String username) {
-    Usuario usuario = usuarioRepository.findByNombreUsuario(username);
+    Usuario usuario = usuarioRepository.findByMail(username);
 
     if (usuario == null) {
       throw new ResourceNotFoundException("Usuario", username);
     }
 
     return UserRolesPermissionsDTO.builder()
-            .username(usuario.getNombreDeUsuario())
+            .username(usuario.getMail())
             .rol(usuario.getRol())
             .permisos(usuario.getRol().getPermisos().stream().toList())
             .build();

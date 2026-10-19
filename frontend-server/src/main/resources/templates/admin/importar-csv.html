@@ -1,103 +1,398 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
 <th:block th:fragment="contenido">
-      <div class="content-inner" style="max-width:920px">
-      <nav th:replace="~{fragments/ui :: migas}"></nav>
+  <nav th:replace="~{fragments/ui :: migas}"></nav>
 
-      <div th:replace="~{fragments/ui :: encabezado(icono='📄', titulo='Importar Donantes desde CSV', subtitulo='Migrá la información histórica de personas donantes de la ONG en forma masiva.')}"></div>
+  <div th:replace="~{fragments/ui :: encabezado(icono='📄', titulo='Importar Donantes desde CSV', subtitulo='Migrá la información histórica de personas donantes de la ONG en forma masiva.')}"></div>
 
-      <!-- REQ 20: importación masiva desde CSV (>10.000 filas) -->
-      <section class="card card-pad" aria-labelledby="csv-title">
-        <h2 id="csv-title" class="section-title" style="font-size:var(--text-lg)"><span aria-hidden="true">📤</span> 1. Seleccionar archivo CSV</h2>
-        <p class="section-sub">Cada línea representa una persona donante (humana o jurídica). Se admiten archivos con más de 10.000 filas.</p>
+  <!-- REQ 20: importación masiva desde CSV -->
+  <section class="card card-pad" aria-labelledby="csv-title">
+    <h2 id="csv-title" class="section-title" style="font-size:var(--text-lg)"><span aria-hidden="true">📤</span> 1. Seleccionar archivo CSV</h2>
+    <p class="section-sub">Cada línea representa una persona donante (humana o jurídica).</p>
 
-        <label class="dropzone" style="position:relative">
-          <span class="dz-ico" aria-hidden="true">📄</span>
-          <strong>Arrastrá el archivo CSV o hacé clic para seleccionarlo</strong>
-          <span class="hint">Formato .csv · Columnas: TipoPersona, TipoDoc, Documento, Nombre/Razón Social, Email, Teléfono</span>
-          <input type="file" accept=".csv" data-output="#csv-out" aria-label="Seleccionar archivo CSV de donantes">
-        </label>
-        <p class="hint" id="csv-out" aria-live="polite">Seleccionado: <strong>donantes_historicos.csv</strong> · 20.000 filas detectadas</p>
+    <!-- Area de Dropzone interactiva con input invisible por encima para capturar clicks y drag&drop de forma directa -->
+    <label id="dropzone-area" class="dropzone" style="position:relative; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:var(--space-5); border:2px dashed var(--color-border); border-radius:var(--radius-md); text-align:center; transition:all 0.2s ease; background:var(--color-surface-2);">
+      <span class="dz-ico" aria-hidden="true" style="font-size:2.2rem; margin-bottom:var(--space-2);">📄</span>
+      <strong style="font-size:var(--text-base); color:var(--color-text);">Arrastrá el archivo CSV o hacé clic para seleccionarlo</strong>
+      <span class="hint" style="font-size:var(--text-xs); color:var(--color-text-3); margin-top:var(--space-1);">Formato .csv · Columnas: TipoPersona, TipoDoc, Documento, Nombre/Razón Social, Email, Teléfono</span>
+      <input type="file" id="csv-file-input" accept=".csv" aria-label="Seleccionar archivo CSV de donantes" style="position:absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor:pointer; z-index:10;">
+    </label>
 
-        <details style="margin-top:var(--space-3)">
-          <summary style="cursor:pointer;min-height:var(--hit-area);display:flex;align-items:center;font-weight:var(--weight-medium);color:var(--color-primary-strong)">Ver formato esperado del archivo</summary>
-          <div class="table-wrap" style="margin-top:var(--space-2)">
-            <table class="table" style="min-width:640px">
-              <caption class="visually-hidden">Formato esperado del archivo CSV</caption>
-              <thead>
-                <tr><th scope="col">TipoPersona</th><th scope="col">TipoDoc</th><th scope="col">Documento</th><th scope="col">Nombre/Razón Social</th><th scope="col">Email</th><th scope="col">Teléfono</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>HUMANA</td><td>DNI</td><td>12345678</td><td>Ana Pérez</td><td>ana@mail.com</td><td>+54 11 5555-5555</td></tr>
-                <tr><td>JURIDICA</td><td>CUIT</td><td>30-12345678-9</td><td>Arcos Plateados S.A.</td><td>contacto@empresa.com</td><td>+54 11 4444-4444</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </details>
-      </section>
+    <!-- Indicador de archivo seleccionado o estado sin archivo -->
+    <p class="hint text-muted" id="csv-out" style="font-size: var(--text-base); margin-top: var(--space-4); margin-bottom: var(--space-4); font-weight: var(--weight-medium);" aria-live="polite">
+      Aún no se ha seleccionado un archivo
+    </p>
 
-      <section class="card card-pad" style="margin-top:var(--space-5)" aria-labelledby="prev-title" data-skeleton="1100">
-        <h2 id="prev-title" class="section-title" style="font-size:var(--text-lg)"><span aria-hidden="true">🔎</span> 2. Datos importados (vista previa)</h2>
-        <p class="section-sub">Primeras filas del archivo. Si el correo ya existe en el sistema, se actualizará la información; si no, se creará el usuario y se le enviarán sus credenciales.</p>
-
-        <div class="skeleton" hidden aria-hidden="true">
-          <div class="sk-line lg"></div>
-          <div class="sk-line lg"></div>
-          <div class="sk-line lg w-80"></div>
-        </div>
-
-        <div class="lazy-content">
-          <div class="table-wrap">
-            <table class="table" style="min-width:720px">
-              <caption class="visually-hidden">Vista previa de los donantes a importar</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Tipo</th>
-                  <th scope="col">Documento</th>
-                  <th scope="col">Nombre / Razón social</th>
-                  <th scope="col">Email</th>
-                  <th scope="col">Teléfono</th>
-                  <th scope="col">Acción prevista</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Humana</td>
-                  <td>DNI 23.456.111</td>
-                  <td class="cell-strong">Ana López</td>
-                  <td>ana.lopez@example.com</td>
-                  <td>+54 9 11 1234-5678</td>
-                  <td><span class="badge badge-success no-dot" title="El correo no existe: se creará el usuario y se enviarán credenciales">Crear usuario</span></td>
-                </tr>
-                <tr>
-                  <td>Humana</td>
-                  <td>DNI 20.987.654</td>
-                  <td class="cell-strong">Pedro Giménez</td>
-                  <td>pedro.gimenez@example.com</td>
-                  <td>+54 9 11 8765-4321</td>
-                  <td><span class="badge badge-info no-dot" title="El correo ya existe: se actualizará su información">Actualizar datos</span></td>
-                </tr>
-                <tr>
-                  <td>Jurídica</td>
-                  <td>CUIT 30-55443322-1</td>
-                  <td class="cell-strong">Laura Fernández e Hijos S.R.L.</td>
-                  <td>laura.fernandez@example.com</td>
-                  <td>+54 9 11 5555-4444</td>
-                  <td><span class="badge badge-success no-dot" title="El correo no existe: se creará el usuario y se enviarán credenciales">Crear usuario</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="text-small text-muted" style="margin-top:var(--space-3)">…y 19.997 filas más.</p>
-
-          <p class="banner banner-info"><span aria-hidden="true">🕑</span> <span>El archivo se procesa <strong>en segundo plano</strong>: podés seguir usando el sistema y te notificaremos al finalizar la importación.</span></p>
-
-          <div class="form-actions">
-            <a class="btn btn-outline left" href="dashboard.html">Cancelar</a>
-            <button class="btn btn-primary" type="button" data-toast="Importación iniciada: procesando 20.000 filas en segundo plano. Te avisaremos al finalizar." data-spin><span class="spinner" aria-hidden="true"></span> Continuar con la importación</button>
-          </div>
-        </div>
-      </section>
+    <details style="margin-top:var(--space-4)">
+      <summary style="cursor:pointer;min-height:var(--hit-area);display:flex;align-items:center;font-weight:var(--weight-medium);color:var(--color-primary-strong)">Ver formato esperado del archivo</summary>
+      <div class="table-wrap" style="margin-top:var(--space-2)">
+        <table class="table" style="min-width:640px">
+          <caption class="visually-hidden">Formato esperado del archivo CSV</caption>
+          <thead>
+          <tr>
+            <th scope="col">TipoPersona</th>
+            <th scope="col">TipoDoc</th>
+            <th scope="col">Documento</th>
+            <th scope="col">Nombre/Razón Social</th>
+            <th scope="col">Email</th>
+            <th scope="col">Teléfono</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td>HUMANA</td>
+            <td>DNI</td>
+            <td>28456905</td>
+            <td>Ana Navarro</td>
+            <td>ananavarro3658@yahoo.com</td>
+            <td>+54 11 5181-9600</td>
+          </tr>
+          <tr>
+            <td>JURIDICA</td>
+            <td>CUIT</td>
+            <td>30-52235350-3</td>
+            <td>Santa Fe Industrial Fundación</td>
+            <td>santafeindustrial8180@yahoo.com</td>
+            <td>+54 11 4724-2388</td>
+          </tr>
+          <tr>
+            <td>JURIDICA</td>
+            <td>CUIT</td>
+            <td>30-87701200-6</td>
+            <td>Santa Fe Industrial S.R.L.</td>
+            <td>santafeindustrial1344@mail.com</td>
+            <td>+54 11 4998-5435</td>
+          </tr>
+          </tbody>
+        </table>
       </div>
+    </details>
+  </section>
+
+  <section class="card card-pad" style="margin-top:var(--space-5)" aria-labelledby="prev-title">
+    <h2 id="prev-title" class="section-title" style="font-size:var(--text-lg)"><span aria-hidden="true">🔎</span> 2. Datos importados (vista previa)</h2>
+    <p class="section-sub">Muestra las filas del archivo cargado. Si el correo ya existe en el sistema, se actualizará la información; si no, se creará el usuario.</p>
+
+    <div class="lazy-content">
+      <div class="table-wrap">
+        <table class="table" style="min-width:720px">
+          <caption class="visually-hidden">Vista previa de los donantes a importar</caption>
+          <thead>
+          <tr>
+            <th scope="col">Tipo Persona</th>
+            <th scope="col">Tipo Documento</th>
+            <th scope="col">Documento</th>
+            <th scope="col">Nombre / Razón Social</th>
+            <th scope="col">Email</th>
+            <th scope="col">Teléfono</th>
+          </tr>
+          </thead>
+          <tbody id="preview-tbody">
+          <tr>
+            <td colspan="6" class="text-center text-muted" style="padding:var(--space-4)">
+              Aún no se ha seleccionado un archivo CSV para visualizar.
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Controles de Paginación y Resumen -->
+      <div id="pagination-controls" style="display:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-3); margin-top:var(--space-3); padding-top:var(--space-2); border-top:1px solid var(--color-border)">
+        <div style="display:flex; align-items:center; gap:var(--space-3)">
+          <label for="page-size-select" class="text-small" style="font-weight:var(--weight-medium); margin:0">Filas por página:</label>
+          <select id="page-size-select" class="form-control form-control-sm" style="width:auto; padding:3px 24px 3px 8px; font-size:var(--text-xs)">
+            <option value="5" selected>5 filas</option>
+            <option value="10">10 filas</option>
+          </select>
+          <span id="total-summary" class="text-small text-muted"></span>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:var(--space-2)">
+          <button id="btn-prev-page" class="btn btn-sm btn-outline" type="button" disabled>← Anterior</button>
+          <span id="page-info" class="text-small" style="font-weight:var(--weight-bold); padding:0 var(--space-2)">Página 1 de 1</span>
+          <button id="btn-next-page" class="btn btn-sm btn-outline" type="button" disabled>Siguiente →</button>
+        </div>
+      </div>
+
+      <p class="banner banner-info" style="margin-top:var(--space-4)">
+        <span aria-hidden="true">🕑</span>
+        <span>El archivo se procesa <strong>en segundo plano</strong>: podés seguir usando el sistema y te notificaremos al finalizar la importación.</span>
+      </p>
+
+      <div class="form-actions">
+        <a class="btn btn-outline left" th:href="@{/admin/dashboard}">Cancelar</a>
+        <button class="btn btn-primary" type="button" data-toast="Importación iniciada: procesando archivo en segundo plano. Te avisaremos al finalizar." data-spin>
+          <span class="spinner" aria-hidden="true"></span> Continuar con la importación
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Script interactivo para lectura de CSV y Paginación -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      var fileInput = document.getElementById('csv-file-input');
+      var dropzoneArea = document.getElementById('dropzone-area');
+      var csvOut = document.getElementById('csv-out');
+      var previewTableBody = document.getElementById('preview-tbody');
+      var paginationControls = document.getElementById('pagination-controls');
+      var pageSizeSelect = document.getElementById('page-size-select');
+      var pageInfo = document.getElementById('page-info');
+      var btnPrev = document.getElementById('btn-prev-page');
+      var btnNext = document.getElementById('btn-next-page');
+      var totalSummary = document.getElementById('total-summary');
+
+      var parsedRows = [];
+      var currentPage = 1;
+      var pageSize = 5;
+
+      renderStateNoFile();
+
+      function renderStateNoFile() {
+        parsedRows = [];
+        currentPage = 1;
+        if (csvOut) {
+          csvOut.innerHTML = 'Aún no se ha seleccionado un archivo';
+          csvOut.className = 'hint text-muted';
+          csvOut.style.fontSize = 'var(--text-base)';
+          csvOut.style.marginTop = 'var(--space-4)';
+          csvOut.style.marginBottom = 'var(--space-4)';
+          csvOut.style.fontWeight = 'var(--weight-medium)';
+        }
+        if (previewTableBody) {
+          previewTableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted" style="padding:var(--space-4)">Aún no se ha seleccionado un archivo CSV para visualizar.</td></tr>';
+        }
+        if (totalSummary) {
+          totalSummary.textContent = 'Seleccioná un archivo CSV para generar la vista previa.';
+        }
+        if (paginationControls) {
+          paginationControls.style.display = 'none';
+        }
+      }
+
+      // Manejo explícito de Drag & Drop
+      if (dropzoneArea) {
+        ['dragenter', 'dragover'].forEach(function(evt) {
+          dropzoneArea.addEventListener(evt, function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            dropzoneArea.style.borderColor = 'var(--color-primary)';
+            dropzoneArea.style.background = 'var(--color-primary-soft)';
+          }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(function(evt) {
+          dropzoneArea.addEventListener(evt, function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            dropzoneArea.style.borderColor = 'var(--color-border)';
+            dropzoneArea.style.background = 'var(--color-surface-2)';
+          }, false);
+        });
+
+        dropzoneArea.addEventListener('drop', function(e) {
+          var files = e.dataTransfer ? e.dataTransfer.files : null;
+          if (files && files.length > 0) {
+            try { fileInput.files = files; } catch (err) {}
+            processFile(files[0]);
+          }
+        }, false);
+      }
+
+      // Escuchador del Input de Tipo File
+      if (fileInput) {
+        fileInput.addEventListener('change', function() {
+          if (fileInput.files && fileInput.files.length > 0) {
+            processFile(fileInput.files[0]);
+          } else {
+            renderStateNoFile();
+          }
+        });
+      }
+
+      function processFile(file) {
+        if (!file) return;
+        var fileName = file.name;
+        var reader = new FileReader();
+
+        reader.onload = function(evt) {
+          var text = evt.target.result;
+          parseCSVContent(text, fileName);
+        };
+
+        reader.onerror = function() {
+          renderStateNoFile();
+        };
+
+        reader.readAsText(file, 'UTF-8');
+      }
+
+      function parseCSVContent(text, fileName) {
+        if (!text) {
+          renderStateNoFile();
+          return;
+        }
+
+        // Eliminar UTF-8 BOM si existe
+        if (text.charCodeAt(0) === 0xFEFF) {
+          text = text.slice(1);
+        }
+
+        var lines = text.split(/\r\n|\n|\r/);
+        var rows = [];
+
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].trim();
+          if (!line) continue;
+          rows.push(parseCSVLine(line));
+        }
+
+        if (rows.length <= 1) {
+          parsedRows = [];
+          if (csvOut) {
+            csvOut.innerHTML = 'Seleccionado: <strong style="color:var(--color-primary-strong)">' + escapeHtml(fileName) + '</strong> · 0 filas detectadas';
+          }
+          if (previewTableBody) {
+            previewTableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted" style="padding:var(--space-4)">El archivo no contiene filas de datos.</td></tr>';
+          }
+          if (paginationControls) {
+            paginationControls.style.display = 'none';
+          }
+          return;
+        }
+
+        // Ignorar fila de encabezados
+        parsedRows = rows.slice(1);
+
+        if (csvOut) {
+          csvOut.innerHTML = 'Seleccionado: <strong style="color:var(--color-primary-strong)">' + escapeHtml(fileName) + '</strong> · <strong>' + parsedRows.length.toLocaleString('es-AR') + '</strong> filas detectadas';
+          csvOut.className = 'hint';
+          csvOut.style.fontSize = 'var(--text-base)';
+          csvOut.style.marginTop = 'var(--space-4)';
+          csvOut.style.marginBottom = 'var(--space-4)';
+          csvOut.style.fontWeight = 'var(--weight-medium)';
+        }
+
+        currentPage = 1;
+        renderTablePage();
+      }
+
+      function parseCSVLine(line) {
+        var result = [];
+        var current = '';
+        var inQuotes = false;
+        for (var i = 0; i < line.length; i++) {
+          var c = line[i];
+          if (c === '"') {
+            inQuotes = !inQuotes;
+          } else if (c === ',' && !inQuotes) {
+            result.push(current.trim());
+            current = '';
+          } else {
+            current += c;
+          }
+        }
+        result.push(current.trim());
+        return result;
+      }
+
+      function renderTablePage() {
+        if (!parsedRows || parsedRows.length === 0) {
+          renderStateNoFile();
+          return;
+        }
+
+        var totalRows = parsedRows.length;
+        var totalPages = Math.ceil(totalRows / pageSize);
+
+        if (currentPage > totalPages) currentPage = totalPages;
+        if (currentPage < 1) currentPage = 1;
+
+        var startIdx = (currentPage - 1) * pageSize;
+        var endIdx = Math.min(startIdx + pageSize, totalRows);
+        var pageRows = parsedRows.slice(startIdx, endIdx);
+
+        var html = '';
+        for (var i = 0; i < pageRows.length; i++) {
+          var r = pageRows[i];
+          var tipoPersona = r[0] || '—';
+          var tipoDoc = r[1] || '—';
+          var docNum = r[2] || '—';
+          var nombre = r[3] || '—';
+          var email = r[4] || '—';
+          var telefono = r[5] || '—';
+
+          html += '<tr>';
+          html += '<td>' + escapeHtml(tipoPersona) + '</td>';
+          html += '<td>' + escapeHtml(tipoDoc) + '</td>';
+          html += '<td>' + escapeHtml(docNum) + '</td>';
+          html += '<td class="cell-strong">' + escapeHtml(nombre) + '</td>';
+          html += '<td>' + escapeHtml(email) + '</td>';
+          html += '<td>' + escapeHtml(telefono) + '</td>';
+          html += '</tr>';
+        }
+
+        if (previewTableBody) {
+          previewTableBody.innerHTML = html;
+        }
+
+        if (totalSummary) {
+          totalSummary.textContent = 'Mostrando ' + (startIdx + 1) + ' a ' + endIdx + ' de ' + totalRows.toLocaleString('es-AR') + ' filas.';
+        }
+
+        if (paginationControls) {
+          paginationControls.style.display = 'flex';
+        }
+
+        if (pageInfo) {
+          pageInfo.textContent = 'Página ' + currentPage + ' de ' + totalPages;
+        }
+
+        if (btnPrev) {
+          btnPrev.disabled = (currentPage === 1);
+        }
+        if (btnNext) {
+          btnNext.disabled = (currentPage === totalPages);
+        }
+      }
+
+      if (pageSizeSelect) {
+        pageSizeSelect.addEventListener('change', function() {
+          pageSize = parseInt(this.value, 10) || 5;
+          currentPage = 1;
+          renderTablePage();
+        });
+      }
+
+      if (btnPrev) {
+        btnPrev.addEventListener('click', function() {
+          if (currentPage > 1) {
+            currentPage--;
+            renderTablePage();
+          }
+        });
+      }
+
+      if (btnNext) {
+        btnNext.addEventListener('click', function() {
+          var totalPages = Math.ceil(parsedRows.length / pageSize);
+          if (currentPage < totalPages) {
+            currentPage++;
+            renderTablePage();
+          }
+        });
+      }
+
+      function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+      }
+    });
+  </script>
 </th:block>
 </html>

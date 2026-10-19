@@ -33,8 +33,8 @@ public class UsuarioRepositoryImplJPA implements UsuarioRepository {
   }
 
   @Override
-  public Usuario findByNombreUsuario(String nombreUsuario) {
-    return springDataRepository.findByNombreDeUsuario(nombreUsuario).orElse(null);
+  public Usuario findByMail(String mail) {
+    return springDataRepository.findByMail(mail).orElse(null);
   }
 
   @Override

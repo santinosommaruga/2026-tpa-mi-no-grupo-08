@@ -15,8 +15,8 @@ public class Usuario {
   @Column(nullable = false)
   private String nombre;
 
-  @Column(name = "nombre_de_usuario", unique = true, nullable = false)
-  private String nombreDeUsuario;
+  @Column(name = "mail", unique = true, nullable = false)
+  private String mail;
 
   @Column(nullable = false)
   private String contrasenia;

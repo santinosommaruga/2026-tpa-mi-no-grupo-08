@@ -9,6 +9,6 @@ import java.util.Optional;
 
 @Repository
 public interface UsuarioRepositorySpringData extends JpaRepository<Usuario, Long> {
-  Optional<Usuario> findByNombreDeUsuario(String nombreDeUsuario);
+  Optional<Usuario> findByMail(String mail);
   List<Usuario> findByIdIn(List<Long> ids);
 }

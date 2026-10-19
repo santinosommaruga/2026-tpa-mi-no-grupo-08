@@ -5,7 +5,7 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
-// Carga "usuarioActual" en todas las vistas con lo que el login guardó en la sesión (sacado del token)
+// Carga "usuarioActual" en todas las vistas con lo que el login guardó en la sesión
 @ControllerAdvice
 public class UsuarioActualAdvice {
 
@@ -17,10 +17,10 @@ public class UsuarioActualAdvice {
 
         Object nombreAttr = session.getAttribute("nombre");
         String nombre = (nombreAttr != null && !nombreAttr.toString().isBlank())
-            ? nombreAttr.toString()
-            : username.toString();
+                ? nombreAttr.toString()
+                : null;
         Object rol = session.getAttribute("rol");
-        return new UsuarioActualDTO(nombre, iniciales(nombre), rol != null ? rol.toString() : null,
+        return new UsuarioActualDTO(nombre, iniciales(nombre != null ? nombre : username.toString()), rol != null ? rol.toString() : null,
                 idDe(session, "idDonante"),
                 idDe(session, "idEntidadBeneficiaria"));
     }
@@ -40,7 +40,7 @@ public class UsuarioActualAdvice {
     // "Ana García" -> "AG", "comedor@mail.com" -> "CO"
     private String iniciales(String nombre) {
         String limpio = nombre.contains("@") ? nombre.substring(0, nombre.indexOf('@')) : nombre;
-        String[] partes = limpio.trim().split("\\s+");
+        String[] partes = limpio.trim().split("\s+");
         if (partes.length >= 2) {
             return ("" + partes[0].charAt(0) + partes[1].charAt(0)).toUpperCase();
         }

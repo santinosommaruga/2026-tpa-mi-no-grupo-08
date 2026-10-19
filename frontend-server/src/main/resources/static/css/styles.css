@@ -50,18 +50,20 @@ a:hover {
 /* ============================================================
    Top Bar (Header Público)
    ============================================================ */
-.public-topbar {
+.public-topbar, .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--space-5);
   min-height: var(--topbar-h);
   background: var(--color-surface);
+  color: var(--color-text);
   border-bottom: 1px solid var(--color-border);
   box-shadow: var(--shadow-sm);
   position: sticky;
   top: 0;
   z-index: 40;
+  transition: background var(--dur-med) var(--ease), color var(--dur-med) var(--ease), border-color var(--dur-med) var(--ease);
 }
 
 .topbar-left {

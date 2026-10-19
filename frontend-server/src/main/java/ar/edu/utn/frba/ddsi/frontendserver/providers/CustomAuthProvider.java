@@ -54,13 +54,17 @@ public class CustomAuthProvider implements AuthenticationProvider {
 
             log.info("¡Usuario {} autenticado en backend! Guardando tokens en sesión", username);
 
-            // 2. Guardar tokens y username en la sesión HTTP (asociada a la cookie de sesión del navegador)
+            // 2. Guardar tokens y username en la sesión HTTP
             ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.currentRequestAttributes();
             HttpServletRequest request = attributes.getRequest();
 
             request.getSession().setAttribute("accessToken", authResponse.getAccessToken());
             request.getSession().setAttribute("refreshToken", authResponse.getRefreshToken());
             request.getSession().setAttribute("username", username);
+            request.getSession().setAttribute("mail", username);
+            if (authResponse.getNombre() != null && !authResponse.getNombre().isBlank()) {
+                request.getSession().setAttribute("nombre", authResponse.getNombre());
+            }
 
             // 3. Leer claims (rol y permisos) desde el Access Token
             Claims claims = jwtClaimsReader.leerClaims(authResponse.getAccessToken());
@@ -70,7 +74,6 @@ public class CustomAuthProvider implements AuthenticationProvider {
             Long idEntidad = jwtClaimsReader.obtenerEntidadId(claims);
 
             request.getSession().setAttribute("rol", rol);
-            request.getSession().setAttribute("nombre", authResponse.getNombre());
             request.getSession().setAttribute("permisos", permisos);
 
             request.getSession().setAttribute("idDonante", idDonante);
