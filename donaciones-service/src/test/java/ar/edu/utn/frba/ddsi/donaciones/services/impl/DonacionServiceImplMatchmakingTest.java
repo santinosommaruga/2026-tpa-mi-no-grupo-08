@@ -28,6 +28,7 @@ import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.BienService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.DonacionSegmentadaService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.DonanteService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.ItemDonacionService;
+import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.NotificacionAsignacionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -66,6 +67,8 @@ public class DonacionServiceImplMatchmakingTest {
     private NecesidadRepository necesidadRepository;
     @Mock
     private PropuestaAsignacionRepository propuestaAsignacionRepository;
+    @Mock
+    private NotificacionAsignacionService notificacionAsignacionService;
 
     @Captor
     private ArgumentCaptor<List<PropuestaAsignacion>> propuestasCaptor;
@@ -108,7 +111,8 @@ public class DonacionServiceImplMatchmakingTest {
                 donacionSegmentadaRepository,
                 necesidadRepository,
                 propuestaAsignacionRepository,
-                algoritmos
+                algoritmos,
+                notificacionAsignacionService
         );
     }
 

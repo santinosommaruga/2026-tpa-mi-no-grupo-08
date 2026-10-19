@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.controllers.impl.donaciones;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.ColeccionDonacionesResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.asignaciones.PropuestasDashboardResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.DonacionesSegmentadasSegunDonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.DonacionService;
 import lombok.AllArgsConstructor;
@@ -67,8 +68,14 @@ public class DonacionController{
     }
 
     @PostMapping("/propuestas-asignacion")
-    public void generarTodasLasPropuestasDeAsignacion() {
+    public PropuestasDashboardResponse generarTodasLasPropuestasDeAsignacion() {
         service.procesoMatchmaking();
+        return service.obtenerPropuestasParaDashboard();
+    }
+
+    @GetMapping("/propuestas-asignacion")
+    public PropuestasDashboardResponse findPropuestasDeAsignacion() {
+       return service.obtenerPropuestasParaDashboard();
     }
     
     @PatchMapping("/propuestas-asignacion/{idPropuesta}")
