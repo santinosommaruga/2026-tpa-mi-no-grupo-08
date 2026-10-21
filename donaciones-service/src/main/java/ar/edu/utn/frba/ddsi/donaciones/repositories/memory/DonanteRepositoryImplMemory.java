@@ -18,68 +18,54 @@ import java.util.Objects;
 @AllArgsConstructor
 @Profile("test")
 public class DonanteRepositoryImplMemory implements DonanteRepository {
+
     private final GeneradorIDSecuencial generadorId = new GeneradorIDSecuencial();
     protected List<Donante> entidades = new ArrayList<>();
+
     @Override
     public List<Donante> findAll(LocalDate fechaInicio, LocalDate fechaFin) {
-        if (entidades == null || entidades.isEmpty()) {
-            return List.of();
-        }
-        return entidades.stream()
-                .filter(donacion -> {
-                    LocalDate fecha = donacion.getFechaRegistro();
-                    if (fechaInicio != null && fechaFin != null) {
-                        return !fecha.isBefore(fechaInicio) && !fecha.isAfter(fechaFin);
-                    } else if (fechaInicio != null) {
-                        return !fecha.isBefore(fechaInicio);
-                    } else if (fechaFin != null) {
-                        return !fecha.isAfter(fechaFin);
-                    }
-                    return true;
-                })
-                .toList();
+        if (entidades == null || entidades.isEmpty()) return List.of();
+        return entidades.stream().filter(d -> {
+            LocalDate f = d.getFechaRegistro();
+            if (fechaInicio != null && fechaFin != null) return !f.isBefore(fechaInicio) && !f.isAfter(fechaFin);
+            if (fechaInicio != null) return !f.isBefore(fechaInicio);
+            if (fechaFin != null) return !f.isAfter(fechaFin);
+            return true;
+        }).toList();
     }
 
     @Override
     public Donante findByID(Long idDonante) {
-        return entidades.stream().filter(entidad -> entidad.getId().equals(idDonante)).findFirst().orElse(null);
+        return entidades.stream().filter(e -> e.getId().equals(idDonante)).findFirst().orElse(null);
     }
 
     @Override
     public List<Donante> findByID(List<Long> idsDonantes) {
-        List<Donante> entidadesEncontradas = new ArrayList<>();
-        if(idsDonantes == null || idsDonantes.isEmpty()) return entidadesEncontradas;
-        idsDonantes.forEach(id -> {
-            Donante entidad = findByID(id);
-            entidadesEncontradas.add(entidad);
-        });
-        return entidadesEncontradas;
+        if (idsDonantes == null || idsDonantes.isEmpty()) return List.of();
+        return idsDonantes.stream().map(this::findByID).filter(Objects::nonNull).toList();
     }
 
     @Override
     public List<Donante> findByTipo(TipoDonante tipo) {
-        if (entidades == null || entidades.isEmpty()) {
-            return List.of();
-        }
-        return entidades.stream()
-                .filter(donante -> Objects.equals(donante.getTipoDonante().name(), tipo.name()))
-                .toList();
+        if (entidades == null || entidades.isEmpty()) return List.of();
+        return entidades.stream().filter(d -> Objects.equals(d.getTipoDonante(), tipo)).toList();
     }
 
     @Override
     public List<Donante> findByTipoJuridico(TipoJuridico tipoJuridico) {
-        if (entidades == null || entidades.isEmpty()) {
-            return List.of();
-        }
-        return entidades.stream()
-                .filter(donante -> donante.getTipoDonante() == TipoDonante.JURIDICO)
-                .filter(donante -> Objects.equals(donante.getTipoJuridico().name(), tipoJuridico.name()))
-                .toList();
+        if (entidades == null || entidades.isEmpty()) return List.of();
+        return entidades.stream().filter(d -> Objects.equals(d.getTipoJuridico(), tipoJuridico)).toList();
+    }
+
+    @Override
+    public Donante findByDocumentoOCuil(Long documentoOCuil) {
+        if (documentoOCuil == null || entidades == null) return null;
+        return entidades.stream().filter(d -> Objects.equals(d.getDocumentoOCuil(), documentoOCuil)).findFirst().orElse(null);
     }
 
     @Override
     public Donante save(Donante entidad) {
-        if(entidad.getId() == null) {
+        if (entidad.getId() == null) {
             entidad.setId(generadorId.siguiente());
             entidades.add(entidad);
             return entidad;
@@ -98,6 +84,6 @@ public class DonanteRepositoryImplMemory implements DonanteRepository {
     @Override
     public void delete(Long idDonante) {
         Donante entidad = findByID(idDonante);
-        entidades.remove(entidad);
+        if (entidad != null) entidades.remove(entidad);
     }
 }

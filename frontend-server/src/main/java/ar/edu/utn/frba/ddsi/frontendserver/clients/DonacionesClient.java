@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.ddsi.frontendserver.clients;
 
+import ar.edu.utn.frba.ddsi.frontendserver.dto.EstadoColaImportacionDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.ImportacionProgresoDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.BienDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.CategoriaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.ColeccionCategoriasDTO;
@@ -134,5 +136,23 @@ public class DonacionesClient extends ApiClient {
   public void confirmarAsignacion(Long idPropuesta) {
     ejecutar(() -> http.patch().uri("/donaciones/propuestas-asignacion/{id}", idPropuesta)
         .headers(this::auth).retrieve().toBodilessEntity());
+  }
+
+  // ---- Importación Masiva de Donantes ----
+
+  public Object importarDonantes(Object request) {
+    return llamar(() -> http.post().uri("/donantes/importacion")
+            .headers(this::auth).contentType(MediaType.APPLICATION_JSON)
+            .body(request).retrieve().body(Object.class));
+  }
+
+  public EstadoColaImportacionDTO obtenerEstadoColaImportacion() {
+    return llamar(() -> http.get().uri("/donantes/importacion/cola")
+            .headers(this::auth).retrieve().body(EstadoColaImportacionDTO.class));
+  }
+
+  public ImportacionProgresoDTO obtenerProgresoImportacion(String path) {
+    return llamar(() -> http.get().uri("/donantes/importacion/progreso?path={path}", path != null ? path : "")
+            .headers(this::auth).retrieve().body(ImportacionProgresoDTO.class));
   }
 }

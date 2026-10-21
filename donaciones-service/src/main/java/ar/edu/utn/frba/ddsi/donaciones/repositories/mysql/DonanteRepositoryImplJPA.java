@@ -46,6 +46,12 @@ public class DonanteRepositoryImplJPA implements DonanteRepository {
     }
 
     @Override
+    public Donante findByDocumentoOCuil(Long documentoOCuil) {
+        if (documentoOCuil == null) return null;
+        return springDataRepository.findByDocumentoOCuilWithContactos(documentoOCuil).orElse(null);
+    }
+
+    @Override
     public Donante save(Donante entidad) {
         return springDataRepository.save(entidad);
     }

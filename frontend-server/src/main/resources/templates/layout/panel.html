@@ -13,13 +13,13 @@
 <body>
 <a class="skip-link" href="#main">Saltar al contenido principal</a>
 
-<!-- Topbar idéntica importada desde fragments/topbar -->
+<!-- Topbar identica importada desde fragments/topbar -->
 <header th:replace="~{fragments/topbar :: topbar}"></header>
 
 <div class="app-body">
   <div class="sidebar-scrim" aria-hidden="true"></div>
 
-  <!-- Sidebar como componente reutilizable -->
+  <!-- Sidebar reutilizable sin estiramiento exagerado -->
   <nav th:fragment="sidebar" id="sidebar" class="sidebar"
        th:attr="aria-label=${rol == 'admin'} ? 'Secciones del panel de administración' : (${rol == 'entidad'} ? 'Secciones del panel de entidad beneficiaria' : 'Secciones del panel de donante')">
     <div class="sidebar-nav" style="display: flex; flex-direction: column; height: 100%;">
@@ -52,7 +52,7 @@
         </th:block>
       </ul>
 
-      <!-- Opción de cerrar sesión abajo de todo resaltada en rojo -->
+      <!-- Opcion de cerrar sesion abajo de todo -->
       <div class="sidebar-logout" style="margin-top: auto; padding-top: var(--space-4, 16px); border-top: 1px solid var(--color-border, #e2e8f0);">
         <form th:action="@{/logout}" method="post">
           <button type="submit" class="nav-btn" style="width: 100%; text-align: left; background: var(--color-danger-bg, #fee2e2); border: 1px solid #fca5a5; padding: var(--space-3, 10px) var(--space-4, 14px); cursor: pointer; display: flex; align-items: center; gap: var(--space-3, 10px); color: var(--color-danger, #dc2626); font-size: var(--text-sm, 0.875rem); font-weight: var(--weight-bold, 600); border-radius: var(--radius-md, 8px); transition: all 0.2s ease;">
@@ -66,9 +66,7 @@
   <!-- Contenido de cada vista -->
   <main id="main" class="content">
     <div class="content-inner">
-      <!-- Mensajes flash del controller -->
       <p th:if="${mensaje}" class="banner" th:classappend="${tipoMensaje != null} ? 'banner-' + ${tipoMensaje} : 'banner-info'" role="status" th:text="${mensaje}">Mensaje</p>
-
       <th:block th:replace="~{::contenido}"></th:block>
     </div>
   </main>
@@ -79,5 +77,5 @@
 </body>
 </html>
 
-<!-- Ítem del sidebar -->
-<li th:fragment="item(pagina, ico, texto)"><a th:href="@{/{r}/{p}(r=${rol},p=${pagina})}" th:attr="aria-current=${pagina == paginaActiva} ? 'page' : null"><span class="nav-ico" aria-hidden="true" th:text="${ico}">🏠</span> <th:block th:text="${texto}">Ítem</th:block></a></li>
+<!-- Item del sidebar -->
+<li th:fragment="item(pagina, ico, texto)"><a th:href="@{/{r}/{p}(r=${rol},p=${pagina})}" th:attr="aria-current=${pagina == paginaActiva} ? 'page' : null"><span class="nav-ico" aria-hidden="true" th:text="${ico}">🏠</span> <th:block th:text="${texto}">Item</th:block></a></li>

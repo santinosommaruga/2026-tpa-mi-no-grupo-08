@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface DonanteRepositorySpringData extends JpaRepository<Donante, Long> {
@@ -27,4 +28,8 @@ public interface DonanteRepositorySpringData extends JpaRepository<Donante, Long
 
     @Query("SELECT d FROM Donante d WHERE d.tipoJuridico = :tipoJuridico")
     List<Donante> findByTipoJuridicoNombre(@Param("tipoJuridico") TipoJuridico tipoJuridico);
+
+    // FETCH ansioso de la colección 'contactos' para evitar LazyInitializationException en hilos asincrónicos
+    @Query("SELECT DISTINCT d FROM Donante d LEFT JOIN FETCH d.contactos WHERE d.documentoOCuil = :doc")
+    Optional<Donante> findByDocumentoOCuilWithContactos(@Param("doc") Long doc);
 }

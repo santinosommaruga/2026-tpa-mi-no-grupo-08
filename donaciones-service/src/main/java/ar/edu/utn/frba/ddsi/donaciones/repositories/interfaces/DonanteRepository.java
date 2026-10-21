@@ -7,7 +7,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.TipoJuridico;
 import java.time.LocalDate;
 import java.util.List;
 
-public interface DonanteRepository{
+public interface DonanteRepository {
 
     List<Donante> findAll(LocalDate fechaInicio, LocalDate fechaFin);
 
@@ -17,9 +17,10 @@ public interface DonanteRepository{
     List<Donante> findByTipo(TipoDonante tipo);
     List<Donante> findByTipoJuridico(TipoJuridico tipoJuridico);
 
+    Donante findByDocumentoOCuil(Long documentoOCuil);
+
     Donante save(Donante entidad);
     List<Donante> saveAll(List<Donante> donantes);
 
     void delete(Long idDonante);
-
 }

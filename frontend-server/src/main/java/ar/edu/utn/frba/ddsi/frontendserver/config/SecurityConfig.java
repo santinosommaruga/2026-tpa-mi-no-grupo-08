@@ -39,9 +39,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/auth/google"))
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/auth/google", "/donantes/importacion/**"))
                 .authorizeHttpRequests(auth -> auth
-                        // 1. Rutas públicas de la aplicación
                         .requestMatchers(
                                 "/", "/index", "/index.html",
                                 "/mapa-donaciones.html",
@@ -49,17 +48,9 @@ public class SecurityConfig {
                                 "/registro-google.html", "/registro-google", "/templates/registro-google.html",
                                 "/legal.html"
                         ).permitAll()
-
-                        // 2. Rutas de autenticación y manejo de errores
                         .requestMatchers("/login", "/auth/google", "/error", "/404", "/403").permitAll()
-
-                        // 3. Recursos estáticos y fotos de evidencia
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/img/**", "/favicon.ico", "/webjars/**", "/fotos/**").permitAll()
-
-                        // 4. Secciones según rol
                         .requestMatchers("/admin/**").hasRole("ADMIN")
-
-                        // 5. Cualquier otra ruta requiere estar autenticado
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form

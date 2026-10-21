@@ -5,8 +5,10 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.DonacionesSe
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.ColeccionDonantesResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.EstadoColaImportacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonantesRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonantesResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionProgresoResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.tipo.DonantesSegunTipoJuridicoResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.tipo.DonantesSegunTipoResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.representantes.RepresentantesSegunDonanteResponse;
@@ -33,9 +35,34 @@ public class DonanteController{
     public DonanteResponse create(@RequestBody DonanteRequest request) {
         return service.create(request);
     }
+    /**
+     * POST /donantes/importacion
+     * Encola un archivo CSV para su importación secuencial.
+     */
     @PostMapping("/importacion")
     public ImportacionDonantesResponse importarDonantes(@RequestBody ImportacionDonantesRequest request) {
         return service.importarDonantes(request);
+    }
+
+    /**
+     * GET /donantes/importacion/cola
+     * Devuelve el estado completo de la cola de importación:
+     * - Tarea activa en ejecución con progreso real
+     * - Lista de tareas encoladas en espera
+     * - Historial de importaciones procesadas
+     */
+    @GetMapping("/importacion/cola")
+    public EstadoColaImportacionResponse obtenerEstadoColaImportacion() {
+        return service.obtenerEstadoColaImportacion();
+    }
+
+    /**
+     * GET /donantes/importacion/progreso
+     * Mantenido para compatibilidad con consultas directas de progreso por archivo.
+     */
+    @GetMapping("/importacion/progreso")
+    public ImportacionProgresoResponse obtenerProgresoImportacion(@RequestParam(required = false) String path) {
+        return service.obtenerProgresoImportacion(path);
     }
 
     /*

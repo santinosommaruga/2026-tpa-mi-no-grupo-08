@@ -5,8 +5,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.DonacionesSe
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.ColeccionDonantesResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteResponse;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonantesRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonantesResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.*;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.tipo.DonantesSegunTipoJuridicoResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.tipo.DonantesSegunTipoResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.representantes.RepresentanteResponse;
@@ -20,20 +19,30 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.TipoJuridico;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.TipoRepresentado;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonanteRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.spring.DonanteRepositorySpringData;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.DonacionSegmentadaService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.DonacionService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.DonanteService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.RepresentanteService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.ContactoHandler;
 import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
+import ar.edu.utn.frba.ddsi.donaciones.utils.ImportacionTareaInternal;
 import ar.edu.utn.frba.ddsi.donaciones.utils.ImportadorDonantesUtil;
 import lombok.AllArgsConstructor;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicReference;
 
 @Service
 @AllArgsConstructor
@@ -41,16 +50,26 @@ public class DonanteServiceImpl implements DonanteService {
 
     private final ContactoHandler contactoHandler;
     private final ImportadorDonantesUtil importadorDonantesUtil;
+    // Mapa thread-safe para seguir el porcentaje de completado de cada importación
+    private final Map<String, ImportacionProgresoResponse> progresoMap = new ConcurrentHashMap<>();
 
     private final RepresentanteService representanteService;
     private final DonacionService donacionService;
     private final DonacionSegmentadaService donacionSegmentadaService;
 
     private final DonanteRepository donanteRepository;
+    private final DonanteRepositorySpringData springDataRepository;
+
+    private final Queue<ImportacionTareaInternal> colaTareas = new ConcurrentLinkedQueue<>();
+    private final List<ImportacionTareaInternal> historialTareas = new CopyOnWriteArrayList<>();
+    private final AtomicReference<ImportacionTareaInternal> tareaActivaRef = new AtomicReference<>(null);
+    private final ExecutorService queueExecutor = Executors.newSingleThreadExecutor();
+
 
     private void validateRequest(ImportacionDonantesRequest request) {
-        if (request == null) throw new BusinessException("El body de la request no debe ser nulo");
-        if (request.path() == null || request.path().isEmpty()) throw new BusinessException("El path del archivo no debe ser nulo");
+        if (request == null || request.path() == null || request.path().isBlank()) {
+            throw new IllegalArgumentException("El path del archivo CSV es obligatorio");
+        }
     }
 
     private void validateRequest(DonanteRequest request) {
@@ -158,19 +177,251 @@ public class DonanteServiceImpl implements DonanteService {
 
     @Override
     public ImportacionDonantesResponse importarDonantes(ImportacionDonantesRequest request) {
-        this.validateRequest(request);
-        Long cantidadMaximaRegistros = 1000L;
-        Long cantidadTotalRegistros = importadorDonantesUtil.obtenerCantidadDonantes(request.path());
-        List<Donante> donantes = new ArrayList<>();
-        for (long cantidadDonantesCargados = 0L; cantidadDonantesCargados < cantidadTotalRegistros; cantidadDonantesCargados += cantidadMaximaRegistros) {
-            donantes = importadorDonantesUtil.importarDonantes(
-                    cantidadDonantesCargados,
-                    cantidadMaximaRegistros,
-                    request.path()
-            );
-            donanteRepository.saveAll(donantes);
+        String pathValido = resolverPathArchivo(request);
+        Long cantidadTotal = importadorDonantesUtil.obtenerCantidadDonantes(pathValido);
+
+        String idTarea = UUID.randomUUID().toString();
+        String nombreArchivo = (request.path() != null && !request.path().isBlank())
+                ? request.path() : "donantes_import.csv";
+
+        String fechaHora = LocalDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss dd/MM/yyyy"));
+
+        ImportacionTareaInternal tarea = new ImportacionTareaInternal(
+                idTarea,
+                nombreArchivo,
+                pathValido,
+                0L,
+                cantidadTotal,
+                0,
+                "EN_COLA",
+                fechaHora
+        );
+
+        colaTareas.offer(tarea);
+        queueExecutor.submit(this::procesarColaSecuencial);
+
+        return new ImportacionDonantesResponse(nombreArchivo, cantidadTotal);
+    }
+
+    private synchronized void procesarColaSecuencial() {
+        if (tareaActivaRef.get() != null) {
+            return;
         }
-        return toResponse(request.path(), cantidadTotalRegistros);
+
+        ImportacionTareaInternal siguiente = colaTareas.poll();
+        if (siguiente == null) {
+            return;
+        }
+
+        tareaActivaRef.set(siguiente);
+        siguiente.setEstado("EN_PROCESO");
+
+        try {
+            Long cantidadMaximaRegistros = 1000L;
+            long totalRegistros = (siguiente.getTotalFilas() != null) ? siguiente.getTotalFilas() : 0L;
+            long procesados = 0L;
+            long cargados = 0L;
+
+            // Bucle iterativo dinámico para procesar lotes hasta agotar las filas del archivo
+            while (true) {
+                List<Donante> donantes = importadorDonantesUtil.importarDonantes(
+                        cargados,
+                        cantidadMaximaRegistros,
+                        siguiente.getDiskPath()
+                );
+
+                if (donantes == null || donantes.isEmpty()) {
+                    break; // Fin del archivo CSV
+                }
+
+                for (Donante nuevo : donantes) {
+                    if (nuevo.getDocumentoOCuil() != null) {
+                        Optional<Donante> optExistente = springDataRepository.findByDocumentoOCuilWithContactos(nuevo.getDocumentoOCuil());
+                        if (optExistente.isPresent()) {
+                            Donante existente = optExistente.get();
+                            existente.setNombreORazonSocial(nuevo.getNombreORazonSocial());
+                            existente.setTipoDonante(nuevo.getTipoDonante());
+                            existente.setTipoJuridico(nuevo.getTipoJuridico());
+                            existente.setRubro(nuevo.getRubro());
+
+                            if (nuevo.getContactos() != null && !nuevo.getContactos().isEmpty()) {
+                                if (existente.getContactos() == null) {
+                                    existente.setContactos(new ArrayList<>());
+                                } else {
+                                    existente.getContactos().clear();
+                                }
+                                existente.getContactos().addAll(nuevo.getContactos());
+                            }
+                            donanteRepository.save(existente);
+                        } else {
+                            donanteRepository.save(nuevo);
+                        }
+                    } else {
+                        donanteRepository.save(nuevo);
+                    }
+                }
+
+                procesados += donantes.size();
+                cargados += cantidadMaximaRegistros;
+
+                if (totalRegistros < procesados) {
+                    totalRegistros = procesados;
+                    siguiente.setTotalFilas(totalRegistros);
+                }
+
+                siguiente.setFilasProcesadas(procesados);
+                int porcentaje = (totalRegistros > 0) ? (int) ((procesados * 100) / totalRegistros) : 100;
+                if (porcentaje > 100) porcentaje = 100;
+                siguiente.setPorcentaje(porcentaje);
+
+                Thread.sleep(100);
+            }
+
+            siguiente.setEstado("COMPLETADO");
+            siguiente.setPorcentaje(100);
+            siguiente.setFilasProcesadas(procesados);
+            siguiente.setTotalFilas(Math.max(totalRegistros, procesados));
+
+        } catch (Exception e) {
+            System.err.println("Error procesando importación de " + siguiente.getNombreArchivo() + ": " + e.getMessage());
+            e.printStackTrace();
+            siguiente.setEstado("ERROR");
+        } finally {
+            historialTareas.add(0, siguiente);
+            tareaActivaRef.set(null);
+
+            if (!colaTareas.isEmpty()) {
+                queueExecutor.submit(this::procesarColaSecuencial);
+            }
+        }
+    }
+
+    @Override
+    public EstadoColaImportacionResponse obtenerEstadoColaImportacion() {
+        ImportacionTareaDTO activaDTO = null;
+        ImportacionTareaInternal activa = tareaActivaRef.get();
+        if (activa != null) {
+            activaDTO = activa.toDTO();
+        }
+
+        List<ImportacionTareaDTO> encoladasDTO = colaTareas.stream()
+                .map(ImportacionTareaInternal::toDTO)
+                .toList();
+
+        List<ImportacionTareaDTO> historialDTO = historialTareas.stream()
+                .map(ImportacionTareaInternal::toDTO)
+                .toList();
+
+        return new EstadoColaImportacionResponse(activaDTO, encoladasDTO, historialDTO);
+    }
+
+    private String resolverPathArchivo(ImportacionDonantesRequest request) {
+        if (request.path() != null && Files.exists(Path.of(request.path()))) {
+            return request.path();
+        }
+
+        if (request.contenido() != null && !request.contenido().isBlank()) {
+            try {
+                File tempFile = File.createTempFile("donantes_import_", ".csv");
+                try (FileWriter writer = new FileWriter(tempFile)) {
+                    writer.write(request.contenido());
+                }
+                return tempFile.getAbsolutePath();
+            } catch (Exception e) {
+                System.err.println("Error creando archivo temporal para CSV: " + e.getMessage());
+            }
+        }
+
+        return request.path();
+    }
+    @Override
+    public ImportacionProgresoResponse obtenerProgresoImportacion(String path) {
+        ImportacionTareaInternal activa = tareaActivaRef.get();
+        if (activa != null && (path == null || path.equals(activa.getNombreArchivo()))) {
+            return new ImportacionProgresoResponse(
+                    activa.getNombreArchivo(), activa.getFilasProcesadas(),
+                    activa.getTotalFilas(), activa.getPorcentaje(), activa.getEstado()
+            );
+        }
+        return new ImportacionProgresoResponse(path, 0L, 0L, 0, "NO_INICIADO");
+    }
+
+    @Async
+    public void procesarImportacionAsincronica(String keyPath, String diskPath, Long totalRegistros) {
+        Long cantidadMaximaRegistros = 1000L;
+        long procesados = 0L;
+
+        try {
+            for (long cargados = 0L; cargados < totalRegistros; cargados += cantidadMaximaRegistros) {
+                List<Donante> donantesImportados = importadorDonantesUtil.importarDonantes(
+                        cargados,
+                        cantidadMaximaRegistros,
+                        diskPath
+                );
+
+                if (!donantesImportados.isEmpty()) {
+                    List<Donante> donantesAGuardar = new ArrayList<>();
+
+                    for (Donante donanteNuevo : donantesImportados) {
+                        if (donanteNuevo.getDocumentoOCuil() != null) {
+                            Donante existente = donanteRepository.findByDocumentoOCuil(donanteNuevo.getDocumentoOCuil());
+                            if (existente != null) {
+                                // ACTUALIZACIÓN DE DONANTE EXISTENTE
+                                existente.setNombreORazonSocial(donanteNuevo.getNombreORazonSocial());
+                                if (donanteNuevo.getTipoDonante() != null) {
+                                    existente.setTipoDonante(donanteNuevo.getTipoDonante());
+                                }
+                                if (donanteNuevo.getTipoJuridico() != null) {
+                                    existente.setTipoJuridico(donanteNuevo.getTipoJuridico());
+                                }
+                                if (donanteNuevo.getRubro() != null) {
+                                    existente.setRubro(donanteNuevo.getRubro());
+                                }
+                                // Actualizar lista de contactos
+                                if (donanteNuevo.getContactos() != null && !donanteNuevo.getContactos().isEmpty()) {
+                                    if (existente.getContactos() == null) {
+                                        existente.setContactos(new ArrayList<>());
+                                    }
+                                    existente.getContactos().clear();
+                                    existente.getContactos().addAll(donanteNuevo.getContactos());
+                                }
+                                donantesAGuardar.add(existente);
+                            } else {
+                                // DONANTE NUEVO
+                                donantesAGuardar.add(donanteNuevo);
+                            }
+                        } else {
+                            donantesAGuardar.add(donanteNuevo);
+                        }
+                    }
+
+                    donanteRepository.saveAll(donantesAGuardar);
+                    procesados += donantesImportados.size();
+                } else {
+                    procesados += Math.min(cantidadMaximaRegistros, totalRegistros - cargados);
+                }
+
+                int porcentaje = (totalRegistros > 0) ? (int) ((procesados * 100) / totalRegistros) : 100;
+                if (porcentaje > 100) porcentaje = 100;
+
+                progresoMap.put(keyPath, new ImportacionProgresoResponse(
+                        keyPath, procesados, totalRegistros, porcentaje, "EN_PROCESO"
+                ));
+
+                Thread.sleep(100); // Pequeña pausa para no saturar CPU
+            }
+
+            // Marcar como completado
+            progresoMap.put(keyPath, new ImportacionProgresoResponse(
+                    keyPath, totalRegistros, totalRegistros, 100, "COMPLETADO"
+            ));
+
+        } catch (Exception e) {
+            System.err.println("Error procesando importacion asincronica de " + keyPath + ": " + e.getMessage());
+            progresoMap.put(keyPath, new ImportacionProgresoResponse(
+                    keyPath, procesados, totalRegistros, 100, "ERROR"
+            ));
+        }
     }
 
     @Override

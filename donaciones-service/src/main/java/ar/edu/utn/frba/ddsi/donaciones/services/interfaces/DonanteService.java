@@ -5,8 +5,10 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.DonacionesSe
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.ColeccionDonantesResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.EstadoColaImportacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonantesRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionDonantesResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.ImportacionProgresoResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.tipo.DonantesSegunTipoJuridicoResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.tipo.DonantesSegunTipoResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.representantes.RepresentantesSegunDonanteResponse;
@@ -20,6 +22,8 @@ public interface DonanteService{
     DonanteResponse update(Long idDonante, DonanteRequest request);
 
     ImportacionDonantesResponse importarDonantes(ImportacionDonantesRequest request);
+    ImportacionProgresoResponse obtenerProgresoImportacion(String path);
+    EstadoColaImportacionResponse obtenerEstadoColaImportacion();
     ImportacionDonantesResponse toResponse(String pathArchivo, Long cantidadImportada);
 
     ColeccionDonantesResponse findAll(LocalDate fechaInicio, LocalDate fechaFin);

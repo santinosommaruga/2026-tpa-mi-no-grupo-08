@@ -53,12 +53,22 @@ public class DonanteBuilder {
     }
 
     public DonanteBuilder conDocumento(String documento) {
-        if (documento != null) this.documentoOCuil = Long.parseLong(documento.trim());
+        if (documento != null && !documento.trim().isEmpty()) {
+            String limpio = documento.replaceAll("[^0-9]", "");
+            if (!limpio.isEmpty()) {
+                this.documentoOCuil = Long.parseLong(limpio);
+            }
+        }
         return this;
     }
 
     public DonanteBuilder conCuil(String cuil) {
-        if (cuil != null && !cuil.isEmpty()) this.documentoOCuil = Long.parseLong(cuil.replace(" ", "").replace("-", ""));
+        if (cuil != null && !cuil.trim().isEmpty()) {
+            String limpio = cuil.replaceAll("[^0-9]", "");
+            if (!limpio.isEmpty()) {
+                this.documentoOCuil = Long.parseLong(limpio);
+            }
+        }
         return this;
     }
 

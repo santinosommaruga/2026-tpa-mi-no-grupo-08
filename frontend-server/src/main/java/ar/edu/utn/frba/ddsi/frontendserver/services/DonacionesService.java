@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.ddsi.frontendserver.services;
 
 import ar.edu.utn.frba.ddsi.frontendserver.clients.DonacionesClient;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.EstadoColaImportacionDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.ImportacionProgresoDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.BienDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.CategoriaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionDTO;
@@ -26,7 +28,17 @@ public class DonacionesService {
   }
 
   // ---- Donante ----
+  public Object importarDonantes(Object request) {
+    return donacionesClient.importarDonantes(request);
+  }
 
+  public EstadoColaImportacionDTO obtenerEstadoColaImportacion() {
+    return donacionesClient.obtenerEstadoColaImportacion();
+  }
+
+  public ImportacionProgresoDTO obtenerProgresoImportacion(String path) {
+    return donacionesClient.obtenerProgresoImportacion(path);
+  }
   public DonanteDTO donante(Long idDonante) {
     return donacionesClient.donante(idDonante);
   }

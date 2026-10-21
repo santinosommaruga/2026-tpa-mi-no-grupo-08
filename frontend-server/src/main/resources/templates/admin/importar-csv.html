@@ -5,12 +5,11 @@
 
   <div th:replace="~{fragments/ui :: encabezado(icono='📄', titulo='Importar Donantes desde CSV', subtitulo='Migrá la información histórica de personas donantes de la ONG en forma masiva.')}"></div>
 
-  <!-- REQ 20: importación masiva desde CSV -->
+  <!-- 1. Cargar y Encolar Archivos CSV -->
   <section class="card card-pad" aria-labelledby="csv-title">
     <h2 id="csv-title" class="section-title" style="font-size:var(--text-lg)"><span aria-hidden="true">📤</span> 1. Seleccionar archivo CSV</h2>
-    <p class="section-sub">Cada línea representa una persona donante (humana o jurídica).</p>
+    <p class="section-sub">Cada línea representa una persona donante (humana o jurídica). Podés encolar varios archivos secuencialmente.</p>
 
-    <!-- Area de Dropzone interactiva con input invisible por encima para capturar clicks y drag&drop de forma directa -->
     <label id="dropzone-area" class="dropzone" style="position:relative; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:var(--space-5); border:2px dashed var(--color-border); border-radius:var(--radius-md); text-align:center; transition:all 0.2s ease; background:var(--color-surface-2);">
       <span class="dz-ico" aria-hidden="true" style="font-size:2.2rem; margin-bottom:var(--space-2);">📄</span>
       <strong style="font-size:var(--text-base); color:var(--color-text);">Arrastrá el archivo CSV o hacé clic para seleccionarlo</strong>
@@ -18,7 +17,6 @@
       <input type="file" id="csv-file-input" accept=".csv" aria-label="Seleccionar archivo CSV de donantes" style="position:absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor:pointer; z-index:10;">
     </label>
 
-    <!-- Indicador de archivo seleccionado o estado sin archivo -->
     <p class="hint text-muted" id="csv-out" style="font-size: var(--text-base); margin-top: var(--space-4); margin-bottom: var(--space-4); font-weight: var(--weight-medium);" aria-live="polite">
       Aún no se ha seleccionado un archivo
     </p>
@@ -55,23 +53,16 @@
             <td>santafeindustrial8180@yahoo.com</td>
             <td>+54 11 4724-2388</td>
           </tr>
-          <tr>
-            <td>JURIDICA</td>
-            <td>CUIT</td>
-            <td>30-87701200-6</td>
-            <td>Santa Fe Industrial S.R.L.</td>
-            <td>santafeindustrial1344@mail.com</td>
-            <td>+54 11 4998-5435</td>
-          </tr>
           </tbody>
         </table>
       </div>
     </details>
   </section>
 
+  <!-- 2. Vista previa con paginación y límite configurable -->
   <section class="card card-pad" style="margin-top:var(--space-5)" aria-labelledby="prev-title">
-    <h2 id="prev-title" class="section-title" style="font-size:var(--text-lg)"><span aria-hidden="true">🔎</span> 2. Datos importados (vista previa)</h2>
-    <p class="section-sub">Muestra las filas del archivo cargado. Si el correo ya existe en el sistema, se actualizará la información; si no, se creará el usuario.</p>
+    <h2 id="prev-title" class="section-title" style="font-size:var(--text-lg)"><span aria-hidden="true">🔎</span> 2. Datos del archivo seleccionado (vista previa)</h2>
+    <p class="section-sub">Visualizá el contenido antes de enviar. Si el DNI o CUIT ya existe en la base de datos, los datos se actualizarán automáticamente.</p>
 
     <div class="lazy-content">
       <div class="table-wrap">
@@ -97,13 +88,16 @@
         </table>
       </div>
 
-      <!-- Controles de Paginación y Resumen -->
+      <!-- Controles de Paginación y Límites -->
       <div id="pagination-controls" style="display:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-3); margin-top:var(--space-3); padding-top:var(--space-2); border-top:1px solid var(--color-border)">
         <div style="display:flex; align-items:center; gap:var(--space-3)">
           <label for="page-size-select" class="text-small" style="font-weight:var(--weight-medium); margin:0">Filas por página:</label>
           <select id="page-size-select" class="form-control form-control-sm" style="width:auto; padding:3px 24px 3px 8px; font-size:var(--text-xs)">
             <option value="5" selected>5 filas</option>
             <option value="10">10 filas</option>
+            <option value="25">25 filas</option>
+            <option value="50">50 filas</option>
+            <option value="100">100 filas</option>
           </select>
           <span id="total-summary" class="text-small text-muted"></span>
         </div>
@@ -115,21 +109,68 @@
         </div>
       </div>
 
-      <p class="banner banner-info" style="margin-top:var(--space-4)">
-        <span aria-hidden="true">🕑</span>
-        <span>El archivo se procesa <strong>en segundo plano</strong>: podés seguir usando el sistema y te notificaremos al finalizar la importación.</span>
-      </p>
-
-      <div class="form-actions">
+      <div class="form-actions" style="margin-top:var(--space-4);">
         <a class="btn btn-outline left" th:href="@{/admin/dashboard}">Cancelar</a>
-        <button class="btn btn-primary" type="button" data-toast="Importación iniciada: procesando archivo en segundo plano. Te avisaremos al finalizar." data-spin>
-          <span class="spinner" aria-hidden="true"></span> Continuar con la importación
+        <button id="btn-import-submit" class="btn btn-primary" type="button" disabled>
+          📥 Encolar Importación
         </button>
       </div>
     </div>
   </section>
 
-  <!-- Script interactivo para lectura de CSV y Paginación -->
+  <!-- 3. Panel de Estado de la Importación Persistente en Servidor -->
+  <section class="card card-pad" style="margin-top:var(--space-5); border-left:4px solid var(--color-primary);" aria-labelledby="queue-title">
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-2); margin-bottom:var(--space-3);">
+      <h2 id="queue-title" class="section-title" style="font-size:var(--text-lg); margin:0;">
+        <span aria-hidden="true">⏳</span> 3. Estado de la Importación en Servidor
+      </h2>
+      <span id="global-queue-badge" class="badge badge-info no-dot" style="font-weight:var(--weight-bold);">
+        EN LÍNEA
+      </span>
+    </div>
+
+    <!-- TAREA ACTIVA -->
+    <div id="card-proceso-activo" style="background:var(--color-surface-2); padding:var(--space-4); border-radius:var(--radius-md); border:1px solid var(--color-border); margin-bottom:var(--space-4);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--space-2);">
+        <span style="font-size:var(--text-xs); font-weight:var(--weight-bold); color:var(--color-primary-strong); text-transform:uppercase;">🔥 Procesando Ahora</span>
+        <span id="active-status-badge" class="badge badge-info no-dot">EN PROCESO</span>
+      </div>
+      <p style="font-size:var(--text-sm); margin-bottom:var(--space-2); font-weight:var(--weight-bold);" id="active-file-name">
+        No hay ninguna importación en curso
+      </p>
+
+      <div style="width:100%; height:12px; background:var(--color-bg); border-radius:var(--radius-full); overflow:hidden; border:1px solid var(--color-border); margin-bottom:var(--space-2);">
+        <div id="active-progress-fill" style="width:0%; height:100%; background:linear-gradient(90deg, var(--color-primary), var(--color-primary-hover)); transition:width 0.4s ease;"></div>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; font-size:var(--text-xs); color:var(--color-text-3);">
+        <span id="active-progress-text" style="font-weight:var(--weight-bold);">0% completado</span>
+        <span id="active-rows-text" style="font-weight:var(--weight-bold);">0 / 0 filas procesadas</span>
+      </div>
+    </div>
+
+    <!-- COLA DE ARCHIVOS EN ESPERA -->
+    <div style="margin-bottom:var(--space-4);">
+      <h3 style="font-size:var(--text-sm); margin-bottom:var(--space-2); color:var(--color-text);">
+        📋 Archivos en espera (<span id="queued-count">0</span>)
+      </h3>
+      <div id="queued-list-container" style="display:flex; flex-direction:column; gap:var(--space-2);">
+        <p class="text-muted text-small">No hay archivos pendientes en la cola.</p>
+      </div>
+    </div>
+
+    <!-- HISTORIAL RECIENTE -->
+    <div>
+      <h3 style="font-size:var(--text-sm); margin-bottom:var(--space-2); color:var(--color-text);">
+        ✅ Importaciones recientes completadas
+      </h3>
+      <div id="history-list-container" style="display:flex; flex-direction:column; gap:var(--space-2);">
+        <p class="text-muted text-small">Aún no hay importaciones completadas en esta sesión.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Script interactivo de comunicación directa con Backend y paginador -->
   <script>
     document.addEventListener('DOMContentLoaded', function() {
       var fileInput = document.getElementById('csv-file-input');
@@ -142,41 +183,33 @@
       var btnPrev = document.getElementById('btn-prev-page');
       var btnNext = document.getElementById('btn-next-page');
       var totalSummary = document.getElementById('total-summary');
+      var btnImport = document.getElementById('btn-import-submit');
 
+      // Elementos visuales de la cola
+      var activeFileName = document.getElementById('active-file-name');
+      var activeStatusBadge = document.getElementById('active-status-badge');
+      var activeProgressFill = document.getElementById('active-progress-fill');
+      var activeProgressText = document.getElementById('active-progress-text');
+      var activeRowsText = document.getElementById('active-rows-text');
+      var queuedCount = document.getElementById('queued-count');
+      var queuedListContainer = document.getElementById('queued-list-container');
+      var historyListContainer = document.getElementById('history-list-container');
+
+      var rawCsvContent = "";
+      var selectedFileName = "";
       var parsedRows = [];
       var currentPage = 1;
       var pageSize = 5;
 
-      renderStateNoFile();
+      // Iniciar consulta de estado continuo del servidor
+      fetchEstadoColaServidor();
+      setInterval(fetchEstadoColaServidor, 1500);
 
-      function renderStateNoFile() {
-        parsedRows = [];
-        currentPage = 1;
-        if (csvOut) {
-          csvOut.innerHTML = 'Aún no se ha seleccionado un archivo';
-          csvOut.className = 'hint text-muted';
-          csvOut.style.fontSize = 'var(--text-base)';
-          csvOut.style.marginTop = 'var(--space-4)';
-          csvOut.style.marginBottom = 'var(--space-4)';
-          csvOut.style.fontWeight = 'var(--weight-medium)';
-        }
-        if (previewTableBody) {
-          previewTableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted" style="padding:var(--space-4)">Aún no se ha seleccionado un archivo CSV para visualizar.</td></tr>';
-        }
-        if (totalSummary) {
-          totalSummary.textContent = 'Seleccioná un archivo CSV para generar la vista previa.';
-        }
-        if (paginationControls) {
-          paginationControls.style.display = 'none';
-        }
-      }
-
-      // Manejo explícito de Drag & Drop
+      // Drag & Drop
       if (dropzoneArea) {
         ['dragenter', 'dragover'].forEach(function(evt) {
           dropzoneArea.addEventListener(evt, function(e) {
-            e.preventDefault();
-            e.stopPropagation();
+            e.preventDefault(); e.stopPropagation();
             dropzoneArea.style.borderColor = 'var(--color-primary)';
             dropzoneArea.style.background = 'var(--color-primary-soft)';
           }, false);
@@ -184,8 +217,7 @@
 
         ['dragleave', 'drop'].forEach(function(evt) {
           dropzoneArea.addEventListener(evt, function(e) {
-            e.preventDefault();
-            e.stopPropagation();
+            e.preventDefault(); e.stopPropagation();
             dropzoneArea.style.borderColor = 'var(--color-border)';
             dropzoneArea.style.background = 'var(--color-surface-2)';
           }, false);
@@ -200,44 +232,47 @@
         }, false);
       }
 
-      // Escuchador del Input de Tipo File
       if (fileInput) {
         fileInput.addEventListener('change', function() {
           if (fileInput.files && fileInput.files.length > 0) {
             processFile(fileInput.files[0]);
-          } else {
-            renderStateNoFile();
           }
         });
       }
 
       function processFile(file) {
         if (!file) return;
-        var fileName = file.name;
+        selectedFileName = file.name;
         var reader = new FileReader();
 
         reader.onload = function(evt) {
-          var text = evt.target.result;
-          parseCSVContent(text, fileName);
+          rawCsvContent = evt.target.result;
+          parseCSVContent(rawCsvContent, selectedFileName);
         };
 
-        reader.onerror = function() {
-          renderStateNoFile();
-        };
-
+        reader.onerror = function() { renderStateNoFile(); };
         reader.readAsText(file, 'UTF-8');
       }
 
-      function parseCSVContent(text, fileName) {
-        if (!text) {
-          renderStateNoFile();
-          return;
+      function renderStateNoFile() {
+        parsedRows = [];
+        rawCsvContent = "";
+        selectedFileName = "";
+        currentPage = 1;
+        if (btnImport) btnImport.disabled = true;
+        if (csvOut) {
+          csvOut.innerHTML = 'Aún no se ha seleccionado un archivo';
+          csvOut.className = 'hint text-muted';
         }
+        if (previewTableBody) {
+          previewTableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted" style="padding:var(--space-4)">Aún no se ha seleccionado un archivo CSV para visualizar.</td></tr>';
+        }
+        if (paginationControls) paginationControls.style.display = 'none';
+      }
 
-        // Eliminar UTF-8 BOM si existe
-        if (text.charCodeAt(0) === 0xFEFF) {
-          text = text.slice(1);
-        }
+      function parseCSVContent(text, fileName) {
+        if (!text) { renderStateNoFile(); return; }
+        if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
 
         var lines = text.split(/\r\n|\n|\r/);
         var rows = [];
@@ -250,28 +285,19 @@
 
         if (rows.length <= 1) {
           parsedRows = [];
-          if (csvOut) {
-            csvOut.innerHTML = 'Seleccionado: <strong style="color:var(--color-primary-strong)">' + escapeHtml(fileName) + '</strong> · 0 filas detectadas';
-          }
-          if (previewTableBody) {
-            previewTableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted" style="padding:var(--space-4)">El archivo no contiene filas de datos.</td></tr>';
-          }
-          if (paginationControls) {
-            paginationControls.style.display = 'none';
-          }
+          if (btnImport) btnImport.disabled = true;
+          if (csvOut) csvOut.innerHTML = 'Seleccionado: <strong style="color:var(--color-primary-strong)">' + escapeHtml(fileName) + '</strong> · 0 filas detectadas';
+          if (previewTableBody) previewTableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted" style="padding:var(--space-4)">El archivo no contiene filas de datos.</td></tr>';
+          if (paginationControls) paginationControls.style.display = 'none';
           return;
         }
 
-        // Ignorar fila de encabezados
-        parsedRows = rows.slice(1);
+        parsedRows = rows.slice(1); // Omitir encabezado
+        if (btnImport) btnImport.disabled = false;
 
         if (csvOut) {
           csvOut.innerHTML = 'Seleccionado: <strong style="color:var(--color-primary-strong)">' + escapeHtml(fileName) + '</strong> · <strong>' + parsedRows.length.toLocaleString('es-AR') + '</strong> filas detectadas';
           csvOut.className = 'hint';
-          csvOut.style.fontSize = 'var(--text-base)';
-          csvOut.style.marginTop = 'var(--space-4)';
-          csvOut.style.marginBottom = 'var(--space-4)';
-          csvOut.style.fontWeight = 'var(--weight-medium)';
         }
 
         currentPage = 1;
@@ -284,25 +310,16 @@
         var inQuotes = false;
         for (var i = 0; i < line.length; i++) {
           var c = line[i];
-          if (c === '"') {
-            inQuotes = !inQuotes;
-          } else if (c === ',' && !inQuotes) {
-            result.push(current.trim());
-            current = '';
-          } else {
-            current += c;
-          }
+          if (c === '"') { inQuotes = !inQuotes; }
+          else if (c === ',' && !inQuotes) { result.push(current.trim()); current = ''; }
+          else { current += c; }
         }
         result.push(current.trim());
         return result;
       }
 
       function renderTablePage() {
-        if (!parsedRows || parsedRows.length === 0) {
-          renderStateNoFile();
-          return;
-        }
-
+        if (!parsedRows || parsedRows.length === 0) { renderStateNoFile(); return; }
         var totalRows = parsedRows.length;
         var totalPages = Math.ceil(totalRows / pageSize);
 
@@ -316,45 +333,22 @@
         var html = '';
         for (var i = 0; i < pageRows.length; i++) {
           var r = pageRows[i];
-          var tipoPersona = r[0] || '—';
-          var tipoDoc = r[1] || '—';
-          var docNum = r[2] || '—';
-          var nombre = r[3] || '—';
-          var email = r[4] || '—';
-          var telefono = r[5] || '—';
-
           html += '<tr>';
-          html += '<td>' + escapeHtml(tipoPersona) + '</td>';
-          html += '<td>' + escapeHtml(tipoDoc) + '</td>';
-          html += '<td>' + escapeHtml(docNum) + '</td>';
-          html += '<td class="cell-strong">' + escapeHtml(nombre) + '</td>';
-          html += '<td>' + escapeHtml(email) + '</td>';
-          html += '<td>' + escapeHtml(telefono) + '</td>';
+          html += '<td>' + escapeHtml(r[0] || '—') + '</td>';
+          html += '<td>' + escapeHtml(r[1] || '—') + '</td>';
+          html += '<td>' + escapeHtml(r[2] || '—') + '</td>';
+          html += '<td class="cell-strong">' + escapeHtml(r[3] || '—') + '</td>';
+          html += '<td>' + escapeHtml(r[4] || '—') + '</td>';
+          html += '<td>' + escapeHtml(r[5] || '—') + '</td>';
           html += '</tr>';
         }
 
-        if (previewTableBody) {
-          previewTableBody.innerHTML = html;
-        }
-
-        if (totalSummary) {
-          totalSummary.textContent = 'Mostrando ' + (startIdx + 1) + ' a ' + endIdx + ' de ' + totalRows.toLocaleString('es-AR') + ' filas.';
-        }
-
-        if (paginationControls) {
-          paginationControls.style.display = 'flex';
-        }
-
-        if (pageInfo) {
-          pageInfo.textContent = 'Página ' + currentPage + ' de ' + totalPages;
-        }
-
-        if (btnPrev) {
-          btnPrev.disabled = (currentPage === 1);
-        }
-        if (btnNext) {
-          btnNext.disabled = (currentPage === totalPages);
-        }
+        if (previewTableBody) previewTableBody.innerHTML = html;
+        if (totalSummary) totalSummary.textContent = 'Mostrando ' + (startIdx + 1) + ' a ' + endIdx + ' de ' + totalRows.toLocaleString('es-AR') + ' filas.';
+        if (paginationControls) paginationControls.style.display = 'flex';
+        if (pageInfo) pageInfo.textContent = 'Página ' + currentPage + ' de ' + totalPages;
+        if (btnPrev) btnPrev.disabled = (currentPage === 1);
+        if (btnNext) btnNext.disabled = (currentPage === totalPages);
       }
 
       if (pageSizeSelect) {
@@ -367,30 +361,124 @@
 
       if (btnPrev) {
         btnPrev.addEventListener('click', function() {
-          if (currentPage > 1) {
-            currentPage--;
-            renderTablePage();
-          }
+          if (currentPage > 1) { currentPage--; renderTablePage(); }
         });
       }
 
       if (btnNext) {
         btnNext.addEventListener('click', function() {
           var totalPages = Math.ceil(parsedRows.length / pageSize);
-          if (currentPage < totalPages) {
-            currentPage++;
-            renderTablePage();
-          }
+          if (currentPage < totalPages) { currentPage++; renderTablePage(); }
         });
+      }
+
+      // Acción de encolar importación
+      if (btnImport) {
+        btnImport.addEventListener('click', function() {
+          if (!rawCsvContent) return;
+
+          btnImport.disabled = true;
+          var fileToSend = selectedFileName || 'donantes_import.csv';
+
+          fetch('/donantes/importacion', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              path: fileToSend,
+              contenido: rawCsvContent
+            })
+          }).then(function(res) {
+            return res.ok ? res.json() : null;
+          }).then(function() {
+            renderStateNoFile();
+            fetchEstadoColaServidor();
+          }).catch(function(err) {
+            console.log('Encolado en servidor...');
+          });
+        });
+      }
+
+      // Consulta del Estado Real de la Cola
+      function fetchEstadoColaServidor() {
+        fetch('/donantes/importacion/cola')
+                .then(function(res) { return res.ok ? res.json() : null; })
+                .then(function(data) {
+                  if (data) {
+                    renderEstadoCola(data);
+                  }
+                })
+                .catch(function(err) {
+                  console.log('Sondeando estado...');
+                });
+      }
+
+      function renderEstadoCola(data) {
+        var activa = data.tareaActiva;
+        if (activa) {
+          activeFileName.textContent = activa.nombreArchivo || 'Importación activa';
+          activeStatusBadge.textContent = 'EN PROCESO';
+          activeStatusBadge.className = 'badge badge-info no-dot';
+
+          var pct = activa.porcentaje || 0;
+          var procVal = (activa.filasProcesadas !== undefined && activa.filasProcesadas !== null)
+                  ? activa.filasProcesadas : (activa.procesados || 0);
+          var totVal = (activa.totalFilas !== undefined && activa.totalFilas !== null)
+                  ? activa.totalFilas : (activa.totalRegistros || 0);
+
+          var proc = procVal.toLocaleString('es-AR');
+          var tot = totVal.toLocaleString('es-AR');
+
+          activeProgressFill.style.width = pct + '%';
+          activeProgressText.textContent = pct + '% completado';
+          activeRowsText.textContent = proc + ' / ' + tot + ' filas procesadas';
+        } else {
+          activeFileName.textContent = 'No hay ninguna importación en curso';
+          activeStatusBadge.textContent = 'INACTIVO';
+          activeStatusBadge.className = 'badge badge-secondary no-dot';
+          activeProgressFill.style.width = '0%';
+          activeProgressText.textContent = '0% completado';
+          activeRowsText.textContent = '0 / 0 filas procesadas';
+        }
+
+        var encoladas = data.tareasEncoladas || [];
+        queuedCount.textContent = encoladas.length;
+        if (encoladas.length > 0) {
+          var htmlQ = '';
+          for (var i = 0; i < encoladas.length; i++) {
+            var item = encoladas[i];
+            var itemTot = (item.totalFilas !== undefined && item.totalFilas !== null) ? item.totalFilas : (item.totalRegistros || 0);
+            htmlQ += '<div style="display:flex; justify-content:space-between; align-items:center; padding:var(--space-2) var(--space-3); background:var(--color-bg); border-radius:var(--radius-sm); border:1px solid var(--color-border); font-size:var(--text-xs);">';
+            htmlQ += '<span><strong>#' + (i + 1) + '</strong> ' + escapeHtml(item.nombreArchivo) + ' (' + itemTot.toLocaleString('es-AR') + ' filas)</span>';
+            htmlQ += '<span class="badge badge-warning no-dot">EN ESPERA</span>';
+            htmlQ += '</div>';
+          }
+          queuedListContainer.innerHTML = htmlQ;
+        } else {
+          queuedListContainer.innerHTML = '<p class="text-muted text-small">No hay archivos pendientes en la cola.</p>';
+        }
+
+        var historial = data.historialCompletadas || [];
+        if (historial.length > 0) {
+          var htmlH = '';
+          for (var j = 0; j < historial.length; j++) {
+            var h = historial[j];
+            var isError = h.estado === 'ERROR';
+            var badgeClass = isError ? 'badge-danger' : 'badge-success';
+            var hProc = (h.filasProcesadas !== undefined && h.filasProcesadas !== null) ? h.filasProcesadas : (h.procesados || 0);
+            htmlH += '<div style="display:flex; justify-content:space-between; align-items:center; padding:var(--space-2) var(--space-3); background:var(--color-bg); border-radius:var(--radius-sm); border:1px solid var(--color-border); font-size:var(--text-xs);">';
+            htmlH += '<span>' + escapeHtml(h.nombreArchivo) + ' · ' + hProc.toLocaleString('es-AR') + ' filas · ' + escapeHtml(h.fechaCreacion || '') + '</span>';
+            htmlH += '<span class="badge ' + badgeClass + ' no-dot">' + escapeHtml(h.estado) + '</span>';
+            htmlH += '</div>';
+          }
+          historyListContainer.innerHTML = htmlH;
+        } else {
+          historyListContainer.innerHTML = '<p class="text-muted text-small">Aún no hay importaciones completadas en esta sesión.</p>';
+        }
       }
 
       function escapeHtml(str) {
         if (!str) return '';
-        return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
     });
   </script>
