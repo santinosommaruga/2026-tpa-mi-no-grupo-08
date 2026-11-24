@@ -16,6 +16,13 @@
             </select>
             <noscript><button class="btn btn-outline btn-sm" type="submit">Ver</button></noscript>
           </form>
+          <!--/* Cálculo a demanda: no hace falta esperar al proceso programado del cierre de mes */-->
+          <form th:action="@{/admin/ranking/calcular}" method="post">
+            <input type="hidden" name="mes" th:value="${mesEnCurso.clave}">
+            <button class="btn btn-primary btn-sm" type="submit" data-spin
+                    th:title="'Calcula ahora el ranking de ' + ${mesEnCurso.etiqueta} + ' con las misiones cumplidas hasta el momento'">
+              <span class="spinner" aria-hidden="true"></span> <span th:text="'Calcular ranking de ' + ${mesEnCurso.etiqueta}">Calcular ranking</span></button>
+          </form>
         </div>
       </div>
 
@@ -24,7 +31,7 @@
 
       <!--/* Todavía no se calculó ningún ranking */-->
       <div th:if="${errorServicio == null and #lists.isEmpty(meses)}" class="card card-pad" style="text-align:center">
-        <p class="text-muted">Todavía no hay rankings calculados. El ranking de cada mes se genera automáticamente al cierre del período.</p>
+        <p class="text-muted">Todavía no hay rankings calculados. El ranking de cada mes se genera automáticamente al cierre del período, o podés calcularlo ahora con el botón de arriba.</p>
       </div>
 
       <!-- REQ 19: ranking mensual de donantes más activos -->

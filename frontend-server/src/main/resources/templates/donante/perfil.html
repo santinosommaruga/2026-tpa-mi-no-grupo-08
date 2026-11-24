@@ -27,52 +27,53 @@
       <div class="grid grid-2" style="margin-top:var(--space-5);align-items:start">
         <section class="card card-pad" aria-labelledby="datos-title">
           <h2 id="datos-title" style="font-size:var(--text-lg)">Datos personales</h2>
-          <form>
-            <div class="form-grid">
-              <div class="field">
-                <label for="p-nombre">Nombre</label>
-                <input class="input" id="p-nombre" type="text" value="Ana" autocomplete="given-name">
-              </div>
-              <div class="field">
-                <label for="p-apellido">Apellido</label>
-                <input class="input" id="p-apellido" type="text" value="García" autocomplete="family-name">
-              </div>
-              <div class="field">
-                <label for="p-edad">Edad</label>
-                <input class="input" id="p-edad" type="number" value="26">
-              </div>
-              <div class="field">
-                <label for="p-doc">Nro. Documento</label>
-                <input class="input" id="p-doc" type="text" value="12.345.678" readonly aria-describedby="hint-doc">
-                <p class="hint" id="hint-doc">El documento no puede modificarse. Contactá al soporte si hay un error.</p>
-              </div>
-              <div class="field full">
-                <label for="p-dir">Dirección</label>
-                <input class="input" id="p-dir" type="text" value="Av. Corrientes 1234, CABA" autocomplete="street-address">
-              </div>
-              <div class="field">
-                <label for="p-email">Correo electrónico</label>
-                <input class="input" id="p-email" type="email" value="ana@email.com" autocomplete="email">
-              </div>
-              <div class="field">
-                <label for="p-tel">Teléfono</label>
-                <input class="input" id="p-tel" type="tel" value="+54 9 11 5555-5555" autocomplete="tel">
-              </div>
-              <fieldset class="full">
-                <legend>Medio de contacto preferido</legend>
-                <div class="segmented">
-                  <label class="seg"><input type="radio" name="p-medio" checked><span class="soft"><span aria-hidden="true">📧</span> Email</span></label>
-                  <label class="seg"><input type="radio" name="p-medio"><span class="soft"><span aria-hidden="true">📞</span> Teléfono</span></label>
-                  <label class="seg"><input type="radio" name="p-medio"><span class="soft"><span aria-hidden="true">💬</span> WhatsApp</span></label>
-                </div>
-                <p class="hint">Por este medio vas a recibir las notificaciones del sistema.</p>
-              </fieldset>
+          <p th:if="${donante == null}" class="text-small text-muted">No pudimos traer tus datos del servicio de donaciones.</p>
+          <!--/* Datos del servicio de donaciones; cambian según sea persona humana o jurídica */-->
+          <div th:if="${donante != null}" th:with="d=${donante}, juridico=${donante.tipoDonante == 'JURIDICO'}" class="form-grid">
+            <div class="field full">
+              <label for="p-nombre" th:text="${juridico} ? 'Razón social' : 'Nombre y apellido'">Nombre y apellido</label>
+              <input class="input" id="p-nombre" type="text" readonly th:value="${d.nombreORazonSocial}" value="Ana García">
             </div>
-            <div class="form-actions">
-              <button class="btn btn-outline" type="reset" data-toast="Se descartaron los cambios." data-toast-type="info">Descartar cambios</button>
-              <button class="btn btn-primary" type="button" data-toast="Perfil actualizado correctamente." data-spin><span class="spinner" aria-hidden="true"></span> Guardar cambios</button>
+            <div class="field">
+              <label for="p-doc" th:text="${juridico} ? 'CUIT' : 'Nro. Documento'">Nro. Documento</label>
+              <input class="input" id="p-doc" type="text" readonly th:value="${d.numeroDocumentoOCuil}" value="12345678">
             </div>
-          </form>
+            <div class="field" th:if="${!juridico}">
+              <label for="p-nac">Fecha de nacimiento</label>
+              <input class="input" id="p-nac" type="text" readonly
+                     th:value="${d.fechaDeNacimiento != null} ? ${#temporals.format(d.fechaDeNacimiento, 'dd/MM/yyyy')} : '—'" value="01/01/2000">
+            </div>
+            <div class="field" th:if="${juridico}">
+              <label for="p-tipo">Tipo</label>
+              <input class="input" id="p-tipo" type="text" readonly th:value="${d.tipoJuridico} ?: '—'" value="ONG">
+            </div>
+            <div class="field" th:if="${juridico}">
+              <label for="p-rubro">Rubro</label>
+              <input class="input" id="p-rubro" type="text" readonly th:value="${d.rubro} ?: '—'" value="Alimentos">
+            </div>
+            <div class="field full">
+              <label for="p-dir">Dirección</label>
+              <input class="input" id="p-dir" type="text" readonly th:value="${d.direccion} ?: '—'" value="Av. Corrientes 1234, CABA">
+            </div>
+            <div class="field">
+              <label for="p-email">Correo electrónico</label>
+              <input class="input" id="p-email" type="email" readonly th:value="${d.mail} ?: '—'" value="ana@email.com">
+            </div>
+            <div class="field">
+              <label for="p-tel">Teléfono</label>
+              <input class="input" id="p-tel" type="tel" readonly th:value="${d.telefono} ?: '—'" value="+54 9 11 5555-5555">
+            </div>
+            <div class="field">
+              <label for="p-wpp">WhatsApp</label>
+              <input class="input" id="p-wpp" type="tel" readonly th:value="${d.whatsapp} ?: '—'" value="+54 9 11 5555-5555">
+            </div>
+            <div class="field">
+              <label for="p-medio">Medio de contacto preferido</label>
+              <input class="input" id="p-medio" type="text" readonly
+                     th:value="${d.tipoContactoPreferido == 'MAIL'} ? '📧 Email' : (${d.tipoContactoPreferido == 'TELEFONO'} ? '📞 Teléfono' : (${d.tipoContactoPreferido == 'WHATSAPP'} ? '💬 WhatsApp' : '—'))" value="📧 Email">
+            </div>
+            <p class="hint full">Por el medio preferido vas a recibir las notificaciones del sistema. Si hay un dato mal cargado, contactá al soporte.</p>
+          </div>
         </section>
 
         <section aria-labelledby="impacto-title">

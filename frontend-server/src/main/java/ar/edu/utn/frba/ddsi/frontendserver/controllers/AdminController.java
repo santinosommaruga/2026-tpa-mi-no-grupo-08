@@ -260,6 +260,7 @@ public class AdminController {
     public String ranking(@RequestParam(required = false) String mes, Model model) {
         model.addAttribute("titulo", "Ranking de Donantes");
         model.addAttribute("paginaActiva", "ranking");
+        model.addAttribute("mesEnCurso", rankingService.mesEnCurso());
         try {
             List<MesRankingDTO> meses = rankingService.mesesConRanking();
             model.addAttribute("meses", meses);
@@ -282,6 +283,21 @@ public class AdminController {
             model.addAttribute("errorServicio", e.getMessage());
         }
         return "admin/ranking";
+    }
+
+    // Calcula el ranking en el momento (el programado corre al cierre de cada mes) y muestra ese mes
+    @PostMapping("/ranking/calcular")
+    public String calcularRanking(@RequestParam(required = false) String mes, RedirectAttributes redirectAttributes) {
+        try {
+            MesRankingDTO calculado = rankingService.calcular(mes);
+            redirectAttributes.addFlashAttribute("mensaje", "Se calculó el ranking de " + calculado.etiqueta() + ".");
+            redirectAttributes.addFlashAttribute("tipoMensaje", "success");
+            return "redirect:/admin/ranking?mes=" + calculado.clave();
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
+            redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
+            return "redirect:/admin/ranking";
+        }
     }
 
     @GetMapping("/importar-csv")

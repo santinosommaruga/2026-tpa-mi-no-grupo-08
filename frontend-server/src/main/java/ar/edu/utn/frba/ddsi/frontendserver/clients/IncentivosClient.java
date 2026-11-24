@@ -31,6 +31,11 @@ public class IncentivosClient extends ApiClient {
         return llamar(() -> http.get().uri(BASE + "/ranking/{mes}", mes).retrieve().body(RankingDTO.class));
     }
 
+    // Calcula (o recalcula) el ranking de ese mes en el momento, sin esperar al proceso programado
+    public RankingDTO calcularRanking(String mes) {
+        return llamar(() -> http.post().uri(BASE + "/ranking?mes={mes}", mes).retrieve().body(RankingDTO.class));
+    }
+
     public RankingDTO topTres(String mes) {
         return llamar(() -> http.get().uri(BASE + "/ranking/top-3/{mes}", mes).retrieve().body(RankingDTO.class));
     }

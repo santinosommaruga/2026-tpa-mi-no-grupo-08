@@ -7,6 +7,7 @@ import ar.edu.utn.frba.ddsi.frontendserver.dto.incentivos.RankingDTO;
 import org.springframework.stereotype.Service;
 
 import java.time.YearMonth;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Comparator;
@@ -17,6 +18,7 @@ import java.util.Locale;
 @Service
 public class RankingService {
     private static final DateTimeFormatter FORMATO_MES = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("es-AR"));
+    private static final ZoneId ZONA = ZoneId.of("America/Argentina/Buenos_Aires");
     // Meses anteriores que se muestran en el historial
     private static final int MESES_HISTORIAL = 6;
 
@@ -55,6 +57,18 @@ public class RankingService {
         if (meses.isEmpty()) return null;
         MesRankingDTO ultimo = meses.get(0);
         return new PodioDTO(ultimo, incentivosClient.topTres(ultimo.clave()).posiciones());
+    }
+
+    // Calcula a demanda el ranking del mes pedido; si no viene o no es válido, el del mes en curso
+    public MesRankingDTO calcular(String mes) {
+        YearMonth ym = parsear(mes);
+        if (ym == null) ym = YearMonth.now(ZONA);
+        incentivosClient.calcularRanking(ym.toString());
+        return aMes(ym);
+    }
+
+    public MesRankingDTO mesEnCurso() {
+        return aMes(YearMonth.now(ZONA));
     }
 
     // Valida el mes pedido por la URL (?mes=2026-09); si no es válido, devuelve null
