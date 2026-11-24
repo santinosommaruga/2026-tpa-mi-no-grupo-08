@@ -10,6 +10,7 @@ import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
 import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.EstadoMision;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.Mision;
+import ar.edu.utn.frba.ddsi.observabilidad.MetricasIncentivos;
 import ar.edu.utn.frba.ddsi.repositories.DonacionRepository;
 import ar.edu.utn.frba.ddsi.repositories.DonanteRepository;
 import ar.edu.utn.frba.ddsi.services.DonacionService;
@@ -37,13 +38,16 @@ public class DonacionServiceImpl implements DonacionService {
     private final DonacionRemotaMapper donacionRemotaMapper;
     private final NotificacionIncentivosService notificacionIncentivosService;
 
-    public DonacionServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, InsigniaService insigniaService, DonacionesClient donacionesClient, DonacionRemotaMapper donacionRemotaMapper, NotificacionIncentivosService notificacionIncentivosService){
+    private final MetricasIncentivos metricas;
+
+    public DonacionServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, InsigniaService insigniaService, DonacionesClient donacionesClient, DonacionRemotaMapper donacionRemotaMapper, NotificacionIncentivosService notificacionIncentivosService, MetricasIncentivos metricas){
         this.donanteRepository = donanteRepository;
         this.donacionRepository = donacionRepository;
         this.insigniaService = insigniaService;
         this.donacionesClient = donacionesClient;
         this.donacionRemotaMapper = donacionRemotaMapper;
         this.notificacionIncentivosService = notificacionIncentivosService;
+        this.metricas = metricas;
     }
 
     @Override
@@ -80,6 +84,9 @@ public class DonacionServiceImpl implements DonacionService {
             if (siguiente != null) {
                 siguiente.iniciar();
             }
+            String tipoMision = misionActual.getClass().getSimpleName();
+            LOGGER.info("El donante {} completó la misión {}", id, tipoMision);
+            metricas.misionCompletada(tipoMision);
             insigniaService.publicarInsignia(donante.getNombreUsuario(), misionActual.getInsignia());
             // Evento 4 - notificar mision completada
             notificacionIncentivosService.notificarMisionCompletada(id, misionActual);
@@ -87,6 +94,8 @@ public class DonacionServiceImpl implements DonacionService {
             // Evento 5 - notificar cambio de categoria
             Categoria nuevaCategoria = categoriaActual.chequearCategoria(donante);
             if (nuevaCategoria != categoriaActual) {
+                LOGGER.info("El donante {} subió a la categoría {}", id, nuevaCategoria.getTipoCategoria());
+                metricas.ascensoDeCategoria(String.valueOf(nuevaCategoria.getTipoCategoria()));
                 notificacionIncentivosService.notificarCambioCategoria(id, nuevaCategoria);
             }
         }

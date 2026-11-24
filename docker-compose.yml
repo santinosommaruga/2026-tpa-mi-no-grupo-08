@@ -50,12 +50,28 @@ services:
     container_name: donatrack-mosquitto
     ports:
       - "1883:1883"
-      - "9001:9001"
+      - "${MQTT_WS_PORT:-9001}:9001"
     volumes:
       - ./mosquitto/config:/mosquitto/config
       - ./mosquitto/data:/mosquitto/data
       - ./mosquitto/log:/mosquitto/log
 
+  # Observabilidad: colector de OpenTelemetry + Prometheus (métricas) + Tempo (trazas) + Loki (logs) + Grafana.
+  # Los servicios mandan todo por OTLP al 4318; Grafana queda en http://localhost:3001 (admin / admin)
+  observabilidad:
+    image: grafana/otel-lgtm:0.40.0
+    container_name: donatrack-observabilidad
+    ports:
+      - "${GRAFANA_PORT:-3001}:3000"
+      - "4317:4317"
+      - "4318:4318"
+    volumes:
+      - observabilidad-data:/data
+      - ./observabilidad/dashboards:/otel-lgtm/dashboards-donatrack
+      - ./observabilidad/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/donatrack.yaml
+    restart: unless-stopped
+
 volumes:
   mysql-data:
   mongo-data:
+  observabilidad-data:

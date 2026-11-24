@@ -144,7 +144,8 @@ class DonanteIncentivosTest {
         donante.setInsigniasVisibles(false);
         when(donanteRepository.findById(1L)).thenReturn(donante);
         when(insigniaRepository.buscarInsigniasObtenidas(1L)).thenReturn(List.of(new Insignia(1L, "Hábil Donador I", null, null)));
-        InsigniaServiceImpl insignias = new InsigniaServiceImpl(insigniaRepository, donanteRepository, "http://localhost");
+        InsigniaServiceImpl insignias = new InsigniaServiceImpl(insigniaRepository, donanteRepository, "http://localhost",
+                org.springframework.web.client.RestClient.builder(), new ar.edu.utn.frba.ddsi.observabilidad.MetricasIncentivos(new io.micrometer.core.instrument.simple.SimpleMeterRegistry()));
 
         assertTrue(insignias.buscarInsigniasVisibles(1L).isEmpty());
         assertEquals(1, insignias.buscarInsigniasObtenidas(1L).size());

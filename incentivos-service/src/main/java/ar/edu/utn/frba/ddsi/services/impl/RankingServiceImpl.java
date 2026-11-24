@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.services.impl;
 import ar.edu.utn.frba.ddsi.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.models.entities.Ranking.PosicionRanking;
 import ar.edu.utn.frba.ddsi.models.entities.Ranking.Ranking;
+import ar.edu.utn.frba.ddsi.observabilidad.MetricasIncentivos;
 import ar.edu.utn.frba.ddsi.repositories.DonanteRepository;
 import ar.edu.utn.frba.ddsi.repositories.RankingRepository;
 import ar.edu.utn.frba.ddsi.services.RankingService;
@@ -25,14 +26,17 @@ public class RankingServiceImpl implements RankingService {
     private final RankingRepository rankingRepository;
     private final ZoneId zona;
     private final boolean mesEnCurso;
+    private final MetricasIncentivos metricas;
 
     public RankingServiceImpl(DonanteRepository donanteRepository, RankingRepository rankingRepository,
                               @Value("${incentivos.ranking.zona}") String zona,
-                              @Value("${incentivos.ranking.mes-en-curso:false}") boolean mesEnCurso) {
+                              @Value("${incentivos.ranking.mes-en-curso:false}") boolean mesEnCurso,
+                              MetricasIncentivos metricas) {
         this.donanteRepository = donanteRepository;
         this.rankingRepository = rankingRepository;
         this.zona = ZoneId.of(zona);
         this.mesEnCurso = mesEnCurso;
+        this.metricas = metricas;
     }
 
     @Override
@@ -44,9 +48,16 @@ public class RankingServiceImpl implements RankingService {
     @Override
     @Transactional
     public Ranking calcularRankingMensual(YearMonth fecha) {
-        Ranking ranking = Ranking.calcular(fecha, donanteRepository.findAll());
-        rankingRepository.save(ranking);
-        return ranking;
+        return calcular(fecha, "demanda");
+    }
+
+    private Ranking calcular(YearMonth fecha, String origen) {
+        return metricas.medirCalculoDeRanking(origen, () -> {
+            Ranking ranking = Ranking.calcular(fecha, donanteRepository.findAll());
+            rankingRepository.save(ranking);
+            LOGGER.info("Ranking de {} calculado ({}): {} donantes", fecha, origen, ranking.getPosiciones().size());
+            return ranking;
+        });
     }
 
     @Override
@@ -61,8 +72,7 @@ public class RankingServiceImpl implements RankingService {
     @Transactional
     public Ranking calcularRankingProgramado() {
         YearMonth mes = mesEnCurso ? YearMonth.now(zona) : YearMonth.now(zona).minusMonths(1);
-        LOGGER.info("Calculando el ranking programado de {}", mes);
-        return calcularRankingMensual(mes);
+        return calcular(mes, "programado");
     }
 
     @Override

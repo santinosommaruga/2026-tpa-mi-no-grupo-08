@@ -1,0 +1,156 @@
+{
+  "uid": "donatrack-servicio",
+  "title": "DonaTrack · Golden Signals por servicio",
+  "description": "Las 4 señales de oro (latencia, tráfico, errores, saturación), métricas de negocio y logs de cada servicio de DonaTrack",
+  "tags": ["donatrack", "golden-signals"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-30m", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "servicio",
+        "label": "Servicio",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "query": "label_values(http_server_requests_milliseconds_count, job)",
+        "refresh": 2,
+        "current": { "text": "incentivos-service", "value": "incentivos-service" }
+      }
+    ]
+  },
+  "panels": [
+    { "type": "row", "title": "Golden Signals", "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }, "collapsed": false, "panels": [] },
+    {
+      "id": 1, "type": "stat", "title": "Tráfico (pedidos/s)",
+      "description": "Pedidos HTTP por segundo, sin contar /actuator",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 1 },
+      "fieldConfig": { "defaults": { "unit": "reqps", "decimals": 2 }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "graphMode": "area", "colorMode": "value" },
+      "targets": [ { "refId": "A", "expr": "sum(rate(http_server_requests_milliseconds_count{job=\"$servicio\", uri!~\"/actuator.*\"}[$__rate_interval]))" } ]
+    },
+    {
+      "id": 2, "type": "stat", "title": "Errores (% de respuestas 5xx)",
+      "description": "Proporción de pedidos que terminan en error del servidor",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 1 },
+      "fieldConfig": { "defaults": { "unit": "percent", "decimals": 2,
+        "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 1 }, { "color": "red", "value": 5 } ] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "graphMode": "area", "colorMode": "background" },
+      "targets": [ { "refId": "A", "expr": "100 * (sum(rate(http_server_requests_milliseconds_count{job=\"$servicio\", uri!~\"/actuator.*\", status=~\"5..\"}[$__rate_interval])) or vector(0)) / sum(rate(http_server_requests_milliseconds_count{job=\"$servicio\", uri!~\"/actuator.*\"}[$__rate_interval]))" } ]
+    },
+    {
+      "id": 3, "type": "stat", "title": "Latencia p95",
+      "description": "El 95 % de los pedidos tarda menos que esto (el promedio miente)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 1 },
+      "fieldConfig": { "defaults": { "unit": "ms", "decimals": 0,
+        "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 500 }, { "color": "red", "value": 2000 } ] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "graphMode": "area", "colorMode": "background" },
+      "targets": [ { "refId": "A", "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_milliseconds_bucket{job=\"$servicio\", uri!~\"/actuator.*\"}[$__rate_interval])))" } ]
+    },
+    {
+      "id": 4, "type": "stat", "title": "Saturación (CPU del proceso)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 1 },
+      "fieldConfig": { "defaults": { "unit": "percentunit", "decimals": 1, "max": 1,
+        "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 0.7 }, { "color": "red", "value": 0.9 } ] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "graphMode": "area", "colorMode": "background" },
+      "targets": [ { "refId": "A", "expr": "max(process_cpu_usage{job=\"$servicio\"})" } ]
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Tráfico por endpoint (pedidos/s)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 5 },
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "targets": [ { "refId": "A", "legendFormat": "{{method}} {{uri}}", "expr": "sum by (method, uri) (rate(http_server_requests_milliseconds_count{job=\"$servicio\", uri!~\"/actuator.*\"}[$__rate_interval]))" } ]
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "Latencia p50 / p95 / p99",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 5 },
+      "fieldConfig": { "defaults": { "unit": "ms" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "legendFormat": "p50", "expr": "histogram_quantile(0.50, sum by (le) (rate(http_server_requests_milliseconds_bucket{job=\"$servicio\", uri!~\"/actuator.*\"}[$__rate_interval])))" },
+        { "refId": "B", "legendFormat": "p95", "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_milliseconds_bucket{job=\"$servicio\", uri!~\"/actuator.*\"}[$__rate_interval])))" },
+        { "refId": "C", "legendFormat": "p99", "expr": "histogram_quantile(0.99, sum by (le) (rate(http_server_requests_milliseconds_bucket{job=\"$servicio\", uri!~\"/actuator.*\"}[$__rate_interval])))" }
+      ]
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "Respuestas por código HTTP",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 13 },
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "targets": [ { "refId": "A", "legendFormat": "{{status}}", "expr": "sum by (status) (rate(http_server_requests_milliseconds_count{job=\"$servicio\", uri!~\"/actuator.*\"}[$__rate_interval]))" } ]
+    },
+    {
+      "id": 8, "type": "timeseries", "title": "Saturación: memoria heap, pool de conexiones a la base y CPU",
+      "description": "El pool de la base no aplica a los servicios con Mongo (logística)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 13 },
+      "fieldConfig": { "defaults": { "unit": "percentunit", "max": 1, "min": 0 }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "legendFormat": "Memoria heap", "expr": "sum(jvm_memory_used_bytes{job=\"$servicio\", area=\"heap\"}) / sum(jvm_memory_max_bytes{job=\"$servicio\", area=\"heap\"} > 0)" },
+        { "refId": "B", "legendFormat": "Pool de conexiones BD", "expr": "sum(hikaricp_connections_active{job=\"$servicio\"}) / sum(hikaricp_connections_max{job=\"$servicio\"})" },
+        { "refId": "C", "legendFormat": "CPU", "expr": "max(process_cpu_usage{job=\"$servicio\"})" }
+      ]
+    },
+    { "type": "row", "title": "Negocio (servicio de incentivos)", "gridPos": { "h": 1, "w": 24, "x": 0, "y": 21 }, "collapsed": false, "panels": [] },
+    {
+      "id": 9, "type": "timeseries", "title": "Misiones completadas por tipo",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 22 },
+      "fieldConfig": { "defaults": { "unit": "short", "decimals": 0 }, "overrides": [] },
+      "targets": [ { "refId": "A", "legendFormat": "{{tipo}}", "expr": "sum by (tipo) (increase(incentivos_misiones_completadas_total[$__range]))" } ]
+    },
+    {
+      "id": 10, "type": "timeseries", "title": "Ascensos de categoría e insignias difundidas",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 22 },
+      "fieldConfig": { "defaults": { "unit": "short", "decimals": 0 }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "legendFormat": "Ascensos a {{categoria}}", "expr": "sum by (categoria) (increase(incentivos_categorias_ascensos_total[$__range]))" },
+        { "refId": "B", "legendFormat": "Insignias difundidas ({{resultado}})", "expr": "sum by (resultado) (increase(incentivos_insignias_difundidas_total[$__range]))" }
+      ]
+    },
+    {
+      "id": 11, "type": "timeseries", "title": "Cálculo del ranking mensual (duración)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 22 },
+      "fieldConfig": { "defaults": { "unit": "ms" }, "overrides": [] },
+      "targets": [ { "refId": "A", "legendFormat": "{{origen}}", "expr": "sum by (origen) (rate(incentivos_ranking_calculo_milliseconds_sum[$__rate_interval])) / sum by (origen) (rate(incentivos_ranking_calculo_milliseconds_count[$__rate_interval]))" } ]
+    },
+    { "type": "row", "title": "Mensajería (RabbitMQ)", "gridPos": { "h": 1, "w": 24, "x": 0, "y": 30 }, "collapsed": false, "panels": [] },
+    {
+      "id": 12, "type": "timeseries", "title": "Mensajes publicados, consumidos y rechazados",
+      "description": "Rechazados = fallaron después de los reintentos y fueron a la cola de errores",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 31 },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "legendFormat": "Publicados", "expr": "sum(increase(rabbitmq_published_total{job=\"$servicio\"}[$__rate_interval]))" },
+        { "refId": "B", "legendFormat": "Consumidos", "expr": "sum(increase(rabbitmq_consumed_total{job=\"$servicio\"}[$__rate_interval]))" },
+        { "refId": "C", "legendFormat": "Rechazados", "expr": "sum(increase(rabbitmq_rejected_total{job=\"$servicio\"}[$__rate_interval]))" },
+        { "refId": "D", "legendFormat": "Fallaron al publicar", "expr": "sum(increase(rabbitmq_failed_to_publish_total{job=\"$servicio\"}[$__rate_interval]))" }
+      ]
+    },
+    { "type": "row", "title": "Logs", "gridPos": { "h": 1, "w": 24, "x": 0, "y": 39 }, "collapsed": false, "panels": [] },
+    {
+      "id": 13, "type": "timeseries", "title": "Logs por nivel",
+      "datasource": { "type": "loki", "uid": "loki" },
+      "gridPos": { "h": 6, "w": 24, "x": 0, "y": 40 },
+      "fieldConfig": { "defaults": { "unit": "short", "custom": { "drawStyle": "bars", "fillOpacity": 80 } }, "overrides": [] },
+      "targets": [ { "refId": "A", "legendFormat": "{{detected_level}}", "expr": "sum by (detected_level) (count_over_time({service_name=\"$servicio\"} [$__interval]))" } ]
+    },
+    {
+      "id": 14, "type": "logs", "title": "Logs del servicio (desplegá una línea y usá el trace_id para ver su traza)",
+      "datasource": { "type": "loki", "uid": "loki" },
+      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 46 },
+      "options": { "showTime": true, "wrapLogMessage": true, "sortOrder": "Descending", "enableLogDetails": true },
+      "targets": [ { "refId": "A", "expr": "{service_name=\"$servicio\"}" } ]
+    }
+  ]
+}
