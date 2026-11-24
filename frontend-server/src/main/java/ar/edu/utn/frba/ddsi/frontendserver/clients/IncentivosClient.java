@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.frontendserver.clients;
 
 import ar.edu.utn.frba.ddsi.frontendserver.dto.incentivos.InsigniaDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.incentivos.ImpactoDonanteDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.incentivos.MetricasDonanteDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.incentivos.MisionActualDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.incentivos.MisionCompletadaDTO;
@@ -38,6 +39,10 @@ public class IncentivosClient extends ApiClient {
 
     public MetricasDonanteDTO metricas(Long idDonante) {
         return llamar(() -> http.get().uri(BASE + "/donantes/{id}/metricas", idDonante).retrieve().body(MetricasDonanteDTO.class));
+    }
+
+    public ImpactoDonanteDTO impacto(Long idDonante) {
+        return llamar(() -> http.get().uri(BASE + "/donantes/{id}/impacto", idDonante).retrieve().body(ImpactoDonanteDTO.class));
     }
 
     // 404 si el donante no tiene una misión en curso

@@ -148,6 +148,16 @@ public class DonanteController {
         } catch (ApiException | ServicioNoDisponibleException e) {
             model.addAttribute("errorServicio", e.getMessage());
         }
+        // Por separado: si incentivos no responde, los datos personales se muestran igual
+        try {
+            model.addAttribute("panelImpacto", incentivosService.panelImpacto(idDonante));
+        } catch (ApiException e) {
+            model.addAttribute("errorImpacto", e.getStatus() == 404
+                    ? "Todavía no estás registrado en el programa de incentivos. Tu impacto aparece con tu primera donación."
+                    : e.getMessage());
+        } catch (ServicioNoDisponibleException e) {
+            model.addAttribute("errorImpacto", e.getMessage());
+        }
         return "donante/perfil";
     }
 

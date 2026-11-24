@@ -5,15 +5,23 @@
 
       <div th:replace="~{fragments/ui :: encabezado(icono='👤', subtitulo='Tus datos personales, medios de contacto y tu impacto acumulado en la plataforma.', acciones=~{::acciones})}">
         <div class="head-actions" th:ref="acciones">
-          <span class="badge badge-info" title="Categoría visible públicamente junto a tu nombre">Colaborador</span>
+          <span th:if="${panelImpacto?.categoria != null}" class="badge badge-info" title="Categoría visible públicamente junto a tu nombre"
+                th:switch="${panelImpacto.categoria}"><th:block th:case="'SOSTENEDOR'">Sostenedor</th:block><th:block th:case="'TRANSFORMADOR'">Transformador</th:block><th:block th:case="*">Colaborador</th:block></span>
         </div>
       </div>
 
-      <div class="grid grid-4">
-        <div class="card stat"><span class="num">12</span><span class="lbl">Donaciones históricas</span></div>
-        <div class="card stat"><span class="num">7</span><span class="lbl">Organizaciones ayudadas</span></div>
-        <div class="card stat"><span class="num">3</span><span class="lbl">Insignias obtenidas</span></div>
-        <div class="card stat"><span class="num">#14</span><span class="lbl">Ranking de donantes activos</span></div>
+      <div th:replace="${sinVincular} ? ~{fragments/ui :: sinVincular('donante')} : ~{}"></div>
+      <p th:if="${errorImpacto}" class="banner banner-info" role="status"><span aria-hidden="true">ℹ️</span> <span th:text="${errorImpacto}">Incentivos no disponible</span></p>
+
+      <!--/* Totales del panel de impacto (incentivos) */-->
+      <div class="grid grid-4" th:if="${panelImpacto != null}" th:with="i=${panelImpacto.impacto}">
+        <div class="card stat"><span class="num" th:text="${i.donacionesTotales}">12</span><span class="lbl">Donaciones históricas</span></div>
+        <div class="card stat"><span class="num" th:text="${i.organizacionesAsistidas}">7</span><span class="lbl">Organizaciones ayudadas</span></div>
+        <div class="card stat"><span class="num" th:text="${i.insigniasObtenidas}">3</span><span class="lbl">Insignias obtenidas</span></div>
+        <div class="card stat" th:title="${panelImpacto.mesRanking != null} ? 'Ranking de ' + ${panelImpacto.mesRanking} : 'Todavía no aparecés en un ranking mensual'">
+          <span class="num" th:text="${i.posicionRanking != null} ? '#' + ${i.posicionRanking} : '—'">#14</span>
+          <span class="lbl" th:text="${panelImpacto.mesRanking != null} ? 'Ranking de ' + ${panelImpacto.mesRanking} : 'Ranking de donantes activos'">Ranking de donantes activos</span>
+        </div>
       </div>
 
       <div class="grid grid-2" style="margin-top:var(--space-5);align-items:start">
@@ -70,19 +78,28 @@
         <section aria-labelledby="impacto-title">
           <div class="card card-pad">
             <h2 id="impacto-title" style="font-size:var(--text-lg)">Mi impacto</h2>
-            <p class="text-small text-muted">Evolución de tus donaciones en los últimos 6 meses.</p>
-            <div style="display:flex;align-items:flex-end;gap:var(--space-2);height:140px" role="img" aria-label="Gráfico de barras: abril 1 donación, mayo 2, junio 1, julio 3, agosto 2, septiembre 3.">
-              <div style="flex:1;background:var(--color-primary-soft);border-radius:6px 6px 0 0;height:33%" title="Abril: 1"></div>
-              <div style="flex:1;background:var(--color-primary-soft);border-radius:6px 6px 0 0;height:66%" title="Mayo: 2"></div>
-              <div style="flex:1;background:var(--color-primary-soft);border-radius:6px 6px 0 0;height:33%" title="Junio: 1"></div>
-              <div style="flex:1;background:var(--color-primary-hover);border-radius:6px 6px 0 0;height:100%" title="Julio: 3"></div>
-              <div style="flex:1;background:var(--color-primary-soft);border-radius:6px 6px 0 0;height:66%" title="Agosto: 2"></div>
-              <div style="flex:1;background:var(--color-primary);border-radius:6px 6px 0 0;height:100%" title="Septiembre: 3"></div>
+            <p th:if="${panelImpacto == null}" class="text-small text-muted">Cuando estés en el programa de incentivos vas a ver acá la evolución de tus donaciones.</p>
+            <th:block th:if="${panelImpacto != null}">
+            <p class="text-small text-muted">Evolución de tus donaciones en los últimos 6 meses.
+              <th:block th:text="${panelImpacto.impacto.donacionesEntregadas} + ' llegaron a una entidad y donaste ' + ${panelImpacto.impacto.bienesDonados} + ' bienes en total.'"></th:block></p>
+            <!--/* La altura de cada barra es el % respecto del mes con más donaciones; el mes actual va más oscuro */-->
+            <div style="display:flex;align-items:flex-end;gap:var(--space-2);height:140px" role="img"
+                 th:aria-label="'Gráfico de barras: ' + ${#strings.listJoin(panelImpacto.barras.![mes + ' ' + donaciones + (donaciones == 1 ? ' donación' : ' donaciones')], ', ')}">
+              <div th:each="b : ${panelImpacto.barras}"
+                   th:style="'flex:1;border-radius:6px 6px 0 0;min-height:4px;height:' + ${b.altura} + '%;background:' + (${b.actual} ? 'var(--color-primary)' : 'var(--color-primary-soft)')"
+                   th:title="${b.mes} + ': ' + ${b.donaciones} + (${b.donaciones} == 1 ? ' donación' : ' donaciones') + ', ' + ${b.entregadas} + ' entregadas'"></div>
             </div>
             <div style="display:flex;gap:var(--space-2)" class="text-small text-muted" aria-hidden="true">
-              <span style="flex:1;text-align:center">Abr</span><span style="flex:1;text-align:center">May</span><span style="flex:1;text-align:center">Jun</span><span style="flex:1;text-align:center">Jul</span><span style="flex:1;text-align:center">Ago</span><span style="flex:1;text-align:center">Sep</span>
+              <span th:each="b : ${panelImpacto.barras}" style="flex:1;text-align:center" th:text="${b.etiqueta}">Nov</span>
             </div>
-            <p class="banner banner-success" style="margin-top:var(--space-4)"><span aria-hidden="true">📈</span> Donaste un 50% más que el mes pasado. ¡Gracias por tu compromiso!</p>
+            <!--/* Comparación con el mes anterior */-->
+            <p th:if="${panelImpacto.variacionMensual != null and panelImpacto.variacionMensual > 0}" class="banner banner-success" style="margin-top:var(--space-4)">
+              <span aria-hidden="true">📈</span> <span th:text="'Donaste un ' + ${panelImpacto.variacionMensual} + '% más que el mes pasado. ¡Gracias por tu compromiso!'">Donaste un 50% más que el mes pasado.</span></p>
+            <p th:if="${panelImpacto.variacionMensual != null and panelImpacto.variacionMensual == 0}" class="banner banner-info" style="margin-top:var(--space-4)">
+              <span aria-hidden="true">➖</span> Donaste lo mismo que el mes pasado.</p>
+            <p th:if="${panelImpacto.variacionMensual != null and panelImpacto.variacionMensual < 0}" class="banner banner-info" style="margin-top:var(--space-4)">
+              <span aria-hidden="true">📉</span> <span th:text="'Este mes donaste un ' + ${-panelImpacto.variacionMensual} + '% menos que el anterior. ¡Todavía estás a tiempo!'">Este mes donaste menos.</span></p>
+            </th:block>
           </div>
 
           <div class="card card-pad" style="margin-top:var(--space-4)">
