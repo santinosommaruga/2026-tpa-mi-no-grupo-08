@@ -16,6 +16,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.TipoContactoEnum
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.TipoDonante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.TipoJuridico;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.TipoNotificacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.TipoRepresentado;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonanteRepository;
@@ -32,6 +33,9 @@ import lombok.AllArgsConstructor;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ar.edu.utn.frba.ddsi.donaciones.dto.notificacion.NotificacionRequest;
+import ar.edu.utn.frba.ddsi.donaciones.events.NotificacionPublisher;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.MedioNotificacion;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -65,6 +69,7 @@ public class DonanteServiceImpl implements DonanteService {
     private final AtomicReference<ImportacionTareaInternal> tareaActivaRef = new AtomicReference<>(null);
     private final ExecutorService queueExecutor = Executors.newSingleThreadExecutor();
 
+    private final NotificacionPublisher notificacionPublisher;
 
     private void validateRequest(ImportacionDonantesRequest request) {
         if (request == null || request.path() == null || request.path().isBlank()) {
@@ -389,6 +394,7 @@ public class DonanteServiceImpl implements DonanteService {
                             } else {
                                 // DONANTE NUEVO
                                 donantesAGuardar.add(donanteNuevo);
+                                enviarEmailBienvenida(donanteNuevo);
                             }
                         } else {
                             donantesAGuardar.add(donanteNuevo);
@@ -421,6 +427,22 @@ public class DonanteServiceImpl implements DonanteService {
             progresoMap.put(keyPath, new ImportacionProgresoResponse(
                     keyPath, procesados, totalRegistros, 100, "ERROR"
             ));
+        }
+    }
+
+    private void enviarEmailBienvenida(Donante donante) {
+        try {
+            String email = contactoHandler.getContacto(donante.getContactos(), TipoContactoEnum.MAIL);
+            if (email != null && !email.isBlank()) {
+                String nombre = donante.getNombreORazonSocial() != null ? donante.getNombreORazonSocial() : "Donante";
+                String mensaje = "¡Bienvenido/a a DonaTrack, " + nombre + "! "
+                    + "Gracias por registrarte como donante. "
+                    + "Tu generosidad marca la diferencia.";
+                notificacionPublisher.publicar(new NotificacionRequest(email, mensaje, MedioNotificacion.EMAIL, TipoNotificacion.BIENVENIDA));
+            }
+        } catch (Exception e) {
+            System.err.println("No se pudo enviar email de bienvenida a donante "
+                + donante.getDocumentoOCuil() + ": " + e.getMessage());
         }
     }
 

@@ -2,11 +2,12 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.notificacion.NotificacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.events.NotificacionPublisher;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.MedioNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.MedioNotificacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.contacto.Contacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.TipoNotificacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonanteRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.RepresentanteRepository;
@@ -48,7 +49,8 @@ public class NotificacionAsignacionServiceImpl implements NotificacionAsignacion
     notificacionPublisher.publicar(new NotificacionRequest(
         contacto.getContacto(),
         "Se le asignó una donación: " + donacion.getDescripcion(),
-        obtenerMedio(contacto)
+        obtenerMedio(contacto),
+        TipoNotificacion.DONACION_RECIBIDA
     ));
   }
 
@@ -68,7 +70,8 @@ public class NotificacionAsignacionServiceImpl implements NotificacionAsignacion
     notificacionPublisher.publicar(new NotificacionRequest(
         contacto.getContacto(),
         "Tu donación fue asignada a " + entidad.getRazonSocial(),
-        obtenerMedio(contacto)
+        obtenerMedio(contacto),
+        TipoNotificacion.DONACION_RECIBIDA
     ));
   }
 
