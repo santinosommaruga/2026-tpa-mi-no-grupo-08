@@ -38,6 +38,17 @@ public class NotificacionRabbitConfig {
         .build();
   }
 
+  // Cola de espera: no tiene consumidor. Cada mensaje vive acá el tiempo de espera y cuando se vence
+  // RabbitMQ lo devuelve al exchange con la routing key de siempre, o sea, a la cola principal
+  @Bean
+  public Queue notificacionesEspera(@Value("${notificaciones.rabbit.espera-ms}") int esperaMs) {
+    return QueueBuilder.durable(queueName + ".espera")
+        .ttl(esperaMs)
+        .deadLetterExchange(exchangeName)
+        .deadLetterRoutingKey(routingKey)
+        .build();
+  }
+
   @Bean
   public Queue notificacionesDlq() {
     return QueueBuilder.durable(dlqName()).build();
