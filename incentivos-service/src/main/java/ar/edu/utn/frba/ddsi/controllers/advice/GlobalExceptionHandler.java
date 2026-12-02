@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.controllers.advice;
 import ar.edu.utn.frba.ddsi.dtos.ErrorResponse;
 import ar.edu.utn.frba.ddsi.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.ddsi.exceptions.ServicioNoDisponibleException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessResourceFailureException;
@@ -47,6 +48,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleIntegridad(DataIntegrityViolationException ex) {
         LOGGER.warn("Violación de integridad de datos: {}", ex.getMostSpecificCause().getMessage());
         return build(HttpStatus.CONFLICT, "conflict", "La operación viola una restricción de los datos");
+    }
+
+    // Un servicio del que dependemos (donaciones) no respondió
+    @ExceptionHandler(ServicioNoDisponibleException.class)
+    public ResponseEntity<ErrorResponse> handleServicioNoDisponible(ServicioNoDisponibleException ex) {
+        LOGGER.warn(ex.getMessage());
+        return build(HttpStatus.SERVICE_UNAVAILABLE, "service_unavailable", ex.getMessage());
     }
 
     // MySQL caído o sin conexiones disponibles

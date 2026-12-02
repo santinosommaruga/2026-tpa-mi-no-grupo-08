@@ -152,10 +152,11 @@ class IntegracionDonacionesTest {
     }
 
     @Test
-    void siDonacionesNoRespondeNoSeRecalculaNiSeGuarda() {
+    void siDonacionesNoRespondeNoSeRecalculaNiSeGuardaYAvisaParaReintentar() {
         when(donacionesClient.obtenerDonacionesPorDonante(1L)).thenThrow(mock(FeignException.class));
 
-        assertDoesNotThrow(() -> service.chequearEstadoMisionYCategoria(1L));
+        // La excepción hace que el mensaje de RabbitMQ se reintente más tarde en lugar de perderse
+        assertThrows(ar.edu.utn.frba.ddsi.exceptions.ServicioNoDisponibleException.class, () -> service.chequearEstadoMisionYCategoria(1L));
 
         verify(donanteRepository, never()).save(any());
     }
