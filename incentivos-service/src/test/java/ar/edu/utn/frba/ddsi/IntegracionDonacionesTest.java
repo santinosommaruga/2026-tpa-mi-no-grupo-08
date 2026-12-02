@@ -77,7 +77,7 @@ class IntegracionDonacionesTest {
         });
 
         service = new DonacionServiceImpl(donanteRepository, donacionRepository, mock(InsigniaService.class),
-                donacionesClient, new DonacionRemotaMapper(), mock(NotificacionIncentivosService.class));
+                donacionesClient, new DonacionRemotaMapper(), mock(NotificacionIncentivosService.class), new ar.edu.utn.frba.ddsi.observabilidad.MetricasIncentivos(new io.micrometer.core.instrument.simple.SimpleMeterRegistry()));
     }
 
     private void donar(long idSegmentada, long idSubcategoria, float cantidad, String estado) {

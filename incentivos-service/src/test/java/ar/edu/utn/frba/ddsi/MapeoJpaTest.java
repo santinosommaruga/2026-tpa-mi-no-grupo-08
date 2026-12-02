@@ -8,6 +8,8 @@ import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
 import ar.edu.utn.frba.ddsi.models.entities.Donacion.ItemDonacion.ItemDonacion;
 import ar.edu.utn.frba.ddsi.models.entities.Donante.Donante;
 import ar.edu.utn.frba.ddsi.models.entities.Insignia.Insignia;
+import ar.edu.utn.frba.ddsi.models.entities.Entrega.EntregaRecibida;
+import ar.edu.utn.frba.ddsi.repositories.spring.EntregaRecibidaRepositorySpringData;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.Mision;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.TipoMision.Completitud;
 import ar.edu.utn.frba.ddsi.models.entities.Mision.TipoMision.DonacionesExitosas;
@@ -48,11 +50,12 @@ class MapeoJpaTest {
     private static final List<Class<?>> ENTIDADES = List.of(
             Donante.class, Categoria.class, Mision.class, Completitud.class, DonacionesExitosas.class,
             HabilDonador.class, Racha.class, Insignia.class, Donacion.class, ItemDonacion.class,
-            Bien.class, SubcategoriaBien.class, CategoriaBien.class, PosicionRanking.class, YearMonthConverter.class);
+            Bien.class, SubcategoriaBien.class, CategoriaBien.class, PosicionRanking.class, YearMonthConverter.class, EntregaRecibida.class);
 
     private static final List<Class<?>> REPOSITORIOS = List.of(
             DonanteRepositorySpringData.class, DonacionRepositorySpringData.class, MisionRepositorySpringData.class,
-            InsigniaRepositorySpringData.class, PosicionRankingRepositorySpringData.class);
+            InsigniaRepositorySpringData.class, PosicionRankingRepositorySpringData.class,
+            EntregaRecibidaRepositorySpringData.class);
 
     // DDL generado para MySQL: sirve como referencia para el DER físico
     private static final Path DDL = Path.of("target", "ddl-incentivos.sql");

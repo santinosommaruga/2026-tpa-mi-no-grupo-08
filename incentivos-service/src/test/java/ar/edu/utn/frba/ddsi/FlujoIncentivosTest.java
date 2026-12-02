@@ -84,7 +84,7 @@ class FlujoIncentivosTest {
         insigniaService = mock(InsigniaService.class);
         notificaciones = mock(NotificacionIncentivosService.class);
         service = new DonacionServiceImpl(donanteRepository, donacionRepository, insigniaService,
-                donacionesClient, new DonacionRemotaMapper(), notificaciones);
+                donacionesClient, new DonacionRemotaMapper(), notificaciones, new ar.edu.utn.frba.ddsi.observabilidad.MetricasIncentivos(new io.micrometer.core.instrument.simple.SimpleMeterRegistry()));
     }
 
     private Categoria categoria(TipoCategoria tipo, Mision... misiones) {

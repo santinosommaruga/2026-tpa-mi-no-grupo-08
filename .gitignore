@@ -51,3 +51,6 @@ build/
 
 ### Fotos de evidencia que sube el front ###
 **/fotos-entregas/
+
+### Variables locales de docker compose ###
+.env

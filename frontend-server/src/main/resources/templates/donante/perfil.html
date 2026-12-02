@@ -5,84 +5,102 @@
 
       <div th:replace="~{fragments/ui :: encabezado(icono='👤', subtitulo='Tus datos personales, medios de contacto y tu impacto acumulado en la plataforma.', acciones=~{::acciones})}">
         <div class="head-actions" th:ref="acciones">
-          <span class="badge badge-info" title="Categoría visible públicamente junto a tu nombre">Colaborador</span>
+          <span th:if="${panelImpacto?.categoria != null}" class="badge badge-info" title="Categoría visible públicamente junto a tu nombre"
+                th:switch="${panelImpacto.categoria}"><th:block th:case="'SOSTENEDOR'">Sostenedor</th:block><th:block th:case="'TRANSFORMADOR'">Transformador</th:block><th:block th:case="*">Colaborador</th:block></span>
         </div>
       </div>
 
-      <div class="grid grid-4">
-        <div class="card stat"><span class="num">12</span><span class="lbl">Donaciones históricas</span></div>
-        <div class="card stat"><span class="num">7</span><span class="lbl">Organizaciones ayudadas</span></div>
-        <div class="card stat"><span class="num">3</span><span class="lbl">Insignias obtenidas</span></div>
-        <div class="card stat"><span class="num">#14</span><span class="lbl">Ranking de donantes activos</span></div>
+      <div th:replace="${sinVincular} ? ~{fragments/ui :: sinVincular('donante')} : ~{}"></div>
+      <p th:if="${errorImpacto}" class="banner banner-info" role="status"><span aria-hidden="true">ℹ️</span> <span th:text="${errorImpacto}">Incentivos no disponible</span></p>
+
+      <!--/* Totales del panel de impacto (incentivos) */-->
+      <div class="grid grid-4" th:if="${panelImpacto != null}" th:with="i=${panelImpacto.impacto}">
+        <div class="card stat"><span class="num" th:text="${i.donacionesTotales}">12</span><span class="lbl">Donaciones históricas</span></div>
+        <div class="card stat"><span class="num" th:text="${i.organizacionesAsistidas}">7</span><span class="lbl">Organizaciones ayudadas</span></div>
+        <div class="card stat"><span class="num" th:text="${i.insigniasObtenidas}">3</span><span class="lbl">Insignias obtenidas</span></div>
+        <div class="card stat" th:title="${panelImpacto.mesRanking != null} ? 'Ranking de ' + ${panelImpacto.mesRanking} : 'Todavía no aparecés en un ranking mensual'">
+          <span class="num" th:text="${i.posicionRanking != null} ? '#' + ${i.posicionRanking} : '—'">#14</span>
+          <span class="lbl" th:text="${panelImpacto.mesRanking != null} ? 'Ranking de ' + ${panelImpacto.mesRanking} : 'Ranking de donantes activos'">Ranking de donantes activos</span>
+        </div>
       </div>
 
       <div class="grid grid-2" style="margin-top:var(--space-5);align-items:start">
         <section class="card card-pad" aria-labelledby="datos-title">
           <h2 id="datos-title" style="font-size:var(--text-lg)">Datos personales</h2>
-          <form>
-            <div class="form-grid">
-              <div class="field">
-                <label for="p-nombre">Nombre</label>
-                <input class="input" id="p-nombre" type="text" value="Ana" autocomplete="given-name">
-              </div>
-              <div class="field">
-                <label for="p-apellido">Apellido</label>
-                <input class="input" id="p-apellido" type="text" value="García" autocomplete="family-name">
-              </div>
-              <div class="field">
-                <label for="p-edad">Edad</label>
-                <input class="input" id="p-edad" type="number" value="26">
-              </div>
-              <div class="field">
-                <label for="p-doc">Nro. Documento</label>
-                <input class="input" id="p-doc" type="text" value="12.345.678" readonly aria-describedby="hint-doc">
-                <p class="hint" id="hint-doc">El documento no puede modificarse. Contactá al soporte si hay un error.</p>
-              </div>
-              <div class="field full">
-                <label for="p-dir">Dirección</label>
-                <input class="input" id="p-dir" type="text" value="Av. Corrientes 1234, CABA" autocomplete="street-address">
-              </div>
-              <div class="field">
-                <label for="p-email">Correo electrónico</label>
-                <input class="input" id="p-email" type="email" value="ana@email.com" autocomplete="email">
-              </div>
-              <div class="field">
-                <label for="p-tel">Teléfono</label>
-                <input class="input" id="p-tel" type="tel" value="+54 9 11 5555-5555" autocomplete="tel">
-              </div>
-              <fieldset class="full">
-                <legend>Medio de contacto preferido</legend>
-                <div class="segmented">
-                  <label class="seg"><input type="radio" name="p-medio" checked><span class="soft"><span aria-hidden="true">📧</span> Email</span></label>
-                  <label class="seg"><input type="radio" name="p-medio"><span class="soft"><span aria-hidden="true">📞</span> Teléfono</span></label>
-                  <label class="seg"><input type="radio" name="p-medio"><span class="soft"><span aria-hidden="true">💬</span> WhatsApp</span></label>
-                </div>
-                <p class="hint">Por este medio vas a recibir las notificaciones del sistema.</p>
-              </fieldset>
+          <p th:if="${donante == null}" class="text-small text-muted">No pudimos traer tus datos del servicio de donaciones.</p>
+          <!--/* Datos del servicio de donaciones; cambian según sea persona humana o jurídica */-->
+          <div th:if="${donante != null}" th:with="d=${donante}, juridico=${donante.tipoDonante == 'JURIDICO'}" class="form-grid">
+            <div class="field full">
+              <label for="p-nombre" th:text="${juridico} ? 'Razón social' : 'Nombre y apellido'">Nombre y apellido</label>
+              <input class="input" id="p-nombre" type="text" readonly th:value="${d.nombreORazonSocial}" value="Ana García">
             </div>
-            <div class="form-actions">
-              <button class="btn btn-outline" type="reset" data-toast="Se descartaron los cambios." data-toast-type="info">Descartar cambios</button>
-              <button class="btn btn-primary" type="button" data-toast="Perfil actualizado correctamente." data-spin><span class="spinner" aria-hidden="true"></span> Guardar cambios</button>
+            <div class="field">
+              <label for="p-doc" th:text="${juridico} ? 'CUIT' : 'Nro. Documento'">Nro. Documento</label>
+              <input class="input" id="p-doc" type="text" readonly th:value="${d.numeroDocumentoOCuil}" value="12345678">
             </div>
-          </form>
+            <div class="field" th:if="${!juridico}">
+              <label for="p-nac">Fecha de nacimiento</label>
+              <input class="input" id="p-nac" type="text" readonly
+                     th:value="${d.fechaDeNacimiento != null} ? ${#temporals.format(d.fechaDeNacimiento, 'dd/MM/yyyy')} : '—'" value="01/01/2000">
+            </div>
+            <div class="field" th:if="${juridico}">
+              <label for="p-tipo">Tipo</label>
+              <input class="input" id="p-tipo" type="text" readonly th:value="${d.tipoJuridico} ?: '—'" value="ONG">
+            </div>
+            <div class="field" th:if="${juridico}">
+              <label for="p-rubro">Rubro</label>
+              <input class="input" id="p-rubro" type="text" readonly th:value="${d.rubro} ?: '—'" value="Alimentos">
+            </div>
+            <div class="field full">
+              <label for="p-dir">Dirección</label>
+              <input class="input" id="p-dir" type="text" readonly th:value="${d.direccion} ?: '—'" value="Av. Corrientes 1234, CABA">
+            </div>
+            <div class="field">
+              <label for="p-email">Correo electrónico</label>
+              <input class="input" id="p-email" type="email" readonly th:value="${d.mail} ?: '—'" value="ana@email.com">
+            </div>
+            <div class="field">
+              <label for="p-tel">Teléfono</label>
+              <input class="input" id="p-tel" type="tel" readonly th:value="${d.telefono} ?: '—'" value="+54 9 11 5555-5555">
+            </div>
+            <div class="field">
+              <label for="p-wpp">WhatsApp</label>
+              <input class="input" id="p-wpp" type="tel" readonly th:value="${d.whatsapp} ?: '—'" value="+54 9 11 5555-5555">
+            </div>
+            <div class="field">
+              <label for="p-medio">Medio de contacto preferido</label>
+              <input class="input" id="p-medio" type="text" readonly
+                     th:value="${d.tipoContactoPreferido == 'MAIL'} ? '📧 Email' : (${d.tipoContactoPreferido == 'TELEFONO'} ? '📞 Teléfono' : (${d.tipoContactoPreferido == 'WHATSAPP'} ? '💬 WhatsApp' : '—'))" value="📧 Email">
+            </div>
+            <p class="hint full">Por el medio preferido vas a recibir las notificaciones del sistema. Si hay un dato mal cargado, contactá al soporte.</p>
+          </div>
         </section>
 
         <section aria-labelledby="impacto-title">
           <div class="card card-pad">
             <h2 id="impacto-title" style="font-size:var(--text-lg)">Mi impacto</h2>
-            <p class="text-small text-muted">Evolución de tus donaciones en los últimos 6 meses.</p>
-            <div style="display:flex;align-items:flex-end;gap:var(--space-2);height:140px" role="img" aria-label="Gráfico de barras: abril 1 donación, mayo 2, junio 1, julio 3, agosto 2, septiembre 3.">
-              <div style="flex:1;background:var(--color-primary-soft);border-radius:6px 6px 0 0;height:33%" title="Abril: 1"></div>
-              <div style="flex:1;background:var(--color-primary-soft);border-radius:6px 6px 0 0;height:66%" title="Mayo: 2"></div>
-              <div style="flex:1;background:var(--color-primary-soft);border-radius:6px 6px 0 0;height:33%" title="Junio: 1"></div>
-              <div style="flex:1;background:var(--color-primary-hover);border-radius:6px 6px 0 0;height:100%" title="Julio: 3"></div>
-              <div style="flex:1;background:var(--color-primary-soft);border-radius:6px 6px 0 0;height:66%" title="Agosto: 2"></div>
-              <div style="flex:1;background:var(--color-primary);border-radius:6px 6px 0 0;height:100%" title="Septiembre: 3"></div>
+            <p th:if="${panelImpacto == null}" class="text-small text-muted">Cuando estés en el programa de incentivos vas a ver acá la evolución de tus donaciones.</p>
+            <th:block th:if="${panelImpacto != null}">
+            <p class="text-small text-muted">Evolución de tus donaciones en los últimos 6 meses.
+              <th:block th:text="${panelImpacto.impacto.donacionesEntregadas} + ' llegaron a una entidad y donaste ' + ${panelImpacto.impacto.bienesDonados} + ' bienes en total.'"></th:block></p>
+            <!--/* La altura de cada barra es el % respecto del mes con más donaciones; el mes actual va más oscuro */-->
+            <div style="display:flex;align-items:flex-end;gap:var(--space-2);height:140px" role="img"
+                 th:aria-label="'Gráfico de barras: ' + ${#strings.listJoin(panelImpacto.barras.![mes + ' ' + donaciones + (donaciones == 1 ? ' donación' : ' donaciones')], ', ')}">
+              <div th:each="b : ${panelImpacto.barras}"
+                   th:style="'flex:1;border-radius:6px 6px 0 0;min-height:4px;height:' + ${b.altura} + '%;background:' + (${b.actual} ? 'var(--color-primary)' : 'var(--color-primary-soft)')"
+                   th:title="${b.mes} + ': ' + ${b.donaciones} + (${b.donaciones} == 1 ? ' donación' : ' donaciones') + ', ' + ${b.entregadas} + ' entregadas'"></div>
             </div>
             <div style="display:flex;gap:var(--space-2)" class="text-small text-muted" aria-hidden="true">
-              <span style="flex:1;text-align:center">Abr</span><span style="flex:1;text-align:center">May</span><span style="flex:1;text-align:center">Jun</span><span style="flex:1;text-align:center">Jul</span><span style="flex:1;text-align:center">Ago</span><span style="flex:1;text-align:center">Sep</span>
+              <span th:each="b : ${panelImpacto.barras}" style="flex:1;text-align:center" th:text="${b.etiqueta}">Nov</span>
             </div>
-            <p class="banner banner-success" style="margin-top:var(--space-4)"><span aria-hidden="true">📈</span> Donaste un 50% más que el mes pasado. ¡Gracias por tu compromiso!</p>
+            <!--/* Comparación con el mes anterior */-->
+            <p th:if="${panelImpacto.variacionMensual != null and panelImpacto.variacionMensual > 0}" class="banner banner-success" style="margin-top:var(--space-4)">
+              <span aria-hidden="true">📈</span> <span th:text="'Donaste un ' + ${panelImpacto.variacionMensual} + '% más que el mes pasado. ¡Gracias por tu compromiso!'">Donaste un 50% más que el mes pasado.</span></p>
+            <p th:if="${panelImpacto.variacionMensual != null and panelImpacto.variacionMensual == 0}" class="banner banner-info" style="margin-top:var(--space-4)">
+              <span aria-hidden="true">➖</span> Donaste lo mismo que el mes pasado.</p>
+            <p th:if="${panelImpacto.variacionMensual != null and panelImpacto.variacionMensual < 0}" class="banner banner-info" style="margin-top:var(--space-4)">
+              <span aria-hidden="true">📉</span> <span th:text="'Este mes donaste un ' + ${-panelImpacto.variacionMensual} + '% menos que el anterior. ¡Todavía estás a tiempo!'">Este mes donaste menos.</span></p>
+            </th:block>
           </div>
 
           <div class="card card-pad" style="margin-top:var(--space-4)">

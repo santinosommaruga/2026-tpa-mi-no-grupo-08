@@ -48,7 +48,7 @@ class RankingMensualTest {
     void setUp() {
         donanteRepository = mock(DonanteRepository.class);
         rankingRepository = mock(RankingRepository.class);
-        service = new RankingServiceImpl(donanteRepository, rankingRepository, ZONA);
+        service = new RankingServiceImpl(donanteRepository, rankingRepository, ZONA, false, new ar.edu.utn.frba.ddsi.observabilidad.MetricasIncentivos(new io.micrometer.core.instrument.simple.SimpleMeterRegistry()));
         mockMvc = MockMvcBuilders.standaloneSetup(new RankingMensualController(service))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
