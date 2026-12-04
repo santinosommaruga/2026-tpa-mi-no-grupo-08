@@ -33,6 +33,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import ar.edu.utn.frba.ddsi.donaciones.dto.logistica.DonacionAsignadaEvent;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
+import org.springframework.context.ApplicationEventPublisher;
 
 @Service
 public class DonacionServiceImpl implements DonacionService {
@@ -46,6 +49,7 @@ public class DonacionServiceImpl implements DonacionService {
     private final NecesidadRepository necesidadRepository;
     private final PropuestaAsignacionRepository propuestaAsignacionRepository;
     private final List<AlgoritmoMatchmaking> algoritmosMatchmaking;
+    private final ApplicationEventPublisher eventPublisher;
 
     public DonacionServiceImpl(@Lazy DonanteService donanteService,
                                @Lazy DonacionSegmentadaService donacionSegmentadaService,
@@ -55,8 +59,8 @@ public class DonacionServiceImpl implements DonacionService {
                                DonacionSegmentadaRepository donacionSegmentadaRepository,
                                NecesidadRepository necesidadRepository,
                                PropuestaAsignacionRepository propuestaAsignacionRepository,
-                               List<AlgoritmoMatchmaking> algoritmosMatchmaking) {
-        this.donanteService = donanteService;
+                               List<AlgoritmoMatchmaking> algoritmosMatchmaking,
+                               ApplicationEventPublisher eventPublisher) {        this.donanteService = donanteService;
         this.donacionSegmentadaService = donacionSegmentadaService;
         this.bienService = bienService;
         this.itemDonacionService = itemDonacionService;
@@ -65,6 +69,7 @@ public class DonacionServiceImpl implements DonacionService {
         this.necesidadRepository = necesidadRepository;
         this.propuestaAsignacionRepository = propuestaAsignacionRepository;
         this.algoritmosMatchmaking = algoritmosMatchmaking;
+        this.eventPublisher = eventPublisher;
     }
 
     private void validateRequest(DonacionRequest request) {
@@ -232,6 +237,8 @@ public class DonacionServiceImpl implements DonacionService {
             propuestaAsignacionRepository.save(asignacion);
             donacionSegmentadaRepository.save(donacion);
             necesidadRepository.save(necesidad);
+            EntidadBeneficiaria entidad = necesidad.getSolicitud() == null ? null : necesidad.getSolicitud().getEntidadSolicitante();
+            eventPublisher.publishEvent(DonacionAsignadaEvent.de(donacion, entidad));
         }
 
     private void buscarCoincidenciasYPersistir(
