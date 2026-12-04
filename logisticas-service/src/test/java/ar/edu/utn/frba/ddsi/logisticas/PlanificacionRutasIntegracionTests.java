@@ -62,6 +62,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import ar.edu.utn.frba.ddsi.DTOs.CrearEntregaRequest;
+import ar.edu.utn.frba.ddsi.events.DonacionAsignadaListener;
+import ar.edu.utn.frba.ddsi.models.entities.TipoContacto;
+import org.springframework.amqp.core.Message;
+import org.springframework.amqp.core.MessageProperties;
+import org.springframework.amqp.support.converter.MessageConverter;
+import java.nio.charset.StandardCharsets;
 
 @SpringBootTest
 @TestPropertySource(properties = {
@@ -71,7 +78,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "planificacion_callback=https://wimp-exploit-germicide.ngrok-free.dev/logisticas-service/rutas/planificacion",
         "deposito_direccion=Av. Corrientes 1234, CABA",
         "deposito_latitud=-34.3556",
-        "deposito_longitud=-58.42015"
+        "deposito_longitud=-58.42015",
+        "spring.rabbitmq.listener.simple.auto-startup=false"
 })
 public class PlanificacionRutasIntegracionTests {
 
@@ -103,6 +111,10 @@ public class PlanificacionRutasIntegracionTests {
     private EntregaRepositorySpringData entregaRepositorySpringData;
     @Autowired
     private RutaRepositorySpringData rutaRepositorySpringData;
+    @Autowired
+    private MessageConverter jsonMessageConverter;
+    @Autowired
+    private DonacionAsignadaListener donacionAsignadaListener;
 
     @Value("${planificacion_uri}")
     private String uriPlanificacion;
@@ -459,5 +471,56 @@ public class PlanificacionRutasIntegracionTests {
         Camion repetido = new Camion(null, "CAMION-CHICO", 5.0, 2.0, 500.0);
 
         assertThrows(DuplicateKeyException.class, () -> camionRepositorySpringData.save(repetido));
+    }
+
+    private static final String DONACION_ASIGNADA = """
+            {
+                "idDonacion": 77, "peso": 12.5, "dimensiones": { "alto": 0.4, "ancho": 0.5, "profundidad": 0.6 },
+                "idDonante": 5, "nombreDonante": "Panadería La Espiga",
+                "contactosDonante": [ { "valor": "donante@mail.com", "tipo": "EMAIL", "preferido": true } ],
+                "idEntidadBeneficiaria": 2, "direccion": "Av. San Martín 1820, San Martín", "latitud": -34.5789, "longitud": -58.532,
+                "contactosEntidad": [ { "valor": "011-4755-5678", "tipo": "SMS", "preferido": false } ]
+            }
+            """;
+
+    private CrearEntregaRequest leerComoLoLeeRabbit(String json) {
+        MessageProperties propiedades = new MessageProperties();
+        propiedades.setContentType(MessageProperties.CONTENT_TYPE_JSON);
+        propiedades.setHeader("__TypeId__", "ar.edu.utn.frba.ddsi.donaciones.dto.logistica.DonacionAsignadaEvent");
+        propiedades.setInferredArgumentType(CrearEntregaRequest.class);
+        return (CrearEntregaRequest) jsonMessageConverter.fromMessage(new Message(json.getBytes(StandardCharsets.UTF_8), propiedades));
+    }
+
+    private List<Entrega> entregasDeLaDonacion(Long idDonacion) {
+        return entregaRepository.findAll().stream()
+                .filter(e -> e.getDonacion() != null && idDonacion.equals(e.getDonacion().getId()))
+                .toList();
+    }
+
+    @Test
+    public void unaDonacionAsignadaQueLlegaPorRabbitQuedaPendienteParaPlanificar() {
+        donacionAsignadaListener.onDonacionAsignada(leerComoLoLeeRabbit(DONACION_ASIGNADA));
+
+        Entrega entrega = entregasDeLaDonacion(77L).get(0);
+        assertEquals(EstadoEntrega.PENDIENTE, entrega.getEstadoEntrega());
+        assertNull(entrega.getRutaId());
+        assertEquals(12.5, entrega.getDonacion().getPeso());
+        assertEquals(0.6, entrega.getDonacion().getDimensiones().getProfundidad());
+        assertEquals(5L, entrega.getDonacion().getDonante().getId());
+        assertEquals(TipoContacto.EMAIL, entrega.getDonacion().getDonante().getContactos().get(0).getTipo());
+        assertEquals(2L, entrega.getEntidadBeneficiaria().getId());
+        assertEquals(-34.5789, entrega.getEntidadBeneficiaria().getLatitud());
+        assertEquals(TipoContacto.SMS, entrega.getEntidadBeneficiaria().getContactos().get(0).getTipo());
+        assertTrue(entregaRepository.findPendientesSinRuta().stream().anyMatch(e -> e.getId().equals(entrega.getId())));
+    }
+
+    @Test
+    public void siLaMismaAsignacionLlegaDosVecesNoSeDuplicaLaEntrega() {
+        CrearEntregaRequest evento = leerComoLoLeeRabbit(DONACION_ASIGNADA);
+
+        donacionAsignadaListener.onDonacionAsignada(evento);
+        donacionAsignadaListener.onDonacionAsignada(evento);
+
+        assertEquals(1, entregasDeLaDonacion(77L).size());
     }
 }
