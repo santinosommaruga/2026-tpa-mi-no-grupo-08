@@ -65,6 +65,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import ar.edu.utn.frba.ddsi.DTOs.CrearEntregaRequest;
 import ar.edu.utn.frba.ddsi.events.DonacionAsignadaListener;
 import ar.edu.utn.frba.ddsi.models.entities.TipoContacto;
+import ar.edu.utn.frba.ddsi.models.entities.Contacto;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.support.converter.MessageConverter;
@@ -468,7 +469,7 @@ public class PlanificacionRutasIntegracionTests {
 
     @Test
     public void laBaseNoAceptaDosCamionesConLaMismaPatente() {
-        Camion repetido = new Camion(null, "CAMION-CHICO", 5.0, 2.0, 500.0);
+        Camion repetido = new Camion(null, "CAMION-CHICO", 5.0, 2.0, 500.0, null);
 
         assertThrows(DuplicateKeyException.class, () -> camionRepositorySpringData.save(repetido));
     }
@@ -522,5 +523,71 @@ public class PlanificacionRutasIntegracionTests {
         donacionAsignadaListener.onDonacionAsignada(evento);
 
         assertEquals(1, entregasDeLaDonacion(77L).size());
+    }
+
+
+    private void asignarChofer(Long idChofer) {
+        Camion camion = camionRepository.findByPatente("CAMION-CHICO");
+        camion.setIdChofer(idChofer);
+        camionRepository.save(camion);
+    }
+
+    @Test
+    public void elChoferVeSuHojaDeRutaConLasParadasEnOrden() throws Exception {
+        asignarChofer(7L);
+        debeProcesarCallbackDelWebhookYAsignarRutas();
+
+        mockMvc.perform(get("/logisticas-service/choferes/7/ruta"))
+                .andExpect(status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.patenteCamion").value("CAMION-CHICO"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.estado").value("PLANIFICADA"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.posicionDeposito.latitud").value(-34.3556))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.paradas[0].codigoEntrega").value("DEL-001"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.paradas[0].estadoEntrega").value("PENDIENTE"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.paradas[0].direccion").value("Calle Falsa 123"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.paradas[0].latitud").value(-34.5));
+
+        String rutaId = entregaRepository.findByCodigo("DEL-001").getRutaId();
+        mockMvc.perform(post("/logisticas-service/rutas/" + rutaId + "/inicio"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/logisticas-service/choferes/7/ruta"))
+                .andExpect(status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.estado").value("EN_CURSO"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.paradas[0].estadoEntrega").value("EN_TRASLADO"));
+    }
+
+    @Test
+    public void unChoferSinCamionOSinRutaRecibe404() throws Exception {
+        mockMvc.perform(get("/logisticas-service/choferes/99/ruta"))
+                .andExpect(status().isNotFound());
+
+        asignarChofer(8L);
+        mockMvc.perform(get("/logisticas-service/choferes/8/ruta"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    public void unChoferNoPuedeManejarDosCamiones() throws Exception {
+        asignarChofer(7L);
+
+        mockMvc.perform(post("/logisticas-service/camiones")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{ \"patente\": \"AC456EF\", \"capacidadVolumen\": 20.0, \"altura\": 3.0, \"capacidadCarga\": 4000.0, \"idChofer\": 7 }"))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    public void alIniciarElRecorridoSeAvisaConElLinkAlMapaDeLaRuta() throws Exception {
+        Entrega entrega = entregaRepository.findByCodigo("DEL-001");
+        entrega.getEntidadBeneficiaria().setContactos(List.of(new Contacto("comedor@mail.com", TipoContacto.EMAIL, true)));
+        entregaRepository.save(entrega);
+
+        alIniciarLaRutaLasEntregasPasanAEnTraslado();
+
+        String rutaId = entregaRepository.findByCodigo("DEL-001").getRutaId();
+        verify(notificacionPublisher).publicar(argThat((NotificacionRequest request) ->
+                "comedor@mail.com".equals(request.destinatario())
+                        && request.mensaje().contains("http://localhost:8081/mapa/" + rutaId)));
     }
 }
