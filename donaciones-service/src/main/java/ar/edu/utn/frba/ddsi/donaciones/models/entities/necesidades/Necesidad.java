@@ -38,6 +38,8 @@ public class Necesidad {
 
     private int cantidad;
 
+    private Double cantidadCubierta = 0.0;
+
     @Enumerated(EnumType.STRING)
     private Unidad unidad;
 
@@ -55,5 +57,14 @@ public class Necesidad {
 
     public void marcarComoCubierta() {
         this.tipoEstadoNecesidad = TipoEstadoNecesidad.CUBIERTA;
+    }
+
+    public void actualizarCobertura(Double cantidadEntregada) {
+        this.cantidadCubierta = (this.cantidadCubierta == null ? 0.0 : this.cantidadCubierta) + cantidadEntregada;
+        if (this.cantidadCubierta >= this.cantidad) {
+            this.tipoEstadoNecesidad = TipoEstadoNecesidad.CUBIERTA;
+        } else {
+            this.tipoEstadoNecesidad = TipoEstadoNecesidad.PARCIALMENTE_CUBIERTA;
+        }
     }
 }
