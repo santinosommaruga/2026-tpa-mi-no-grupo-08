@@ -115,6 +115,9 @@ public class FlotaService {
         if (form.getAltura() == null || form.getAltura() <= 0) {
             errores.addFieldError("altura", "La altura debe ser mayor a 0");
         }
+        if (form.getIdChofer() != null && form.getIdChofer() <= 0) {
+            errores.addFieldError("idChofer", "El número de chofer debe ser mayor a 0");
+        }
         if (errores.hasFieldErrors()) {
             throw errores;
         }
@@ -125,6 +128,11 @@ public class FlotaService {
         if (e.esConflicto() && e.getMessage() != null && e.getMessage().toLowerCase().contains("patente")) {
             ValidationException errores = new ValidationException(e.getMessage());
             errores.addFieldError("patente", e.getMessage());
+            return errores;
+        }
+        if (e.esConflicto() && e.getMessage() != null && e.getMessage().toLowerCase().contains("chofer")) {
+            ValidationException errores = new ValidationException(e.getMessage());
+            errores.addFieldError("idChofer", e.getMessage());
             return errores;
         }
         return e;

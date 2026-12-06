@@ -12,8 +12,8 @@ public class CamionForm {
     private Double capacidadCarga;   // kg
     private Double capacidadVolumen; // m³
     private Double altura;           // m
+    private Long idChofer;
 
     public CamionDTO toDTO() {
-        return new CamionDTO(id, patente == null ? null : patente.trim().toUpperCase(), capacidadVolumen, altura, capacidadCarga);
-    }
+        return new CamionDTO(id, patente == null ? null : patente.trim().toUpperCase(), capacidadVolumen, altura, capacidadCarga, idChofer);    }
 }

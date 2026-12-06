@@ -79,6 +79,7 @@ public class LoginController {
             String rol = (String) session.getAttribute("rol");
             if ("DONANTE".equalsIgnoreCase(rol)) return "redirect:/donante/dashboard";
             if ("ENTIDAD".equalsIgnoreCase(rol)) return "redirect:/entidad/dashboard";
+            if ("REPARTIDOR".equalsIgnoreCase(rol)) return "redirect:/chofer/ruta";
         }
         return "redirect:/mapa-donaciones.html";
     }

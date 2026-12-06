@@ -21,7 +21,7 @@
 
   <!-- Sidebar reutilizable sin estiramiento exagerado -->
   <nav th:fragment="sidebar" id="sidebar" class="sidebar"
-       th:attr="aria-label=${rol == 'admin'} ? 'Secciones del panel de administración' : (${rol == 'entidad'} ? 'Secciones del panel de entidad beneficiaria' : 'Secciones del panel de donante')">
+       th:attr="aria-label=${rol == 'admin'} ? 'Secciones del panel de administración' : (${rol == 'entidad'} ? 'Secciones del panel de entidad beneficiaria' : (${rol == 'chofer'} ? 'Secciones del panel del chofer' : 'Secciones del panel de donante'))">
     <div class="sidebar-nav" style="display: flex; flex-direction: column; height: 100%;">
       <ul th:switch="${rol}" style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px;">
         <th:block th:case="'admin'">
@@ -40,6 +40,9 @@
           <li th:replace="~{layout/panel :: item('confirmar-recepcion', '✅', 'Confirmar Recepción')}"></li>
           <li th:replace="~{layout/panel :: item('notificaciones', '🔔', 'Notificaciones')}"></li>
           <li th:replace="~{layout/panel :: item('seguimiento', '🚚', 'Seguimiento de Entregas')}"></li>
+        </th:block>
+        <th:block th:case="'chofer'">
+          <li th:replace="~{layout/panel :: item('ruta', '🚚', 'Mi Hoja de Ruta')}"></li>
         </th:block>
         <th:block th:case="*">
           <li th:replace="~{layout/panel :: item('dashboard', '🏠', 'Dashboard')}"></li>

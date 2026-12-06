@@ -51,6 +51,7 @@ public class SecurityConfig {
                         .requestMatchers("/login", "/auth/google", "/error", "/404", "/403").permitAll()
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/img/**", "/favicon.ico", "/webjars/**", "/fotos/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/chofer/**").hasRole("REPARTIDOR")
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
@@ -66,6 +67,8 @@ public class SecurityConfig {
                                     response.sendRedirect("/donante/dashboard");
                                 } else if ("ENTIDAD".equalsIgnoreCase(rol)) {
                                     response.sendRedirect("/entidad/dashboard");
+                                } else if ("REPARTIDOR".equalsIgnoreCase(rol)) {
+                                    response.sendRedirect("/chofer/ruta");
                                 } else {
                                     response.sendRedirect("/mapa-donaciones.html");
                                 }
