@@ -14,6 +14,9 @@ import ar.edu.utn.frba.ddsi.Repositories.spring.RutaRepositorySpringData;
 import ar.edu.utn.frba.ddsi.Services.PlanificacionExternaService;
 import ar.edu.utn.frba.ddsi.Services.RutaService;
 import ar.edu.utn.frba.ddsi.Services.UbicacionService;
+import ar.edu.utn.frba.ddsi.Services.CamionService;
+import ar.edu.utn.frba.ddsi.Services.EntregaService;
+import ar.edu.utn.frba.ddsi.config.DatosDePruebaFlujo5;
 import ar.edu.utn.frba.ddsi.dto.UbicacionCamionMessage;
 import ar.edu.utn.frba.ddsi.events.NotificacionPublisher;
 import ar.edu.utn.frba.ddsi.models.entities.Camion;
@@ -80,7 +83,8 @@ import java.nio.charset.StandardCharsets;
         "deposito_direccion=Av. Corrientes 1234, CABA",
         "deposito_latitud=-34.3556",
         "deposito_longitud=-58.42015",
-        "spring.rabbitmq.listener.simple.auto-startup=false"
+        "spring.rabbitmq.listener.simple.auto-startup=false",
+        "logistica.datos-prueba.habilitados=false"
 })
 public class PlanificacionRutasIntegracionTests {
 
@@ -106,6 +110,10 @@ public class PlanificacionRutasIntegracionTests {
     private RutaService rutaService;
     @Autowired
     private UbicacionService ubicacionService;
+    @Autowired
+    private CamionService camionService;
+    @Autowired
+    private EntregaService entregaService;
     @Autowired
     private CamionRepositorySpringData camionRepositorySpringData;
     @Autowired
@@ -589,5 +597,42 @@ public class PlanificacionRutasIntegracionTests {
         verify(notificacionPublisher).publicar(argThat((NotificacionRequest request) ->
                 "comedor@mail.com".equals(request.destinatario())
                         && request.mensaje().contains("http://localhost:8081/mapa/" + rutaId)));
+    }
+
+    @Test
+    public void laNotificacionSalePorRabbitConElFormatoQueEsperaNotificaciones() throws Exception {
+        alIniciarElRecorridoSeAvisaConElLinkAlMapaDeLaRuta();
+
+        ArgumentCaptor<NotificacionRequest> captor = ArgumentCaptor.forClass(NotificacionRequest.class);
+        verify(notificacionPublisher).publicar(captor.capture());
+        Message mensaje = jsonMessageConverter.toMessage(captor.getValue(), new MessageProperties());
+        String json = new String(mensaje.getBody(), StandardCharsets.UTF_8);
+
+        assertTrue(json.contains("\"medio\":\"EMAIL\""));
+        assertTrue(json.contains("\"tipo\":\"GENERICO\""));
+        assertFalse(json.contains("medioNotificacion"));
+    }
+
+    @Test
+    public void losDatosDePruebaDelFlujo5SeCarganUnaSolaVez() throws Exception {
+        camionRepositorySpringData.deleteAll();
+        entregaRepositorySpringData.deleteAll();
+        DatosDePruebaFlujo5 datosDePrueba = new DatosDePruebaFlujo5(camionService, entregaService,
+                "entidad@example.com", "donante@example.com");
+
+        datosDePrueba.run(null);
+        datosDePrueba.run(null);
+
+        assertEquals(1, camionRepositorySpringData.count());
+        assertEquals(900L, camionRepository.findByPatente("AB123CD").getIdChofer());
+        List<Entrega> entregas = entregaRepositorySpringData.findAll();
+        assertEquals(3, entregas.size());
+        assertTrue(entregas.stream().allMatch(e -> e.getEstadoEntrega() == EstadoEntrega.PENDIENTE && e.getRutaId() == null));
+        assertTrue(entregaRepository.existeParaDonacion(501L));
+        assertTrue(entregaRepository.existeParaDonacion(502L));
+        assertTrue(entregaRepository.existeParaDonacion(503L));
+        Entrega primera = entregas.get(0);
+        assertEquals("entidad@example.com", primera.getEntidadBeneficiaria().getContactos().get(0).getValor());
+        assertEquals("donante@example.com", primera.getDonacion().getDonante().getContactos().get(0).getValor());
     }
 }
