@@ -1,4 +1,9 @@
 services:
+
+  # ==========================================
+  # INFRAESTRUCTURA
+  # ==========================================
+
   rabbitmq:
     image: rabbitmq:3.13-management
     container_name: donatrack-rabbitmq
@@ -50,28 +55,137 @@ services:
     container_name: donatrack-mosquitto
     ports:
       - "1883:1883"
-      - "${MQTT_WS_PORT:-9001}:9001"
+      - "9001:9001"
     volumes:
       - ./mosquitto/config:/mosquitto/config
       - ./mosquitto/data:/mosquitto/data
       - ./mosquitto/log:/mosquitto/log
 
-  # Observabilidad: colector de OpenTelemetry + Prometheus (métricas) + Tempo (trazas) + Loki (logs) + Grafana.
-  # Los servicios mandan todo por OTLP al 4318; Grafana queda en http://localhost:3001 (admin / admin)
-  observabilidad:
-    image: grafana/otel-lgtm:0.40.0
-    container_name: donatrack-observabilidad
+  # ==========================================
+  # MICROSERVICIOS
+  # ==========================================
+
+  autenticacion-service:
+    build:
+      context: .
+      dockerfile: autenticacion-service/Dockerfile
+    container_name: donatrack-autenticacion
     ports:
-      - "${GRAFANA_PORT:-3001}:3000"
-      - "4317:4317"
-      - "4318:4318"
-    volumes:
-      - observabilidad-data:/data
-      - ./observabilidad/dashboards:/otel-lgtm/dashboards-donatrack
-      - ./observabilidad/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/donatrack.yaml
-    restart: unless-stopped
+      - "8082:8082"
+    environment:
+      DATABASE_SERVER: donatrack-mysql:3306
+      DB_PASSWORD: "1234"
+      JWT_SECRET: ${JWT_SECRET}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: on-failure
+
+  donaciones-service:
+    build:
+      context: .
+      dockerfile: donaciones-service/Dockerfile
+    container_name: donatrack-donaciones
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_SERVER: donatrack-mysql:3306
+      DB_PASSWORD: "1234"
+      JWT_SECRET: ${JWT_SECRET}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      SPRING_RABBITMQ_HOST: donatrack-rabbitmq
+      NOTIFICACIONES_URL: http://donatrack-notificaciones:8085
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure
+
+  notificaciones-service:
+    build:
+      context: .
+      dockerfile: notificaciones-service/Dockerfile
+    container_name: donatrack-notificaciones
+    ports:
+      - "8085:8085"
+    environment:
+      DATABASE_SERVER: donatrack-mysql:3306
+      DB_PASSWORD: "1234"
+      SPRING_RABBITMQ_HOST: donatrack-rabbitmq
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure
+
+  incentivos-service:
+    build:
+      context: .
+      dockerfile: incentivos-service/Dockerfile
+    container_name: donatrack-incentivos
+    ports:
+      - "8084:8084"
+    environment:
+      DATABASE_SERVER: donatrack-mysql:3306
+      DB_PASSWORD: "1234"
+      SPRING_RABBITMQ_HOST: donatrack-rabbitmq
+      DONACIONES_SERVICE_URL: http://donatrack-donaciones:8080
+      NOTIFICACIONES_URL: http://donatrack-notificaciones:8085
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      donaciones-service:
+        condition: service_started
+    restart: on-failure
+
+  logisticas-service:
+    build:
+      context: .
+      dockerfile: logisticas-service/Dockerfile
+    container_name: donatrack-logisticas
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_RABBITMQ_HOST: donatrack-rabbitmq
+      SPRING_MONGODB_URI: mongodb://donatrack-mongo:27017/logisticas
+      DONACIONES_SERVICE_URL: http://donatrack-donaciones:8080
+      INCENTIVOS_BASE_URL: http://donatrack-incentivos:8084
+      MQTT_BROKER_URL: tcp://donatrack-mosquitto:1883
+    depends_on:
+      mongo:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      donaciones-service:
+        condition: service_started
+    restart: on-failure
+
+  frontend-server:
+    build:
+      context: .
+      dockerfile: frontend-server/Dockerfile
+    container_name: donatrack-frontend
+    ports:
+      - "8081:8081"
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      AUTENTICACION_SERVICE_URL: http://donatrack-autenticacion:8082
+      DONACIONES_SERVICE_URL: http://donatrack-donaciones:8080
+      LOGISTICAS_SERVICE_URL: http://donatrack-logisticas:8083
+      INCENTIVOS_SERVICE_URL: http://donatrack-incentivos:8084
+    depends_on:
+      - autenticacion-service
+      - donaciones-service
+      - logisticas-service
+      - incentivos-service
+    restart: on-failure
 
 volumes:
   mysql-data:
   mongo-data:
-  observabilidad-data:

@@ -141,15 +141,16 @@ public class NecesidadServiceImpl implements NecesidadService {
         TipoEstadoNecesidad estadoInicial = TipoEstadoNecesidad.NO_CUBIERTA;
 
         Necesidad necesidad = new Necesidad(
-                null,
-                fechaRegistro,
-                subcategoria,
-                request.descripcion(),
-                solicitud,
-                request.cantidad(),
-                unidad,
-                estadoInicial,
-                new ArrayList<>()
+            null,
+            fechaRegistro,
+            subcategoria,
+            request.descripcion(),
+            solicitud,
+            request.cantidad(),
+            0.0,
+            unidad,
+            estadoInicial,
+            new ArrayList<>()
         );
 
         necesidad = necesidadRepository.save(necesidad);
