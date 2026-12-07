@@ -77,9 +77,9 @@ services:
       DB_PASSWORD: "1234"
       JWT_SECRET: ${JWT_SECRET}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
-      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: "health,info,metrics,prometheus"
-      MANAGEMENT_ENDPOINT_PROMETHEUS_ENABLED: "true"
-      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
+      MANAGEMENT__ENDPOINTS__WEB__EXPOSURE__INCLUDE: "health,info,metrics,prometheus"
+      MANAGEMENT__ENDPOINT__PROMETHEUS__ENABLED: "true"
+      MANAGEMENT__TRACING__SAMPLING__PROBABILITY: "1.0"
     depends_on:
       mysql:
         condition: service_healthy
@@ -99,9 +99,9 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       SPRING_RABBITMQ_HOST: donatrack-rabbitmq
       NOTIFICACIONES_URL: http://donatrack-notificaciones:8085
-      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: "health,info,metrics,prometheus"
-      MANAGEMENT_ENDPOINT_PROMETHEUS_ENABLED: "true"
-      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
+      MANAGEMENT__ENDPOINTS__WEB__EXPOSURE__INCLUDE: "health,info,metrics,prometheus"
+      MANAGEMENT__ENDPOINT__PROMETHEUS__ENABLED: "true"
+      MANAGEMENT__TRACING__SAMPLING__PROBABILITY: "1.0"
     depends_on:
       mysql:
         condition: service_healthy
@@ -120,9 +120,9 @@ services:
       DATABASE_SERVER: donatrack-mysql:3306
       DB_PASSWORD: "1234"
       SPRING_RABBITMQ_HOST: donatrack-rabbitmq
-      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: "health,info,metrics,prometheus"
-      MANAGEMENT_ENDPOINT_PROMETHEUS_ENABLED: "true"
-      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
+      MANAGEMENT__ENDPOINTS__WEB__EXPOSURE__INCLUDE: "health,info,metrics,prometheus"
+      MANAGEMENT__ENDPOINT__PROMETHEUS__ENABLED: "true"
+      MANAGEMENT__TRACING__SAMPLING__PROBABILITY: "1.0"
     depends_on:
       mysql:
         condition: service_healthy
@@ -143,9 +143,9 @@ services:
       SPRING_RABBITMQ_HOST: donatrack-rabbitmq
       DONACIONES_SERVICE_URL: http://donatrack-donaciones:8080
       NOTIFICACIONES_URL: http://donatrack-notificaciones:8085
-      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: "health,info,metrics,prometheus"
-      MANAGEMENT_ENDPOINT_PROMETHEUS_ENABLED: "true"
-      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
+      MANAGEMENT__ENDPOINTS__WEB__EXPOSURE__INCLUDE: "health,info,metrics,prometheus"
+      MANAGEMENT__ENDPOINT__PROMETHEUS__ENABLED: "true"
+      MANAGEMENT__TRACING__SAMPLING__PROBABILITY: "1.0"
     depends_on:
       mysql:
         condition: service_healthy
@@ -168,9 +168,9 @@ services:
       DONACIONES_SERVICE_URL: http://donatrack-donaciones:8080
       INCENTIVOS_BASE_URL: http://donatrack-incentivos:8084
       MQTT_BROKER_URL: tcp://donatrack-mosquitto:1883
-      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: "health,info,metrics,prometheus"
-      MANAGEMENT_ENDPOINT_PROMETHEUS_ENABLED: "true"
-      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
+      MANAGEMENT__ENDPOINTS__WEB__EXPOSURE__INCLUDE: "health,info,metrics,prometheus"
+      MANAGEMENT__ENDPOINT__PROMETHEUS__ENABLED: "true"
+      MANAGEMENT__TRACING__SAMPLING__PROBABILITY: "1.0"
     depends_on:
       mongo:
         condition: service_healthy
@@ -194,9 +194,9 @@ services:
       DONACIONES_SERVICE_URL: http://donatrack-donaciones:8080
       LOGISTICAS_SERVICE_URL: http://donatrack-logisticas:8083
       INCENTIVOS_SERVICE_URL: http://donatrack-incentivos:8084
-      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: "health,info,metrics,prometheus"
-      MANAGEMENT_ENDPOINT_PROMETHEUS_ENABLED: "true"
-      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
+      MANAGEMENT__ENDPOINTS__WEB__EXPOSURE__INCLUDE: "health,info,metrics,prometheus"
+      MANAGEMENT__ENDPOINT__PROMETHEUS__ENABLED: "true"
+      MANAGEMENT__TRACING__SAMPLING__PROBABILITY: "1.0"
     depends_on:
       - autenticacion-service
       - donaciones-service
