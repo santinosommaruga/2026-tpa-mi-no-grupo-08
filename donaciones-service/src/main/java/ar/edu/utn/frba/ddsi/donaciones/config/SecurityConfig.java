@@ -66,9 +66,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/donantes/*/donaciones/segmentadas", "/subcategorias/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/donaciones/segmentadas/*/estado").permitAll()
 
-                        // 5. Cualquier otra petición requiere autenticación con JWT
+                        // 5. Actuator para Prometheus
+                        .requestMatchers("/actuator/**").permitAll()
+
+                        // 6. Cualquier otra petición requiere autenticación con JWT
                         .anyRequest().authenticated()
-                )
+                    )
                 .addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
