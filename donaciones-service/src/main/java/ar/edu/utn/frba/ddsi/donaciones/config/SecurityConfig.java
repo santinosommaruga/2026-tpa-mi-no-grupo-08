@@ -69,7 +69,10 @@ public class SecurityConfig {
                         // 5. Actuator para Prometheus
                         .requestMatchers("/actuator/**").permitAll()
 
-                        // 6. Cualquier otra petición requiere autenticación con JWT
+                        // 6. GraphQL
+                        .requestMatchers("/graphql", "/graphiql/**").permitAll()
+
+                        // 7. Cualquier otra petición requiere autenticación con JWT
                         .anyRequest().authenticated()
                     )
                 .addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);
