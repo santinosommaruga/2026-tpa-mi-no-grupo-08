@@ -123,6 +123,9 @@ services:
       MANAGEMENT__ENDPOINTS__WEB__EXPOSURE__INCLUDE: "health,info,metrics,prometheus"
       MANAGEMENT__ENDPOINT__PROMETHEUS__ENABLED: "true"
       MANAGEMENT__TRACING__SAMPLING__PROBABILITY: "1.0"
+      SENDGRID_API_KEY: ${SENDGRID_API_KEY}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN}
     depends_on:
       mysql:
         condition: service_healthy
