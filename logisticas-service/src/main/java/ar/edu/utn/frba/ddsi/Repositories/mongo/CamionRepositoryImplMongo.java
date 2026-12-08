@@ -27,6 +27,11 @@ public class CamionRepositoryImplMongo implements CamionRepository {
     }
 
     @Override
+    public Camion findByIdChofer(Long idChofer) {
+        return springDataRepository.findByIdChofer(idChofer).orElse(null);
+    }
+
+    @Override
     public List<Camion> findAll() {
         return springDataRepository.findAll();
     }

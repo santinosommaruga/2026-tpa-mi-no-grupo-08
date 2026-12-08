@@ -5,6 +5,7 @@ public record CamionDTO(
         String patente,
         Double capacidadVolumen,
         Double altura,
-        Double capacidadCarga
+        Double capacidadCarga,
+        Long idChofer
 ) {
 }

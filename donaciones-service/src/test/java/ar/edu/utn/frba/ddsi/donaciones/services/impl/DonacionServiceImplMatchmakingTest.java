@@ -46,6 +46,7 @@ import java.util.stream.Collectors;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import org.springframework.context.ApplicationEventPublisher;
 
 @ExtendWith(MockitoExtension.class)
 public class DonacionServiceImplMatchmakingTest {
@@ -66,6 +67,8 @@ public class DonacionServiceImplMatchmakingTest {
     private NecesidadRepository necesidadRepository;
     @Mock
     private PropuestaAsignacionRepository propuestaAsignacionRepository;
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
 
     @Captor
     private ArgumentCaptor<List<PropuestaAsignacion>> propuestasCaptor;
@@ -108,7 +111,8 @@ public class DonacionServiceImplMatchmakingTest {
                 donacionSegmentadaRepository,
                 necesidadRepository,
                 propuestaAsignacionRepository,
-                algoritmos
+                algoritmos,
+                eventPublisher
         );
     }
 

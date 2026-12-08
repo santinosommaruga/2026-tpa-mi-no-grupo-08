@@ -34,6 +34,12 @@ public class RutaRepositoryImplMongo implements RutaRepository {
     }
 
     @Override
+    public Optional<Ruta> findActualPorPatente(String patente) {
+        return findEnCursoPorPatente(patente)
+                .or(() -> springDataRepository.findFirstByPatenteCamionAndEstadoOrderByFechaAsc(patente, EstadoRuta.PLANIFICADA));
+    }
+
+    @Override
     public boolean existe(String idPlanificacion, String idRutaExterna) {
         return springDataRepository.existsByIdPlanificacionAndIdRutaExterna(idPlanificacion, idRutaExterna);
     }

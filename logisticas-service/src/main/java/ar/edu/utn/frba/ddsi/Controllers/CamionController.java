@@ -47,6 +47,6 @@ public class CamionController {
 
     private CamionDTO toDTO(Camion camion) {
         return new CamionDTO(camion.getId(), camion.getPatente(), camion.getCapacidadVolumen(),
-                camion.getAltura(), camion.getCapacidadCarga());
+                camion.getAltura(), camion.getCapacidadCarga(), camion.getIdChofer());
     }
 }

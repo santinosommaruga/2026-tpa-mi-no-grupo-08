@@ -22,6 +22,7 @@ public class NotificacionLogisticaServiceImpl implements NotificacionLogisticaSe
   private static final Logger LOGGER = LoggerFactory.getLogger(NotificacionLogisticaServiceImpl.class);
   private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
   private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
+  private static final String TIPO_NOTIFICACION = "GENERICO";
 
   private final NotificacionPublisher notificacionPublisher;
   private final String mapaUrl;
@@ -59,7 +60,7 @@ public class NotificacionLogisticaServiceImpl implements NotificacionLogisticaSe
     String mensaje = "La entrega " + entrega.getCodigo() + " no pudo concretarse. Motivo: " + motivo;
 
     notificarInvolucrados(entrega, mensaje);
-    mailsAdmins.forEach(mail -> publicar(new NotificacionRequest(mail, mensaje, TipoContacto.EMAIL.name())));
+    mailsAdmins.forEach(mail -> publicar(new NotificacionRequest(mail, mensaje, TipoContacto.EMAIL.name(), TIPO_NOTIFICACION)));
   }
 
   // Notifica a la entidad beneficiaria y al donante por su contacto preferido
@@ -79,7 +80,7 @@ public class NotificacionLogisticaServiceImpl implements NotificacionLogisticaSe
         .filter(Contacto::isPreferido)
         .findFirst()
         .orElse(contactos.get(0));
-    publicar(new NotificacionRequest(contacto.getValor(), mensaje, contacto.getTipo().name()));
+    publicar(new NotificacionRequest(contacto.getValor(), mensaje, contacto.getTipo().name(), TIPO_NOTIFICACION));
   }
 
   // Si RabbitMQ falla solo se loguea, el cambio de estado de la entrega ya quedó guardado
