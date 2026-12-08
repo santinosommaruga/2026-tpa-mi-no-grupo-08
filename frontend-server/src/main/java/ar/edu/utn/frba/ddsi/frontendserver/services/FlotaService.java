@@ -72,6 +72,20 @@ public class FlotaService {
         return logisticaClient.listarEntregas().stream().filter(EntregaDTO::pendiente).toList();
     }
 
+    // Flujo de error 3: entregas que no se pudieron concretar y esperan que la donación vuelva al depósito.
+    // Más recientes primero
+    public List<EntregaDTO> obtenerEntregasFallidas() {
+        return logisticaClient.listarEntregas().stream()
+                .filter(EntregaDTO::noRecibida)
+                .sorted(Comparator.comparing(EntregaDTO::fechaNoEntrega, Comparator.nullsLast(Comparator.reverseOrder())))
+                .toList();
+    }
+
+    // La donación volvió al depósito: logística la deja PENDIENTE y el planificador la vuelve a tomar
+    public void registrarVueltaDeposito(String idEntrega) {
+        logisticaClient.vueltaDeposito(idEntrega);
+    }
+
     public CamionDTO crearCamion(CamionForm form) {
         validar(form);
         try {

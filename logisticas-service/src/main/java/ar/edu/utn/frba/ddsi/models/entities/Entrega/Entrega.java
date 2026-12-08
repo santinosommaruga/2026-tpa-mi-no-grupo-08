@@ -34,6 +34,8 @@ public class Entrega {
     private List<String> fotos = new ArrayList<>();
     private LocalDateTime fechaEntrega;
     private String motivoNoEntrega;
+    private LocalDateTime fechaNoEntrega;
+    private ReportanteNoEntrega noEntregaReportadaPor;
 
     public void asignarRuta(String rutaId, String patenteCamion) {
         if (estadoEntrega != EstadoEntrega.PENDIENTE)
@@ -71,11 +73,15 @@ public class Entrega {
         this.fotos.addAll(fotos);
     }
 
-    public void marcarNoRecibida(String motivo) {
+    // La entrega queda fallida y señalada para volver al depósito. No pasa a PENDIENTE acá:
+    // la donación sigue arriba del camión, y si quedara pendiente el planificador la podría meter en otra ruta
+    public void marcarNoRecibida(String motivo, ReportanteNoEntrega reportante) {
         if (estadoEntrega != EstadoEntrega.EN_TRASLADO)
             throw new EstadoInvalidoException("Solo se puede marcar como no recibida una entrega EN_TRASLADO");
         this.estadoEntrega = EstadoEntrega.NO_RECIBIDA;
         this.motivoNoEntrega = motivo;
+        this.fechaNoEntrega = LocalDateTime.now();
+        this.noEntregaReportadaPor = reportante;
     }
 
     public void regresarADeposito() {

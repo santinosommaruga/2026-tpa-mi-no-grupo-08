@@ -76,4 +76,15 @@ public class LogisticaClient extends ApiClient {
     public void iniciarRuta(String idRuta) {
         ejecutar(() -> http.post().uri(BASE + "/rutas/{id}/inicio", idRuta).retrieve().toBodilessEntity());
     }
+
+    // El chofer informa desde el destino que no pudo entregar (logística valida que la entrega sea de su ruta)
+    public void registrarEntregaFallida(Long idChofer, String idEntrega, String motivo) {
+        ejecutar(() -> http.post().uri(BASE + "/choferes/{idChofer}/entregas/{idEntrega}/fallida", idChofer, idEntrega)
+                .body(Map.of("motivo", motivo)).retrieve().toBodilessEntity());
+    }
+
+    // La donación de una entrega fallida volvió físicamente al depósito: queda PENDIENTE para replanificar
+    public void vueltaDeposito(String idEntrega) {
+        ejecutar(() -> http.post().uri(BASE + "/entregas/{id}/vuelta-deposito", idEntrega).retrieve().toBodilessEntity());
+    }
 }

@@ -77,12 +77,41 @@
                         <td>
                             <a th:if="${p.latitud != null and p.longitud != null}" class="btn btn-ghost btn-sm" target="_blank" rel="noopener"
                                th:href="@{https://www.google.com/maps/dir/(api=1,destination=${p.latitud} + ',' + ${p.longitud})}">Cómo llegar</a>
+                            <!--/* Flujo de error 3: solo con el recorrido en curso y la entrega todavía arriba del camión */-->
+                            <button th:if="${hoja.enCurso() and p.estadoEntrega == 'EN_TRASLADO'}" class="btn btn-outline btn-sm" type="button"
+                                    data-modal-open="#modal-entrega-fallida"
+                                    th:attr="data-fill-entrega=${p.idEntrega},data-fill-codigo=${p.codigoEntrega},data-fill-direccion=${p.direccion} ?: ''">
+                                <span aria-hidden="true">⚠</span> No se pudo entregar</button>
                         </td>
                     </tr>
                     </tbody>
                 </table>
             </div>
         </section>
+
+        <!-- Modal: entrega no satisfactoria en el destino (flujo de error 3) -->
+        <div th:if="${hoja.enCurso()}" class="modal-backdrop" id="modal-entrega-fallida">
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mef-title" aria-describedby="mef-desc">
+                <span class="modal-ico" aria-hidden="true">⚠</span>
+                <h2 id="mef-title">No se pudo entregar <span data-slot="codigo"></span></h2>
+                <p id="mef-desc" class="text-small text-muted">
+                    <span data-slot="direccion"></span><br>
+                    Se avisa a la entidad, al donante y a la administración. La donación sigue en el camión y vuelve con vos al depósito.
+                </p>
+                <form th:action="@{/chofer/ruta/entregas/fallida}" method="post">
+                    <input type="hidden" name="idEntrega" data-slot="entrega">
+                    <div class="field" style="margin-top:var(--space-4)">
+                        <label for="mef-motivo">¿Qué pasó? <span class="req" aria-hidden="true">*</span></label>
+                        <textarea class="input" id="mef-motivo" name="motivo" required maxlength="500" data-autofocus
+                                  placeholder="Ej: la entidad estaba cerrada, nadie pudo recibir, la dirección no existe…"></textarea>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn btn-outline" type="button" data-modal-close>Cancelar</button>
+                        <button class="btn btn-danger" type="submit">Registrar entrega fallida</button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </th:block>
 </th:block>
 </html>
