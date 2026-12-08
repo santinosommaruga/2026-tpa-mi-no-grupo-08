@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.Services.NotificacionLogisticaService;
 import ar.edu.utn.frba.ddsi.events.NotificacionPublisher;
 import ar.edu.utn.frba.ddsi.models.entities.Contacto;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
+import ar.edu.utn.frba.ddsi.models.entities.Entrega.ReportanteNoEntrega;
 import ar.edu.utn.frba.ddsi.models.entities.TipoContacto;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -57,7 +58,10 @@ public class NotificacionLogisticaServiceImpl implements NotificacionLogisticaSe
 
   @Override
   public void notificarEntregaFallida(Entrega entrega, String motivo) {
-    String mensaje = "La entrega " + entrega.getCodigo() + " no pudo concretarse. Motivo: " + motivo;
+    String reportadaPor = entrega.getNoEntregaReportadaPor() == ReportanteNoEntrega.CHOFER ? "el chofer en el destino" : "la entidad beneficiaria";
+    String fecha = entrega.getFechaNoEntrega() == null ? "" : " el " + entrega.getFechaNoEntrega().format(FECHA) + " a las " + entrega.getFechaNoEntrega().format(HORA);
+    String mensaje = "La entrega " + entrega.getCodigo() + " no pudo concretarse" + fecha + " (informado por " + reportadaPor + "). Motivo: " + motivo
+        + ". La donación vuelve al depósito y se va a replanificar.";
 
     notificarInvolucrados(entrega, mensaje);
     mailsAdmins.forEach(mail -> publicar(new NotificacionRequest(mail, mensaje, TipoContacto.EMAIL.name(), TIPO_NOTIFICACION)));

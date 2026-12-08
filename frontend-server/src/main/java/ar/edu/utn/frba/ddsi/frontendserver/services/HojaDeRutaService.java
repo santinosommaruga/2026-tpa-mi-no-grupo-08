@@ -35,4 +35,11 @@ public class HojaDeRutaService {
         logisticaClient.iniciarRuta(hoja.idRuta());
         return hoja;
     }
+
+    public void registrarEntregaFallida(Long idChofer, String idEntrega, String motivo) {
+        if (motivo == null || motivo.isBlank()) {
+            throw new ApiException(400, "Contanos por qué no se pudo entregar");
+        }
+        logisticaClient.registrarEntregaFallida(idChofer, idEntrega, motivo.trim());
+    }
 }

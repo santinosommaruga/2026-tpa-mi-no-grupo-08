@@ -80,6 +80,8 @@ public class EntregaController {
                 entrega.getEntidadBeneficiaria() == null ? null : entrega.getEntidadBeneficiaria().getId(),
                 entrega.getFechaEntrega(),
                 entrega.getFotos(),
-                entrega.getMotivoNoEntrega());
+                entrega.getMotivoNoEntrega(),
+                entrega.getFechaNoEntrega(),
+                entrega.getNoEntregaReportadaPor());
     }
 }

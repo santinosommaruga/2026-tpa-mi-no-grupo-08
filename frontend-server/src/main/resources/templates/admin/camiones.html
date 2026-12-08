@@ -66,6 +66,44 @@
         </div>
       </section>
 
+      <!-- Flujo de error 3: entregas que no se pudieron concretar y esperan volver al depósito -->
+      <section th:unless="${#lists.isEmpty(entregasFallidas)}" aria-labelledby="fallidas-title" style="margin-top:var(--space-6)">
+        <h2 id="fallidas-title">Entregas fallidas para revisar</h2>
+        <p class="text-small text-muted">La donación sigue en el camión. Cuando vuelva al depósito, registralo y la entrega queda pendiente para la próxima planificación.</p>
+        <div class="table-wrap">
+          <table class="table">
+            <caption class="visually-hidden">Entregas que no se pudieron concretar</caption>
+            <thead>
+              <tr>
+                <th scope="col">Entrega</th>
+                <th scope="col">Camión</th>
+                <th scope="col">Entidad beneficiaria</th>
+                <th scope="col">Motivo</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Informó</th>
+                <th scope="col"><span class="visually-hidden">Acción</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="entrega : ${entregasFallidas}">
+                <td class="cell-strong" th:text="${entrega.codigo}">ENT-0001</td>
+                <td th:text="${entrega.patenteCamion != null} ? ${entrega.patenteCamion} : '-'">AB123CD</td>
+                <td th:text="'#' + ${entrega.idEntidadBeneficiaria}">#3</td>
+                <td th:text="${entrega.motivoNoEntrega}">La entidad estaba cerrada</td>
+                <td th:text="${entrega.fechaNoEntrega != null} ? ${#temporals.format(entrega.fechaNoEntrega, 'dd/MM/yyyy HH:mm')} : '-'">06/07/2026 10:15</td>
+                <td><span class="badge badge-fallida" th:text="${entrega.reportadaPorTexto()}">Chofer</span></td>
+                <td>
+                  <form th:action="@{/admin/entregas/{id}/vuelta-deposito(id=${entrega.id})}" method="post"
+                        th:attr="data-confirmar=|¿Confirmás que la donación de ${entrega.codigo} ya está en el depósito?|" onsubmit="return confirm(this.dataset.confirmar)">
+                    <button class="btn btn-outline btn-sm" type="submit"><span aria-hidden="true">🏠</span> Volvió al depósito</button>
+                  </form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <!-- REQ 18: entregas pendientes -->
       <section aria-labelledby="pend-title" style="margin-top:var(--space-6)">
         <h2 id="pend-title">Entregas pendientes</h2>

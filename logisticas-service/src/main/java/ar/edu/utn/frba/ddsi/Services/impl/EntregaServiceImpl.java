@@ -16,6 +16,7 @@ import ar.edu.utn.frba.ddsi.models.entities.Donacion.Donacion;
 import ar.edu.utn.frba.ddsi.models.entities.Donante;
 import ar.edu.utn.frba.ddsi.models.entities.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
+import ar.edu.utn.frba.ddsi.models.entities.Entrega.ReportanteNoEntrega;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.EstadoEntrega;
 import ar.edu.utn.frba.ddsi.models.entities.Ruta.Ruta;
 import org.slf4j.Logger;
@@ -110,14 +111,22 @@ public class EntregaServiceImpl implements EntregaService {
 
     @Override
     public void marcarNoRecibida(String id, String motivo) {
+        marcarNoRecibida(id, motivo, ReportanteNoEntrega.ENTIDAD);
+    }
+
+    // Flujo de error 3: la entrega queda fallida (y donaciones pasa a ENTREGA_FALLIDA), se avisa a la entidad,
+    // al donante y a las administradoras, y queda señalada para volver al depósito (vueltaDeposito la deja PENDIENTE)
+    @Override
+    public void marcarNoRecibida(String id, String motivo, ReportanteNoEntrega reportante) {
         if (motivo == null || motivo.isBlank()) {
             throw new IllegalArgumentException("Hay que indicar por qué no se realizó la entrega");
         }
+        String motivoLimpio = motivo.trim();
         Entrega entrega = entregaRepository.findById(id);
-        entrega.marcarNoRecibida(motivo);
+        entrega.marcarNoRecibida(motivoLimpio, reportante);
         entregaRepository.save(entrega);
-        trazabilidad.entregaFallida(entrega, motivo);
-        notificacionService.notificarEntregaFallida(entrega, motivo);
+        trazabilidad.entregaFallida(entrega, motivoLimpio);
+        notificacionService.notificarEntregaFallida(entrega, motivoLimpio);
         finalizarRutaSiTermino(entrega.getRutaId());
     }
 
