@@ -11,7 +11,7 @@ import java.time.LocalDate;
 import java.util.List;
 @Entity
 @Data
-@Table(name = "Donante")
+@Table(name = "donante")
 @AllArgsConstructor
 @NoArgsConstructor
 public class Donante {

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.interfaces;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.asignaciones.PropuestasDashboardResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.ColeccionDonacionSegmentadaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.DonacionSegmentadaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.DonacionSegmentadaResponse;
@@ -18,6 +19,7 @@ import java.time.LocalDate;
 
 public interface DonacionSegmentadaService {
     DonacionSegmentadaResponse create(DonacionSegmentadaRequest request);
+    void segmentarDonacionAsync(Long idDonacion);
 
     ColeccionDonacionSegmentadaResponse findAll(LocalDate fechaInicio, LocalDate fechaFin);
     DonacionSegmentadaResponse findByID(Long idDonacionSegmentada);
@@ -51,4 +53,8 @@ public interface DonacionSegmentadaService {
     void delete(Long idDonacionSegmentada);
     void deleteByDonacion(Long idDonacion);
     void deleteByBien(Long idBien);
+
+    void procesoMatchmaking();
+    void asignarDonacionDePropuesta(Long idPropuesta);
+    PropuestasDashboardResponse obtenerPropuestasParaDashboard();
 }

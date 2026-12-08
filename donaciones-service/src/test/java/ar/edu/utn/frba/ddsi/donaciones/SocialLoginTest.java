@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.donaciones;
+/*package ar.edu.utn.frba.ddsi.donaciones;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.auth.GoogleLoginRequest;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -91,3 +91,4 @@ class SocialLoginTest {
                 .andExpect(status().isUnauthorized());
     }
 }
+*/

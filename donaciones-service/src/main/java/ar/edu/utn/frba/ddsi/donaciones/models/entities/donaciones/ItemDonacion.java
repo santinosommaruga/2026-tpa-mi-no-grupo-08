@@ -13,7 +13,7 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 @Entity
-@Table(name = "ItemDonacion")
+@Table(name = "item_donacion")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

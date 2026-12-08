@@ -1,157 +1,338 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
 <th:block th:fragment="contenido">
-      <div class="content-inner" style="max-width:1080px">
-      <nav th:replace="~{fragments/ui :: migas(padre='deposito', tituloPadre='Donaciones en Depósito')}"></nav>
+  <div class="content-inner" style="max-width:1080px">
+    <nav th:replace="~{fragments/ui :: migas(padre='deposito', tituloPadre='Donaciones en Depósito')}"></nav>
 
-      <div th:replace="~{fragments/ui :: encabezado(icono='🎯', subtitulo='Seleccioná la entidad beneficiaria final a partir del ranking generado por los algoritmos de selección.')}"></div>
+    <div th:replace="~{fragments/ui :: encabezado(icono='🎯', subtitulo='Seleccioná la entidad beneficiaria final a partir del ranking generado por los algoritmos de selección.')}"></div>
+
+    <p th:if="${errorServicio}" class="banner banner-danger" role="alert">
+      <span aria-hidden="true">⚠</span> <span th:text="${errorServicio}">Servicio no disponible</span>
+    </p>
+
+    <div th:if="${errorServicio == null and totalPendientes == 0}" class="card card-pad" style="text-align:center">
+      <p class="text-muted" style="margin-bottom:var(--space-4)">No hay donaciones pendientes de asignación en este momento.</p>
+      <a class="btn btn-outline" th:href="@{/admin/deposito}">Ir a Donaciones en Depósito</a>
+    </div>
+
+    <th:block th:if="${donacionActual != null}">
+      <!-- Navegación entre donaciones pendientes (de a una) -->
+      <div class="card card-pad" style="margin-bottom:var(--space-4);display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap">
+        <div>
+          <strong th:text="'Donación pendiente ' + (${indiceActual} + 1) + ' de ' + ${totalPendientes}">Donación pendiente 1 de 1</strong>
+          <span class="text-small text-muted" style="margin-left:var(--space-2)">Revisá las propuestas de a una y confirmá la entidad beneficiaria.</span>
+        </div>
+        <div style="display:flex;gap:var(--space-2);align-items:center" th:if="${totalPendientes > 1}">
+          <a class="btn btn-outline btn-sm"
+             th:if="${indiceActual > 0}"
+             th:href="@{/admin/asignacion(indice=${indiceActual - 1})}">← Anterior</a>
+          <span class="btn btn-outline btn-sm" style="opacity:0.45;pointer-events:none" th:unless="${indiceActual > 0}">← Anterior</span>
+          <a class="btn btn-outline btn-sm"
+             th:if="${indiceActual + 1 < totalPendientes}"
+             th:href="@{/admin/asignacion(indice=${indiceActual + 1})}">Siguiente →</a>
+          <span class="btn btn-outline btn-sm" style="opacity:0.45;pointer-events:none" th:unless="${indiceActual + 1 < totalPendientes}">Siguiente →</span>
+        </div>
+      </div>
 
       <!-- REQ 17: donación pendiente de asignación -->
       <section class="card card-pad" aria-labelledby="don-title">
         <div style="display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap;margin-bottom:var(--space-4)">
           <span class="n-ico" aria-hidden="true">🎁</span>
           <div style="flex:1;min-width:220px">
-            <h2 id="don-title" style="margin:0;font-size:var(--text-lg)">Donación #DON-008</h2>
-            <p class="text-small text-muted" style="margin:0">Pendiente de asignación · Ingresada el 05/04/2026</p>
+            <h2 id="don-title" style="margin:0;font-size:var(--text-lg)"
+                th:text="'Donación #DON-' + ${donacionActual.idDonacionSegmentada}">Donación #DON-1</h2>
+            <p class="text-small text-muted" style="margin:0">
+              Pendiente de asignación · Ingresada el
+              <span th:text="${donacionActual.fechaRegistro != null ? #temporals.format(donacionActual.fechaRegistro, 'dd/MM/yyyy') : '—'}">05/04/2026</span>
+            </p>
           </div>
           <span class="badge badge-deposito">Pendiente de asignación</span>
         </div>
         <div class="info-tiles">
-          <div class="info-tile"><span class="k">Categoría</span><br><span class="v">Alimentos</span><br><span class="s">Fideos secos</span></div>
-          <div class="info-tile"><span class="k">Cantidad</span><br><span class="v">100 unidades</span><br><span class="s">Vence 01/06/2026</span></div>
-          <div class="info-tile"><span class="k">Donante</span><br><span class="v">Pastas del Sur S.A.</span><br><span class="s">Persona jurídica</span></div>
-          <div class="info-tile"><span class="k">Fecha de ingreso</span><br><span class="v">05/04/2026</span><br><span class="s">Depósito central</span></div>
+          <div class="info-tile">
+            <span class="k">Categoría</span><br>
+            <span class="v" th:text="${donacionActual.categoria ?: 'Sin categoría'}">Alimentos</span><br>
+            <span class="s" th:text="${donacionActual.subcategoria ?: 'Sin subcategoría'}">Fideos secos</span>
+          </div>
+          <div class="info-tile">
+            <span class="k">Cantidad</span><br>
+            <span class="v" th:text="${(donacionActual.cantidad != null ? donacionActual.cantidad : 0) + ' ' + (donacionActual.unidad ?: '')}">100 UNIDADES</span><br>
+            <span class="s" th:text="${donacionActual.fechaVencimiento != null ? 'Vence ' + #temporals.format(donacionActual.fechaVencimiento, 'dd/MM/yyyy') : 'Sin vencimiento'}">Sin vencimiento</span>
+          </div>
+          <div class="info-tile">
+            <span class="k">Donante</span><br>
+            <span class="v" th:text="${donacionActual.nombreDonante ?: 'Sin datos'}">Pastas del Sur S.A.</span><br>
+            <span class="s" th:text="${donacionActual.tipoDonante == 'HUMANO' ? 'Persona humana' : (donacionActual.tipoDonante == 'JURIDICO' ? 'Persona jurídica' : '—')}">Persona jurídica</span>
+          </div>
+          <div class="info-tile">
+            <span class="k">Bienes incluidos</span><br>
+            <span class="v" th:text="${donacionActual.descripcionBienes ?: (donacionActual.subcategoria ?: 'Donación en depósito')}">Fideos secos</span><br>
+            <span class="s">Depósito central</span>
+          </div>
         </div>
       </section>
 
       <!-- REQ 17: resultado de los algoritmos de selección -->
-      <section class="card card-pad" style="margin-top:var(--space-5)" aria-labelledby="algo-title">
+      <section class="card card-pad" style="margin-top:var(--space-5)" aria-labelledby="algo-title"
+               th:with="tieneCoincidencias=${donacionActual.coincidencias != null and !#lists.isEmpty(donacionActual.coincidencias)},
+                        tieneAlgoritmos=${donacionActual.porAlgoritmo != null and !#maps.isEmpty(donacionActual.porAlgoritmo)}">
         <div style="display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap;margin-bottom:var(--space-3)">
           <span class="n-ico" aria-hidden="true">🤖</span>
           <div style="flex:1;min-width:220px">
             <h2 id="algo-title" style="margin:0;font-size:var(--text-lg)">Resultado de los algoritmos de selección</h2>
-            <p class="text-small text-muted" style="margin:0">Se ejecutaron 2 algoritmos · 3 entidades coinciden en ambos rankings.</p>
+            <p class="text-small text-muted" style="margin:0" th:if="${tieneAlgoritmos}">
+              <span th:text="'Se evaluaron ' + ${#maps.size(donacionActual.porAlgoritmo)} + ' algoritmos'">Se ejecutaron 2 algoritmos</span>
+              <span th:text="' · ' + ${#lists.size(donacionActual.coincidencias)} + ' entidades coinciden en todos los rankings.'"></span>
+            </p>
+            <p class="text-small text-muted" style="margin:0" th:unless="${tieneAlgoritmos}">
+              Todavía no hay propuestas generadas para esta donación.
+            </p>
           </div>
-          <button class="btn btn-outline" type="button" data-toast="Los algoritmos se volvieron a ejecutar: el ranking está actualizado." data-spin title="Vuelve a ejecutar ambos algoritmos de matchmaking"><span class="spinner" aria-hidden="true"></span><span aria-hidden="true">↻</span> Volver a ejecutar</button>
+          <form th:action="@{/admin/asignacion/generar}" method="post">
+            <input type="hidden" name="idDonacion" th:value="${donacionActual.idDonacionSegmentada}">
+            <button class="btn btn-outline" type="submit" title="Vuelve a ejecutar los algoritmos de matchmaking">
+              <span aria-hidden="true">↻</span> Volver a ejecutar
+            </button>
+          </form>
         </div>
 
-        <p class="banner banner-success"><span aria-hidden="true">✓</span> <span>Se encontraron <strong>3 entidades que coinciden en ambos algoritmos</strong>. Se muestran primero. Si no hubiera coincidencias, la interfaz mostraría ambos rankings por separado.</span></p>
+        <p th:if="${!tieneCoincidencias and !tieneAlgoritmos}" class="banner banner-info">
+          <span aria-hidden="true">ℹ</span>
+          <span>No se encontraron propuestas vigentes para esta donación. Hacé clic en <strong>Volver a ejecutar</strong> para correr los algoritmos de matchmaking contra las necesidades activas.</span>
+        </p>
 
-        <div class="pill-tabs" role="tablist" aria-label="Resultados de los algoritmos" style="margin:var(--space-4) 0">
-          <button type="button" role="tab" id="tab-coin" aria-selected="true" aria-controls="panel-coin">● Coincidencias (3)</button>
-          <button type="button" role="tab" id="tab-sem" aria-selected="false" aria-controls="panel-sem" tabindex="-1">Compatibilidad Semántica (10)</button>
-          <button type="button" role="tab" id="tab-sub" aria-selected="false" aria-controls="panel-sub" tabindex="-1">Prioridad Sub-atendidos (10)</button>
-        </div>
+        <th:block th:if="${tieneAlgoritmos}">
+          <p th:if="${tieneCoincidencias}" class="banner banner-success">
+            <span aria-hidden="true">✓</span>
+            <span>Se encontraron <strong th:text="${#lists.size(donacionActual.coincidencias)} + ' entidades que coinciden en todos los algoritmos'">3 entidades</strong>. Podés elegir una de ellas o revisar cada ranking por separado.</span>
+          </p>
+          <p th:unless="${tieneCoincidencias}" class="banner banner-info">
+            <span aria-hidden="true">ℹ</span>
+            <span>No hubo coincidencias en común entre todos los algoritmos para esta donación. Podés seleccionar una propuesta directamente desde los rankings individuales.</span>
+          </p>
 
-        <!-- Coincidencias -->
-        <div id="panel-coin" role="tabpanel" aria-labelledby="tab-coin">
-          <h3 class="text-small" style="letter-spacing:0.6px;text-transform:uppercase;color:var(--color-text-2)">Entidades recomendadas — coinciden en ambos algoritmos</h3>
-          <div style="display:grid;gap:var(--space-3)">
-            <div class="rank-item selected">
-              <span class="pos" aria-hidden="true">1</span>
-              <div class="r-body">
-                <strong>Comedor Infantil Escobar Sonrisas</strong> <span class="badge badge-success no-dot">✓ Seleccionada</span><br>
-                <span class="text-small text-muted">Comedor · Escobar, Buenos Aires</span><br>
-                <span class="text-small">Necesidad recurrente: Fideos secos · 100 unid./semana</span>
+          <div class="pill-tabs" role="tablist" aria-label="Resultados de los algoritmos" style="margin:var(--space-4) 0">
+            <button type="button" role="tab" id="tab-coin"
+                    th:attr="aria-selected=${tieneCoincidencias ? 'true' : 'false'},tabindex=${tieneCoincidencias ? '0' : '-1'}"
+                    aria-controls="panel-coin"
+                    th:text="'● Coincidencias (' + ${#lists.size(donacionActual.coincidencias)} + ')'">● Coincidencias (0)</button>
+            <button th:each="entry, iter : ${donacionActual.porAlgoritmo}"
+                    type="button" role="tab"
+                    th:id="'tab-algo-' + ${iter.index}"
+                    th:attr="aria-selected=${(!tieneCoincidencias and iter.index == 0) ? 'true' : 'false'},aria-controls='panel-algo-' + ${iter.index},tabindex=${(!tieneCoincidencias and iter.index == 0) ? '0' : '-1'}"
+                    th:text="${entry.key} + ' (' + ${#lists.size(entry.value)} + ')'">Algoritmo (0)</button>
+          </div>
+
+          <!-- Coincidencias -->
+          <div id="panel-coin" role="tabpanel" aria-labelledby="tab-coin" th:hidden="${!tieneCoincidencias}">
+            <p th:if="${!tieneCoincidencias}" class="text-muted">No hay entidades que aparezcan en el Top 10 de todos los algoritmos para esta donación.</p>
+            <th:block th:if="${tieneCoincidencias}">
+              <h3 class="text-small" style="letter-spacing:0.6px;text-transform:uppercase;color:var(--color-text-2)">Entidades recomendadas — coinciden en todos los algoritmos</h3>
+              <div style="display:grid;gap:var(--space-3)">
+                <div th:each="p, iter : ${donacionActual.coincidencias}"
+                     class="rank-item"
+                     th:classappend="${propuestaSeleccionada != null and propuestaSeleccionada.id == p.id} ? 'selected'"
+                     th:attr="data-propuesta-id=${p.id},
+                              data-entidad=${p.nombreEntidadBeneficiaria ?: 'Entidad #' + p.idEntidadBeneficiaria},
+                              data-necesidad=${(p.descripcionNecesidad ?: 'Necesidad #' + p.idNecesidad) + (p.cantidadNecesidad != null ? ' · ' + p.cantidadNecesidad + ' ' + (p.unidadNecesidad ?: '') : '')},
+                              data-score=${#numbers.formatDecimal((p.score != null ? p.score : 0) * 100, 1, 0)}">
+                  <span class="pos" aria-hidden="true" th:text="${iter.count}">1</span>
+                  <div class="r-body">
+                    <strong th:text="${p.nombreEntidadBeneficiaria ?: 'Entidad #' + p.idEntidadBeneficiaria}">Comedor</strong>
+                    <span class="badge badge-success no-dot badge-seleccionada"
+                          th:hidden="${propuestaSeleccionada == null or propuestaSeleccionada.id != p.id}">✓ Seleccionada</span>
+                    <br>
+                    <span class="text-small text-muted" th:text="${p.direccionEntidadBeneficiaria ?: 'Dirección no informada'}">Escobar, Buenos Aires</span><br>
+                    <span class="text-small"
+                          th:text="${(p.tipoSolicitud != null ? 'Solicitud ' + p.tipoSolicitud.toLowerCase() : 'Necesidad') + (p.tipoPlazoSolicitud != null ? ' (' + p.tipoPlazoSolicitud.toLowerCase() + ')' : '') + ': ' + (p.descripcionNecesidad ?: '—') + (p.cantidadNecesidad != null ? ' · ' + p.cantidadNecesidad + ' ' + (p.unidadNecesidad ?: '') : '')}">
+                      Necesidad
+                    </span>
+                  </div>
+                  <div class="score">
+                    <span class="s-num" th:text="${#numbers.formatDecimal((p.score != null ? p.score : 0) * 100, 1, 0)}">98</span>
+                    <span class="s-lbl">Puntaje</span>
+                  </div>
+                  <div style="display:grid;gap:4px;justify-items:center" class="r-actions">
+                    <span class="badge badge-success no-dot" title="Aparece en el Top 10 de todos los algoritmos">✓ Coincide</span>
+                    <button class="btn btn-outline btn-sm btn-seleccionar" type="button"
+                            th:attr="data-propuesta-id=${p.id}">Seleccionar</button>
+                  </div>
+                </div>
               </div>
-              <div class="score"><span class="s-num">98</span><span class="s-lbl">Puntaje</span></div>
-              <div style="display:grid;gap:4px;justify-items:center">
-                <span class="badge badge-success no-dot" title="Aparece en el Top 10 de ambos algoritmos">✓ Coincide</span>
-                <span class="badge badge-warning no-dot">Alta prioridad</span>
-              </div>
+            </th:block>
+          </div>
+
+          <!-- Paneles por algoritmo -->
+          <div th:each="entry, iter : ${donacionActual.porAlgoritmo}"
+               th:id="'panel-algo-' + ${iter.index}"
+               role="tabpanel"
+               th:attr="aria-labelledby='tab-algo-' + ${iter.index}"
+               th:hidden="${tieneCoincidencias or iter.index != 0}">
+            <div class="table-wrap">
+              <table class="table" style="min-width:560px">
+                <caption class="visually-hidden" th:text="'Ranking de ' + ${entry.key}">Ranking</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Entidad</th>
+                    <th scope="col">Ubicación</th>
+                    <th scope="col">Necesidad</th>
+                    <th scope="col">Puntaje</th>
+                    <th scope="col"><span class="visually-hidden">Acción</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="p, rIter : ${entry.value}">
+                    <td th:text="${rIter.count}">1</td>
+                    <td class="cell-strong" th:text="${p.nombreEntidadBeneficiaria ?: 'Entidad #' + p.idEntidadBeneficiaria}">Entidad</td>
+                    <td th:text="${p.direccionEntidadBeneficiaria ?: '—'}">Dirección</td>
+                    <td th:text="${(p.descripcionNecesidad ?: 'Necesidad #' + p.idNecesidad) + (p.cantidadNecesidad != null ? ' · ' + p.cantidadNecesidad + ' ' + (p.unidadNecesidad ?: '') : '')}">Necesidad</td>
+                    <td><strong th:text="${#numbers.formatDecimal(p.score != null ? p.score : 0, 1, 'POINT', 2, 'COMMA')}">0,98</strong></td>
+                    <td>
+                      <button class="btn btn-outline btn-sm btn-seleccionar" type="button"
+                              th:attr="data-propuesta-id=${p.id},
+                                       data-entidad=${p.nombreEntidadBeneficiaria ?: 'Entidad #' + p.idEntidadBeneficiaria},
+                                       data-necesidad=${(p.descripcionNecesidad ?: 'Necesidad #' + p.idNecesidad) + (p.cantidadNecesidad != null ? ' · ' + p.cantidadNecesidad + ' ' + (p.unidadNecesidad ?: '') : '')},
+                                       data-score=${#numbers.formatDecimal((p.score != null ? p.score : 0) * 100, 1, 0)}">Seleccionar</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-            <div class="rank-item">
-              <span class="pos" aria-hidden="true">2</span>
-              <div class="r-body">
-                <strong>Hogar de Niños San Martín</strong><br>
-                <span class="text-small text-muted">Hogar · San Justo, Buenos Aires</span><br>
-                <span class="text-small">Necesidad recurrente: Alimentos no perecederos · 80 unid./mes</span>
-              </div>
-              <div class="score"><span class="s-num">85</span><span class="s-lbl">Puntaje</span></div>
-              <div style="display:grid;gap:4px;justify-items:center" class="r-actions">
-                <span class="badge badge-success no-dot" title="Aparece en el Top 10 de ambos algoritmos">✓ Coincide</span>
-                <button class="btn btn-outline btn-sm" type="button" data-toast="Entidad seleccionada: Hogar de Niños San Martín (demo del maquetado)." data-toast-type="info">Seleccionar</button>
-              </div>
-            </div>
-            <div class="rank-item">
-              <span class="pos" aria-hidden="true">3</span>
-              <div class="r-body">
-                <strong>Escuela Rural N° 10</strong><br>
-                <span class="text-small text-muted">Institución educativa · Luján, Buenos Aires</span><br>
-                <span class="text-small">Necesidad extraordinaria: Alimentos · 50 unid.</span>
-              </div>
-              <div class="score"><span class="s-num">71</span><span class="s-lbl">Puntaje</span></div>
-              <div style="display:grid;gap:4px;justify-items:center" class="r-actions">
-                <span class="badge badge-success no-dot" title="Aparece en el Top 10 de ambos algoritmos">✓ Coincide</span>
-                <button class="btn btn-outline btn-sm" type="button" data-toast="Entidad seleccionada: Escuela Rural N° 10 (demo del maquetado)." data-toast-type="info">Seleccionar</button>
-              </div>
-            </div>
           </div>
-        </div>
 
-        <!-- Compatibilidad semántica -->
-        <div id="panel-sem" role="tabpanel" aria-labelledby="tab-sem" hidden>
-          <p class="text-small text-muted">Top 10 del <strong>Algoritmo de Compatibilidad Semántica</strong>: prioriza la correspondencia entre los bienes donados y las necesidades declaradas (similitud textual, cobertura de volumen y tipo de necesidad).</p>
-          <div class="table-wrap">
-            <table class="table" style="min-width:560px">
-              <caption class="visually-hidden">Ranking del algoritmo de compatibilidad semántica</caption>
-              <thead><tr><th scope="col">#</th><th scope="col">Entidad</th><th scope="col">Necesidad</th><th scope="col">Puntaje</th></tr></thead>
-              <tbody>
-                <tr><td>1</td><td class="cell-strong">Comedor Infantil Escobar Sonrisas</td><td>Fideos secos · 100 unid./semana</td><td><strong>0,98</strong></td></tr>
-                <tr><td>2</td><td class="cell-strong">Hogar de Niños San Martín</td><td>Alimentos no perecederos · 80 unid./mes</td><td><strong>0,87</strong></td></tr>
-                <tr><td>3</td><td class="cell-strong">Escuela Rural N° 10</td><td>Alimentos · 50 unid.</td><td><strong>0,74</strong></td></tr>
-                <tr><td>4</td><td class="cell-strong">Centro Comunitario Unión Vecinal</td><td>Fideos y arroz · 60 unid./mes</td><td><strong>0,69</strong></td></tr>
-                <tr><td>5</td><td class="cell-strong">Fundación Sonrisas del Mañana</td><td>Alimentos infantiles · 40 unid./mes</td><td><strong>0,61</strong></td></tr>
-              </tbody>
-            </table>
+          <div class="form-actions" style="justify-content:flex-start;margin-top:var(--space-4)">
+            <button class="btn btn-success" type="button" id="btn-abrir-confirmar"
+                    th:disabled="${propuestaSeleccionada == null}">✓ Confirmar asignación</button>
+            <a class="btn btn-outline" th:href="@{/admin/deposito}">Volver al depósito</a>
           </div>
-          <p class="hint">Se listan las 5 primeras de 10 entidades propuestas por este algoritmo.</p>
-        </div>
-
-        <!-- Prioridad sub-atendidos -->
-        <div id="panel-sub" role="tabpanel" aria-labelledby="tab-sub" hidden>
-          <p class="text-small text-muted">Top 10 del <strong>Algoritmo de Prioridad a Sub-atendidos</strong>: prioriza a las organizaciones que recibieron menos donaciones en el último trimestre.</p>
-          <div class="table-wrap">
-            <table class="table" style="min-width:560px">
-              <caption class="visually-hidden">Ranking del algoritmo de prioridad a sub-atendidos</caption>
-              <thead><tr><th scope="col">#</th><th scope="col">Entidad</th><th scope="col">Donaciones último trimestre</th><th scope="col">Puntaje</th></tr></thead>
-              <tbody>
-                <tr><td>1</td><td class="cell-strong">Escuela Rural N° 10</td><td>1</td><td><strong>0,91</strong></td></tr>
-                <tr><td>2</td><td class="cell-strong">Comedor Infantil Escobar Sonrisas</td><td>2</td><td><strong>0,83</strong></td></tr>
-                <tr><td>3</td><td class="cell-strong">Refugio Animal Patitas Felices</td><td>2</td><td><strong>0,83</strong></td></tr>
-                <tr><td>4</td><td class="cell-strong">Hogar de Niños San Martín</td><td>3</td><td><strong>0,77</strong></td></tr>
-                <tr><td>5</td><td class="cell-strong">Hogar de Ancianos Dulce Morada</td><td>4</td><td><strong>0,71</strong></td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="hint">Se listan las 5 primeras de 10 entidades propuestas por este algoritmo.</p>
-        </div>
-
-        <div class="form-actions" style="justify-content:flex-start">
-          <button class="btn btn-success" type="button" data-modal-open="#modal-asignar">✓ Confirmar asignación</button>
-          <a class="btn btn-outline" href="deposito.html">Cancelar</a>
-        </div>
+        </th:block>
       </section>
-      </div>
+    </th:block>
+  </div>
 
-      <!--/* Modales de la página: van dentro de "contenido" para que el layout los incluya */-->
-<!-- Modal de confirmación de asignación -->
-<div class="modal-backdrop" id="modal-asignar">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ma-title" aria-describedby="ma-desc">
-    <span class="modal-ico ok" aria-hidden="true">🎯</span>
-    <h2 id="ma-title">Confirmar asignación</h2>
-    <p id="ma-desc" class="text-small text-muted">Estás por asignar esta donación a la entidad seleccionada. Una vez confirmada, la donación cambiará al estado <strong>Asignación realizada</strong> y se notificará al donante y a la entidad.</p>
-    <dl class="kv-box">
-      <div class="kv"><dt>Donación</dt><dd>#DON-008 · Fideos secos · 100 unid.</dd></div>
-      <div class="kv"><dt>Entidad seleccionada</dt><dd>Comedor Infantil Escobar Sonrisas</dd></div>
-      <div class="kv"><dt>Puntaje del algoritmo</dt><dd>98 / 100</dd></div>
-      <div class="kv"><dt>Nuevo estado</dt><dd><span class="badge badge-asignada">Asignación realizada</span></dd></div>
-    </dl>
-    <div class="modal-actions">
-      <button class="btn btn-outline" type="button" data-modal-close>Cancelar</button>
-      <button class="btn btn-success" type="button" data-modal-confirm="Asignación confirmada: #DON-008 → Comedor Infantil Escobar Sonrisas. Se notificó a las partes." data-autofocus><span class="spinner" aria-hidden="true"></span> ✓ Confirmar asignación</button>
+  <!-- Modal de confirmación de asignación -->
+  <div class="modal-backdrop" id="modal-asignar" th:if="${donacionActual != null}">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ma-title" aria-describedby="ma-desc">
+      <span class="modal-ico ok" aria-hidden="true">🎯</span>
+      <h2 id="ma-title">Confirmar asignación</h2>
+      <p id="ma-desc" class="text-small text-muted">
+        Estás por asignar esta donación a la entidad seleccionada. Una vez confirmada, la donación cambiará al estado <strong>Asignación realizada</strong> y se notificará al donante y a la entidad.
+      </p>
+      <dl class="kv-box">
+        <div class="kv">
+          <dt>Donación</dt>
+          <dd th:text="'#DON-' + ${donacionActual.idDonacionSegmentada} + ' · ' + (${donacionActual.subcategoria ?: '—'}) + ' · ' + (${donacionActual.cantidad ?: 0}) + ' ' + (${donacionActual.unidad ?: ''})">#DON-1</dd>
+        </div>
+        <div class="kv">
+          <dt>Entidad seleccionada</dt>
+          <dd id="modal-entidad"
+              th:text="${propuestaSeleccionada != null ? (propuestaSeleccionada.nombreEntidadBeneficiaria ?: 'Entidad #' + propuestaSeleccionada.idEntidadBeneficiaria) : '—'}">—</dd>
+        </div>
+        <div class="kv">
+          <dt>Necesidad cubierta</dt>
+          <dd id="modal-necesidad"
+              th:text="${propuestaSeleccionada != null ? (propuestaSeleccionada.descripcionNecesidad ?: 'Necesidad #' + propuestaSeleccionada.idNecesidad) : '—'}">—</dd>
+        </div>
+        <div class="kv">
+          <dt>Puntaje del algoritmo</dt>
+          <dd id="modal-score"
+              th:text="${propuestaSeleccionada != null and propuestaSeleccionada.score != null ? #numbers.formatDecimal(propuestaSeleccionada.score * 100, 1, 0) + ' / 100' : '—'}">—</dd>
+        </div>
+        <div class="kv">
+          <dt>Nuevo estado</dt>
+          <dd><span class="badge badge-asignada">Asignación realizada</span></dd>
+        </div>
+      </dl>
+      <form th:action="@{/admin/asignacion/confirmar}" method="post" class="modal-actions">
+        <input type="hidden" name="idPropuesta" id="input-id-propuesta"
+               th:value="${propuestaSeleccionada != null ? propuestaSeleccionada.id : ''}">
+        <button class="btn btn-outline" type="button" data-modal-close>Cancelar</button>
+        <button class="btn btn-success" type="submit" data-autofocus>✓ Confirmar asignación</button>
+      </form>
     </div>
   </div>
-</div>
+
+  <script>
+    (function () {
+      // Tabs de algoritmos
+      var tabs = document.querySelectorAll('.pill-tabs [role="tab"]');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var targetId = tab.getAttribute('aria-controls');
+          tabs.forEach(function (t) {
+            t.setAttribute('aria-selected', 'false');
+            t.tabIndex = -1;
+            var p = document.getElementById(t.getAttribute('aria-controls'));
+            if (p) p.hidden = true;
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.tabIndex = 0;
+          var targetPanel = document.getElementById(targetId);
+          if (targetPanel) targetPanel.hidden = false;
+        });
+      });
+
+      // Selección de propuesta
+      var inputPropuesta = document.getElementById('input-id-propuesta');
+      var modalEntidad = document.getElementById('modal-entidad');
+      var modalNecesidad = document.getElementById('modal-necesidad');
+      var modalScore = document.getElementById('modal-score');
+      var btnAbrirConfirmar = document.getElementById('btn-abrir-confirmar');
+
+      function seleccionarPropuesta(id, entidad, necesidad, score) {
+        if (!id) return;
+        if (inputPropuesta) inputPropuesta.value = id;
+        if (modalEntidad && entidad) modalEntidad.textContent = entidad;
+        if (modalNecesidad && necesidad) modalNecesidad.textContent = necesidad;
+        if (modalScore && score !== undefined) modalScore.textContent = score + ' / 100';
+        if (btnAbrirConfirmar) btnAbrirConfirmar.disabled = false;
+
+        document.querySelectorAll('.rank-item').forEach(function (item) {
+          var match = item.getAttribute('data-propuesta-id') === String(id);
+          item.classList.toggle('selected', match);
+          var badge = item.querySelector('.badge-seleccionada');
+          if (badge) badge.hidden = !match;
+        });
+      }
+
+      document.querySelectorAll('.btn-seleccionar').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var id = btn.getAttribute('data-propuesta-id');
+          var card = btn.closest('.rank-item');
+          var entidad = btn.getAttribute('data-entidad') || (card ? card.getAttribute('data-entidad') : '');
+          var necesidad = btn.getAttribute('data-necesidad') || (card ? card.getAttribute('data-necesidad') : '');
+          var score = btn.getAttribute('data-score') || (card ? card.getAttribute('data-score') : '0');
+          seleccionarPropuesta(id, entidad, necesidad, score);
+          if (btnAbrirConfirmar) {
+            btnAbrirConfirmar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+      });
+
+      // Modal de confirmación
+      var modal = document.getElementById('modal-asignar');
+      if (btnAbrirConfirmar && modal) {
+        btnAbrirConfirmar.addEventListener('click', function () {
+          if (inputPropuesta && inputPropuesta.value) {
+            modal.classList.add('is-open');
+          }
+        });
+        modal.querySelectorAll('[data-modal-close]').forEach(function (closeBtn) {
+          closeBtn.addEventListener('click', function () {
+            modal.classList.remove('is-open');
+          });
+        });
+        modal.addEventListener('click', function (e) {
+          if (e.target === modal) modal.classList.remove('is-open');
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+            modal.classList.remove('is-open');
+          }
+        });
+      }
+    })();
+  </script>
 </th:block>
 </html>

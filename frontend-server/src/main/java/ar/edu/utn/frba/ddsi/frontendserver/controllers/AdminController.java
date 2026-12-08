@@ -1,8 +1,11 @@
 package ar.edu.utn.frba.ddsi.frontendserver.controllers;
 
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionForm;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionPendienteAsignacionDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionSegmentadaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteForm;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.PropuestaAsignacionResponseDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.PropuestasDashboardResponseDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.incentivos.MesRankingDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.CamionDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.CamionForm;
@@ -85,6 +88,12 @@ public class AdminController {
             model.addAttribute("subcategorias", List.of());
         }
         try {
+            model.addAttribute("bienesCatalogo", donacionesService.bienes());
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("bienesCatalogo", List.of());
+            model.addAttribute("errorBienes", e.getMessage());
+        }
+        try {
             model.addAttribute("donantes", donacionesService.listarDonantes());
         } catch (ApiException | ServicioNoDisponibleException e) {
             model.addAttribute("donantes", List.of());
@@ -118,7 +127,7 @@ public class AdminController {
             redirectAttributes.addFlashAttribute("mensaje", "Donación registrada correctamente.");
             redirectAttributes.addFlashAttribute("tipoMensaje", "success");
             return "redirect:/admin/deposito";
-        } catch (ApiException | ServicioNoDisponibleException e) {
+        } catch (ApiException | ServicioNoDisponibleException | ValidationException e) {
             redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
             redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
             redirectAttributes.addFlashAttribute("donacionForm", form);
@@ -141,29 +150,107 @@ public class AdminController {
     }
 
     @GetMapping("/asignacion")
-    public String asignacion(Model model) {
+    public String asignacion(@RequestParam(required = false) Long idDonacion,
+                             @RequestParam(defaultValue = "0") int indice,
+                             Model model) {
         model.addAttribute("titulo", "Asignación de Donaciones");
         model.addAttribute("paginaActiva", "asignacion");
         try {
-            List<DonacionSegmentadaDTO> pendientes = donacionesService.donacionesPendientesAsignacion();
-            model.addAttribute("donacionesPendientes", pendientes);
+            PropuestasDashboardResponseDTO dashboard = donacionesService.donacionesPendientesAsignacion();
+            List<DonacionPendienteAsignacionDTO> pendientes =
+                (dashboard != null && dashboard.donacionesPendientes() != null)
+                    ? dashboard.donacionesPendientes()
+                    : List.of();
+
+            model.addAttribute("pendientes", pendientes);
+            model.addAttribute("totalPendientes", pendientes.size());
+
+            if (!pendientes.isEmpty()) {
+                int indiceActual = Math.max(0, Math.min(indice, pendientes.size() - 1));
+                if (idDonacion != null) {
+                    for (int i = 0; i < pendientes.size(); i++) {
+                        if (idDonacion.equals(pendientes.get(i).idDonacionSegmentada())) {
+                            indiceActual = i;
+                            break;
+                        }
+                    }
+                }
+                DonacionPendienteAsignacionDTO donacionActual = pendientes.get(indiceActual);
+                model.addAttribute("donacionActual", donacionActual);
+                model.addAttribute("indiceActual", indiceActual);
+                model.addAttribute("propuestaSeleccionada", primeraPropuesta(donacionActual));
+            }
         } catch (ApiException | ServicioNoDisponibleException e) {
             model.addAttribute("errorServicio", e.getMessage());
+            model.addAttribute("pendientes", List.of());
+            model.addAttribute("totalPendientes", 0);
         }
         return "admin/asignacion";
     }
 
     @PostMapping("/asignacion/generar")
-    public String generarAsignacion(RedirectAttributes redirectAttributes) {
+    public String generarAsignacion(@RequestParam(required = false) Long idDonacion,
+                                    RedirectAttributes redirectAttributes) {
         try {
-            donacionesService.generarAsignacion();
-            redirectAttributes.addFlashAttribute("mensaje", "Matchmaking ejecutado correctamente.");
+            PropuestasDashboardResponseDTO resultado = donacionesService.generarAsignacion();
+            long cantidadPropuestas = contarPropuestas(resultado);
+            if (cantidadPropuestas == 0) {
+                redirectAttributes.addFlashAttribute("mensaje",
+                    "Matchmaking ejecutado, pero no se encontraron propuestas. Verificá que haya donaciones EN_DEPOSITO y necesidades NO_CUBIERTA o PARCIALMENTE_CUBIERTA de la misma subcategoría.");
+                redirectAttributes.addFlashAttribute("tipoMensaje", "info");
+            } else {
+                redirectAttributes.addFlashAttribute("mensaje",
+                    "Matchmaking ejecutado correctamente. Se generaron " + cantidadPropuestas + " propuestas.");
+                redirectAttributes.addFlashAttribute("tipoMensaje", "success");
+            }
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
+            redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
+        }
+        return idDonacion != null
+            ? "redirect:/admin/asignacion?idDonacion=" + idDonacion
+            : "redirect:/admin/asignacion";
+    }
+
+    private long contarPropuestas(PropuestasDashboardResponseDTO resultado) {
+        if (resultado == null || resultado.donacionesPendientes() == null) {
+            return 0;
+        }
+        return resultado.donacionesPendientes().stream()
+            .filter(donacion -> donacion.porAlgoritmo() != null)
+            .flatMap(donacion -> donacion.porAlgoritmo().values().stream())
+            .filter(propuestas -> propuestas != null)
+            .mapToLong(List::size)
+            .sum();
+    }
+
+    @PostMapping("/asignacion/confirmar")
+    public String confirmarAsignacion(@RequestParam Long idPropuesta,
+                                      RedirectAttributes redirectAttributes) {
+        try {
+            donacionesService.confirmarAsignacion(idPropuesta);
+            redirectAttributes.addFlashAttribute("mensaje",
+                "Asignación confirmada correctamente. Se notificó al donante y a la entidad beneficiaria.");
             redirectAttributes.addFlashAttribute("tipoMensaje", "success");
         } catch (ApiException | ServicioNoDisponibleException e) {
             redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
             redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
         }
         return "redirect:/admin/asignacion";
+    }
+
+    private PropuestaAsignacionResponseDTO primeraPropuesta(DonacionPendienteAsignacionDTO donacion) {
+        if (donacion.coincidencias() != null && !donacion.coincidencias().isEmpty()) {
+            return donacion.coincidencias().get(0);
+        }
+        if (donacion.porAlgoritmo() != null) {
+            for (List<PropuestaAsignacionResponseDTO> lista : donacion.porAlgoritmo().values()) {
+                if (lista != null && !lista.isEmpty()) {
+                    return lista.get(0);
+                }
+            }
+        }
+        return null;
     }
 
     @GetMapping("/camiones")

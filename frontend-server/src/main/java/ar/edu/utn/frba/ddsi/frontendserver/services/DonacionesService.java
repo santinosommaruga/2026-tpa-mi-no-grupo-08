@@ -12,12 +12,16 @@ import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteForm;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.NecesidadDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.PropuestasDashboardResponseDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.SubcategoriaDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ValidationException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Service
 public class DonacionesService {
@@ -86,32 +90,48 @@ public class DonacionesService {
   }
 
   public void registrarDonacion(DonacionForm form) {
-    // 1. Crear el bien
-    Map<String, Object> bienRequest = Map.of(
-        "subcategoriaRequest", Map.of("idSubcategoria", form.getIdSubcategoria()),
-        "descripcion", form.getDescripcionBien() != null ? form.getDescripcionBien() : "",
-        "tipoBien", form.getFechaVencimiento() != null && !form.getFechaVencimiento().isBlank()
-            ? "PERECEDERO" : "NORMAL"
-    );
-    BienDTO bien = donacionesClient.crearBien(bienRequest);
+    List<Map<String, Object>> itemsRequest = new ArrayList<>();
+    for (DonacionForm.BienForm bienForm : form.getBienes()) {
+      Long idBien;
+      if ("EXISTENTE".equals(bienForm.getModoBien())) {
+        if (bienForm.getIdBien() == null) {
+          throw new ValidationException("Seleccioná un bien existente o elegí crear uno nuevo.");
+        }
+        idBien = bienForm.getIdBien();
+      } else if ("NUEVO".equals(bienForm.getModoBien())) {
+        if (bienForm.getIdSubcategoria() == null
+            || bienForm.getDescripcionBien() == null || bienForm.getDescripcionBien().isBlank()
+            || bienForm.getTipoBien() == null || !Set.of("NORMAL", "PERECEDERO", "ESTADO_USO").contains(bienForm.getTipoBien())) {
+          throw new ValidationException("Completá la descripción, subcategoría y tipo del bien nuevo.");
+        }
+        Map<String, Object> bienRequest = Map.of(
+            "subcategoriaRequest", Map.of("idSubcategoria", bienForm.getIdSubcategoria()),
+            "descripcion", bienForm.getDescripcionBien(),
+            "tipoBien", bienForm.getTipoBien()
+        );
+        BienDTO bien = donacionesClient.crearBien(bienRequest);
+        idBien = bien.idBien();
+      } else {
+        throw new ValidationException("Elegí si querés reutilizar un bien existente o crear uno nuevo.");
+      }
 
-    // 2. Crear la donación con ese bien
-    LocalDate fechaVto = null;
-    if (form.getFechaVencimiento() != null && !form.getFechaVencimiento().isBlank()) {
-      try { fechaVto = LocalDate.parse(form.getFechaVencimiento()); } catch (Exception ignored) {}
+      LocalDate fechaVto = null;
+      if (bienForm.getFechaVencimiento() != null && !bienForm.getFechaVencimiento().isBlank()) {
+        try { fechaVto = LocalDate.parse(bienForm.getFechaVencimiento()); } catch (Exception ignored) {}
+      }
+
+      itemsRequest.add(Map.of(
+          "idBien", idBien,
+          "cantidad", bienForm.getCantidad() != null ? bienForm.getCantidad() : 1.0,
+          "usado", Boolean.TRUE.equals(bienForm.getUsado()),
+          "fechaVencimiento", fechaVto != null ? fechaVto.toString() : ""
+      ));
     }
-
-    Map<String, Object> itemRequest = Map.of(
-        "idBien", bien.idBien(),
-        "cantidad", form.getCantidad() != null ? form.getCantidad() : 1.0,
-        "usado", Boolean.TRUE.equals(form.getUsado()),
-        "fechaVencimiento", fechaVto != null ? fechaVto.toString() : ""
-    );
 
     Map<String, Object> donacionRequest = Map.of(
         "idDonante", form.getIdDonante(),
         "descripcion", form.getDescripcion() != null ? form.getDescripcion() : "",
-        "itemsADonar", List.of(itemRequest)
+        "itemsADonar", itemsRequest
     );
 
     donacionesClient.crearDonacion(donacionRequest);
@@ -131,20 +151,26 @@ public class DonacionesService {
     return donacionesClient.todasLasSubcategorias();
   }
 
+  public List<BienDTO> bienes() {
+    return donacionesClient.bienes();
+  }
+
   // ---- Depósito y asignación ----
 
   public List<DonacionSegmentadaDTO> donacionesEnDeposito() {
     return donacionesClient.donacionesSegmentadas().donacionesSegmentadas();
   }
 
-  public List<DonacionSegmentadaDTO> donacionesPendientesAsignacion() {
-    return donacionesEnDeposito().stream()
-        .filter(d -> "PENDIENTE".equals(d.estado()))
-        .toList();
+  public PropuestasDashboardResponseDTO donacionesPendientesAsignacion() {
+    return donacionesClient.propuestasDeAsignacion();
   }
 
-  public void generarAsignacion() {
-    donacionesClient.generarPropuestasAsignacion();
+  public PropuestasDashboardResponseDTO generarAsignacion() {
+    return donacionesClient.generarPropuestasAsignacion();
+  }
+
+  public void confirmarAsignacion(Long idPropuesta) {
+    donacionesClient.confirmarAsignacion(idPropuesta);
   }
 
   // ---- Necesidades ----

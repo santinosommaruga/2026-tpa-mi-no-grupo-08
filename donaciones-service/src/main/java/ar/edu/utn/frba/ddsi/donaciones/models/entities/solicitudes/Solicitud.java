@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Stack;
 
 @Entity
-@Table(name = "Solicitud")
+@Table(name = "solicitud")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -28,7 +28,7 @@ public class Solicitud {
     private TipoSolicitud tipoSolicitud;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "EntidadBeneficiaria_ID")
+    @JoinColumn(name = "entidad_beneficiaria_id")
     private EntidadBeneficiaria entidadSolicitante;
 
     @Enumerated(EnumType.STRING)

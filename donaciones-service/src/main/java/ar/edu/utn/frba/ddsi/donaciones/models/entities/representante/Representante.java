@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 
 @Entity
-@Table(name = "Representante")
+@Table(name = "representante")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

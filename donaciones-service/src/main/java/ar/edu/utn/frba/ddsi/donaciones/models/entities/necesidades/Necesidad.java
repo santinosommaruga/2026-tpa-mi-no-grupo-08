@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Stack;
 
 @Entity
-@Table(name = "Necesidad")
+@Table(name = "necesidad")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -42,6 +42,7 @@ public class Necesidad {
     private Unidad unidad;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "estado_actual")
     private TipoEstadoNecesidad tipoEstadoNecesidad;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)

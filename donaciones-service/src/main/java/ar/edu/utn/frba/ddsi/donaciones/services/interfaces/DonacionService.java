@@ -30,8 +30,9 @@ public interface DonacionService{
     void delete(Long idDonacion);
     void deleteByDonante(Long idDonante);
 
-    void procesoMatchmaking();
+    // TODO: ELiminar ésto, va en DonacionSegmentada
+    /*void procesoMatchmaking();
     void asignarDonacionDePropuesta(Long idPropuesta);
-    PropuestasDashboardResponse obtenerPropuestasParaDashboard();
+    PropuestasDashboardResponse obtenerPropuestasParaDashboard();*/
 
 }

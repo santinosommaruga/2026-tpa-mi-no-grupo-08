@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers.impl.donaciones;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.asignaciones.PropuestasDashboardResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.ColeccionDonacionSegmentadaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.DonacionSegmentadaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.DonacionSegmentadaResponse;
@@ -35,6 +36,12 @@ public class DonacionSegmentadaController {
         return service.create(request);
     }
 
+    @PostMapping("/propuestas-asignacion")
+    public PropuestasDashboardResponse generarTodasLasPropuestasDeAsignacion() {
+        service.procesoMatchmaking();
+        return service.obtenerPropuestasParaDashboard();
+    }
+
     /*
      * GET
      * */
@@ -59,6 +66,16 @@ public class DonacionSegmentadaController {
                                                                                @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaInicio,
                                                                                @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin) {
         return service.findByEstadoEntrega(estado, fechaInicio, fechaFin);
+    }
+
+    @GetMapping("/propuestas-asignacion")
+    public PropuestasDashboardResponse findPropuestasDeAsignacion() {
+        return service.obtenerPropuestasParaDashboard();
+    }
+
+    @PatchMapping("/propuestas-asignacion/{idPropuesta}")
+    public void confirmarAsignacion(@PathVariable Long idPropuesta){
+        service.asignarDonacionDePropuesta(idPropuesta);
     }
 
     /*

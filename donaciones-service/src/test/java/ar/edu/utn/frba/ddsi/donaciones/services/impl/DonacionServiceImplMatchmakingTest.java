@@ -98,7 +98,7 @@ public class DonacionServiceImplMatchmakingTest {
         this.donanteTest.setId(1L);
         this.donanteTest.setNombreORazonSocial("Empresa Donante Test");
 
-        this.entidadTest = new EntidadBeneficiaria(100L, "Comedor Esperanza", "Av. Siempreviva 742", "11223344", new ArrayList<>());
+        this.entidadTest = new EntidadBeneficiaria(100L, "Comedor Esperanza", "Av. Siempreviva 742", "11223344", null, null, new ArrayList<>());
     }
 
     private DonacionServiceImpl instanciarServicio(List<AlgoritmoMatchmaking> algoritmos) {

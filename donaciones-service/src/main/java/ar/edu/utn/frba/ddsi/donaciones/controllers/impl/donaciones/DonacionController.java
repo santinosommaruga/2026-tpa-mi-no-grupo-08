@@ -67,7 +67,8 @@ public class DonacionController{
         service.delete(idDonacion);
     }
 
-    @PostMapping("/propuestas-asignacion")
+    // TODO: Sacar este endpoint, iba en DonacionSegmentadaController.
+    /*@PostMapping("/propuestas-asignacion")
     public PropuestasDashboardResponse generarTodasLasPropuestasDeAsignacion() {
         service.procesoMatchmaking();
         return service.obtenerPropuestasParaDashboard();
@@ -77,9 +78,9 @@ public class DonacionController{
     public PropuestasDashboardResponse findPropuestasDeAsignacion() {
        return service.obtenerPropuestasParaDashboard();
     }
-    
+
     @PatchMapping("/propuestas-asignacion/{idPropuesta}")
     public void confirmarAsignacion(@PathVariable Long idPropuesta){
         service.asignarDonacionDePropuesta(idPropuesta);
-    }
+    }*/
 }

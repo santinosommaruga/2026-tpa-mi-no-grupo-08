@@ -1,11 +1,13 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
+import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@Component
 public class SegmentadorDonaciones {
 
   public List<DonacionSegmentada> segmentarDonacion(Donacion donacion) {
@@ -55,5 +57,4 @@ public class SegmentadorDonaciones {
   }
 
 }
-
 

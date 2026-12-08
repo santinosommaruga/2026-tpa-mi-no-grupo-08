@@ -20,62 +20,55 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- ============================================================
 -- 1. DROP CLEAN DE TABLAS DEL DOMINIO
 -- ============================================================
-DROP TABLE IF EXISTS EstadoEntrega_Fotos;
-DROP TABLE IF EXISTS Estado_Entrega_Fotos;
-DROP TABLE IF EXISTS EstadoEntregaDonacionSegmentada;
-DROP TABLE IF EXISTS Estado_Entrega_Donacion_Segmentada;
-DROP TABLE IF EXISTS Estado_Donacion_Segmentada;
-DROP TABLE IF EXISTS EstadoDonacionSegmentada;
-DROP TABLE IF EXISTS Donacion_Segmentada_Item_Donacion;
-DROP TABLE IF EXISTS DonacionSegmentada_ItemDonacion;
-DROP TABLE IF EXISTS Item_Donacion;
-DROP TABLE IF EXISTS ItemDonacion;
-DROP TABLE IF EXISTS Donacion_Segmentada;
-DROP TABLE IF EXISTS DonacionSegmentada;
-DROP TABLE IF EXISTS Donacion;
-DROP TABLE IF EXISTS Estado_Necesidad;
-DROP TABLE IF EXISTS Necesidad;
-DROP TABLE IF EXISTS Estado_Solicitud;
-DROP TABLE IF EXISTS Solicitud;
-DROP TABLE IF EXISTS Representante;
-DROP TABLE IF EXISTS Contacto;
-DROP TABLE IF EXISTS Entidad_Beneficiaria;
-DROP TABLE IF EXISTS EntidadBeneficiaria;
-DROP TABLE IF EXISTS Donante;
-DROP TABLE IF EXISTS Bien;
-DROP TABLE IF EXISTS Subcategoria;
-DROP TABLE IF EXISTS Categoria;
+DROP TABLE IF EXISTS estado_entrega_fotos;
+DROP TABLE IF EXISTS estado_entrega_donacion_segmentada;
+DROP TABLE IF EXISTS estado_donacion_segmentada;
+DROP TABLE IF EXISTS donacion_segmentada_item_donacion;
+DROP TABLE IF EXISTS item_donacion;
+DROP TABLE IF EXISTS donacion_segmentada;
+DROP TABLE IF EXISTS donacion;
+DROP TABLE IF EXISTS estado_necesidad;
+DROP TABLE IF EXISTS necesidad;
+DROP TABLE IF EXISTS estado_solicitud;
+DROP TABLE IF EXISTS solicitud;
+DROP TABLE IF EXISTS representante;
+DROP TABLE IF EXISTS contacto;
+DROP TABLE IF EXISTS entidad_beneficiaria;
+DROP TABLE IF EXISTS donante;
+DROP TABLE IF EXISTS bien;
+DROP TABLE IF EXISTS subcategoria;
+DROP TABLE IF EXISTS categoria;
 
 -- ============================================================
 -- 2. CREACIÓN DE TABLAS (DDL COMPLETO Y CORREGIDO)
 -- ============================================================
 
 -- Categorías de Bienes
-CREATE TABLE Categoria (
+CREATE TABLE categoria (
                            id BIGINT AUTO_INCREMENT PRIMARY KEY,
                            nombre VARCHAR(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Subcategorías con unidad de medida
-CREATE TABLE Subcategoria (
+CREATE TABLE subcategoria (
                               id BIGINT AUTO_INCREMENT PRIMARY KEY,
                               nombre VARCHAR(255) NOT NULL,
                               Categoria_ID BIGINT NOT NULL,
                               unidad VARCHAR(50),
-                              CONSTRAINT FK_Subcategoria_Categoria FOREIGN KEY (Categoria_ID) REFERENCES Categoria (id)
+                              CONSTRAINT FK_Subcategoria_Categoria FOREIGN KEY (Categoria_ID) REFERENCES categoria (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Bienes tipificados (NORMAL, PERECEDERO, ESTADO_USO)
-CREATE TABLE Bien (
+CREATE TABLE bien (
                       id BIGINT AUTO_INCREMENT PRIMARY KEY,
                       Subcategoria_ID BIGINT NOT NULL,
                       descripcion VARCHAR(255) NOT NULL,
                       tipo_bien VARCHAR(50) NOT NULL,
-                      CONSTRAINT FK_Bien_Subcategoria FOREIGN KEY (Subcategoria_ID) REFERENCES Subcategoria (id)
+                      CONSTRAINT FK_Bien_Subcategoria FOREIGN KEY (Subcategoria_ID) REFERENCES subcategoria (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Donantes (Personas humanas y jurídicas)
-CREATE TABLE Donante (
+CREATE TABLE donante (
                          id BIGINT AUTO_INCREMENT PRIMARY KEY,
                          nombreorazon_social VARCHAR(255),
                          documentoOCuil BIGINT,
@@ -89,7 +82,7 @@ CREATE TABLE Donante (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Entidades Beneficiarias (Incluye latitud y longitud para mapa y métricas)
-CREATE TABLE Entidad_Beneficiaria (
+CREATE TABLE entidad_beneficiaria (
                                       id BIGINT AUTO_INCREMENT PRIMARY KEY,
                                       razon_social VARCHAR(255),
                                       direccion VARCHAR(255),
@@ -99,37 +92,37 @@ CREATE TABLE Entidad_Beneficiaria (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Contactos asociados a Donantes o Representantes
-CREATE TABLE Contacto (
+CREATE TABLE contacto (
                           id BIGINT AUTO_INCREMENT PRIMARY KEY,
                           contacto VARCHAR(255),
                           tipo_contacto_enum VARCHAR(50),
                           preferido BOOLEAN DEFAULT FALSE,
                           Donante_ID BIGINT,
                           Representante_ID BIGINT,
-                          CONSTRAINT FK_Contacto_Donante FOREIGN KEY (Donante_ID) REFERENCES Donante (id)
+                          CONSTRAINT FK_Contacto_Donante FOREIGN KEY (Donante_ID) REFERENCES donante (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Representantes de Donantes o Entidades
-CREATE TABLE Representante (
+CREATE TABLE representante (
                                id BIGINT AUTO_INCREMENT PRIMARY KEY,
                                nombre VARCHAR(255),
                                Donante_ID BIGINT,
-                               EntidadBeneficiaria_ID BIGINT,
-                               CONSTRAINT FK_Representante_Donante FOREIGN KEY (Donante_ID) REFERENCES Donante (id),
-                               CONSTRAINT FK_Representante_Entidad FOREIGN KEY (EntidadBeneficiaria_ID) REFERENCES Entidad_Beneficiaria (id)
+                               entidad_beneficiaria_id BIGINT,
+                               CONSTRAINT FK_Representante_Donante FOREIGN KEY (Donante_ID) REFERENCES donante (id),
+                               CONSTRAINT FK_Representante_Entidad FOREIGN KEY (entidad_beneficiaria_id) REFERENCES entidad_beneficiaria (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Donación maestra registrada por un donante
-CREATE TABLE Donacion (
+CREATE TABLE donacion (
                           id BIGINT AUTO_INCREMENT PRIMARY KEY,
                           Donante_ID BIGINT NOT NULL,
                           fecha_registro DATE,
                           descripcion VARCHAR(255),
-                          CONSTRAINT FK_Donacion_Donante FOREIGN KEY (Donante_ID) REFERENCES Donante (id)
+                          CONSTRAINT FK_Donacion_Donante FOREIGN KEY (Donante_ID) REFERENCES donante (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Items específicos de la donación (Contiene Bien_ID, cantidad y path_foto)
-CREATE TABLE Item_Donacion (
+CREATE TABLE item_donacion (
                                id BIGINT AUTO_INCREMENT PRIMARY KEY,
                                Bien_ID BIGINT NOT NULL,
                                cantidad DOUBLE,
@@ -137,12 +130,12 @@ CREATE TABLE Item_Donacion (
                                fecha_vencimiento DATE,
                                path_foto VARCHAR(500),
                                Donacion_ID BIGINT,
-                               CONSTRAINT FK_ItemDonacion_Bien FOREIGN KEY (Bien_ID) REFERENCES Bien (id),
-                               CONSTRAINT FK_ItemDonacion_Donacion FOREIGN KEY (Donacion_ID) REFERENCES Donacion (id)
+                               CONSTRAINT FK_ItemDonacion_Bien FOREIGN KEY (Bien_ID) REFERENCES bien (id),
+                               CONSTRAINT FK_ItemDonacion_Donacion FOREIGN KEY (Donacion_ID) REFERENCES donacion (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Donaciones Segmentadas (Incluye peso, alto_m, ancho_m, profundidad_m)
-CREATE TABLE Donacion_Segmentada (
+CREATE TABLE donacion_segmentada (
                                      id BIGINT AUTO_INCREMENT PRIMARY KEY,
                                      Donacion_ID BIGINT,
                                      Subcategoria_ID BIGINT,
@@ -155,32 +148,32 @@ CREATE TABLE Donacion_Segmentada (
                                      ancho_m DOUBLE,
                                      profundidad_m DOUBLE,
                                      fecha_registro DATE,
-                                     CONSTRAINT FK_DonacionSegmentada_Donacion FOREIGN KEY (Donacion_ID) REFERENCES Donacion (id),
-                                     CONSTRAINT FK_DonacionSegmentada_Subcategoria FOREIGN KEY (Subcategoria_ID) REFERENCES Subcategoria (id),
-                                     CONSTRAINT FK_DonacionSegmentada_Donante FOREIGN KEY (Donante_ID) REFERENCES Donante (id)
+                                     CONSTRAINT FK_DonacionSegmentada_Donacion FOREIGN KEY (Donacion_ID) REFERENCES donacion (id),
+                                     CONSTRAINT FK_DonacionSegmentada_Subcategoria FOREIGN KEY (Subcategoria_ID) REFERENCES subcategoria (id),
+                                     CONSTRAINT FK_DonacionSegmentada_Donante FOREIGN KEY (Donante_ID) REFERENCES donante (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Tabla intermedia relación ManyToMany entre Donacion_Segmentada e Item_Donacion
-CREATE TABLE Donacion_Segmentada_Item_Donacion (
-                                                   Donacion_Segmentada_ID BIGINT NOT NULL,
-                                                   Item_Donacion_ID BIGINT NOT NULL,
-                                                   PRIMARY KEY (Donacion_Segmentada_ID, Item_Donacion_ID),
-                                                   CONSTRAINT FK_DSID_DonacionSegmentada FOREIGN KEY (Donacion_Segmentada_ID) REFERENCES Donacion_Segmentada (id),
-                                                   CONSTRAINT FK_DSID_ItemDonacion FOREIGN KEY (Item_Donacion_ID) REFERENCES Item_Donacion (id)
+-- Tabla intermedia relación ManyToMany entre donacion_segmentada e item_donacion
+CREATE TABLE donacion_segmentada_item_donacion (
+                                                   donacion_segmentada_id BIGINT NOT NULL,
+                                                   item_donacion_id BIGINT NOT NULL,
+                                                   PRIMARY KEY (donacion_segmentada_id, item_donacion_id),
+                                                   CONSTRAINT FK_DSID_DonacionSegmentada FOREIGN KEY (donacion_segmentada_id) REFERENCES donacion_segmentada (id),
+                                                   CONSTRAINT FK_DSID_ItemDonacion FOREIGN KEY (item_donacion_id) REFERENCES item_donacion (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Trazabilidad de Estados de la Donación Segmentada
-CREATE TABLE Estado_Donacion_Segmentada (
+CREATE TABLE estado_donacion_segmentada (
                                             id BIGINT AUTO_INCREMENT PRIMARY KEY,
                                             estado VARCHAR(50),
                                             timestamp DATETIME,
                                             descripcion VARCHAR(255),
                                             Donacion_Segmentada_ID BIGINT,
-                                            CONSTRAINT FK_EstadoDS_DonacionSegmentada FOREIGN KEY (Donacion_Segmentada_ID) REFERENCES Donacion_Segmentada (id)
+                                            CONSTRAINT FK_EstadoDS_DonacionSegmentada FOREIGN KEY (Donacion_Segmentada_ID) REFERENCES donacion_segmentada (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Trazabilidad de Entregas (Logística / Camiones)
-CREATE TABLE Estado_Entrega_Donacion_Segmentada (
+CREATE TABLE estado_entrega_donacion_segmentada (
                                                  id BIGINT AUTO_INCREMENT PRIMARY KEY,
                                                  id_camion BIGINT,
                                                  estado VARCHAR(50),
@@ -188,34 +181,34 @@ CREATE TABLE Estado_Entrega_Donacion_Segmentada (
                                                  persona_que_recibio VARCHAR(255),
                                                  timestamp DATETIME,
                                                  Donacion_Segmentada_ID BIGINT,
-                                                 CONSTRAINT FK_EstadoEntrega_DonacionSegmentada FOREIGN KEY (Donacion_Segmentada_ID) REFERENCES Donacion_Segmentada (id)
+                                                 CONSTRAINT FK_EstadoEntrega_DonacionSegmentada FOREIGN KEY (Donacion_Segmentada_ID) REFERENCES donacion_segmentada (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Fotos de evidencia de la entrega realizada
-CREATE TABLE Estado_Entrega_Fotos (
-                                     Estado_Entrega_ID BIGINT NOT NULL,
+CREATE TABLE estado_entrega_fotos (
+                                     estado_entrega_id BIGINT NOT NULL,
                                      foto_url VARCHAR(500),
-                                     CONSTRAINT FK_EstadoEntrega_Fotos FOREIGN KEY (Estado_Entrega_ID) REFERENCES Estado_Entrega_Donacion_Segmentada (id)
+                                     CONSTRAINT FK_EstadoEntrega_Fotos FOREIGN KEY (estado_entrega_id) REFERENCES estado_entrega_donacion_segmentada (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Solicitudes de asistencia de Entidades Beneficiarias
-CREATE TABLE Solicitud (
+CREATE TABLE solicitud (
                            id BIGINT AUTO_INCREMENT PRIMARY KEY,
                            fecha_registro DATE,
-                           EntidadBeneficiaria_ID BIGINT,
-                           CONSTRAINT FK_Solicitud_Entidad FOREIGN KEY (EntidadBeneficiaria_ID) REFERENCES Entidad_Beneficiaria (id)
+                           entidad_beneficiaria_id BIGINT,
+                           CONSTRAINT FK_Solicitud_Entidad FOREIGN KEY (entidad_beneficiaria_id) REFERENCES entidad_beneficiaria (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE Estado_Solicitud (
+CREATE TABLE estado_solicitud (
                                   id BIGINT AUTO_INCREMENT PRIMARY KEY,
                                   estado VARCHAR(50),
                                   timestamp DATETIME,
                                   Solicitud_ID BIGINT,
-                                  CONSTRAINT FK_EstadoSolicitud_Solicitud FOREIGN KEY (Solicitud_ID) REFERENCES Solicitud (id)
+                                  CONSTRAINT FK_EstadoSolicitud_Solicitud FOREIGN KEY (Solicitud_ID) REFERENCES solicitud (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Necesidades registradas por Entidades
-CREATE TABLE Necesidad (
+CREATE TABLE necesidad (
                            id BIGINT AUTO_INCREMENT PRIMARY KEY,
                            descripcion VARCHAR(255),
                            cantidad DOUBLE,
@@ -224,16 +217,16 @@ CREATE TABLE Necesidad (
                            fecha_registro DATE,
                            Subcategoria_ID BIGINT,
                            Solicitud_ID BIGINT,
-                           CONSTRAINT FK_Necesidad_Subcategoria FOREIGN KEY (Subcategoria_ID) REFERENCES Subcategoria (id),
-                           CONSTRAINT FK_Necesidad_Solicitud FOREIGN KEY (Solicitud_ID) REFERENCES Solicitud (id)
+                           CONSTRAINT FK_Necesidad_Subcategoria FOREIGN KEY (Subcategoria_ID) REFERENCES subcategoria (id),
+                           CONSTRAINT FK_Necesidad_Solicitud FOREIGN KEY (Solicitud_ID) REFERENCES solicitud (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE Estado_Necesidad (
+CREATE TABLE estado_necesidad (
                                   id BIGINT AUTO_INCREMENT PRIMARY KEY,
                                   estado VARCHAR(50),
                                   timestamp DATETIME,
                                   Necesidad_ID BIGINT,
-                                  CONSTRAINT FK_EstadoNecesidad_Necesidad FOREIGN KEY (Necesidad_ID) REFERENCES Necesidad (id)
+                                  CONSTRAINT FK_EstadoNecesidad_Necesidad FOREIGN KEY (Necesidad_ID) REFERENCES necesidad (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
@@ -242,7 +235,7 @@ CREATE TABLE Estado_Necesidad (
 -- ============================================================
 
 -- 1. Categorías
-INSERT INTO Categoria (id, nombre) VALUES
+INSERT INTO categoria (id, nombre) VALUES
                                        (1, 'Alimentos no perecederos'),
                                        (2, 'Ropa y Calzado'),
                                        (3, 'Mobiliario y Equipamiento'),
@@ -250,7 +243,7 @@ INSERT INTO Categoria (id, nombre) VALUES
                                        (5, 'Artículos de Higiene');
 
 -- 2. Subcategorías
-INSERT INTO Subcategoria (id, nombre, Categoria_ID, unidad) VALUES
+INSERT INTO subcategoria (id, nombre, Categoria_ID, unidad) VALUES
                                                                 (1, 'Fideos y Pastas Secas', 1, 'UNIDADES'),
                                                                 (2, 'Camperas de Abrigo', 2, 'UNIDADES'),
                                                                 (3, 'Sillas y Mesas Escolares', 3, 'UNIDADES'),
@@ -258,7 +251,7 @@ INSERT INTO Subcategoria (id, nombre, Categoria_ID, unidad) VALUES
                                                                 (5, 'Kits de Higiene Personal', 5, 'UNIDADES');
 
 -- 3. Bienes
-INSERT INTO Bien (id, Subcategoria_ID, descripcion, tipo_bien) VALUES
+INSERT INTO bien (id, Subcategoria_ID, descripcion, tipo_bien) VALUES
                                                                    (1, 1, 'Paquetes de fideos tallarines 500g', 'PERECEDERO'),
                                                                    (2, 2, 'Camperas talle M/L para adulto', 'ESTADO_USO'),
                                                                    (3, 3, 'Sillas reforzadas para aula', 'NORMAL'),
@@ -266,7 +259,7 @@ INSERT INTO Bien (id, Subcategoria_ID, descripcion, tipo_bien) VALUES
                                                                    (5, 5, 'Kits de higiene y cuidado personal', 'NORMAL');
 
 -- 4. Donantes
-INSERT INTO Donante (id, nombreorazon_social, documentoOCuil, tipo_donante, fecha_registro, fecha_nacimiento, genero, direccion, tipo_juridico, rubro) VALUES
+INSERT INTO donante (id, nombreorazon_social, documentoOCuil, tipo_donante, fecha_registro, fecha_nacimiento, genero, direccion, tipo_juridico, rubro) VALUES
                                                                                                                                                            (1, 'Molinos Río de la Plata S.A.', 30500123456, 'JURIDICO', CURDATE(), NULL, NULL, 'Av. Paseo Colón 746, CABA', 'EMPRESA', 'Alimenticio'),
                                                                                                                                                            (2, 'Textil San Martín SRL', 30708912345, 'JURIDICO', CURDATE(), NULL, NULL, 'San Martín 1420, CABA', 'EMPRESA', 'Textil'),
                                                                                                                                                            (3, 'Carlos Alberto Pérez', 20283456789, 'HUMANO', CURDATE(), '1982-05-14', 'M', 'Av. Rivadavia 4520, CABA', NULL, NULL),
@@ -274,14 +267,14 @@ INSERT INTO Donante (id, nombreorazon_social, documentoOCuil, tipo_donante, fech
                                                                                                                                                            (5, 'María Laura Gómez', 27329876541, 'HUMANO', CURDATE(), '1990-11-23', 'F', 'Calle 12 N° 450, La Plata', NULL, NULL);
 
 -- 5. Entidades Beneficiarias (Con latitud y longitud)
-INSERT INTO Entidad_Beneficiaria (id, razon_social, direccion, telefono, latitud, longitud) VALUES
+INSERT INTO entidad_beneficiaria (id, razon_social, direccion, telefono, latitud, longitud) VALUES
                                                                                                 (1, 'Comedor Infantil Escobar Sonrisas', 'Calle Los Jazmines 340, Belén de Escobar', '011-4792-1234', -34.3480, -58.7910),
                                                                                                 (2, 'Hogar de Niños San Martín', 'Av. San Martín 1820, San Martín', '011-4755-5678', -34.5789, -58.5320),
                                                                                                 (3, 'Escuela Rural N°10 La Esperanza', 'Ruta 8 Km 65, Exaltación de la Cruz', '02323-491200', -34.3310, -59.0830),
                                                                                                 (4, 'Centro Comunitario Esperanza Barrial', 'Av. Perón 3200, La Matanza', '011-4696-8800', -34.7210, -58.5620);
 
 -- 6. Donaciones
-INSERT INTO Donacion (id, Donante_ID, fecha_registro, descripcion) VALUES
+INSERT INTO donacion (id, Donante_ID, fecha_registro, descripcion) VALUES
                                                                        (1, 1, CURDATE(), 'Donación de alimentos para comedores comunitarios'),
                                                                        (2, 2, CURDATE(), 'Donación de ropa de abrigo para campaña de invierno'),
                                                                        (3, 3, CURDATE(), 'Donación de mobiliario para escuelas rurales'),
@@ -289,7 +282,7 @@ INSERT INTO Donacion (id, Donante_ID, fecha_registro, descripcion) VALUES
                                                                        (5, 5, CURDATE(), 'Donación de artículos de higiene personal');
 
 -- 7. Items de Donación
-INSERT INTO Item_Donacion (id, Bien_ID, cantidad, usado, fecha_vencimiento, path_foto, Donacion_ID) VALUES
+INSERT INTO item_donacion (id, Bien_ID, cantidad, usado, fecha_vencimiento, path_foto, Donacion_ID) VALUES
                                                                                                         (1, 1, 120.0, 0, DATE_ADD(CURDATE(), INTERVAL 1 YEAR), '/img/donaciones/fideos.jpg', 1),
                                                                                                         (2, 2, 80.0, 1, NULL, '/img/donaciones/camperas.jpg', 2),
                                                                                                         (3, 3, 45.0, 0, NULL, '/img/donaciones/sillas.jpg', 3),
@@ -297,15 +290,15 @@ INSERT INTO Item_Donacion (id, Bien_ID, cantidad, usado, fecha_vencimiento, path
                                                                                                         (5, 5, 25.0, 0, NULL, '/img/donaciones/higiene.jpg', 5);
 
 -- 8. Donaciones Segmentadas (Con peso, alto_m, ancho_m, profundidad_m)
-INSERT INTO Donacion_Segmentada (id, Donacion_ID, Subcategoria_ID, Donante_ID, estado_actual, unidad, cantidad, peso, alto_m, ancho_m, profundidad_m, fecha_registro) VALUES
+INSERT INTO donacion_segmentada (id, Donacion_ID, Subcategoria_ID, Donante_ID, estado_actual, unidad, cantidad, peso, alto_m, ancho_m, profundidad_m, fecha_registro) VALUES
                                                                                                                                                                           (1, 1, 1, 1, 'ENTREGADA', 'UNIDADES', 120.0, 15.0, 0.5, 0.4, 0.3, CURDATE()),
                                                                                                                                                                           (2, 2, 2, 2, 'ENTREGADA', 'UNIDADES', 80.0, 25.0, 0.8, 0.6, 0.4, CURDATE()),
                                                                                                                                                                           (3, 3, 3, 3, 'ENTREGADA', 'UNIDADES', 45.0, 60.0, 1.2, 0.8, 0.6, CURDATE()),
                                                                                                                                                                           (4, 4, 4, 4, 'ENTREGADA', 'UNIDADES', 30.0, 10.0, 0.4, 0.3, 0.2, CURDATE()),
                                                                                                                                                                           (5, 5, 5, 5, 'ENTREGADA', 'UNIDADES', 25.0, 8.0, 0.3, 0.3, 0.2, CURDATE());
 
--- 9. Relación DonacionSegmentada - ItemDonacion
-INSERT INTO Donacion_Segmentada_Item_Donacion (Donacion_Segmentada_ID, Item_Donacion_ID) VALUES
+-- 9. Relación donacion_segmentada - item_donacion
+INSERT INTO donacion_segmentada_item_donacion (donacion_segmentada_id, item_donacion_id) VALUES
                                                                                              (1, 1),
                                                                                              (2, 2),
                                                                                              (3, 3),
@@ -313,7 +306,7 @@ INSERT INTO Donacion_Segmentada_Item_Donacion (Donacion_Segmentada_ID, Item_Dona
                                                                                              (5, 5);
 
 -- 10. Trazabilidad de Estados
-INSERT INTO Estado_Donacion_Segmentada (id, estado, timestamp, descripcion, Donacion_Segmentada_ID) VALUES
+INSERT INTO estado_donacion_segmentada (id, estado, timestamp, descripcion, Donacion_Segmentada_ID) VALUES
                                                                                                         (1, 'ENTREGADA', NOW(), 'Donación entregada a la entidad beneficiaria', 1),
                                                                                                         (2, 'ENTREGADA', NOW(), 'Donación entregada a la entidad beneficiaria', 2),
                                                                                                         (3, 'ENTREGADA', NOW(), 'Donación entregada a la entidad beneficiaria', 3),

@@ -7,7 +7,8 @@
       <div th:replace="~{fragments/ui :: encabezado(icono='📋', subtitulo='Detallá los bienes que tu entidad necesita recibir.')}"></div>
 
       <!-- REQ 10: registro de necesidades materiales concretas -->
-      <form class="card card-pad" novalidate>
+      <p th:if="${errorServicio}" class="banner banner-danger" role="alert" th:text="${errorServicio}"></p>
+      <form class="card card-pad" th:action="@{/entidad/necesidades}" th:object="${necesidadForm}" method="post">
         <h2 class="form-section-band"><span aria-hidden="true">📦</span> Detalle de bienes necesarios</h2>
 
         <div id="lista-bienes">
@@ -18,7 +19,7 @@
           <div class="form-grid">
             <div class="field full">
               <label for="n-desc">Descripción del bien <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="n-desc" type="text" placeholder="Ej: Paquetes de fideos secos para el comedor" required>
+              <input class="input" id="n-desc" type="text" th:field="*{descripcion}" placeholder="Ej: Paquetes de fideos secos para el comedor" required>
             </div>
             <div class="field">
               <label for="n-cat">Categoría <span class="req" aria-hidden="true">*</span></label>
@@ -33,28 +34,25 @@
             </div>
             <div class="field">
               <label for="n-subcat">Subcategoría <span class="req" aria-hidden="true">*</span></label>
-              <select class="input" id="n-subcat" required aria-describedby="hint-subcat">
+              <select class="input" id="n-subcat" th:field="*{idSubcategoria}" required aria-describedby="hint-subcat">
                 <option value="">No seleccionado</option>
-                <option>Fideos secos</option>
-                <option>Arroz</option>
-                <option>Legumbres secas</option>
-                <option>Ropa de abrigo</option>
-                <option>Sillas</option>
-                <option>Frazadas</option>
+                <option th:each="subcategoria : ${subcategorias}"
+                        th:value="${subcategoria.idSubcategoria}"
+                        th:text="${subcategoria.nombre}">Subcategoría</option>
               </select>
               <p class="hint" id="hint-subcat">La subcategoría permite al sistema vincular tu necesidad con donaciones compatibles.</p>
             </div>
             <div class="field">
               <label for="n-cant">Cantidad <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="n-cant" type="number" min="1" value="1" required>
+              <input class="input" id="n-cant" type="number" min="1" th:field="*{cantidad}" required>
             </div>
             <div class="field">
               <label for="n-unidad">Unidad <span class="req" aria-hidden="true">*</span></label>
-              <select class="input" id="n-unidad" required>
-                <option>Unidades</option>
-                <option>Kilogramos</option>
-                <option>Litros</option>
-                <option>Packs</option>
+              <select class="input" id="n-unidad" th:field="*{unidad}" required>
+                <option value="UNIDADES">Unidades</option>
+                <option value="KILOGRAMOS">Kilogramos</option>
+                <option value="GRAMOS">Gramos</option>
+                <option value="LITROS">Litros</option>
               </select>
             </div>
             <div class="field full">
@@ -75,11 +73,11 @@
           <legend class="visually-hidden">Tipo de necesidad</legend>
           <div class="segmented">
             <label class="seg">
-              <input type="radio" name="tipo-nec" checked data-show="#periodo-wrap" data-hide="">
+              <input type="radio" th:field="*{tipoSolicitud}" value="RECURRENTE" data-show="#periodo-wrap" data-hide="">
               <span class="soft">Recurrente</span>
             </label>
             <label class="seg">
-              <input type="radio" name="tipo-nec" data-show="" data-hide="#periodo-wrap">
+              <input type="radio" th:field="*{tipoSolicitud}" value="EXTRAORDINARIO" data-show="" data-hide="#periodo-wrap">
               <span class="soft">Extraordinaria</span>
             </label>
           </div>
@@ -87,10 +85,10 @@
         </fieldset>
         <div class="field" id="periodo-wrap" style="max-width:320px;margin-top:var(--space-3)">
           <label for="n-periodo">Período de la necesidad recurrente <span class="req" aria-hidden="true">*</span></label>
-          <select class="input" id="n-periodo">
-            <option>Semanal</option>
-            <option selected>Mensual</option>
-            <option>Trimestral</option>
+          <select class="input" id="n-periodo" th:field="*{plazo}">
+            <option value="SEMANAL">Semanal</option>
+            <option value="MENSUAL">Mensual</option>
+            <option value="TRIMESTRAL">Trimestral</option>
           </select>
         </div>
 
@@ -137,7 +135,7 @@
         <div class="form-actions">
           <a class="btn btn-outline left" href="dashboard.html"><span aria-hidden="true">✕</span> Cancelar</a>
           <button class="btn btn-outline" type="button" data-toast="La necesidad se guardó como borrador." data-toast-type="info"><span aria-hidden="true">💾</span> Guardar como borrador</button>
-          <button class="btn btn-primary" type="button" data-toast="¡Necesidad registrada! El sistema la tendrá en cuenta en la próxima asignación de donaciones." data-spin><span class="spinner" aria-hidden="true"></span> Registrar necesidad</button>
+          <button class="btn btn-primary" type="submit"><span class="spinner" aria-hidden="true"></span> Registrar necesidad</button>
         </div>
       </form>
       </div>
@@ -145,7 +143,7 @@
       <!--/* Script propio de la página */-->
 <script>
   // Muestra el período solo para necesidades recurrentes
-  document.querySelectorAll('input[name="tipo-nec"]').forEach(function (radio) {
+  document.querySelectorAll('input[name="tipoSolicitud"]').forEach(function (radio) {
     radio.addEventListener('change', function () {
       var wrap = document.getElementById('periodo-wrap');
       wrap.hidden = !radio.checked || !radio.getAttribute('data-show');

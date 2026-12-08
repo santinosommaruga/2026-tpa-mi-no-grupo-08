@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 
 @Entity
-@Table(name = "Entidad_Beneficiaria")
+@Table(name = "entidad_beneficiaria")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -26,6 +26,6 @@ public class EntidadBeneficiaria {
     private Double longitud;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "EntidadBeneficiaria_ID")
+    @JoinColumn(name = "entidad_beneficiaria_id")
     private List<Representante> representantes;
 }

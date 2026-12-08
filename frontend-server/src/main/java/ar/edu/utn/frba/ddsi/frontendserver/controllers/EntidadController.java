@@ -79,9 +79,17 @@ public class EntidadController {
     public String necesidades(Model model) {
         model.addAttribute("titulo", "Registro de Necesidades");
         model.addAttribute("paginaActiva", "necesidades");
-        model.addAttribute("necesidadForm", new NecesidadForm());
+        if (!model.containsAttribute("necesidadForm")) {
+            model.addAttribute("necesidadForm", new NecesidadForm());
+        }
         Long idEntidad = idEntidad(model);
         if (idEntidad == null) return "entidad/necesidades";
+        try {
+            model.addAttribute("subcategorias", donacionesService.todasLasSubcategorias());
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("subcategorias", List.of());
+            model.addAttribute("errorServicio", e.getMessage());
+        }
         try {
             List<NecesidadDTO> lista = donacionesService.necesidades();
             model.addAttribute("necesidades", lista);
@@ -96,8 +104,24 @@ public class EntidadController {
                                      Model model, RedirectAttributes redirectAttributes) {
         Long idEntidad = idEntidad(model);
         if (idEntidad == null) return "redirect:/entidad/necesidades";
+        if (form.getIdSubcategoria() == null || form.getDescripcion() == null
+                || form.getDescripcion().isBlank() || form.getCantidad() <= 0
+                || form.getUnidad() == null || form.getUnidad().isBlank()
+                || form.getTipoSolicitud() == null || form.getTipoSolicitud().isBlank()
+                || form.getPlazo() == null || form.getPlazo().isBlank()) {
+            redirectAttributes.addFlashAttribute("mensaje", "Completá los datos obligatorios de la necesidad.");
+            redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
+            redirectAttributes.addFlashAttribute("necesidadForm", form);
+            return "redirect:/entidad/necesidades";
+        }
+        String plazo = "EXTRAORDINARIO".equals(form.getTipoSolicitud())
+                ? "INMEDIATO" : form.getPlazo();
         var request = Map.of(
-            "solicitudRequest", Map.of("idSolicitud", (Object) null),
+            "solicitudRequest", Map.of(
+                "tipoSolicitud", form.getTipoSolicitud(),
+                "idEntidadBeneficiaria", idEntidad,
+                "plazo", plazo
+            ),
             "subcategoriaRequest", Map.of("idSubcategoria", form.getIdSubcategoria()),
             "descripcion", form.getDescripcion(),
             "cantidad", form.getCantidad(),
@@ -110,6 +134,7 @@ public class EntidadController {
         } catch (ApiException | ServicioNoDisponibleException e) {
             redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
             redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
+            redirectAttributes.addFlashAttribute("necesidadForm", form);
         }
         return "redirect:/entidad/necesidades";
     }

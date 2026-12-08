@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "Estado_Donacion_Segmentada")
+@Table(name = "estado_donacion_segmentada")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

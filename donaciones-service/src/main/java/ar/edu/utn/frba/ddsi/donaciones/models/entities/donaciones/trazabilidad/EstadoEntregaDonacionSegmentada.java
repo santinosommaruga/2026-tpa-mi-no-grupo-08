@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
-@Table(name = "EstadoEntregaDonacionSegmentada")
+@Table(name = "estado_entrega_donacion_segmentada")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -31,7 +31,7 @@ public class EstadoEntregaDonacionSegmentada {
     private String descripcion;
 
     @ElementCollection
-    @CollectionTable(name = "EstadoEntrega_Fotos", joinColumns = @JoinColumn(name = "EstadoEntrega_ID"))
+    @CollectionTable(name = "estado_entrega_fotos", joinColumns = @JoinColumn(name = "estado_entrega_id"))
     @Column(name = "foto_url")
     private List<String> fotosEvidencia;
 

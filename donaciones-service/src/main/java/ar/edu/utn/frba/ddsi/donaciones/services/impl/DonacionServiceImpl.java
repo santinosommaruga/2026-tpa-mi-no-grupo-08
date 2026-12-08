@@ -45,7 +45,6 @@ public class DonacionServiceImpl implements DonacionService {
 
     private final DonanteService donanteService;
     private final DonacionSegmentadaService donacionSegmentadaService;
-    private final BienService bienService;
     private final ItemDonacionService itemDonacionService;
     private final DonacionRepository donacionRepository;
     private final DonacionSegmentadaRepository donacionSegmentadaRepository;
@@ -68,7 +67,6 @@ public class DonacionServiceImpl implements DonacionService {
         ) {
         this.donanteService = donanteService;
         this.donacionSegmentadaService = donacionSegmentadaService;
-        this.bienService = bienService;
         this.itemDonacionService = itemDonacionService;
         this.donacionRepository = donacionRepository;
         this.donacionSegmentadaRepository = donacionSegmentadaRepository;
@@ -103,6 +101,8 @@ public class DonacionServiceImpl implements DonacionService {
                 items);
 
         donacion = donacionRepository.save(donacion);
+
+        donacionSegmentadaService.segmentarDonacionAsync(donacion.getId());
 
         return toResponse(donacion);
     }
@@ -210,7 +210,8 @@ public class DonacionServiceImpl implements DonacionService {
                 itemDonacionService.toResponse(donacion.getItemsADonar()).items()
         );
     }
-
+    // TODO: Eliminar esto
+    /*
     @Override
     @Transactional
     public void procesoMatchmaking() {
@@ -325,5 +326,5 @@ public class DonacionServiceImpl implements DonacionService {
             ));
 
         return new PropuestasDashboardResponse(coincidencias, porAlgoritmo);
-    }
+    }*/
 }

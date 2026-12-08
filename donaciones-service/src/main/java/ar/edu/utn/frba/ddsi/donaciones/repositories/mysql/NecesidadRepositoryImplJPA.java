@@ -54,7 +54,10 @@ public class NecesidadRepositoryImplJPA implements NecesidadRepository {
 
     @Override
     public List<Necesidad> findNecesidadesActivas() {
-        return springDataRepository.findNecesidadesActivas();
+        return springDataRepository.findByTipoEstadoNecesidadIn(List.of(
+                TipoEstadoNecesidad.NO_CUBIERTA,
+                TipoEstadoNecesidad.PARCIALMENTE_CUBIERTA
+        ));
     }
 
     @Override

@@ -19,6 +19,7 @@ import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
 import lombok.AllArgsConstructor;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -110,6 +111,7 @@ public class SubcategoriaServiceImpl implements SubcategoriaService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public ColeccionSubcategoriasResponse findAll() {
         List<SubcategoriaResponse> subcategorias = subcategoriaRepository.findAll().stream().map(this::toResponse).toList();
         return new ColeccionSubcategoriasResponse(subcategorias);
@@ -131,6 +133,7 @@ public class SubcategoriaServiceImpl implements SubcategoriaService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public SubcategoriasSegunCategoriaResponse findByCategoria(Long idCategoria) {
         Categoria categoria = categoriaService.getCategoria(idCategoria);
         List<SubcategoriaResponse> subcategorias = subcategoriaRepository.findByCategoria(categoria.getId()).stream().map(this::toResponse).toList();
