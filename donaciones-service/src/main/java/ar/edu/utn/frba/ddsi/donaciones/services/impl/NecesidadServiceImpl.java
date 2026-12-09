@@ -110,6 +110,7 @@ public class NecesidadServiceImpl implements NecesidadService {
                 necesidad.getFechaRegistro(),
                 necesidad.getDescripcion(),
                 necesidad.getCantidad(),
+                necesidad.getCantidadCubierta(),
                 necesidad.getUnidad().name(),
                 necesidad.getTipoEstadoNecesidad().name(),
                 this.toResponse(necesidad.getId(), necesidad.getHistorialEstados())

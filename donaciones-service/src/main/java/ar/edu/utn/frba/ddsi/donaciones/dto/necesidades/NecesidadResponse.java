@@ -14,6 +14,7 @@ public record NecesidadResponse(
         LocalDate fechaRegistro,
         String descripcion,
         int cantidad,
+        Double cantidadCubierta,
         String unidad,
         String estado,
         HistorialEstadoNecesidadResponse historialEstados
