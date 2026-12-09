@@ -6,39 +6,6 @@
 
       <div th:replace="~{fragments/ui :: encabezado(icono='📋', subtitulo='Detallá los bienes que tu entidad necesita recibir.')}"></div>
 
-        <!-- Listado de necesidades registradas -->
-        <div class="card card-pad" style="margin-bottom: var(--space-4)">
-          <h2 class="form-section-band"><span aria-hidden="true">📊</span> Mis necesidades registradas</h2>
-
-          <table class="table" th:if="${necesidades != null and !necesidades.isEmpty()}">
-            <thead>
-            <tr>
-              <th>Descripción</th>
-              <th>Estado</th>
-              <th>Cobertura</th>
-              <th>Fecha</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="nec : ${necesidades}">
-              <td th:text="${nec.descripcion}">-</td>
-              <td th:text="${nec.estado}">-</td>
-              <td>
-                <span th:text="${nec.cantidadCubierta != null ? nec.cantidadCubierta : 0}">0</span>
-                /
-                <span th:text="${nec.cantidad}">0</span>
-                <span th:text="${nec.unidad}"></span>
-              </td>
-              <td th:text="${nec.fechaRegistro}">-</td>
-            </tr>
-            </tbody>
-          </table>
-
-          <p th:if="${necesidades == null or necesidades.isEmpty()}" class="hint">
-            Todavía no registraste ninguna necesidad.
-          </p>
-        </div>
-
       <!-- REQ 10: registro de necesidades materiales concretas -->
       <form class="card card-pad" novalidate>
         <h2 class="form-section-band"><span aria-hidden="true">📦</span> Detalle de bienes necesarios</h2>

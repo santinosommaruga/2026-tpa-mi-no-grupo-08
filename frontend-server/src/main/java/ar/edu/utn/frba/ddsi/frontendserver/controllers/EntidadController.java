@@ -114,6 +114,21 @@ public class EntidadController {
         return "redirect:/entidad/necesidades";
     }
 
+    @GetMapping("/estado-necesidades")
+    public String estadoNecesidades(Model model) {
+        model.addAttribute("titulo", "Ver Necesidades");
+        model.addAttribute("paginaActiva", "estado-necesidades");
+        Long idEntidad = idEntidad(model);
+        if (idEntidad == null) return "entidad/estado-necesidades";
+        try {
+            List<NecesidadDTO> lista = donacionesService.necesidades();
+            model.addAttribute("necesidades", lista);
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("errorServicio", e.getMessage());
+        }
+        return "entidad/estado-necesidades";
+    }
+
     @GetMapping("/donaciones-asignadas")
     public String donacionesAsignadas(@RequestParam(required = false) String estado, Model model) {
         model.addAttribute("titulo", "Donaciones Asignadas");
