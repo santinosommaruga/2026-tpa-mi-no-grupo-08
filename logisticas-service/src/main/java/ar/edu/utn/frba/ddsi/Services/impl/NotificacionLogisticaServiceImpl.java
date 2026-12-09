@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.Services.NotificacionLogisticaService;
 import ar.edu.utn.frba.ddsi.events.NotificacionPublisher;
 import ar.edu.utn.frba.ddsi.models.entities.Contacto;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
+import ar.edu.utn.frba.ddsi.models.entities.Entrega.ReportanteNoEntrega;
 import ar.edu.utn.frba.ddsi.models.entities.TipoContacto;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -22,6 +23,7 @@ public class NotificacionLogisticaServiceImpl implements NotificacionLogisticaSe
   private static final Logger LOGGER = LoggerFactory.getLogger(NotificacionLogisticaServiceImpl.class);
   private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
   private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
+  private static final String TIPO_NOTIFICACION = "GENERICO";
 
   private final NotificacionPublisher notificacionPublisher;
   private final String mapaUrl;
@@ -56,10 +58,13 @@ public class NotificacionLogisticaServiceImpl implements NotificacionLogisticaSe
 
   @Override
   public void notificarEntregaFallida(Entrega entrega, String motivo) {
-    String mensaje = "La entrega " + entrega.getCodigo() + " no pudo concretarse. Motivo: " + motivo;
+    String reportadaPor = entrega.getNoEntregaReportadaPor() == ReportanteNoEntrega.CHOFER ? "el chofer en el destino" : "la entidad beneficiaria";
+    String fecha = entrega.getFechaNoEntrega() == null ? "" : " el " + entrega.getFechaNoEntrega().format(FECHA) + " a las " + entrega.getFechaNoEntrega().format(HORA);
+    String mensaje = "La entrega " + entrega.getCodigo() + " no pudo concretarse" + fecha + " (informado por " + reportadaPor + "). Motivo: " + motivo
+        + ". La donación vuelve al depósito y se va a replanificar.";
 
     notificarInvolucrados(entrega, mensaje);
-    mailsAdmins.forEach(mail -> publicar(new NotificacionRequest(mail, mensaje, TipoContacto.EMAIL.name())));
+    mailsAdmins.forEach(mail -> publicar(new NotificacionRequest(mail, mensaje, TipoContacto.EMAIL.name(), TIPO_NOTIFICACION)));
   }
 
   // Notifica a la entidad beneficiaria y al donante por su contacto preferido
@@ -79,7 +84,7 @@ public class NotificacionLogisticaServiceImpl implements NotificacionLogisticaSe
         .filter(Contacto::isPreferido)
         .findFirst()
         .orElse(contactos.get(0));
-    publicar(new NotificacionRequest(contacto.getValor(), mensaje, contacto.getTipo().name()));
+    publicar(new NotificacionRequest(contacto.getValor(), mensaje, contacto.getTipo().name(), TIPO_NOTIFICACION));
   }
 
   // Si RabbitMQ falla solo se loguea, el cambio de estado de la entrega ya quedó guardado

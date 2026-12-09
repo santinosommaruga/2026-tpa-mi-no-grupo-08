@@ -9,6 +9,7 @@ public interface RutaRepository {
     List<Ruta> findAll();
     Ruta findById(String id);
     Optional<Ruta> findEnCursoPorPatente(String patente);
+    Optional<Ruta> findActualPorPatente(String patente);
     boolean existe(String idPlanificacion, String idRutaExterna);
     boolean tieneRutaActiva(String patente);
     Ruta save(Ruta ruta);

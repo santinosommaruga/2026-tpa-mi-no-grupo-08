@@ -95,6 +95,62 @@
       if (e.key === "Escape") closeSidebar();
     });
   }
+    var lastTrigger = null;
+
+    function openModal(backdrop, trigger) {
+      lastTrigger = trigger || null;
+      backdrop.classList.add("is-open");
+      var dialog = backdrop.querySelector(".modal");
+      var focusable = dialog.querySelector("[data-autofocus]") ||
+        dialog.querySelector("button, a[href], input, select, textarea");
+      if (focusable) focusable.focus();
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal(backdrop) {
+      backdrop.classList.remove("is-open");
+      document.body.style.overflow = "";
+      if (lastTrigger) { lastTrigger.focus(); lastTrigger = null; }
+    }
+
+    function fillSlots(modal, opener) {
+      Array.prototype.forEach.call(opener.attributes, function (attr) {
+        if (attr.name.indexOf("data-fill-") !== 0) return;
+        var key = attr.name.slice("data-fill-".length);
+        var slot = modal.querySelector('[data-slot="' + key + '"]');
+        if (!slot) return;
+        if (slot.tagName === "INPUT" || slot.tagName === "SELECT" || slot.tagName === "TEXTAREA") {
+          slot.value = attr.value;
+        } else {
+          slot.textContent = attr.value;
+        }
+      });
+    }
+
+    document.addEventListener("click", function (e) {
+      var opener = e.target.closest("[data-modal-open]");
+      if (opener) {
+        var target = document.querySelector(opener.getAttribute("data-modal-open"));
+        if (target) { e.preventDefault(); fillSlots(target, opener); openModal(target, opener); }
+        return;
+      }
+      var closer = e.target.closest("[data-modal-close]");
+      if (closer) {
+        var bd = closer.closest(".modal-backdrop");
+        if (bd) closeModal(bd);
+        return;
+      }
+      if (e.target.classList && e.target.classList.contains("modal-backdrop")) {
+        closeModal(e.target);
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      var open = document.querySelector(".modal-backdrop.is-open");
+      if (open) closeModal(open);
+    });
+
 
   /* =========================================================================
      GESTOR GLOBAL DE COLA E IMPORTACIÓN CSV ASINCRÓNICA

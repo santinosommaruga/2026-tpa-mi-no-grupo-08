@@ -14,6 +14,9 @@ import ar.edu.utn.frba.ddsi.Repositories.spring.RutaRepositorySpringData;
 import ar.edu.utn.frba.ddsi.Services.PlanificacionExternaService;
 import ar.edu.utn.frba.ddsi.Services.RutaService;
 import ar.edu.utn.frba.ddsi.Services.UbicacionService;
+import ar.edu.utn.frba.ddsi.Services.CamionService;
+import ar.edu.utn.frba.ddsi.Services.EntregaService;
+import ar.edu.utn.frba.ddsi.config.DatosDePruebaFlujo5;
 import ar.edu.utn.frba.ddsi.dto.UbicacionCamionMessage;
 import ar.edu.utn.frba.ddsi.events.NotificacionPublisher;
 import ar.edu.utn.frba.ddsi.models.entities.Camion;
@@ -62,6 +65,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import ar.edu.utn.frba.ddsi.DTOs.CrearEntregaRequest;
+import ar.edu.utn.frba.ddsi.events.DonacionAsignadaListener;
+import ar.edu.utn.frba.ddsi.models.entities.TipoContacto;
+import ar.edu.utn.frba.ddsi.models.entities.Contacto;
+import org.springframework.amqp.core.Message;
+import org.springframework.amqp.core.MessageProperties;
+import org.springframework.amqp.support.converter.MessageConverter;
+import java.nio.charset.StandardCharsets;
 
 @SpringBootTest
 @TestPropertySource(properties = {
@@ -71,7 +82,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "planificacion_callback=https://wimp-exploit-germicide.ngrok-free.dev/logisticas-service/rutas/planificacion",
         "deposito_direccion=Av. Corrientes 1234, CABA",
         "deposito_latitud=-34.3556",
-        "deposito_longitud=-58.42015"
+        "deposito_longitud=-58.42015",
+        "spring.rabbitmq.listener.simple.auto-startup=false",
+        "logistica.datos-prueba.habilitados=false"
 })
 public class PlanificacionRutasIntegracionTests {
 
@@ -98,11 +111,19 @@ public class PlanificacionRutasIntegracionTests {
     @Autowired
     private UbicacionService ubicacionService;
     @Autowired
+    private CamionService camionService;
+    @Autowired
+    private EntregaService entregaService;
+    @Autowired
     private CamionRepositorySpringData camionRepositorySpringData;
     @Autowired
     private EntregaRepositorySpringData entregaRepositorySpringData;
     @Autowired
     private RutaRepositorySpringData rutaRepositorySpringData;
+    @Autowired
+    private MessageConverter jsonMessageConverter;
+    @Autowired
+    private DonacionAsignadaListener donacionAsignadaListener;
 
     @Value("${planificacion_uri}")
     private String uriPlanificacion;
@@ -456,8 +477,162 @@ public class PlanificacionRutasIntegracionTests {
 
     @Test
     public void laBaseNoAceptaDosCamionesConLaMismaPatente() {
-        Camion repetido = new Camion(null, "CAMION-CHICO", 5.0, 2.0, 500.0);
+        Camion repetido = new Camion(null, "CAMION-CHICO", 5.0, 2.0, 500.0, null);
 
         assertThrows(DuplicateKeyException.class, () -> camionRepositorySpringData.save(repetido));
+    }
+
+    private static final String DONACION_ASIGNADA = """
+            {
+                "idDonacion": 77, "peso": 12.5, "dimensiones": { "alto": 0.4, "ancho": 0.5, "profundidad": 0.6 },
+                "idDonante": 5, "nombreDonante": "Panadería La Espiga",
+                "contactosDonante": [ { "valor": "donante@mail.com", "tipo": "EMAIL", "preferido": true } ],
+                "idEntidadBeneficiaria": 2, "direccion": "Av. San Martín 1820, San Martín", "latitud": -34.5789, "longitud": -58.532,
+                "contactosEntidad": [ { "valor": "011-4755-5678", "tipo": "SMS", "preferido": false } ]
+            }
+            """;
+
+    private CrearEntregaRequest leerComoLoLeeRabbit(String json) {
+        MessageProperties propiedades = new MessageProperties();
+        propiedades.setContentType(MessageProperties.CONTENT_TYPE_JSON);
+        propiedades.setHeader("__TypeId__", "ar.edu.utn.frba.ddsi.donaciones.dto.logistica.DonacionAsignadaEvent");
+        propiedades.setInferredArgumentType(CrearEntregaRequest.class);
+        return (CrearEntregaRequest) jsonMessageConverter.fromMessage(new Message(json.getBytes(StandardCharsets.UTF_8), propiedades));
+    }
+
+    private List<Entrega> entregasDeLaDonacion(Long idDonacion) {
+        return entregaRepository.findAll().stream()
+                .filter(e -> e.getDonacion() != null && idDonacion.equals(e.getDonacion().getId()))
+                .toList();
+    }
+
+    @Test
+    public void unaDonacionAsignadaQueLlegaPorRabbitQuedaPendienteParaPlanificar() {
+        donacionAsignadaListener.onDonacionAsignada(leerComoLoLeeRabbit(DONACION_ASIGNADA));
+
+        Entrega entrega = entregasDeLaDonacion(77L).get(0);
+        assertEquals(EstadoEntrega.PENDIENTE, entrega.getEstadoEntrega());
+        assertNull(entrega.getRutaId());
+        assertEquals(12.5, entrega.getDonacion().getPeso());
+        assertEquals(0.6, entrega.getDonacion().getDimensiones().getProfundidad());
+        assertEquals(5L, entrega.getDonacion().getDonante().getId());
+        assertEquals(TipoContacto.EMAIL, entrega.getDonacion().getDonante().getContactos().get(0).getTipo());
+        assertEquals(2L, entrega.getEntidadBeneficiaria().getId());
+        assertEquals(-34.5789, entrega.getEntidadBeneficiaria().getLatitud());
+        assertEquals(TipoContacto.SMS, entrega.getEntidadBeneficiaria().getContactos().get(0).getTipo());
+        assertTrue(entregaRepository.findPendientesSinRuta().stream().anyMatch(e -> e.getId().equals(entrega.getId())));
+    }
+
+    @Test
+    public void siLaMismaAsignacionLlegaDosVecesNoSeDuplicaLaEntrega() {
+        CrearEntregaRequest evento = leerComoLoLeeRabbit(DONACION_ASIGNADA);
+
+        donacionAsignadaListener.onDonacionAsignada(evento);
+        donacionAsignadaListener.onDonacionAsignada(evento);
+
+        assertEquals(1, entregasDeLaDonacion(77L).size());
+    }
+
+
+    private void asignarChofer(Long idChofer) {
+        Camion camion = camionRepository.findByPatente("CAMION-CHICO");
+        camion.setIdChofer(idChofer);
+        camionRepository.save(camion);
+    }
+
+    @Test
+    public void elChoferVeSuHojaDeRutaConLasParadasEnOrden() throws Exception {
+        asignarChofer(7L);
+        debeProcesarCallbackDelWebhookYAsignarRutas();
+
+        mockMvc.perform(get("/logisticas-service/choferes/7/ruta"))
+                .andExpect(status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.patenteCamion").value("CAMION-CHICO"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.estado").value("PLANIFICADA"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.posicionDeposito.latitud").value(-34.3556))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.paradas[0].codigoEntrega").value("DEL-001"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.paradas[0].estadoEntrega").value("PENDIENTE"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.paradas[0].direccion").value("Calle Falsa 123"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.paradas[0].latitud").value(-34.5));
+
+        String rutaId = entregaRepository.findByCodigo("DEL-001").getRutaId();
+        mockMvc.perform(post("/logisticas-service/rutas/" + rutaId + "/inicio"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/logisticas-service/choferes/7/ruta"))
+                .andExpect(status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.estado").value("EN_CURSO"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.paradas[0].estadoEntrega").value("EN_TRASLADO"));
+    }
+
+    @Test
+    public void unChoferSinCamionOSinRutaRecibe404() throws Exception {
+        mockMvc.perform(get("/logisticas-service/choferes/99/ruta"))
+                .andExpect(status().isNotFound());
+
+        asignarChofer(8L);
+        mockMvc.perform(get("/logisticas-service/choferes/8/ruta"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    public void unChoferNoPuedeManejarDosCamiones() throws Exception {
+        asignarChofer(7L);
+
+        mockMvc.perform(post("/logisticas-service/camiones")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{ \"patente\": \"AC456EF\", \"capacidadVolumen\": 20.0, \"altura\": 3.0, \"capacidadCarga\": 4000.0, \"idChofer\": 7 }"))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    public void alIniciarElRecorridoSeAvisaConElLinkAlMapaDeLaRuta() throws Exception {
+        Entrega entrega = entregaRepository.findByCodigo("DEL-001");
+        entrega.getEntidadBeneficiaria().setContactos(List.of(new Contacto("comedor@mail.com", TipoContacto.EMAIL, true)));
+        entregaRepository.save(entrega);
+
+        alIniciarLaRutaLasEntregasPasanAEnTraslado();
+
+        String rutaId = entregaRepository.findByCodigo("DEL-001").getRutaId();
+        verify(notificacionPublisher).publicar(argThat((NotificacionRequest request) ->
+                "comedor@mail.com".equals(request.destinatario())
+                        && request.mensaje().contains("http://localhost:8081/mapa/" + rutaId)));
+    }
+
+    @Test
+    public void laNotificacionSalePorRabbitConElFormatoQueEsperaNotificaciones() throws Exception {
+        alIniciarElRecorridoSeAvisaConElLinkAlMapaDeLaRuta();
+
+        ArgumentCaptor<NotificacionRequest> captor = ArgumentCaptor.forClass(NotificacionRequest.class);
+        verify(notificacionPublisher).publicar(captor.capture());
+        Message mensaje = jsonMessageConverter.toMessage(captor.getValue(), new MessageProperties());
+        String json = new String(mensaje.getBody(), StandardCharsets.UTF_8);
+
+        assertTrue(json.contains("\"medio\":\"EMAIL\""));
+        assertTrue(json.contains("\"tipo\":\"GENERICO\""));
+        assertFalse(json.contains("medioNotificacion"));
+    }
+
+    @Test
+    public void losDatosDePruebaDelFlujo5SeCarganUnaSolaVez() throws Exception {
+        camionRepositorySpringData.deleteAll();
+        entregaRepositorySpringData.deleteAll();
+        DatosDePruebaFlujo5 datosDePrueba = new DatosDePruebaFlujo5(camionService, entregaService,
+                "entidad@example.com", "donante@example.com");
+
+        datosDePrueba.run(null);
+        datosDePrueba.run(null);
+
+        assertEquals(1, camionRepositorySpringData.count());
+        assertEquals(900L, camionRepository.findByPatente("AB123CD").getIdChofer());
+        List<Entrega> entregas = entregaRepositorySpringData.findAll();
+        assertEquals(3, entregas.size());
+        assertTrue(entregas.stream().allMatch(e -> e.getEstadoEntrega() == EstadoEntrega.PENDIENTE && e.getRutaId() == null));
+        assertTrue(entregaRepository.existeParaDonacion(501L));
+        assertTrue(entregaRepository.existeParaDonacion(502L));
+        assertTrue(entregaRepository.existeParaDonacion(503L));
+        Entrega primera = entregas.get(0);
+        assertEquals("entidad@example.com", primera.getEntidadBeneficiaria().getContactos().get(0).getValor());
+        assertEquals("donante@example.com", primera.getDonacion().getDonante().getContactos().get(0).getValor());
     }
 }

@@ -226,6 +226,20 @@ public class AdminController {
         return "redirect:/admin/camiones";
     }
 
+    // Flujo de error 3: la admin confirma que la donación de una entrega fallida volvió al depósito
+    @PostMapping("/entregas/{id}/vuelta-deposito")
+    public String vueltaDeposito(@PathVariable String id, RedirectAttributes redirectAttributes) {
+        try {
+            flotaService.registrarVueltaDeposito(id);
+            redirectAttributes.addFlashAttribute("mensaje", "La donación volvió al depósito. La entrega quedó pendiente y se va a replanificar.");
+            redirectAttributes.addFlashAttribute("tipoMensaje", "success");
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
+            redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
+        }
+        return "redirect:/admin/camiones";
+    }
+
     @PostMapping("/camiones/planificar")
     public String planificarEntregas(RedirectAttributes redirectAttributes) {
         try {
@@ -247,11 +261,13 @@ public class AdminController {
             model.addAttribute("flota", flotaService.obtenerFlota(rutas));
             model.addAttribute("rutasEnCurso", flotaService.rutasEnCurso(rutas));
             model.addAttribute("entregasPendientes", flotaService.obtenerEntregasPendientes());
+            model.addAttribute("entregasFallidas", flotaService.obtenerEntregasFallidas());
         } catch (ApiException | ServicioNoDisponibleException e) {
             model.addAttribute("errorServicio", e.getMessage());
             model.addAttribute("flota", List.of());
             model.addAttribute("rutasEnCurso", List.of());
             model.addAttribute("entregasPendientes", List.of());
+            model.addAttribute("entregasFallidas", List.of());
         }
         return "admin/camiones";
     }

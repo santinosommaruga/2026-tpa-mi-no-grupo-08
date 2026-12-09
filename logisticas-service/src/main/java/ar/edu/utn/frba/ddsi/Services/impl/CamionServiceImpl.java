@@ -39,7 +39,8 @@ public class CamionServiceImpl implements CamionService {
         if (camionRepository.findByPatente(patente) != null) {
             throw new RecursoDuplicadoException("Ya existe un camión con patente " + patente);
         }
-        return camionRepository.save(new Camion(null, patente, dto.capacidadVolumen(), dto.altura(), dto.capacidadCarga()));
+        validarChoferLibre(dto.idChofer(), null);
+        return camionRepository.save(new Camion(null, patente, dto.capacidadVolumen(), dto.altura(), dto.capacidadCarga(), dto.idChofer()));
     }
 
     @Override
@@ -54,10 +55,12 @@ public class CamionServiceImpl implements CamionService {
         if (!camion.getPatente().equalsIgnoreCase(patente) && rutaRepository.tieneRutaActiva(camion.getPatente())) {
             throw new EstadoInvalidoException("No se puede cambiar la patente de un camión con una ruta planificada o en curso");
         }
+        validarChoferLibre(dto.idChofer(), id);
         camion.setPatente(patente);
         camion.setCapacidadVolumen(dto.capacidadVolumen());
         camion.setAltura(dto.altura());
         camion.setCapacidadCarga(dto.capacidadCarga());
+        camion.setIdChofer(dto.idChofer());
         return camionRepository.save(camion);
     }
 
@@ -76,6 +79,16 @@ public class CamionServiceImpl implements CamionService {
         }
         if (noPositivo(dto.capacidadCarga()) || noPositivo(dto.capacidadVolumen()) || noPositivo(dto.altura())) {
             throw new IllegalArgumentException("Capacidad de carga (kg), volumen (m3) y altura (m) deben ser mayores a 0");
+        }
+    }
+
+    private void validarChoferLibre(Long idChofer, String idCamion) {
+        if (idChofer == null) {
+            return;
+        }
+        Camion conEseChofer = camionRepository.findByIdChofer(idChofer);
+        if (conEseChofer != null && !conEseChofer.getId().equals(idCamion)) {
+            throw new RecursoDuplicadoException("El chofer " + idChofer + " ya tiene asignado el camión " + conEseChofer.getPatente());
         }
     }
 
