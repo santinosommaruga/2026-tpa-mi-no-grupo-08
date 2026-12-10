@@ -69,7 +69,7 @@ public class DonacionServiceImpl implements DonacionService {
         List<AlgoritmoMatchmaking> algoritmosMatchmaking,
         NotificacionAsignacionService notificacionAsignacionService,
         ApplicationEventPublisher eventPublisher
-        ) {
+    ) {
         this.donanteService = donanteService;
         this.donacionSegmentadaService = donacionSegmentadaService;
         this.itemDonacionService = itemDonacionService;
@@ -85,8 +85,10 @@ public class DonacionServiceImpl implements DonacionService {
     private void validateRequest(DonacionRequest request) {
         if (request == null) throw new BusinessException("El body de la request no debe ser nulo");
         if (request.idDonante() == null) throw new BusinessException("El idDonante de la Donacion no debe ser nulo");
-        if (request.descripcion() == null || request.descripcion().isEmpty()) throw new BusinessException("La donacion debe tener una descripcion");
-        if (request.itemsADonar() == null || request.itemsADonar().isEmpty()) throw new BusinessException("La donacion debe contener al menos un ItemDonacion");
+        if (request.descripcion() == null || request.descripcion().isEmpty())
+            throw new BusinessException("La donacion debe tener una descripcion");
+        if (request.itemsADonar() == null || request.itemsADonar().isEmpty())
+            throw new BusinessException("La donacion debe contener al menos un ItemDonacion");
     }
 
     @Override
@@ -95,16 +97,16 @@ public class DonacionServiceImpl implements DonacionService {
 
         Donante donante = donanteService.getDonante(request.idDonante());
         List<ItemDonacion> items = request.itemsADonar().stream()
-                .map(itemDonacionService::getOrCreate)
-                .toList();
+            .map(itemDonacionService::getOrCreate)
+            .toList();
 
         LocalDate fecha = LocalDate.now();
 
         Donacion donacion = new Donacion(null,
-                donante,
-                fecha,
-                request.descripcion(),
-                items);
+            donante,
+            fecha,
+            request.descripcion(),
+            items);
 
         donacion = donacionRepository.save(donacion);
 
@@ -120,8 +122,8 @@ public class DonacionServiceImpl implements DonacionService {
         donacion.setDescripcion(request.descripcion());
         if (request.itemsADonar() != null && !request.itemsADonar().isEmpty()) {
             List<ItemDonacion> items = request.itemsADonar().stream()
-                    .map(itemDonacionService::getOrCreate)
-                    .toList();
+                .map(itemDonacionService::getOrCreate)
+                .toList();
             donacion.setItemsADonar(items);
         }
         donacionRepository.save(donacion);
@@ -131,9 +133,9 @@ public class DonacionServiceImpl implements DonacionService {
     @Override
     public ColeccionDonacionesResponse findAll(LocalDate fechaInicio, LocalDate fechaFin) {
         List<DonacionResponse> donaciones = donacionRepository.findAll(fechaInicio, fechaFin)
-                .stream()
-                .map(this::toResponse)
-                .toList();
+            .stream()
+            .map(this::toResponse)
+            .toList();
         return new ColeccionDonacionesResponse(fechaInicio, fechaFin, donaciones);
     }
 
@@ -162,8 +164,8 @@ public class DonacionServiceImpl implements DonacionService {
     public DonacionesSegunDonanteResponse findByDonante(Long idDonante, LocalDate fechaInicio, LocalDate fechaFin) {
         List<DonacionResponse> donaciones = donacionRepository.findByDonante(idDonante, fechaInicio, fechaFin).stream().map(this::toResponse).toList();
         return new DonacionesSegunDonanteResponse(
-                idDonante,
-                donaciones
+            idDonante,
+            donaciones
         );
     }
 
@@ -171,17 +173,18 @@ public class DonacionServiceImpl implements DonacionService {
     public DonacionesSegunBienResponse findByBien(Long idBien, LocalDate fechaInicio, LocalDate fechaFin) {
         List<DonacionResponse> donaciones = donacionRepository.findByBien(idBien, fechaInicio, fechaFin).stream().map(this::toResponse).toList();
         return new DonacionesSegunBienResponse(
-                idBien,
-                fechaInicio,
-                fechaFin,
-                donaciones
+            idBien,
+            fechaInicio,
+            fechaFin,
+            donaciones
         );
     }
 
     @Override
     public Donacion getDonacion(Long idDonacion) {
         Donacion donacion = donacionRepository.findByID(idDonacion);
-        if (donacion == null) throw new ResourceNotFoundException("La Donación con id " + idDonacion + " no se encuentra en el repositorio");
+        if (donacion == null)
+            throw new ResourceNotFoundException("La Donación con id " + idDonacion + " no se encuentra en el repositorio");
         return donacion;
     }
 
@@ -200,20 +203,20 @@ public class DonacionServiceImpl implements DonacionService {
     @Override
     public void deleteByDonante(Long idDonante) {
         this.findByDonante(idDonante, null, null)
-                .donaciones()
-                .stream()
-                .map(DonacionResponse::idDonacion)
-                .forEach(this::delete);
+            .donaciones()
+            .stream()
+            .map(DonacionResponse::idDonacion)
+            .forEach(this::delete);
     }
 
     @Override
     public DonacionResponse toResponse(Donacion donacion) {
         return new DonacionResponse(
-                donacion.getId(),
-                donacion.getDonante().getId(),
-                donacion.getDescripcion(),
-                donacion.getFechaRegistro(),
-                itemDonacionService.toResponse(donacion.getItemsADonar()).items()
+            donacion.getId(),
+            donacion.getDonante().getId(),
+            donacion.getDescripcion(),
+            donacion.getFechaRegistro(),
+            itemDonacionService.toResponse(donacion.getItemsADonar()).items()
         );
     }
 }

@@ -22,4 +22,5 @@ public interface PropuestaAsignacionRepository {
 
     void delete(Long idPropuesta);
 
+    PropuestaAsignacion findByDonacionAsignada(Long idDonacionSegmentada);
 }
