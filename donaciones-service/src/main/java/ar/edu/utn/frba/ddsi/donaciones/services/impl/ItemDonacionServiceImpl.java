@@ -45,6 +45,7 @@ class ItemDonacionServiceImpl implements ItemDonacionService {
             validarFechaVencimiento(item.getBien(), request.fechaVencimiento() != null
                     ? request.fechaVencimiento() : item.getFechaVencimiento());
         }
+        validarVencimientoNoPasado(item.getBien(), request.fechaVencimiento());
         if (request.cantidad() != null) item.setCantidad(request.cantidad());
         if (request.usado() != null) item.setUsado(request.usado());
         if (request.fechaVencimiento() != null) item.setFechaVencimiento(request.fechaVencimiento());
@@ -87,6 +88,7 @@ class ItemDonacionServiceImpl implements ItemDonacionService {
 
         Bien bien = bienService.getBien(request.idBien());
         validarFechaVencimiento(bien, request.fechaVencimiento());
+        validarVencimientoNoPasado(bien, request.fechaVencimiento());
         ItemDonacion nuevoItem = new ItemDonacion(
                 null,
                 bien,
@@ -152,6 +154,13 @@ class ItemDonacionServiceImpl implements ItemDonacionService {
     private void validarFechaVencimiento(Bien bien, LocalDate fechaVencimiento) {
         if (bien != null && bien.getTipoBien() == TipoBienEnum.PERECEDERO && fechaVencimiento == null) {
             throw new BusinessException("La fecha de vencimiento es obligatoria para los bienes perecederos");
+        }
+    }
+
+    private void validarVencimientoNoPasado(Bien bien, LocalDate fechaVencimiento) {
+        if (bien != null && bien.getTipoBien() == TipoBienEnum.PERECEDERO
+            && fechaVencimiento != null && fechaVencimiento.isBefore(LocalDate.now())) {
+            throw new BusinessException("La fecha de vencimiento no puede ser anterior a la fecha actual");
         }
     }
 }

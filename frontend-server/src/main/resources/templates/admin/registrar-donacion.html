@@ -297,6 +297,7 @@
       bloque.querySelector('.bien-estado-uso').hidden = tipo !== 'ESTADO_USO';
       bloque.querySelector('.bien-perecedero').hidden = tipo !== 'PERECEDERO';
       fechaVencimiento.required = tipo === 'PERECEDERO';
+      fechaVencimiento.min = new Date().toISOString().slice(0, 10);
     }
 
     function configurarBloqueBien(bloque) {

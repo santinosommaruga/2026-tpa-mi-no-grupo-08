@@ -315,6 +315,13 @@ INSERT INTO solicitud (id, fecha_registro, entidad_beneficiaria_id, tipo_solicit
 INSERT INTO necesidad (id, descripcion, cantidad, unidad, estado_actual, cantidad_cubierta, fecha_registro, subcategoria_id, solicitud_id) VALUES
     (501, 'Fideos para el comedor', 30, 'UNIDADES', 'NO_CUBIERTA', 0, CURDATE(), 1, 501);
 
+-- Flujo 7: necesidad recurrente semanal con el período ya vencido (se renueva sola en la próxima revisión del scheduler)
+INSERT INTO solicitud (id, fecha_registro, entidad_beneficiaria_id, tipo_solicitud, tipo_estado_solicitud, tipo_plazo_solicitud) VALUES
+    (502, CURDATE() - INTERVAL 10 DAY, 1, 'RECURRENTE', 'PENDIENTE', 'SEMANAL');
+
+INSERT INTO necesidad (id, descripcion, cantidad, unidad, estado_actual, cantidad_cubierta, fecha_inicio_periodo, fecha_registro, subcategoria_id, solicitud_id) VALUES
+    (502, 'Fideos secos semanales para el comedor', 100, 'UNIDADES', 'CUBIERTA', 100, CURDATE() - INTERVAL 10 DAY, CURDATE() - INTERVAL 10 DAY, 1, 502);
+
 -- propuesta_asignacion no se recrea en cada arranque, por eso se borra antes de insertar
 DELETE FROM propuesta_asignacion WHERE id = 501;
 INSERT INTO propuesta_asignacion (id, donacion_segmentada_id, necesidad_id, score, nombre_algoritmo, coincide_con_todos, asignada, vigente, fecha_creacion) VALUES
