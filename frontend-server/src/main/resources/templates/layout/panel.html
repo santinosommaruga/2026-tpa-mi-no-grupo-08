@@ -199,13 +199,15 @@
     </div>
   </nav>
 
-  <!-- Content Fragment Item helper -->
+  <!-- Content Fragment Item helper: solo se usa con th:replace, no se muestra acá -->
+  <th:block th:if="${false}">
   <li th:fragment="item(pagina, icono, titulo)" th:classappend="${paginaActiva == pagina} ? 'is-active'">
     <a th:href="@{/{r}/{p}(r=${rol},p=${pagina})}">
       <span aria-hidden="true" th:text="${icono}"></span>
       <span th:text="${titulo}"></span>
     </a>
   </li>
+  </th:block>
 
   <!-- Main Content Slot -->
   <main class="panel-main">
