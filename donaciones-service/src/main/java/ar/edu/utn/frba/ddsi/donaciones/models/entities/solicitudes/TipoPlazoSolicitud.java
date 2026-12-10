@@ -13,7 +13,6 @@ public enum TipoPlazoSolicitud {
 
   public LocalDate siguienteInicio(LocalDate inicio) {
     return switch (this) {
-      case INMEDIATO -> null;
       case SEMANAL -> inicio.plusWeeks(1);
       case QUINCENAL -> inicio.plusDays(15);
       case MENSUAL -> inicio.plusMonths(1);
