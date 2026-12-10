@@ -189,6 +189,9 @@ CREATE TABLE necesidad (
                            cantidad DOUBLE,
                            unidad VARCHAR(50),
                            tipo_estado_necesidad VARCHAR(50),
+                           estado_actual VARCHAR(50),
+                           cantidad_cubierta DOUBLE DEFAULT 0,
+                           fecha_inicio_periodo DATE,
                            fecha_registro DATE,
                            subcategoria_id BIGINT,
                            solicitud_id BIGINT,
@@ -278,31 +281,48 @@ INSERT INTO estado_donacion_segmentada (id, estado, timestamp, descripcion, dona
                                                                                                         (5, 'ENTREGADA', NOW(), 'Donación entregada a la entidad beneficiaria', 5);
 
 -- 11. Flujo 5: donaciones con la asignación realizada
-INSERT INTO Donacion (id, Donante_ID, fecha_registro, descripcion) VALUES
+INSERT INTO donacion (id, Donante_ID, fecha_registro, descripcion) VALUES
                                                                        (501, 1, CURDATE(), 'Fideos para el Comedor Infantil Escobar Sonrisas'),
                                                                        (502, 3, CURDATE(), 'Sillas para el Hogar de Niños San Martín'),
                                                                        (503, 5, CURDATE(), 'Kits de higiene para el Centro Comunitario Esperanza Barrial');
 
-INSERT INTO Item_Donacion (id, Bien_ID, cantidad, usado, fecha_vencimiento, path_foto, Donacion_ID) VALUES
+INSERT INTO item_donacion (id, Bien_ID, cantidad, usado, fecha_vencimiento, path_foto, Donacion_ID) VALUES
                                                                                                         (501, 1, 30.0, 0, DATE_ADD(CURDATE(), INTERVAL 1 YEAR), '/img/donaciones/fideos.jpg', 501),
                                                                                                         (502, 3, 4.0, 0, NULL, '/img/donaciones/sillas.jpg', 502),
                                                                                                         (503, 5, 10.0, 0, NULL, '/img/donaciones/higiene.jpg', 503);
 
-INSERT INTO Donacion_Segmentada (id, Donacion_ID, Subcategoria_ID, Donante_ID, estado_actual, unidad, cantidad, peso, alto_m, ancho_m, profundidad_m, fecha_registro) VALUES
+INSERT INTO donacion_segmentada (id, Donacion_ID, Subcategoria_ID, Donante_ID, estado_actual, unidad, cantidad, peso, alto_m, ancho_m, profundidad_m, fecha_registro) VALUES
                                                                                                                                                                           (501, 501, 1, 1, 'ASIGNADA', 'UNIDADES', 30.0, 15.0, 0.5, 0.4, 0.3, CURDATE()),
                                                                                                                                                                           (502, 502, 3, 3, 'ASIGNADA', 'UNIDADES', 4.0, 25.0, 0.8, 0.6, 0.4, CURDATE()),
                                                                                                                                                                           (503, 503, 5, 5, 'ASIGNADA', 'UNIDADES', 10.0, 8.0, 0.3, 0.3, 0.2, CURDATE());
 
-INSERT INTO Donacion_Segmentada_Item_Donacion (Donacion_Segmentada_ID, Item_Donacion_ID) VALUES
+INSERT INTO donacion_segmentada_item_donacion (Donacion_Segmentada_ID, Item_Donacion_ID) VALUES
                                                                                              (501, 501),
                                                                                              (502, 502),
                                                                                              (503, 503);
 
-INSERT INTO Estado_Donacion_Segmentada (id, estado, timestamp, descripcion, Donacion_Segmentada_ID) VALUES
+INSERT INTO estado_donacion_segmentada (id, estado, timestamp, descripcion, Donacion_Segmentada_ID) VALUES
                                                                                                         (501, 'EN_DEPOSITO', NOW() - INTERVAL 2 DAY, 'Donación recibida en el depósito', 501),
                                                                                                         (502, 'ASIGNADA', NOW() - INTERVAL 1 DAY, 'Asignada al Comedor Infantil Escobar Sonrisas', 501),
                                                                                                         (503, 'EN_DEPOSITO', NOW() - INTERVAL 2 DAY, 'Donación recibida en el depósito', 502),
                                                                                                         (504, 'ASIGNADA', NOW() - INTERVAL 1 DAY, 'Asignada al Hogar de Niños San Martín', 502),
                                                                                                         (505, 'EN_DEPOSITO', NOW() - INTERVAL 2 DAY, 'Donación recibida en el depósito', 503),
                                                                                                         (506, 'ASIGNADA', NOW() - INTERVAL 1 DAY, 'Asignada al Centro Comunitario Esperanza Barrial', 503);
+-- Flujo 6/7: solicitud y necesidad de prueba, asignadas a la donación 501
+INSERT INTO solicitud (id, fecha_registro, entidad_beneficiaria_id, tipo_solicitud, tipo_estado_solicitud, tipo_plazo_solicitud) VALUES
+    (501, CURDATE(), 1, 'EXTRAORDINARIO', 'PENDIENTE', NULL);
+
+INSERT INTO necesidad (id, descripcion, cantidad, unidad, estado_actual, cantidad_cubierta, fecha_registro, subcategoria_id, solicitud_id) VALUES
+    (501, 'Fideos para el comedor', 30, 'UNIDADES', 'NO_CUBIERTA', 0, CURDATE(), 1, 501);
+
+-- propuesta_asignacion no se recrea en cada arranque, por eso se borra antes de insertar
+DELETE FROM propuesta_asignacion WHERE id = 501;
+INSERT INTO propuesta_asignacion (id, donacion_segmentada_id, necesidad_id, score, nombre_algoritmo, coincide_con_todos, asignada, vigente, fecha_creacion) VALUES
+    (501, 501, 501, 1.0, 'MATCHMAKING', 1, 1, 1, CURDATE());
+
+-- Flujo 6: el camión ya salió con la donación 501 (la entrega queda EN_TRASLADO en logística)
+UPDATE donacion_segmentada SET estado_actual = 'EN_CAMINO' WHERE id = 501;
+INSERT INTO estado_donacion_segmentada (id, estado, timestamp, descripcion, donacion_segmentada_id) VALUES
+    (507, 'EN_CAMINO', NOW(), 'El camión salió hacia la entidad beneficiaria', 501);
+
 SET FOREIGN_KEY_CHECKS = 1;

@@ -326,6 +326,7 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
     }
 
     @Override
+    @Transactional
     public CambioEstadoDonacionSegmentadaResponse cambioEstadoDonacionSegmentada(Long idDonacionSegmentada, CambioEstadoDonacionSegmentadaRequest request) {
         this.validateRequest(request);
         DonacionSegmentada donacionSegmentada = this.getDonacionSegmentada(idDonacionSegmentada);
@@ -335,17 +336,24 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
         }
         LocalDateTime timestamp = LocalDateTime.now();
         EstadoDonacionSegmentada nuevoEstado = new EstadoDonacionSegmentada(null, donacionSegmentada.getId(), proximoEstado, timestamp, request.descripcionEstado());
+        TipoEstadoDonacion estadoAnterior = donacionSegmentada.getEstadoActual();
         donacionSegmentada.setEstadoActual(proximoEstado);
         donacionSegmentada.agregarEstado(nuevoEstado);
         donacionSegmentadaRepository.save(donacionSegmentada);
+
+        // Al confirmarse la entrega se suma lo recibido a la cobertura de la necesidad
+        if (proximoEstado == TipoEstadoDonacion.ENTREGADA && estadoAnterior != TipoEstadoDonacion.ENTREGADA) {
+            actualizarCoberturaDeNecesidad(donacionSegmentada);
+        }
+
         return new CambioEstadoDonacionSegmentadaResponse(
-                nuevoEstado.getId(),
-                donacionSegmentada.getId(),
-                donacionSegmentada.getDonacion().getId(),
-                nuevoEstado.getEstado().name(),
-                timestamp,
-                nuevoEstado.getDescripcion(),
-                this.getHistorialEstadosDonacionSegmentada(donacionSegmentada.getId())
+            nuevoEstado.getId(),
+            donacionSegmentada.getId(),
+            donacionSegmentada.getDonacion().getId(),
+            nuevoEstado.getEstado().name(),
+            timestamp,
+            nuevoEstado.getDescripcion(),
+            this.getHistorialEstadosDonacionSegmentada(donacionSegmentada.getId())
         );
     }
 
