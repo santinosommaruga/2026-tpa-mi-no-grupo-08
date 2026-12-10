@@ -20,9 +20,8 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.TipoEstadoSolicitud;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.Solicitud;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.TipoEstadoSolicitud;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.TipoPlazoSolicitud;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.TipoSolicitud;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.trazabilidad.EstadoSolicitud;
@@ -47,14 +46,15 @@ public class SolicitudServiceImpl implements SolicitudService {
     private final EntidadBeneficiariaService entidadBeneficiariaService;
 
     private final SolicitudRepository solicitudRepository;
-    // TODO Implementar esto bien
-    private final String mensaje_solicitud = "La solicitud se encuentra Pendiente de asignación";
+    private final String mensaje_solicitud = "Se creó la solicitud correctamente";
 
     private void validateRequest(SolicitudRequest request) {
         if(request == null) throw new BusinessException("El body de la request no debe ser nulo");
         if(request.tipoSolicitud() == null || request.tipoSolicitud().isEmpty()) throw new BusinessException("El tipo de Solicitud no debe ser nulo");
         if(request.idEntidadBeneficiaria() == null) throw new BusinessException("El idSolicitud de la Entidad Beneficiaria no debe ser nulo");
-        if(request.plazo() == null || request.plazo().isEmpty()) throw new BusinessException("El plazo de la Solicitud no debe ser nulo");
+        if("RECURRENTE".equalsIgnoreCase(request.tipoSolicitud()) && (request.plazo() == null || request.plazo().isEmpty())) {
+            throw new BusinessException("El plazo de la Solicitud no debe ser nulo para solicitudes recurrentes");
+        }
     }
     private void validateRequest(CambioPlazoSolicitudRequest request) {
         if(request == null) throw new BusinessException("El body de la request no debe ser nulo");
@@ -73,24 +73,11 @@ public class SolicitudServiceImpl implements SolicitudService {
         return EnumHandler.getEnumValueOrThrow(TipoEstadoSolicitud.class, estado);
     }
     private TipoPlazoSolicitud getPlazo(String plazo) {
+        if (plazo == null || plazo.isEmpty()) return null;
         return EnumHandler.getEnumValueOrThrow(TipoPlazoSolicitud.class, plazo);
     }
     private TipoSolicitud getTipoSolicitud(String tipoSolicitud) {
         return EnumHandler.getEnumValueOrThrow(TipoSolicitud.class, tipoSolicitud);
-    }
-    private List<EstadoSolicitud> getHistorialEstadosSolicitud(List<EstadoSolicitudResponse> historialResponse) {
-        List<EstadoSolicitud> historialEstados = new Stack<>();
-        historialResponse.forEach(
-                response ->
-            historialEstados.add(new EstadoSolicitud(
-                    response.idEstado(),
-                    response.idSolicitud(),
-                    response.timestamp(),
-                    this.getEstado(response.estado()),
-                    response.descripcion()
-            ))
-        );
-        return historialEstados;
     }
     @Override
     public Solicitud getSolicitud(Long idSolicitud) {
@@ -111,17 +98,17 @@ public class SolicitudServiceImpl implements SolicitudService {
         return new SolicitudResponse(
                 solicitud.getId(),
                 solicitud.getFechaRegistro(),
-                solicitud.getTipoSolicitud().name(),
-                solicitud.getEntidadSolicitante().getId(),
-                solicitud.getTipoEstadoSolicitud().name(),
-                solicitud.getTipoPlazoSolicitud().name(),
+                solicitud.getTipoSolicitud() != null ? solicitud.getTipoSolicitud().name() : null,
+                solicitud.getEntidadSolicitante() != null ? solicitud.getEntidadSolicitante().getId() : null,
+                solicitud.getTipoEstadoSolicitud() != null ? solicitud.getTipoEstadoSolicitud().name() : null,
+                solicitud.getTipoPlazoSolicitud() != null ? solicitud.getTipoPlazoSolicitud().name() : null,
                 this.toResponse(solicitud.getId(), solicitud.getHistorialEstados())
         );
     }
     private HistorialEstadoSolicitudResponse toResponse(Long idSolicitud, List<EstadoSolicitud> historialEstados) {
         return new HistorialEstadoSolicitudResponse(
                 idSolicitud,
-                historialEstados.stream().map(this::toResponse).toList()
+                historialEstados != null ? historialEstados.stream().map(this::toResponse).toList() : List.of()
         );
     }
     private EstadoSolicitudResponse toResponse(EstadoSolicitud estadoSolicitud) {
@@ -129,7 +116,7 @@ public class SolicitudServiceImpl implements SolicitudService {
                 estadoSolicitud.getId(),
                 estadoSolicitud.getIdSolicitud(),
                 estadoSolicitud.getTimestamp(),
-                estadoSolicitud.getTipoEstadoSolicitud().name(),
+                estadoSolicitud.getTipoEstadoSolicitud() != null ? estadoSolicitud.getTipoEstadoSolicitud().name() : null,
                 estadoSolicitud.getDescripcion()
         );
     }
@@ -138,7 +125,7 @@ public class SolicitudServiceImpl implements SolicitudService {
         validateRequest(request);
 
         EntidadBeneficiaria entidadBeneficiaria = entidadBeneficiariaService.getEntidadBeneficiaria(request.idEntidadBeneficiaria());
-        TipoPlazoSolicitud tipoPlazoSolicitud = this.getPlazo(request.plazo());
+        TipoPlazoSolicitud tipoPlazoSolicitud = request.plazo() != null && !request.plazo().isEmpty() ? this.getPlazo(request.plazo()) : null;
         TipoSolicitud tipoSolicitud = this.getTipoSolicitud(request.tipoSolicitud());
         LocalDate fechaRegistro = LocalDate.now();
 
@@ -158,7 +145,7 @@ public class SolicitudServiceImpl implements SolicitudService {
 
         EstadoSolicitud estadoSolicitud = new EstadoSolicitud(
                 null,
-                null,
+                solicitud.getId(),
                 timestamp,
                 estadoInicial,
                 mensaje_solicitud
@@ -178,7 +165,7 @@ public class SolicitudServiceImpl implements SolicitudService {
         Solicitud solicitud = this.getSolicitud(idSolicitud);
 
         TipoSolicitud tipoSolicitud = this.getTipoSolicitud(request.tipoSolicitud());
-        TipoPlazoSolicitud tipoPlazoSolicitud = this.getPlazo(request.plazo());
+        TipoPlazoSolicitud tipoPlazoSolicitud = request.plazo() != null && !request.plazo().isEmpty() ? this.getPlazo(request.plazo()) : null;
 
         solicitud.setTipoSolicitud(tipoSolicitud);
         solicitud.setTipoPlazoSolicitud(tipoPlazoSolicitud);
@@ -191,9 +178,9 @@ public class SolicitudServiceImpl implements SolicitudService {
     @Override
     public ColeccionSolicitudesResponse findAll(LocalDate fechaInicio, LocalDate fechaFin) {
         List<SolicitudResponse> solicitudes = solicitudRepository.findAll(fechaInicio, fechaFin)
-                                                .stream()
-                                                .map(this::toResponse)
-                                                .toList();
+                .stream()
+                .map(this::toResponse)
+                .toList();
         return new ColeccionSolicitudesResponse(fechaInicio, fechaFin, solicitudes);
     }
     @Override
@@ -214,9 +201,9 @@ public class SolicitudServiceImpl implements SolicitudService {
     public SolicitudesSegunEstadoResponse findByEstado(String estado, LocalDate fechaInicio, LocalDate fechaFin) {
         TipoEstadoSolicitud tipoEstadoSolicitud = this.getEstadoSolicitud(estado);
         List<SolicitudResponse> solicitudes = solicitudRepository.findByEstado(tipoEstadoSolicitud, fechaInicio, fechaFin)
-                                                .stream()
-                                                .map(this::toResponse)
-                                                .toList();
+                .stream()
+                .map(this::toResponse)
+                .toList();
         return new SolicitudesSegunEstadoResponse(
                 estado,
                 fechaInicio,
@@ -242,9 +229,9 @@ public class SolicitudServiceImpl implements SolicitudService {
     public SolicitudesSegunTipoResponse findByTipo(String tipo, LocalDate fechaInicio, LocalDate fechaFin) {
         TipoSolicitud tipoSolicitud = this.getTipoSolicitud(tipo);
         List<SolicitudResponse> solicitudes = solicitudRepository.findByTipo(tipoSolicitud, fechaInicio, fechaFin)
-                                                .stream()
-                                                .map(this::toResponse)
-                                                .toList();
+                .stream()
+                .map(this::toResponse)
+                .toList();
         return new SolicitudesSegunTipoResponse(
                 tipo,
                 fechaInicio,

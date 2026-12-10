@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.AuthResponse;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.GoogleLoginRequest;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.LoginRequest;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.RefreshRequest;
+import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.RegisterRequest;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.TokenResponse;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.usuarios.UserRolesPermissionsDTO;
 import ar.edu.utn.frba.ddsi.autenticacion.exceptions.ResourceNotFoundException;
@@ -46,16 +47,34 @@ public class AuthController {
       String refreshToken = loginService.generarRefreshToken(username);
 
       AuthResponse response = AuthResponse.builder()
-          .accessToken(accessToken)
-          .refreshToken(refreshToken)
-          .nombre(usuario.getNombre())
-          .build();
+              .accessToken(accessToken)
+              .refreshToken(refreshToken)
+              .nombre(usuario.getNombre())
+              .build();
 
       log.info("El usuario {} inició sesión.", username);
       return ResponseEntity.ok(response);
     } catch (ResourceNotFoundException e) {
       return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
     } catch (Exception e) {
+      return ResponseEntity.badRequest().build();
+    }
+  }
+
+  @PostMapping({"/register", "/registrar"})
+  public ResponseEntity<AuthResponse> registrar(@RequestBody RegisterRequest registerRequest) {
+    try {
+      if (registerRequest == null ||
+              (registerRequest.getUsername() == null && registerRequest.getMail() == null)) {
+        return ResponseEntity.badRequest().build();
+      }
+
+      AuthResponse response = loginService.registrarUsuario(registerRequest);
+      log.info("Registro de usuario exitoso en autenticacion-service para {}",
+              registerRequest.getMail() != null ? registerRequest.getMail() : registerRequest.getUsername());
+      return ResponseEntity.ok(response);
+    } catch (Exception e) {
+      log.error("Error al registrar usuario en autenticacion-service", e);
       return ResponseEntity.badRequest().build();
     }
   }

@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
+<th:block th:fragment="contenido">
+    <div class="content-inner" style="max-width:980px">
+        <nav th:replace="~{fragments/ui :: migas}"></nav>
+
+        <div th:replace="~{fragments/ui :: encabezado(icono='👥', subtitulo='Gestioná las personas de contacto de tu entidad beneficiaria.')}"></div>
+
+        <!-- Fragmento de Snackbar Reutilizable para Mensajes/Alertas -->
+        <div th:replace="~{fragments/snackbar :: snackbar}"></div>
+
+        <!-- Estado VACÍO (si no hay representantes) -->
+        <div id="empty-state" class="card card-pad" th:style="${#lists.isEmpty(representantes)} ? 'display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:var(--space-8) var(--space-4); margin-bottom:var(--space-5);' : 'display:none;'">
+            <span style="font-size:3.5rem; margin-bottom:var(--space-3);" aria-hidden="true">👥</span>
+            <p style="font-size:var(--text-lg); font-weight:var(--weight-semibold); margin:0 0 var(--space-4); color:var(--color-text-2);">Todavía no tenés contactos agregados.</p>
+            <button type="button" class="btn btn-primary btn-trigger-add" style="min-width:220px;">＋ Agregar Contacto</button>
+        </div>
+
+        <!-- Título y Botón Bloque (si SÍ hay representantes) -->
+        <div id="non-empty-header" th:style="${#lists.isEmpty(representantes)} ? 'display:none;' : 'display:block;'">
+            <h2 class="form-section-band"><span aria-hidden="true">👥</span> Personas de contacto</h2>
+            <button type="button" class="btn btn-primary btn-block btn-trigger-add" style="margin-bottom:var(--space-4);">＋ Agregar Contacto</button>
+        </div>
+
+        <!-- FORMULARIO: + Agregar Contacto -->
+        <form class="card card-pad" id="form-contacto-card" style="display:none; margin-bottom:var(--space-5);" novalidate>
+            <h2 class="form-section-band"><span aria-hidden="true">➕</span> Nuevo contacto</h2>
+            <div class="form-grid">
+                <div class="field full">
+                    <label for="c-nombre">Nombre <span class="req" aria-hidden="true">*</span></label>
+                    <input class="input" id="c-nombre" type="text" placeholder="Ej: Laura Fernández" required>
+                </div>
+                <div class="field">
+                    <label for="c-tel">Teléfono</label>
+                    <input class="input" id="c-tel" type="tel" placeholder="011 4444-3333">
+                </div>
+                <div class="field">
+                    <label for="c-email">Correo electrónico</label>
+                    <input class="input" id="c-email" type="email" placeholder="laura@escobarsonrisas.org">
+                </div>
+                <div class="field full">
+                    <label for="c-pref">Tipo de contacto preferido <span class="req" aria-hidden="true">*</span></label>
+                    <select class="input" id="c-pref" required>
+                        <option value="MAIL" selected>Mail</option>
+                        <option value="TELEFONO">Teléfono</option>
+                        <option value="WHATSAPP">WhatsApp</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-actions" style="display:flex; justify-content:space-between; align-items:center; margin-top:var(--space-4)">
+                <button type="button" id="btn-cancelar-form" class="btn btn-outline left">✕ Cancelar</button>
+                <button type="button" id="btn-guardar-form" class="btn btn-primary">💾 Guardar Contacto</button>
+            </div>
+        </form>
+
+        <!-- TABLA DE CONTACTOS -->
+        <div class="card card-pad" id="tabla-card" th:style="${#lists.isEmpty(representantes)} ? 'display:none;' : 'display:block;'">
+            <div style="overflow-x:auto;">
+                <table class="table" id="tabla-representantes" style="width:100%; border-collapse:collapse; text-align:left;">
+                    <thead>
+                    <tr style="border-bottom:2px solid var(--color-border);">
+                        <th style="padding:12px 10px;">Nombre</th>
+                        <th style="padding:12px 10px;">Teléfono</th>
+                        <th style="padding:12px 10px;">Mail</th>
+                        <th style="padding:12px 10px;">WhatsApp</th>
+                        <th style="padding:12px 10px;">Preferido</th>
+                        <th style="padding:12px 10px; text-align:center;">Editar</th>
+                        <th style="padding:12px 10px; text-align:center;">Eliminar</th>
+                    </tr>
+                    </thead>
+                    <tbody id="tbody-representantes">
+                    <tr th:each="r : ${representantes}" th:data-id="${r.idRepresentante}" style="border-bottom:1px solid var(--color-border);">
+                        <td class="cell-nombre" th:text="${r.nombre != null and !#strings.isEmpty(r.nombre)} ? ${r.nombre} : 'N/A'" style="padding:10px;">Laura Fernández</td>
+                        <td class="cell-telefono" th:text="${r.telefono != null and !#strings.isEmpty(r.telefono)} ? ${r.telefono} : 'N/A'" style="padding:10px;">+54 9 11 4444-3333</td>
+                        <td class="cell-mail" th:text="${r.mail != null and !#strings.isEmpty(r.mail)} ? ${r.mail} : 'N/A'" style="padding:10px;">laura@escobarsonrisas.org</td>
+                        <td class="cell-whatsapp" th:text="${r.whatsapp != null and !#strings.isEmpty(r.whatsapp)} ? ${r.whatsapp} : 'N/A'" style="padding:10px;">N/A</td>
+                        <td class="cell-preferido" th:data-pref="${r.tipoContactoPreferido}" th:text="${r.tipoContactoPreferido == 'TELEFONO' ? 'Teléfono' : (r.tipoContactoPreferido == 'WHATSAPP' ? 'WhatsApp' : (r.tipoContactoPreferido == 'MAIL' ? 'Mail' : 'N/A'))}" style="padding:10px;">Mail</td>
+                        <td style="padding:10px; text-align:center;" class="cell-actions-edit">
+                            <button type="button" class="btn btn-outline btn-sm btn-editar">✏️ Editar</button>
+                        </td>
+                        <td style="padding:10px; text-align:center;" class="cell-actions-delete">
+                            <button type="button" class="btn btn-danger-outline btn-sm btn-eliminar" th:data-nombre="${r.nombre}" title="Eliminar contacto">🗑️</button>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Paginación -->
+            <div id="paginacion-wrap" style="display:flex; justify-content:space-between; align-items:center; margin-top:var(--space-4); padding-top:var(--space-3); border-top:1px solid var(--color-border);">
+                <button type="button" id="btn-pag-prev" class="btn btn-outline btn-sm">← Anterior</button>
+                <span id="lbl-paginacion" class="text-small text-muted" style="font-weight:500;">Página 1 de 1</span>
+                <button type="button" id="btn-pag-next" class="btn btn-outline btn-sm">Siguiente →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIÁLOGO / MODAL DE ELIMINACIÓN -->
+    <div id="modal-eliminar" class="modal-backdrop" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.6); z-index:10000; align-items:center; justify-content:center; pointer-events:auto;">
+        <div class="card card-pad" role="dialog" aria-modal="true" aria-labelledby="modal-eliminar-title" style="width:100%; max-width:480px; background:var(--color-surface); color:var(--color-text); border:1px solid var(--color-border); box-shadow:0 12px 30px rgba(0,0,0,0.3); border-radius:var(--radius-md);">
+            <h2 id="modal-eliminar-title" style="font-size:var(--text-lg); margin-top:0;"><span aria-hidden="true">🗑️</span> Eliminar contacto</h2>
+            <p id="modal-eliminar-texto" style="margin:var(--space-3) 0 var(--space-4); font-size:var(--text-base); color:var(--color-text);"></p>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:var(--space-4);">
+                <button type="button" id="btn-cancelar-eliminar" class="btn btn-outline left">Cancelar</button>
+                <button type="button" id="btn-confirmar-eliminar" class="btn btn-danger">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT LÓGICA DE INTERACCIÓN, PAGINACIÓN Y AJAX -->
+    <script>
+        (function () {
+            'use strict';
+
+            var pageSize = 10;
+            var currentPage = 1;
+            var idAEliminar = null;
+            var nombreAEliminar = '';
+
+            // Referencias DOM
+            var emptyState = document.getElementById('empty-state');
+            var nonEmptyHeader = document.getElementById('non-empty-header');
+            var formCard = document.getElementById('form-contacto-card');
+            var tablaCard = document.getElementById('tabla-card');
+            var tbody = document.getElementById('tbody-representantes');
+            var btnPagPrev = document.getElementById('btn-pag-prev');
+            var btnPagNext = document.getElementById('btn-pag-next');
+            var lblPaginacion = document.getElementById('lbl-paginacion');
+            var modalEliminar = document.getElementById('modal-eliminar');
+            var modalTexto = document.getElementById('modal-eliminar-texto');
+
+            // Actualizar vista (tabla vs empty state y paginación)
+            function actualizarEstadoVista() {
+                var filas = tbody.querySelectorAll('tr');
+                var totalFilas = filas.length;
+
+                if (totalFilas === 0) {
+                    if (emptyState) emptyState.style.display = 'flex';
+                    if (nonEmptyHeader) nonEmptyHeader.style.display = 'none';
+                    if (tablaCard) tablaCard.style.display = 'none';
+                } else {
+                    if (emptyState) emptyState.style.display = 'none';
+                    if (nonEmptyHeader) nonEmptyHeader.style.display = 'block';
+                    if (tablaCard) tablaCard.style.display = 'block';
+
+                    var totalPaginas = Math.ceil(totalFilas / pageSize) || 1;
+                    if (currentPage > totalPaginas) currentPage = totalPaginas;
+
+                    var inicio = (currentPage - 1) * pageSize;
+                    var fin = inicio + pageSize;
+
+                    filas.forEach(function (tr, idx) {
+                        tr.style.display = (idx >= inicio && idx < fin) ? '' : 'none';
+                    });
+
+                    if (lblPaginacion) lblPaginacion.textContent = 'Página ' + currentPage + ' de ' + totalPaginas;
+                    if (btnPagPrev) btnPagPrev.disabled = (currentPage === 1);
+                    if (btnPagNext) btnPagNext.disabled = (currentPage === totalPaginas);
+                }
+            }
+
+            if (btnPagPrev) {
+                btnPagPrev.addEventListener('click', function () {
+                    if (currentPage > 1) { currentPage--; actualizarEstadoVista(); }
+                });
+            }
+            if (btnPagNext) {
+                btnPagNext.addEventListener('click', function () {
+                    var totalFilas = tbody.querySelectorAll('tr').length;
+                    var totalPaginas = Math.ceil(totalFilas / pageSize) || 1;
+                    if (currentPage < totalPaginas) { currentPage++; actualizarEstadoVista(); }
+                });
+            }
+
+            // Mostrar Formulario "+ Agregar Contacto"
+            document.querySelectorAll('.btn-trigger-add').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    formCard.style.display = 'block';
+                    if (emptyState) emptyState.style.display = 'none';
+                    document.getElementById('c-nombre').focus();
+                });
+            });
+
+            // Ocultar Formulario "+ Agregar Contacto"
+            document.getElementById('btn-cancelar-form').addEventListener('click', function () {
+                formCard.style.display = 'none';
+                limpiarFormulario();
+                actualizarEstadoVista();
+            });
+
+            function limpiarFormulario() {
+                document.getElementById('c-nombre').value = '';
+                document.getElementById('c-tel').value = '';
+                document.getElementById('c-email').value = '';
+                document.getElementById('c-pref').value = 'MAIL';
+                removerErroresFormulario();
+            }
+
+            function removerErroresFormulario() {
+                ['c-nombre', 'c-tel', 'c-email', 'c-pref'].forEach(function (id) {
+                    var el = document.getElementById(id);
+                    if (el) { el.classList.remove('input-error'); el.style.borderColor = ''; }
+                });
+            }
+
+            // Guardar Nuevo Contacto
+            document.getElementById('btn-guardar-form').addEventListener('click', function () {
+                var nombreEl = document.getElementById('c-nombre');
+                var telEl = document.getElementById('c-tel');
+                var emailEl = document.getElementById('c-email');
+                var prefEl = document.getElementById('c-pref');
+
+                removerErroresFormulario();
+
+                var nombre = nombreEl.value ? nombreEl.value.trim() : '';
+                var tel = telEl.value ? telEl.value.trim() : '';
+                var email = emailEl.value ? emailEl.value.trim() : '';
+                var pref = prefEl.value;
+
+                // Validaciones:
+                // 1. Nombre obligatorio
+                if (!nombre) {
+                    nombreEl.classList.add('input-error');
+                    nombreEl.style.borderColor = 'var(--color-danger, #dc2626)';
+                    if (window.mostrarSnackbar) window.mostrarSnackbar('El contacto debe tener un nombre.', 'error');
+                    return;
+                }
+
+                // 2. Teléfono o Email obligatorio
+                if (!tel && !email) {
+                    telEl.classList.add('input-error');
+                    emailEl.classList.add('input-error');
+                    telEl.style.borderColor = 'var(--color-danger, #dc2626)';
+                    emailEl.style.borderColor = 'var(--color-danger, #dc2626)';
+                    if (window.mostrarSnackbar) window.mostrarSnackbar('El contacto debe tener o un teléfono o un correo electrónico (o ambos).', 'error');
+                    return;
+                }
+
+                // 3. Tipo preferido debe corresponder a un campo cargado
+                if (pref === 'MAIL' && !email) {
+                    emailEl.classList.add('input-error');
+                    emailEl.style.borderColor = 'var(--color-danger, #dc2626)';
+                    if (window.mostrarSnackbar) window.mostrarSnackbar('Seleccionaste Mail como preferido pero no ingresaste un correo.', 'error');
+                    return;
+                }
+                if (pref === 'TELEFONO' && !tel) {
+                    telEl.classList.add('input-error');
+                    telEl.style.borderColor = 'var(--color-danger, #dc2626)';
+                    if (window.mostrarSnackbar) window.mostrarSnackbar('Seleccionaste Teléfono como preferido pero no ingresaste un número.', 'error');
+                    return;
+                }
+
+                fetch('/entidad/representantes/crear', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nombre: nombre, telefono: tel, mail: email, whatsapp: tel, tipoContactoPreferido: pref })
+                })
+                    .then(function (res) {
+                        var isJson = res.headers.get('content-type') && res.headers.get('content-type').indexOf('application/json') !== -1;
+                        if (!res.ok) {
+                            if (isJson) {
+                                return res.json().then(function (data) { throw new Error(data.error || 'Error al guardar el contacto.'); });
+                            } else {
+                                throw new Error('Ocurrió un problema al procesar la solicitud en el servidor.');
+                            }
+                        }
+                        if (isJson) return res.json();
+                        throw new Error('La respuesta del servidor no es un objeto JSON válido.');
+                    })
+                    .then(function (rep) {
+                        if (!rep || !rep.idRepresentante) {
+                            throw new Error('No se pudo obtener el representante creado.');
+                        }
+                        formCard.style.display = 'none';
+                        limpiarFormulario();
+                        agregarFilaATabla(rep);
+                        actualizarEstadoVista();
+                        if (window.mostrarSnackbar) window.mostrarSnackbar('Contacto agregado con éxito', 'success');
+                    })
+                    .catch(function (err) {
+                        if (window.mostrarSnackbar) window.mostrarSnackbar(err.message, 'error');
+                    });
+            });
+
+            // Agregar fila a la tabla
+            function agregarFilaATabla(rep) {
+                var tr = document.createElement('tr');
+                tr.setAttribute('data-id', rep.idRepresentante);
+                tr.style.borderBottom = '1px solid var(--color-border)';
+
+                var labelPref = 'N/A';
+                if (rep.tipoContactoPreferido === 'TELEFONO') labelPref = 'Teléfono';
+                else if (rep.tipoContactoPreferido === 'WHATSAPP') labelPref = 'WhatsApp';
+                else if (rep.tipoContactoPreferido === 'MAIL') labelPref = 'Mail';
+
+                tr.innerHTML =
+                    '<td class="cell-nombre" style="padding:10px;">' + (rep.nombre || 'N/A') + '</td>' +
+                    '<td class="cell-telefono" style="padding:10px;">' + (rep.telefono || 'N/A') + '</td>' +
+                    '<td class="cell-mail" style="padding:10px;">' + (rep.mail || 'N/A') + '</td>' +
+                    '<td class="cell-whatsapp" style="padding:10px;">' + (rep.whatsapp || 'N/A') + '</td>' +
+                    '<td class="cell-preferido" data-pref="' + (rep.tipoContactoPreferido || '') + '" style="padding:10px;">' + labelPref + '</td>' +
+                    '<td style="padding:10px; text-align:center;" class="cell-actions-edit">' +
+                    '<button type="button" class="btn btn-outline btn-sm btn-editar">✏️ Editar</button>' +
+                    '</td>' +
+                    '<td style="padding:10px; text-align:center;" class="cell-actions-delete">' +
+                    '<button type="button" class="btn btn-danger-outline btn-sm btn-eliminar" data-nombre="' + (rep.nombre || '') + '" title="Eliminar contacto">🗑️</button>' +
+                    '</td>';
+
+                tbody.appendChild(tr);
+                vincularEventosFila(tr);
+            }
+
+            // Vincular eventos Editar / Eliminar a cada fila
+            function vincularEventosFila(tr) {
+                var btnEdit = tr.querySelector('.btn-editar');
+                var btnDel = tr.querySelector('.btn-eliminar');
+
+                if (btnEdit) {
+                    btnEdit.addEventListener('click', function () {
+                        activarModoEdicion(tr);
+                    });
+                }
+
+                if (btnDel) {
+                    btnDel.addEventListener('click', function () {
+                        idAEliminar = tr.getAttribute('data-id');
+                        nombreAEliminar = btnDel.getAttribute('data-nombre') || tr.querySelector('.cell-nombre').textContent;
+                        modalTexto.textContent = '¿Estás seguro que querés eliminar al contacto ' + nombreAEliminar + '?';
+                        modalEliminar.style.display = 'flex';
+                    });
+                }
+            }
+
+            document.querySelectorAll('#tbody-representantes tr').forEach(function (tr) {
+                vincularEventosFila(tr);
+            });
+
+            // Modo Edición Inline
+            function activarModoEdicion(tr) {
+                if (tr.classList.contains('in-edit-mode')) return;
+                tr.classList.add('in-edit-mode');
+
+                var cellNom = tr.querySelector('.cell-nombre');
+                var cellTel = tr.querySelector('.cell-telefono');
+                var cellMail = tr.querySelector('.cell-mail');
+                var cellWsp = tr.querySelector('.cell-whatsapp');
+                var cellPref = tr.querySelector('.cell-preferido');
+                var cellEdit = tr.querySelector('.cell-actions-edit');
+
+                var oldNom = cellNom.textContent === 'N/A' ? '' : cellNom.textContent;
+                var oldTel = cellTel.textContent === 'N/A' ? '' : cellTel.textContent;
+                var oldMail = cellMail.textContent === 'N/A' ? '' : cellMail.textContent;
+                var oldWsp = cellWsp.textContent === 'N/A' ? '' : cellWsp.textContent;
+                var oldPref = cellPref.getAttribute('data-pref') || 'MAIL';
+
+                cellNom.innerHTML = '<input class="input edit-nombre" type="text" value="' + oldNom + '">';
+                cellTel.innerHTML = '<input class="input edit-tel" type="tel" value="' + oldTel + '">';
+                cellMail.innerHTML = '<input class="input edit-email" type="email" value="' + oldMail + '">';
+                cellWsp.innerHTML = '<input class="input edit-wsp" type="text" value="' + oldWsp + '">';
+                cellPref.innerHTML =
+                    '<select class="input edit-pref">' +
+                    '<option value="MAIL"' + (oldPref === 'MAIL' ? ' selected' : '') + '>Mail</option>' +
+                    '<option value="TELEFONO"' + (oldPref === 'TELEFONO' ? ' selected' : '') + '>Teléfono</option>' +
+                    '<option value="WHATSAPP"' + (oldPref === 'WHATSAPP' ? ' selected' : '') + '>WhatsApp</option>' +
+                    '</select>';
+
+                cellEdit.innerHTML =
+                    '<button type="button" class="btn btn-primary btn-sm btn-guardar-row" style="margin-right:4px;">💾</button>' +
+                    '<button type="button" class="btn btn-outline btn-sm btn-cancelar-row">✕</button>';
+
+                var btnSaveRow = cellEdit.querySelector('.btn-guardar-row');
+                var btnCancelRow = cellEdit.querySelector('.btn-cancelar-row');
+
+                // Cancelar edición
+                btnCancelRow.addEventListener('click', function () {
+                    restaurarFila(tr, oldNom, oldTel, oldMail, oldWsp, oldPref);
+                });
+
+                // Guardar edición
+                btnSaveRow.addEventListener('click', function () {
+                    var inputNom = tr.querySelector('.edit-nombre');
+                    var inputTel = tr.querySelector('.edit-tel');
+                    var inputMail = tr.querySelector('.edit-email');
+                    var inputWsp = tr.querySelector('.edit-wsp');
+                    var selectPref = tr.querySelector('.edit-pref');
+
+                    [inputNom, inputTel, inputMail, inputWsp, selectPref].forEach(function (el) {
+                        if (el) { el.classList.remove('input-error'); el.style.borderColor = ''; }
+                    });
+
+                    var newNom = inputNom.value ? inputNom.value.trim() : '';
+                    var newTel = inputTel.value ? inputTel.value.trim() : '';
+                    var newMail = inputMail.value ? inputMail.value.trim() : '';
+                    var newWsp = inputWsp.value ? inputWsp.value.trim() : '';
+                    var newPref = selectPref.value;
+
+                    if (!newNom) {
+                        inputNom.classList.add('input-error');
+                        inputNom.style.borderColor = 'var(--color-danger, #dc2626)';
+                        if (window.mostrarSnackbar) window.mostrarSnackbar('El contacto debe tener un nombre.', 'error');
+                        return;
+                    }
+
+                    if (!newTel && !newMail) {
+                        inputTel.classList.add('input-error');
+                        inputMail.classList.add('input-error');
+                        inputTel.style.borderColor = 'var(--color-danger, #dc2626)';
+                        inputMail.style.borderColor = 'var(--color-danger, #dc2626)';
+                        if (window.mostrarSnackbar) window.mostrarSnackbar('El contacto debe tener o un teléfono o un correo electrónico (o ambos).', 'error');
+                        return;
+                    }
+
+                    if (newPref === 'MAIL' && !newMail) {
+                        inputMail.classList.add('input-error');
+                        inputMail.style.borderColor = 'var(--color-danger, #dc2626)';
+                        if (window.mostrarSnackbar) window.mostrarSnackbar('Seleccionaste Mail como preferido pero no ingresaste un correo.', 'error');
+                        return;
+                    }
+                    if (newPref === 'TELEFONO' && !newTel) {
+                        inputTel.classList.add('input-error');
+                        inputTel.style.borderColor = 'var(--color-danger, #dc2626)';
+                        if (window.mostrarSnackbar) window.mostrarSnackbar('Seleccionaste Teléfono como preferido pero no ingresaste un número.', 'error');
+                        return;
+                    }
+
+                    var idRep = tr.getAttribute('data-id');
+                    fetch('/entidad/representantes/' + idRep, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ nombre: newNom, telefono: newTel, mail: newMail, whatsapp: newTel, tipoContactoPreferido: newPref })
+                    })
+                        .then(function (res) {
+                            var isJson = res.headers.get('content-type') && res.headers.get('content-type').indexOf('application/json') !== -1;
+                            if (!res.ok) {
+                                if (isJson) {
+                                    return res.json().then(function (data) { throw new Error(data.error || 'Error al actualizar.'); });
+                                } else {
+                                    throw new Error('Ocurrió un problema al actualizar en el servidor.');
+                                }
+                            }
+                            if (isJson) return res.json();
+                            throw new Error('La respuesta del servidor no es JSON.');
+                        })
+                        .then(function (rep) {
+                            restaurarFila(tr, rep.nombre, rep.telefono, rep.mail, rep.whatsapp, rep.tipoContactoPreferido);
+                            if (window.mostrarSnackbar) window.mostrarSnackbar('Cambios guardados correctamente', 'success');
+                        })
+                        .catch(function (err) {
+                            if (window.mostrarSnackbar) window.mostrarSnackbar(err.message, 'error');
+                        });
+                });
+            }
+
+            function restaurarFila(tr, nom, tel, mail, wsp, pref) {
+                tr.classList.remove('in-edit-mode');
+
+                var cellNom = tr.querySelector('.cell-nombre');
+                var cellTel = tr.querySelector('.cell-telefono');
+                var cellMail = tr.querySelector('.cell-mail');
+                var cellWsp = tr.querySelector('.cell-whatsapp');
+                var cellPref = tr.querySelector('.cell-preferido');
+                var cellEdit = tr.querySelector('.cell-actions-edit');
+                var cellDel = tr.querySelector('.cell-actions-delete');
+
+                var labelPref = 'N/A';
+                if (pref === 'TELEFONO') labelPref = 'Teléfono';
+                else if (pref === 'WHATSAPP') labelPref = 'WhatsApp';
+                else if (pref === 'MAIL') labelPref = 'Mail';
+
+                cellNom.textContent = (nom && nom.trim()) ? nom : 'N/A';
+                cellTel.textContent = (tel && tel.trim()) ? tel : 'N/A';
+                cellMail.textContent = (mail && mail.trim()) ? mail : 'N/A';
+                cellWsp.textContent = (wsp && wsp.trim()) ? wsp : 'N/A';
+                cellPref.textContent = labelPref;
+                cellPref.setAttribute('data-pref', pref || '');
+
+                cellEdit.innerHTML = '<button type="button" class="btn btn-outline btn-sm btn-editar">✏️ Editar</button>';
+                vincularEventosFila(tr);
+            }
+
+            // Modal de Eliminación
+            document.getElementById('btn-cancelar-eliminar').addEventListener('click', function () {
+                modalEliminar.style.display = 'none';
+                idAEliminar = null;
+                nombreAEliminar = '';
+            });
+
+            document.getElementById('btn-confirmar-eliminar').addEventListener('click', function () {
+                if (!idAEliminar) return;
+
+                var id = idAEliminar;
+                var nombre = nombreAEliminar;
+
+                fetch('/entidad/representantes/' + id, {
+                    method: 'DELETE'
+                })
+                    .then(function (res) {
+                        var isJson = res.headers.get('content-type') && res.headers.get('content-type').indexOf('application/json') !== -1;
+                        if (!res.ok) {
+                            if (isJson) {
+                                return res.json().then(function (data) { throw new Error(data.error || 'Error al eliminar.'); });
+                            } else {
+                                throw new Error('Ocurrió un problema al eliminar en el servidor.');
+                            }
+                        }
+                        if (isJson) return res.json();
+                        return {};
+                    })
+                    .then(function () {
+                        modalEliminar.style.display = 'none';
+
+                        var tr = tbody.querySelector('tr[data-id="' + id + '"]');
+                        if (tr) tr.remove();
+
+                        idAEliminar = null;
+                        nombreAEliminar = '';
+
+                        actualizarEstadoVista();
+                        if (window.mostrarSnackbar) window.mostrarSnackbar('Representante ' + nombre + ' eliminado con éxito', 'success');
+                    })
+                    .catch(function (err) {
+                        modalEliminar.style.display = 'none';
+                        if (window.mostrarSnackbar) window.mostrarSnackbar(err.message, 'error');
+                    });
+            });
+
+            // Inicializar vista al cargar
+            actualizarEstadoVista();
+
+        })();
+    </script>
+</th:block>
+</html>

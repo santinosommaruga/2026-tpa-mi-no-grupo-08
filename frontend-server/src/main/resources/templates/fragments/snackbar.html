@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Componente Reutilizable de Snackbar / Toast para mensajes de éxito, error, advertencia o información -->
+<div th:fragment="snackbar" id="snackbar-container" aria-live="polite" aria-atomic="true"
+     style="position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none;">
+
+    <div id="snackbar" class="snackbar" style="display: none; min-width: 280px; max-width: 450px; padding: 12px 18px; border-radius: var(--radius-md, 8px); box-shadow: 0 4px 14px rgba(0,0,0,0.18); font-size: var(--text-sm, 14px); font-weight: 500; align-items: center; justify-content: space-between; gap: 12px; pointer-events: auto; transition: all 0.3s ease; text-align: center;">
+        <span id="snackbar-icon" style="font-size: 18px;" aria-hidden="true">ℹ️</span>
+        <span id="snackbar-message" style="flex: 1;"></span>
+        <button type="button" onclick="ocultarSnackbar()" style="background: transparent; border: none; font-size: 16px; cursor: pointer; opacity: 0.7; padding: 0 4px; color: inherit;" aria-label="Cerrar notificación">✕</button>
+    </div>
+
+    <!-- Compatibilidad con mensajes Flash de Spring MVC / Thymeleaf -->
+    <div th:if="${mensaje}" th:class="'snackbar-flash snackbar-' + (${tipoMensaje} ?: 'info')"
+         style="min-width: 280px; max-width: 450px; padding: 12px 18px; border-radius: var(--radius-md, 8px); box-shadow: 0 4px 14px rgba(0,0,0,0.18); font-size: var(--text-sm, 14px); font-weight: 500; display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: auto; text-align: center;">
+    <span th:switch="${tipoMensaje}">
+      <span th:case="'success'" aria-hidden="true">✅</span>
+      <span th:case="'danger'" aria-hidden="true">⚠️</span>
+      <span th:case="'error'" aria-hidden="true">❌</span>
+      <span th:case="'warning'" aria-hidden="true">⚠️</span>
+      <span th:case="*" aria-hidden="true">ℹ️</span>
+    </span>
+        <span th:text="${mensaje}" style="flex: 1;">Mensaje del sistema</span>
+        <button type="button" onclick="this.parentElement.remove()" style="background: transparent; border: none; font-size: 16px; cursor: pointer; opacity: 0.7; padding: 0 4px; color: inherit;" aria-label="Cerrar notificación">✕</button>
+    </div>
+
+    <style>
+        .snackbar-success { background-color: var(--color-success-bg, #dcfce7); color: var(--color-success-text, #15803d); border: 1px solid var(--color-success, #22c55e); }
+        .snackbar-error, .snackbar-danger { background-color: var(--color-danger-bg, #fee2e2); color: var(--color-danger-text, #b91c1c); border: 1px solid var(--color-danger, #ef4444); }
+        .snackbar-warning { background-color: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+        .snackbar-info { background-color: #e0f2fe; color: #0369a1; border: 1px solid #0284c7; }
+    </style>
+
+    <script>
+        var snackbarTimeout;
+        window.mostrarSnackbar = function(mensaje, tipo) {
+            var snackbar = document.getElementById('snackbar');
+            var msgSpan = document.getElementById('snackbar-message');
+            var iconSpan = document.getElementById('snackbar-icon');
+            if (!snackbar || !msgSpan) return;
+
+            var claseTipo = 'snackbar-info';
+            var icono = 'ℹ️';
+
+            if (tipo === 'success') {
+                claseTipo = 'snackbar-success';
+                icono = '✅';
+            } else if (tipo === 'error' || tipo === 'danger') {
+                claseTipo = 'snackbar-error';
+                icono = '❌';
+            } else if (tipo === 'warning') {
+                claseTipo = 'snackbar-warning';
+                icono = '⚠️';
+            }
+
+            snackbar.className = 'snackbar ' + claseTipo;
+            if (iconSpan) iconSpan.textContent = icono;
+            msgSpan.textContent = mensaje;
+
+            snackbar.style.display = 'flex';
+            snackbar.style.opacity = '1';
+
+            if (snackbarTimeout) clearTimeout(snackbarTimeout);
+            snackbarTimeout = setTimeout(function() {
+                ocultarSnackbar();
+            }, 5000);
+        };
+
+        window.ocultarSnackbar = function() {
+            var snackbar = document.getElementById('snackbar');
+            if (snackbar) {
+                snackbar.style.opacity = '0';
+                setTimeout(function() {
+                    snackbar.style.display = 'none';
+                }, 300);
+            }
+        };
+    </script>
+</div>
+
+</body>
+</html>
