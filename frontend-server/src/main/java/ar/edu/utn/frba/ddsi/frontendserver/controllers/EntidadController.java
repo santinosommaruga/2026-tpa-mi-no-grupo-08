@@ -121,7 +121,11 @@ public class EntidadController {
         Long idEntidad = idEntidad(model);
         if (idEntidad == null) return "entidad/estado-necesidades";
         try {
-            List<NecesidadDTO> lista = donacionesService.necesidades();
+            // Solo las necesidades de la entidad logueada
+            List<NecesidadDTO> lista = donacionesService.necesidades().stream()
+                .filter(n -> n.solicitudResponse() != null
+                    && idEntidad.equals(n.solicitudResponse().idEntidadBeneficiaria()))
+                .toList();
             model.addAttribute("necesidades", lista);
         } catch (ApiException | ServicioNoDisponibleException e) {
             model.addAttribute("errorServicio", e.getMessage());

@@ -13,6 +13,8 @@
                 <thead>
                 <tr>
                     <th>Descripción</th>
+                    <th>Tipo</th>
+                    <th>Período</th>
                     <th>Estado</th>
                     <th>Cobertura</th>
                     <th>Restante</th>
@@ -22,7 +24,9 @@
                 <tbody>
                 <tr th:each="nec : ${necesidades}">
                     <td th:text="${nec.descripcion}">-</td>
-                    <td th:text="${nec.estado}">-</td>
+                    <td th:text="${nec.solicitudResponse != null ? nec.solicitudResponse.tipoSolicitud : '-'}">-</td>
+                    <td th:text="${nec.solicitudResponse != null and nec.solicitudResponse.plazo != null ? nec.solicitudResponse.plazo : '-'}">-</td>
+                    <td th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(nec.estado, '_', ' ')))}">-</td>
                     <td>
                         <span th:text="${nec.cantidadCubierta != null ? nec.cantidadCubierta : 0}">0</span>
                         /
@@ -37,6 +41,10 @@
 
             <p th:if="${necesidades == null or necesidades.isEmpty()}" class="hint">
                 Todavía no registraste ninguna necesidad.
+            </p>
+            <p class="hint" th:if="${necesidades != null and !necesidades.isEmpty()}">
+                Las necesidades recurrentes vuelven a empezar de cero cuando termina su período;
+                las extraordinarias se cubren una sola vez.
             </p>
         </div>
     </div>

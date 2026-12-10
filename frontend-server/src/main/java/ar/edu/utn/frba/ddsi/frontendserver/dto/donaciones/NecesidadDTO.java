@@ -9,5 +9,6 @@ public record NecesidadDTO(
     Double cantidadCubierta,
     String unidad,
     String estado,
-    LocalDate fechaRegistro
+    LocalDate fechaRegistro,
+    SolicitudNecesidadDTO solicitudResponse
 ) {}
