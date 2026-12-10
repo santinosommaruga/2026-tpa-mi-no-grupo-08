@@ -8,7 +8,6 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.representantes.RepresentantesSegunEnt
 import ar.edu.utn.frba.ddsi.donaciones.dto.solicitudes.SolicitudesSegunEntidadBeneficiariaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.Representante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.representante.TipoRepresentado;
@@ -16,7 +15,8 @@ import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.EntidadBeneficiar
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.EntidadBeneficiariaService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.RepresentanteService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.SolicitudService;
-import lombok.AllArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
@@ -26,6 +26,8 @@ import java.util.List;
 
 @Service
 public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaService {
+
+    private static final Logger log = LoggerFactory.getLogger(EntidadBeneficiariaServiceImpl.class);
 
     private final RepresentanteService representanteService;
     private final SolicitudService solicitudService;
@@ -39,7 +41,7 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     ) {
         this.representanteService = representanteService;
         this.solicitudService = solicitudService;
-        this.entidadBeneficiariaRepository= entidadBeneficiariaRepository;
+        this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
     }
 
     private void validateRequest(EntidadBeneficiariaRequest request) {
@@ -54,14 +56,16 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     @Override
     public EntidadBeneficiaria getEntidadBeneficiaria(Long idEntidadBeneficiaria) {
         EntidadBeneficiaria entidadBeneficiaria = entidadBeneficiariaRepository.findByID(idEntidadBeneficiaria);
-        if(entidadBeneficiaria == null) throw new ResourceNotFoundException("La Entidad Beneficiaria con idSolicitud " + idEntidadBeneficiaria + " no se encuentra en el repositorio");
+        if(entidadBeneficiaria == null) throw new ResourceNotFoundException("La Entidad Beneficiaria con id " + idEntidadBeneficiaria + " no se encuentra en el repositorio");
         return entidadBeneficiaria;
     }
+
     @Override
     public EntidadBeneficiaria getEntidadBeneficiaria(EntidadBeneficiariaRequest entidadBeneficiariaRequest) {
         EntidadBeneficiariaResponse entidadBeneficiariaResponse = this.findOrCreate(entidadBeneficiariaRequest);
         return entidadBeneficiariaRepository.findByID(entidadBeneficiariaResponse.idEntidadBeneficiaria());
     }
+
     @Override
     public EntidadBeneficiariaResponse create(EntidadBeneficiariaRequest request) {
         validateRequest(request);
@@ -78,19 +82,22 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
 
         entidadBeneficiaria = entidadBeneficiariaRepository.save(entidadBeneficiaria);
 
-        List<Representante> representantes = new ArrayList<>();
-
-        if (request.representantes() != null) {
-            List<RepresentanteResponse> representantesResponse = representanteService.createOrUpdate(entidadBeneficiaria.getId(), TipoRepresentado.ENTIDAD_BENEFICIARIA.name(), request.representantes());
-            representantes = representantesResponse
-                    .stream()
-                    .map(representanteResponse -> representanteService.getRepresentante(representanteResponse.idRepresentante()))
-                    .toList();
+        if (request.representantes() != null && !request.representantes().isEmpty()) {
+            try {
+                List<RepresentanteResponse> representantesResponse = representanteService.createOrUpdate(
+                        entidadBeneficiaria.getId(),
+                        TipoRepresentado.ENTIDAD_BENEFICIARIA.name(),
+                        request.representantes()
+                );
+                List<Representante> representantes = representantesResponse.stream()
+                        .map(r -> representanteService.getRepresentante(r.idRepresentante()))
+                        .toList();
+                entidadBeneficiaria.getRepresentantes().addAll(representantes);
+                entidadBeneficiaria = entidadBeneficiariaRepository.save(entidadBeneficiaria);
+            } catch (Exception e) {
+                log.warn("Aviso al asociar representantes a EntidadBeneficiaria {}: {}", entidadBeneficiaria.getId(), e.getMessage());
+            }
         }
-
-        entidadBeneficiaria.setRepresentantes(representantes);
-
-        entidadBeneficiaria = entidadBeneficiariaRepository.save(entidadBeneficiaria);
 
         return toResponse(entidadBeneficiaria);
     }
@@ -107,29 +114,31 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
         entidadBeneficiaria.setLatitud(request.latitud());
         entidadBeneficiaria.setLongitud(request.longitud());
 
-        List<Representante> representantes = new ArrayList<>();
-        Long idEntidad = entidadBeneficiaria.getId();
-
-        if (request.representantes() != null) {
-            representanteService.deleteByRepresentado(entidadBeneficiaria.getId(), TipoRepresentado.ENTIDAD_BENEFICIARIA.name(), request.representantes());
-            List<RepresentanteResponse> representantesResponse = representanteService.createOrUpdate(entidadBeneficiaria.getId(), TipoRepresentado.ENTIDAD_BENEFICIARIA.name(), request.representantes());
-            representantes = representantesResponse
-                    .stream()
-                    .map(representanteResponse -> representanteService.getRepresentante(representanteResponse.idRepresentante()))
-                    .toList();
-        } else {
-            representanteService.deleteByRepresentado(entidadBeneficiaria.getId(), TipoRepresentado.ENTIDAD_BENEFICIARIA.name());
+        if (request.representantes() != null && !request.representantes().isEmpty()) {
+            try {
+                representanteService.deleteByRepresentado(entidadBeneficiaria.getId(), TipoRepresentado.ENTIDAD_BENEFICIARIA.name(), request.representantes());
+                List<RepresentanteResponse> representantesResponse = representanteService.createOrUpdate(entidadBeneficiaria.getId(), TipoRepresentado.ENTIDAD_BENEFICIARIA.name(), request.representantes());
+                List<Representante> representantes = representantesResponse.stream()
+                        .map(r -> representanteService.getRepresentante(r.idRepresentante()))
+                        .toList();
+                if (entidadBeneficiaria.getRepresentantes() != null) {
+                    entidadBeneficiaria.getRepresentantes().clear();
+                    entidadBeneficiaria.getRepresentantes().addAll(representantes);
+                } else {
+                    entidadBeneficiaria.setRepresentantes(representantes);
+                }
+            } catch (Exception e) {
+                log.warn("Aviso al actualizar representantes de EntidadBeneficiaria {}: {}", idEntidadBeneficiaria, e.getMessage());
+            }
         }
 
-        entidadBeneficiaria.setRepresentantes(representantes);
         entidadBeneficiaria = entidadBeneficiariaRepository.save(entidadBeneficiaria);
-
         return toResponse(entidadBeneficiaria);
     }
 
     @Override
     public ColeccionEntidadesBeneficiariasResponse findAll() {
-        List<EntidadBeneficiariaResponse> entidadesBeneficiarias =  entidadBeneficiariaRepository.findAll()
+        List<EntidadBeneficiariaResponse> entidadesBeneficiarias = entidadBeneficiariaRepository.findAll()
                 .stream()
                 .map(this::toResponse)
                 .toList();
@@ -171,6 +180,17 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
 
     @Override
     public EntidadBeneficiariaResponse toResponse(EntidadBeneficiaria entidadBeneficiaria) {
+        if (entidadBeneficiaria == null) return null;
+        List<RepresentanteResponse> reps = null;
+        try {
+            if (entidadBeneficiaria.getRepresentantes() != null && !entidadBeneficiaria.getRepresentantes().isEmpty()) {
+                reps = representanteService.toResponse(entidadBeneficiaria.getRepresentantes());
+            }
+        } catch (Exception e) {
+            log.warn("Aviso al obtener representantes de la entidad {}: {}", entidadBeneficiaria.getId(), e.getMessage());
+            reps = List.of();
+        }
+
         return new EntidadBeneficiariaResponse(
                 entidadBeneficiaria.getId(),
                 entidadBeneficiaria.getRazonSocial(),
@@ -178,7 +198,7 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
                 entidadBeneficiaria.getTelefono(),
                 entidadBeneficiaria.getLatitud(),
                 entidadBeneficiaria.getLongitud(),
-                entidadBeneficiaria.getRepresentantes() != null ? representanteService.toResponse(entidadBeneficiaria.getRepresentantes()) : null
+                reps
         );
     }
 }

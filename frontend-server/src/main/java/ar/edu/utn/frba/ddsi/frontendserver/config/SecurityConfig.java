@@ -39,12 +39,15 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/auth/google", "/donantes/importacion/**"))
+                .csrf(csrf -> csrf.ignoringRequestMatchers(
+                        "/auth/google", "/donantes/importacion/**",
+                        "/entidad/**", "/donante/**", "/admin/**", "/registro/**"
+                ))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/", "/index", "/index.html",
                                 "/mapa-donaciones.html",
-                                "/registro.html", "/registro", "/templates/registro.html",
+                                "/registro.html", "/registro", "/registro/**", "/templates/registro.html",
                                 "/registro-google.html", "/registro-google", "/templates/registro-google.html",
                                 "/legal.html"
                         ).permitAll()

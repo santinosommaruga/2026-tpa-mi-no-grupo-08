@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.autenticacion.services.impl;
 
 import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.AuthResponse;
+import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.RegisterRequest;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.usuarios.UserRolesPermissionsDTO;
 import ar.edu.utn.frba.ddsi.autenticacion.exceptions.InvalidPasswordException;
 import ar.edu.utn.frba.ddsi.autenticacion.exceptions.ResourceNotFoundException;
@@ -54,13 +55,84 @@ public class LoginServiceImpl implements LoginService {
 
   @Override
   @Transactional
+  public AuthResponse registrarUsuario(RegisterRequest request) {
+    if (request == null) {
+      throw new IllegalArgumentException("La solicitud de registro no puede ser nula");
+    }
+
+    String mail = request.getMail() != null && !request.getMail().isBlank()
+            ? request.getMail()
+            : request.getUsername();
+
+    if (mail == null || mail.isBlank()) {
+      throw new IllegalArgumentException("El correo electrónico es obligatorio");
+    }
+
+    Usuario usuario = usuarioRepository.findByMail(mail);
+
+    if (usuario == null) {
+      usuario = new Usuario();
+      usuario.setMail(mail);
+    }
+
+    String nombre = request.getNombre();
+    if (nombre == null || nombre.isBlank()) {
+      nombre = mail.contains("@") ? mail.substring(0, mail.indexOf("@")) : mail;
+    }
+    usuario.setNombre(nombre);
+
+    if (request.getPassword() != null && !request.getPassword().isBlank()) {
+      usuario.setContrasenia(passwordEncoder.encode(request.getPassword()));
+    } else if (usuario.getContrasenia() == null) {
+      usuario.setContrasenia(passwordEncoder.encode(UUID.randomUUID().toString()));
+    }
+
+    String nombreRol = request.getRol() != null ? request.getRol().toUpperCase() : "DONANTE";
+    Rol rol = rolRepository.findByNombre(nombreRol);
+    if (rol == null) {
+      rol = rolRepository.findByNombre("DONANTE");
+    }
+    if (rol == null) {
+      rol = rolRepository.findByID(1L);
+    }
+    usuario.setRol(rol);
+
+    // Asignar IDs de perfil específicos si fueron provistos
+    if (request.getIdDonante() != null) {
+      usuario.setDonanteId(request.getIdDonante());
+    }
+    Long entidadId = request.getIdEntidadBeneficiaria() != null
+            ? request.getIdEntidadBeneficiaria()
+            : request.getIdEntidad();
+    if (entidadId != null) {
+      usuario.setEntidadId(entidadId);
+    }
+    if (request.getIdRepartidor() != null) {
+      usuario.setRepartidorId(request.getIdRepartidor());
+    }
+    if (request.getIdAdmin() != null) {
+      usuario.setAdminId(request.getIdAdmin());
+    }
+
+    usuario = usuarioRepository.save(usuario);
+
+    String accessToken = jwtUtil.generarAccessToken(usuario);
+    String refreshToken = jwtUtil.generarRefreshToken(usuario.getMail());
+
+    return AuthResponse.builder()
+            .accessToken(accessToken)
+            .refreshToken(refreshToken)
+            .nombre(usuario.getNombre())
+            .build();
+  }
+
+  @Override
+  @Transactional
   public AuthResponse autenticarConGoogle(String idToken, String perfil) throws Exception {
-    // 1. Validar el idToken con Google
     GoogleIdToken.Payload payload = googleAuthService.verificarToken(idToken);
     String email = payload.getEmail();
     String nombre = (String) payload.get("name");
 
-    // 2. Buscar si el usuario ya existe en la BD
     Usuario usuario = usuarioRepository.findByMail(email);
 
     if (usuario == null) {

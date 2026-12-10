@@ -12,28 +12,28 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Stack;
 
 @Entity
-@Table(name = "Necesidad")
+@Table(name = "necesidad")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class Necesidad {
 
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private LocalDate fechaRegistro;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "Subcategoria_ID")
+    @JoinColumn(name = "subcategoria_id")
     private Subcategoria subcategoria;
 
     private String descripcion;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "Solicitud_ID")
+    @JoinColumn(name = "solicitud_id")
     private Solicitud solicitud;
 
     private int cantidad;
@@ -45,7 +45,7 @@ public class Necesidad {
     private TipoEstadoNecesidad tipoEstadoNecesidad;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "Necesidad_ID")
+    @JoinColumn(name = "necesidad_id")
     @OrderBy("timestamp ASC")
     private List<EstadoNecesidad> historialEstados = new ArrayList<>();
 

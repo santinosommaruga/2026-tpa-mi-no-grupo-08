@@ -6,26 +6,27 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "Entidad_Beneficiaria")
+@Table(name = "entidad_beneficiaria")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class EntidadBeneficiaria {
 
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private String razonSocial;
     private String direccion;
     private String telefono;
-    // Ubicación de la sede, para el mapa y la planificación de rutas en Logística
     private Double latitud;
     private Double longitud;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "EntidadBeneficiaria_ID")
-    private List<Representante> representantes;
+    @JoinColumn(name = "entidad_beneficiaria_id")
+    private List<Representante> representantes = new ArrayList<>();
 }

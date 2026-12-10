@@ -8,37 +8,49 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+
 @Entity
+@Table(name = "donante")
 @Data
-@Table(name = "Donante")
 @AllArgsConstructor
 @NoArgsConstructor
 public class Donante {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "nombre_o_razon_social")
     private String nombreORazonSocial;
+
+    @Column(name = "documento_o_cuil")
     private Long documentoOCuil;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "tipo_donante")
     private TipoDonante tipoDonante;
 
+    @Column(name = "fecha_registro")
     private LocalDate fechaRegistro;
 
+    @Column(name = "fecha_nacimiento")
     private LocalDate fechaNacimiento;
+
     private Character genero;
     private String direccion;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "tipo_juridico")
     private TipoJuridico tipoJuridico;
+
     private String rubro;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "Donante_ID")
-    private List<Contacto> contactos;
+    @JoinColumn(name = "donante_id")
+    private List<Contacto> contactos = new ArrayList<>();
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "Donante_ID")
-    private List<Representante> representantes;
+    @JoinColumn(name = "donante_id")
+    private List<Representante> representantes = new ArrayList<>();
 }

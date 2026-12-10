@@ -1,29 +1,166 @@
 <!DOCTYPE html>
-<!-- Layout de los paneles (admin, donante, entidad) -->
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:fragment="html">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title th:text="${titulo} + ' · DonaTrack'">DonaTrack</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${titulo} ?: 'DonaTrack'">DonaTrack</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/tokens.css" th:href="@{/css/tokens.css}">
   <link rel="stylesheet" href="/css/styles.css" th:href="@{/css/styles.css}">
-  <link rel="stylesheet" href="/css/app.css" th:href="@{/css/app.css}">
+  <style>
+    /* Base Layout */
+    body {
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    .panel-layout {
+      display: flex !important;
+      flex-direction: row !important;
+      flex: 1 !important;
+      min-height: calc(100vh - 64px) !important;
+      width: 100% !important;
+    }
+
+    /* Sidebar Menú Lateral */
+    .sidebar {
+      width: 260px !important;
+      min-width: 260px !important;
+      flex-shrink: 0 !important;
+      background-color: var(--color-surface, #ffffff) !important;
+      border-right: 1px solid var(--color-border, #e2e8f0) !important;
+      padding: 20px 12px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      box-sizing: border-box !important;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .sidebar-nav ul {
+      margin: 0;
+      padding: 0;
+      list-style: none !important;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-nav li {
+      list-style: none !important;
+      margin: 0;
+      padding: 0;
+    }
+
+    .sidebar-nav li a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md, 8px);
+      color: var(--color-text, #334155);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .sidebar-nav li a:hover {
+      background-color: var(--color-surface-hover, rgba(0,0,0,0.04));
+      color: var(--color-primary, #e11d48);
+    }
+
+    .sidebar-nav li.is-active a {
+      background-color: var(--color-primary-soft, #fef2f2);
+      color: var(--color-primary, #e11d48);
+      font-weight: 600;
+      border-left: 3px solid var(--color-primary, #e11d48);
+    }
+
+    .panel-main {
+      flex: 1 !important;
+      padding: 24px 32px !important;
+      overflow-y: auto !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Encabezados de Sección (.form-section-band) adaptativos al tema */
+    .form-section-band {
+      font-size: var(--text-lg, 1.125rem) !important;
+      font-weight: 700 !important;
+      color: var(--color-primary, #e11d48) !important;
+      padding: 10px 14px !important;
+      margin: 24px 0 16px 0 !important;
+      background-color: var(--color-primary-soft, #fef2f2) !important;
+      border-left: 4px solid var(--color-primary, #e11d48) !important;
+      border-radius: var(--radius-sm, 6px) !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      box-shadow: none !important;
+      border-top: none !important;
+      border-right: none !important;
+      border-bottom: none !important;
+    }
+
+    /* Ocultar completamente los fragmentos de breadcrumbs, migas y encabezados de fragmentos */
+    nav.breadcrumb,
+    nav.migas,
+    .breadcrumb,
+    .migas,
+    nav[aria-label*="Navegación"],
+    nav[aria-label*="secundaria"],
+    nav[aria-label*="breadcrumb"],
+    nav[aria-label*="Breadcrumb"],
+    .page-header-fragment,
+    .encabezado-fragment {
+      display: none !important;
+    }
+
+    /* Estilos Tema Oscuro */
+    [data-theme="dark"] .sidebar {
+      background-color: var(--color-surface, #1e293b) !important;
+      border-color: var(--color-border, #334155) !important;
+    }
+
+    [data-theme="dark"] .sidebar-nav li a {
+      color: var(--color-text, #fef2f2) !important;
+    }
+
+    [data-theme="dark"] .sidebar-nav li.is-active a {
+      background-color: rgba(225, 29, 72, 0.18) !important;
+      color: #fb7185 !important;
+      border-left-color: #fb7185 !important;
+    }
+
+    [data-theme="dark"] .form-section-band {
+      background-color: rgba(225, 29, 72, 0.15) !important;
+      color: #fb7185 !important;
+      border-left-color: #fb7185 !important;
+    }
+  </style>
 </head>
 <body>
-<a class="skip-link" href="#main">Saltar al contenido principal</a>
 
-<!-- Topbar identica importada desde fragments/topbar -->
+<!-- Topbar Header -->
 <header th:replace="~{fragments/topbar :: topbar}"></header>
 
-<div class="app-body">
-  <div class="sidebar-scrim" aria-hidden="true"></div>
-
-  <!-- Sidebar reutilizable sin estiramiento exagerado -->
-  <nav th:fragment="sidebar" id="sidebar" class="sidebar"
-       th:attr="aria-label=${rol == 'admin'} ? 'Secciones del panel de administración' : (${rol == 'entidad'} ? 'Secciones del panel de entidad beneficiaria' : 'Secciones del panel de donante')">
-    <div class="sidebar-nav" style="display: flex; flex-direction: column; height: 100%;">
-      <ul th:switch="${rol}" style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px;">
+<div class="panel-layout">
+  <!-- Sidebar -->
+  <nav th:fragment="sidebar" id="sidebar" class="sidebar">
+    <div class="sidebar-nav">
+      <ul th:switch="${rol}">
         <th:block th:case="'admin'">
           <li th:replace="~{layout/panel :: item('dashboard', '🏠', 'Dashboard')}"></li>
           <li th:replace="~{layout/panel :: item('registrar-donacion', '📝', 'Registrar Donación')}"></li>
@@ -38,6 +175,7 @@
           <li th:replace="~{layout/panel :: item('necesidades', '📋', 'Registrar Necesidades')}"></li>
           <li th:replace="~{layout/panel :: item('donaciones-asignadas', '📦', 'Donaciones Asignadas')}"></li>
           <li th:replace="~{layout/panel :: item('confirmar-recepcion', '✅', 'Confirmar Recepción')}"></li>
+          <li th:replace="~{layout/panel :: item('representantes', '👥', 'Contactos')}"></li>
           <li th:replace="~{layout/panel :: item('notificaciones', '🔔', 'Notificaciones')}"></li>
           <li th:replace="~{layout/panel :: item('seguimiento', '🚚', 'Seguimiento de Entregas')}"></li>
         </th:block>
@@ -51,31 +189,23 @@
           <li th:replace="~{layout/panel :: item('seguimiento', '🚚', 'Seguimiento de Entregas')}"></li>
         </th:block>
       </ul>
-
-      <!-- Opcion de cerrar sesion abajo de todo -->
-      <div class="sidebar-logout" style="margin-top: auto; padding-top: var(--space-4, 16px); border-top: 1px solid var(--color-border, #e2e8f0);">
-        <form th:action="@{/logout}" method="post">
-          <button type="submit" class="nav-btn" style="width: 100%; text-align: left; background: var(--color-danger-bg, #fee2e2); border: 1px solid #fca5a5; padding: var(--space-3, 10px) var(--space-4, 14px); cursor: pointer; display: flex; align-items: center; gap: var(--space-3, 10px); color: var(--color-danger, #dc2626); font-size: var(--text-sm, 0.875rem); font-weight: var(--weight-bold, 600); border-radius: var(--radius-md, 8px); transition: all 0.2s ease;">
-            <span class="nav-ico" aria-hidden="true" style="font-size: 1.1rem;">🚪</span> <span>Cerrar sesión</span>
-          </button>
-        </form>
-      </div>
     </div>
   </nav>
 
-  <!-- Contenido de cada vista -->
-  <main id="main" class="content">
-    <div class="content-inner">
-      <p th:if="${mensaje}" class="banner" th:classappend="${tipoMensaje != null} ? 'banner-' + ${tipoMensaje} : 'banner-info'" role="status" th:text="${mensaje}">Mensaje</p>
-      <th:block th:replace="~{::contenido}"></th:block>
-    </div>
+  <!-- Content Fragment Item helper -->
+  <li th:fragment="item(pagina, icono, titulo)" th:classappend="${paginaActiva == pagina} ? 'is-active'">
+    <a th:href="@{/{r}/{p}(r=${rol},p=${pagina})}">
+      <span aria-hidden="true" th:text="${icono}"></span>
+      <span th:text="${titulo}"></span>
+    </a>
+  </li>
+
+  <!-- Main Content Slot -->
+  <main class="panel-main">
+    <th:block th:replace="~{::contenido}" />
   </main>
 </div>
 
 <script src="/js/app.js" th:src="@{/js/app.js}"></script>
-<script src="/js/panel.js" th:src="@{/js/panel.js}"></script>
 </body>
 </html>
-
-<!-- Item del sidebar -->
-<li th:fragment="item(pagina, ico, texto)"><a th:href="@{/{r}/{p}(r=${rol},p=${pagina})}" th:attr="aria-current=${pagina == paginaActiva} ? 'page' : null"><span class="nav-ico" aria-hidden="true" th:text="${ico}">🏠</span> <th:block th:text="${texto}">Item</th:block></a></li>
