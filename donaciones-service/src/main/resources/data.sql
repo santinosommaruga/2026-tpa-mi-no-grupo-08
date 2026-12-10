@@ -278,27 +278,27 @@ INSERT INTO estado_donacion_segmentada (id, estado, timestamp, descripcion, dona
                                                                                                         (5, 'ENTREGADA', NOW(), 'Donación entregada a la entidad beneficiaria', 5);
 
 -- 11. Flujo 5: donaciones con la asignación realizada
-INSERT INTO Donacion (id, Donante_ID, fecha_registro, descripcion) VALUES
+INSERT INTO donacion (id, donante_id, fecha_registro, descripcion) VALUES
                                                                        (501, 1, CURDATE(), 'Fideos para el Comedor Infantil Escobar Sonrisas'),
                                                                        (502, 3, CURDATE(), 'Sillas para el Hogar de Niños San Martín'),
                                                                        (503, 5, CURDATE(), 'Kits de higiene para el Centro Comunitario Esperanza Barrial');
 
-INSERT INTO Item_Donacion (id, Bien_ID, cantidad, usado, fecha_vencimiento, path_foto, Donacion_ID) VALUES
+INSERT INTO item_donacion (id, bien_id, cantidad, usado, fecha_vencimiento, path_foto, donacion_id) VALUES
                                                                                                         (501, 1, 30.0, 0, DATE_ADD(CURDATE(), INTERVAL 1 YEAR), '/img/donaciones/fideos.jpg', 501),
                                                                                                         (502, 3, 4.0, 0, NULL, '/img/donaciones/sillas.jpg', 502),
                                                                                                         (503, 5, 10.0, 0, NULL, '/img/donaciones/higiene.jpg', 503);
 
-INSERT INTO Donacion_Segmentada (id, Donacion_ID, Subcategoria_ID, Donante_ID, estado_actual, unidad, cantidad, peso, alto_m, ancho_m, profundidad_m, fecha_registro) VALUES
+INSERT INTO donacion_segmentada (id, donacion_id, subcategoria_id, donante_id, estado_actual, unidad, cantidad, peso, alto_m, ancho_m, profundidad_m, fecha_registro) VALUES
                                                                                                                                                                           (501, 501, 1, 1, 'ASIGNADA', 'UNIDADES', 30.0, 15.0, 0.5, 0.4, 0.3, CURDATE()),
                                                                                                                                                                           (502, 502, 3, 3, 'ASIGNADA', 'UNIDADES', 4.0, 25.0, 0.8, 0.6, 0.4, CURDATE()),
                                                                                                                                                                           (503, 503, 5, 5, 'ASIGNADA', 'UNIDADES', 10.0, 8.0, 0.3, 0.3, 0.2, CURDATE());
 
-INSERT INTO Donacion_Segmentada_Item_Donacion (Donacion_Segmentada_ID, Item_Donacion_ID) VALUES
+INSERT INTO donacion_segmentada_item_donacion (donacion_segmentada_id, item_donacion_id) VALUES
                                                                                              (501, 501),
                                                                                              (502, 502),
                                                                                              (503, 503);
 
-INSERT INTO Estado_Donacion_Segmentada (id, estado, timestamp, descripcion, Donacion_Segmentada_ID) VALUES
+INSERT INTO estado_donacion_segmentada (id, estado, timestamp, descripcion, donacion_segmentada_id) VALUES
                                                                                                         (501, 'EN_DEPOSITO', NOW() - INTERVAL 2 DAY, 'Donación recibida en el depósito', 501),
                                                                                                         (502, 'ASIGNADA', NOW() - INTERVAL 1 DAY, 'Asignada al Comedor Infantil Escobar Sonrisas', 501),
                                                                                                         (503, 'EN_DEPOSITO', NOW() - INTERVAL 2 DAY, 'Donación recibida en el depósito', 502),
