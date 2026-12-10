@@ -13,6 +13,8 @@ public interface RutaRepositorySpringData extends MongoRepository<Ruta, String> 
 
     Optional<Ruta> findFirstByPatenteCamionAndEstadoOrderByFechaDesc(String patenteCamion, EstadoRuta estado);
 
+    Optional<Ruta> findFirstByPatenteCamionAndEstadoOrderByFechaAsc(String patenteCamion, EstadoRuta estado);
+
     boolean existsByIdPlanificacionAndIdRutaExterna(String idPlanificacion, String idRutaExterna);
 
     boolean existsByPatenteCamionIgnoreCaseAndEstadoIn(String patenteCamion, Collection<EstadoRuta> estados);

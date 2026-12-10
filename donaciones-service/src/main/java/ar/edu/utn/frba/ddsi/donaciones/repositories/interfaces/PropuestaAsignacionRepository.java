@@ -23,4 +23,7 @@ public interface PropuestaAsignacionRepository {
     default PropuestaAsignacion findById(Long idPropuesta) {
         return findByID(idPropuesta);
     }
+
+    PropuestaAsignacion findByDonacionAsignada(Long idDonacionSegmentada);
+
 }

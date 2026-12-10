@@ -156,11 +156,14 @@
 <!-- Topbar Header -->
 <header th:replace="~{fragments/topbar :: topbar}"></header>
 
-<div class="panel-layout">
-  <!-- Sidebar -->
-  <nav th:fragment="sidebar" id="sidebar" class="sidebar">
-    <div class="sidebar-nav">
-      <ul th:switch="${rol}">
+<div class="app-body">
+  <div class="sidebar-scrim" aria-hidden="true"></div>
+
+  <!-- Sidebar reutilizable sin estiramiento exagerado -->
+  <nav th:fragment="sidebar" id="sidebar" class="sidebar"
+       th:attr="aria-label=${rol == 'admin'} ? 'Secciones del panel de administración' : (${rol == 'entidad'} ? 'Secciones del panel de entidad beneficiaria' : (${rol == 'chofer'} ? 'Secciones del panel del chofer' : 'Secciones del panel de donante'))">
+    <div class="sidebar-nav" style="display: flex; flex-direction: column; height: 100%;">
+      <ul th:switch="${rol}" style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px;">
         <th:block th:case="'admin'">
           <li th:replace="~{layout/panel :: item('dashboard', '🏠', 'Dashboard')}"></li>
           <li th:replace="~{layout/panel :: item('registrar-donacion', '📝', 'Registrar Donación')}"></li>
@@ -173,11 +176,15 @@
         <th:block th:case="'entidad'">
           <li th:replace="~{layout/panel :: item('dashboard', '🏠', 'Dashboard')}"></li>
           <li th:replace="~{layout/panel :: item('necesidades', '📋', 'Registrar Necesidades')}"></li>
+          <li th:replace="~{layout/panel :: item('estado-necesidades', '📊', 'Ver Necesidades')}"></li>
           <li th:replace="~{layout/panel :: item('donaciones-asignadas', '📦', 'Donaciones Asignadas')}"></li>
           <li th:replace="~{layout/panel :: item('confirmar-recepcion', '✅', 'Confirmar Recepción')}"></li>
           <li th:replace="~{layout/panel :: item('representantes', '👥', 'Contactos')}"></li>
           <li th:replace="~{layout/panel :: item('notificaciones', '🔔', 'Notificaciones')}"></li>
           <li th:replace="~{layout/panel :: item('seguimiento', '🚚', 'Seguimiento de Entregas')}"></li>
+        </th:block>
+        <th:block th:case="'chofer'">
+          <li th:replace="~{layout/panel :: item('ruta', '🚚', 'Mi Hoja de Ruta')}"></li>
         </th:block>
         <th:block th:case="*">
           <li th:replace="~{layout/panel :: item('dashboard', '🏠', 'Dashboard')}"></li>

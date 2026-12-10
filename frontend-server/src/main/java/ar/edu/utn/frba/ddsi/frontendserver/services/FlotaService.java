@@ -72,6 +72,20 @@ public class FlotaService {
         return logisticaClient.listarEntregas().stream().filter(EntregaDTO::pendiente).toList();
     }
 
+    // Flujo de error 3: entregas que no se pudieron concretar y esperan que la donación vuelva al depósito.
+    // Más recientes primero
+    public List<EntregaDTO> obtenerEntregasFallidas() {
+        return logisticaClient.listarEntregas().stream()
+                .filter(EntregaDTO::noRecibida)
+                .sorted(Comparator.comparing(EntregaDTO::fechaNoEntrega, Comparator.nullsLast(Comparator.reverseOrder())))
+                .toList();
+    }
+
+    // La donación volvió al depósito: logística la deja PENDIENTE y el planificador la vuelve a tomar
+    public void registrarVueltaDeposito(String idEntrega) {
+        logisticaClient.vueltaDeposito(idEntrega);
+    }
+
     public CamionDTO crearCamion(CamionForm form) {
         validar(form);
         try {
@@ -115,6 +129,9 @@ public class FlotaService {
         if (form.getAltura() == null || form.getAltura() <= 0) {
             errores.addFieldError("altura", "La altura debe ser mayor a 0");
         }
+        if (form.getIdChofer() != null && form.getIdChofer() <= 0) {
+            errores.addFieldError("idChofer", "El número de chofer debe ser mayor a 0");
+        }
         if (errores.hasFieldErrors()) {
             throw errores;
         }
@@ -125,6 +142,11 @@ public class FlotaService {
         if (e.esConflicto() && e.getMessage() != null && e.getMessage().toLowerCase().contains("patente")) {
             ValidationException errores = new ValidationException(e.getMessage());
             errores.addFieldError("patente", e.getMessage());
+            return errores;
+        }
+        if (e.esConflicto() && e.getMessage() != null && e.getMessage().toLowerCase().contains("chofer")) {
+            ValidationException errores = new ValidationException(e.getMessage());
+            errores.addFieldError("idChofer", e.getMessage());
             return errores;
         }
         return e;

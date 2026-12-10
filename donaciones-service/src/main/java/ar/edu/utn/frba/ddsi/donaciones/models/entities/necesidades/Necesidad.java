@@ -4,6 +4,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.Solicitud;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.TipoPlazoSolicitud;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.TipoSolicitud;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -38,6 +40,8 @@ public class Necesidad {
 
     private int cantidad;
 
+    private Double cantidadCubierta = 0.0;
+
     @Enumerated(EnumType.STRING)
     private Unidad unidad;
 
@@ -49,11 +53,50 @@ public class Necesidad {
     @OrderBy("timestamp ASC")
     private List<EstadoNecesidad> historialEstados = new ArrayList<>();
 
+    // Inicio del período vigente (solo importa en las recurrentes)
+    private LocalDate fechaInicioPeriodo;
+
     public void agregarEstado(EstadoNecesidad nuevoEstado) {
         this.historialEstados.add(nuevoEstado);
     }
 
     public void marcarComoCubierta() {
         this.tipoEstadoNecesidad = TipoEstadoNecesidad.CUBIERTA;
+    }
+
+    public void actualizarCobertura(Double cantidadEntregada) {
+        this.cantidadCubierta = (this.cantidadCubierta == null ? 0.0 : this.cantidadCubierta) + cantidadEntregada;
+        if (this.cantidadCubierta >= this.cantidad) {
+            this.tipoEstadoNecesidad = TipoEstadoNecesidad.CUBIERTA;
+        } else {
+            this.tipoEstadoNecesidad = TipoEstadoNecesidad.PARCIALMENTE_CUBIERTA;
+        }
+    }
+
+    // Cuánto falta para cubrir la cantidad pedida (nunca negativo)
+    public double cantidadRestante() {
+        double cubierta = this.cantidadCubierta == null ? 0.0 : this.cantidadCubierta;
+        return Math.max(0.0, this.cantidad - cubierta);
+    }
+
+    public boolean esRecurrente() {
+        return this.solicitud != null && this.solicitud.getTipoSolicitud() == TipoSolicitud.RECURRENTE;
+    }
+
+    // Una recurrente "vence" cuando llega la fecha en que arranca el período siguiente
+    public boolean periodoVencido(LocalDate hoy) {
+        if (!this.esRecurrente()) return false;
+        TipoPlazoSolicitud plazo = this.solicitud.getTipoPlazoSolicitud();
+        LocalDate inicio = this.fechaInicioPeriodo != null ? this.fechaInicioPeriodo : this.fechaRegistro;
+        if (plazo == null || inicio == null) return false;
+        LocalDate proximoInicio = plazo.siguienteInicio(inicio);
+        return proximoInicio != null && !hoy.isBefore(proximoInicio);
+    }
+
+    // Arranca un período nuevo: vuelve a pedir la cantidad completa
+    public void renovarPeriodo(LocalDate hoy) {
+        this.cantidadCubierta = 0.0;
+        this.tipoEstadoNecesidad = TipoEstadoNecesidad.NO_CUBIERTA;
+        this.fechaInicioPeriodo = hoy;
     }
 }

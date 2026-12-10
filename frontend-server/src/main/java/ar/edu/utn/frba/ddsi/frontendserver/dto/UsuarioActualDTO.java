@@ -6,6 +6,7 @@ public record UsuarioActualDTO(
         String iniciales,
         String rol,
         Long idDonante,
-        Long idEntidadBeneficiaria
+        Long idEntidadBeneficiaria,
+        Long idRepartidor
 ) {
 }

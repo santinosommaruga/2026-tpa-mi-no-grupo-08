@@ -24,10 +24,15 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.E
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.EstadoEntregaDonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonacionSegmentadaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.NecesidadRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.PropuestaAsignacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.*;
 import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.PropuestaAsignacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -43,6 +48,8 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
     private final ItemDonacionService itemDonacionService;
     private final BienService bienService;
     private final DonacionSegmentadaRepository donacionSegmentadaRepository;
+    private final PropuestaAsignacionRepository propuestaAsignacionRepository;
+    private final NecesidadRepository necesidadRepository;
 
     private String mensaje_donacion = "La donacion segmentada se encuentra en deposito";
 
@@ -51,13 +58,17 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
                                          DonacionService donacionService,
                                          ItemDonacionService itemDonacionService,
                                          @Lazy BienService bienService,
-                                         DonacionSegmentadaRepository donacionSegmentadaRepository) {
+                                         DonacionSegmentadaRepository donacionSegmentadaRepository,
+                                         PropuestaAsignacionRepository propuestaAsignacionRepository,
+                                         NecesidadRepository necesidadRepository) {
         this.donanteService = donanteService;
         this.subcategoriaService = subcategoriaService;
         this.donacionService = donacionService;
         this.itemDonacionService = itemDonacionService;
         this.bienService = bienService;
         this.donacionSegmentadaRepository = donacionSegmentadaRepository;
+        this.propuestaAsignacionRepository = propuestaAsignacionRepository;
+        this.necesidadRepository = necesidadRepository;
     }
 
     private TipoEstadoDonacion getEstado(String estado) {
@@ -335,6 +346,10 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
         donacionSegmentada.agregarEstadoEntrega(nuevoEstado);
         donacionSegmentadaRepository.save(donacionSegmentada);
 
+        if (proximoEstado == TipoEstadoDonacion.ENTREGADA) {
+            actualizarCoberturaDeNecesidad(donacionSegmentada);
+        }
+
         return new CambioEstadoEntregaDonacionSegmentadaResponse(
                 nuevoEstado.getId(),
                 donacionSegmentada.getId(),
@@ -456,5 +471,28 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
     @Override
     public void delete(Long idDonacionSegmentada) {
         donacionSegmentadaRepository.delete(idDonacionSegmentada);
+    }
+
+    private void actualizarCoberturaDeNecesidad(DonacionSegmentada donacionSegmentada) {
+        try {
+            PropuestaAsignacion propuesta = propuestaAsignacionRepository.findByDonacionAsignada(donacionSegmentada.getId());
+            if (propuesta == null || propuesta.getNecesidad() == null) return;
+
+            Necesidad necesidad = propuesta.getNecesidad();
+            necesidad.actualizarCobertura(donacionSegmentada.getCantidad());
+
+            EstadoNecesidad nuevoEstado = new EstadoNecesidad(
+                null,
+                necesidad.getId(),
+                LocalDateTime.now(),
+                necesidad.getTipoEstadoNecesidad(),
+                "Cobertura actualizada por entrega de donación #" + donacionSegmentada.getId()
+            );
+            necesidad.agregarEstado(nuevoEstado);
+            necesidadRepository.save(necesidad);
+        } catch (Exception e) {
+            System.err.println("No se pudo actualizar cobertura de necesidad para donación "
+                + donacionSegmentada.getId() + ": " + e.getMessage());
+        }
     }
 }

@@ -109,6 +109,8 @@ public class GoogleAuthController {
                 redirectUrl = "/donante/dashboard";
             } else if ("ENTIDAD".equalsIgnoreCase(rol)) {
                 redirectUrl = "/entidad/dashboard";
+            } else if ("REPARTIDOR".equalsIgnoreCase(rol)) {
+                redirectUrl = "/chofer/ruta";
             }
 
             return ResponseEntity.ok(Map.of(

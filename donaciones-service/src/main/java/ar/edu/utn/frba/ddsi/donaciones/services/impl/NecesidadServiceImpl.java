@@ -31,6 +31,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Stack;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class NecesidadServiceImpl implements NecesidadService {
@@ -106,6 +108,7 @@ public class NecesidadServiceImpl implements NecesidadService {
                 necesidad.getFechaRegistro(),
                 necesidad.getDescripcion(),
                 necesidad.getCantidad(),
+                necesidad.getCantidadCubierta(),
                 necesidad.getUnidad().name(),
                 necesidad.getTipoEstadoNecesidad().name(),
                 this.toResponse(necesidad.getId(), necesidad.getHistorialEstados())
@@ -137,15 +140,17 @@ public class NecesidadServiceImpl implements NecesidadService {
         TipoEstadoNecesidad estadoInicial = TipoEstadoNecesidad.NO_CUBIERTA;
 
         Necesidad necesidad = new Necesidad(
-                null,
-                fechaRegistro,
-                subcategoria,
-                request.descripcion(),
-                solicitud,
-                request.cantidad(),
-                unidad,
-                estadoInicial,
-                new ArrayList<>()
+            null,
+            fechaRegistro,
+            subcategoria,
+            request.descripcion(),
+            solicitud,
+            request.cantidad(),
+            0.0,
+            unidad,
+            estadoInicial,
+            new ArrayList<>(),
+            fechaRegistro
         );
 
         LocalDateTime timestamp = LocalDateTime.now();
@@ -319,5 +324,48 @@ public class NecesidadServiceImpl implements NecesidadService {
     public HistorialEstadoNecesidadResponse getHistorialEstadosNecesidad(Long idNecesidad) {
         Necesidad necesidad = this.getNecesidad(idNecesidad);
         return toResponse(necesidad.getId(), necesidad.getHistorialEstados());
+    }
+    @Override
+    @Transactional
+    public NecesidadResponse registrarRecepcion(Long idNecesidad, Double cantidadRecibida) {
+        if (cantidadRecibida == null || cantidadRecibida <= 0) {
+            throw new BusinessException("La cantidad recibida debe ser mayor a 0");
+        }
+        Necesidad necesidad = this.getNecesidad(idNecesidad);
+        if (necesidad.getTipoEstadoNecesidad() == TipoEstadoNecesidad.CANCELADA) {
+            throw new ConflictException("La necesidad " + idNecesidad + " esta cancelada y no admite recepciones");
+        }
+        necesidad.actualizarCobertura(cantidadRecibida);
+        necesidad.agregarEstado(new EstadoNecesidad(
+            null,
+            necesidad.getId(),
+            LocalDateTime.now(),
+            necesidad.getTipoEstadoNecesidad(),
+            "Recepcion confirmada: " + cantidadRecibida + " " + necesidad.getUnidad().name()
+                + " (cubierto " + necesidad.getCantidadCubierta() + " de " + necesidad.getCantidad() + ")"
+        ));
+        necesidad = necesidadRepository.save(necesidad);
+        return toResponse(necesidad);
+    }
+
+    @Override
+    @Transactional
+    public int renovarNecesidadesRecurrentes(LocalDate hoy) {
+        int renovadas = 0;
+        for (Necesidad necesidad : necesidadRepository.findAll(null, null)) {
+            if (necesidad.getTipoEstadoNecesidad() == TipoEstadoNecesidad.CANCELADA) continue;
+            if (!necesidad.periodoVencido(hoy)) continue;
+            necesidad.renovarPeriodo(hoy);
+            necesidad.agregarEstado(new EstadoNecesidad(
+                null,
+                necesidad.getId(),
+                LocalDateTime.now(),
+                TipoEstadoNecesidad.NO_CUBIERTA,
+                "Nuevo periodo de necesidad recurrente iniciado el " + hoy
+            ));
+            necesidadRepository.save(necesidad);
+            renovadas++;
+        }
+        return renovadas;
     }
 }

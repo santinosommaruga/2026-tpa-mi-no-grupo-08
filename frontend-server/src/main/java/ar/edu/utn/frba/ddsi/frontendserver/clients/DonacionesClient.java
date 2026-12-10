@@ -8,6 +8,7 @@ import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.ColeccionCategoriasDTO
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.ColeccionDonacionesSegmentadasDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.ColeccionDonantesListDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.ColeccionEntidadesDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.ColeccionNecesidadesDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.ColeccionSubcategoriasDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionesDelDonanteDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteDTO;
@@ -165,11 +166,9 @@ public class DonacionesClient extends ApiClient {
   // ---- Necesidades ----
 
   public List<NecesidadDTO> necesidades() {
-    record ColeccionNecesidadesResponse(Object fechaInicio, Object fechaFin, List<NecesidadDTO> necesidades) {}
-    ColeccionNecesidadesResponse response = llamar(() -> http.get().uri("/necesidades")
-            .headers(this::auth).retrieve()
-            .body(ColeccionNecesidadesResponse.class));
-    return response != null && response.necesidades() != null ? response.necesidades() : List.of();
+    return llamar(() -> http.get().uri("/necesidades")
+        .headers(this::auth).retrieve()
+        .body(ColeccionNecesidadesDTO.class)).necesidades();
   }
 
   public Object crearNecesidad(Object request) {

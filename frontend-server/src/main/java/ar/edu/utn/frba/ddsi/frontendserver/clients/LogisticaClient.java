@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.HojaDeRutaDTO;
 
 // Le pega al servicio de logística
 @Component
@@ -65,5 +66,25 @@ public class LogisticaClient extends ApiClient {
     // Planifica ya las entregas pendientes, sin esperar al proceso de la noche
     public void planificarPendientes() {
         ejecutar(() -> http.post().uri(BASE + "/rutas/planificar").retrieve().toBodilessEntity());
+    }
+
+
+    public HojaDeRutaDTO hojaDeRuta(Long idChofer) {
+        return llamar(() -> http.get().uri(BASE + "/choferes/{idChofer}/ruta", idChofer).retrieve().body(HojaDeRutaDTO.class));
+    }
+
+    public void iniciarRuta(String idRuta) {
+        ejecutar(() -> http.post().uri(BASE + "/rutas/{id}/inicio", idRuta).retrieve().toBodilessEntity());
+    }
+
+    // El chofer informa desde el destino que no pudo entregar (logística valida que la entrega sea de su ruta)
+    public void registrarEntregaFallida(Long idChofer, String idEntrega, String motivo) {
+        ejecutar(() -> http.post().uri(BASE + "/choferes/{idChofer}/entregas/{idEntrega}/fallida", idChofer, idEntrega)
+                .body(Map.of("motivo", motivo)).retrieve().toBodilessEntity());
+    }
+
+    // La donación de una entrega fallida volvió físicamente al depósito: queda PENDIENTE para replanificar
+    public void vueltaDeposito(String idEntrega) {
+        ejecutar(() -> http.post().uri(BASE + "/entregas/{id}/vuelta-deposito", idEntrega).retrieve().toBodilessEntity());
     }
 }

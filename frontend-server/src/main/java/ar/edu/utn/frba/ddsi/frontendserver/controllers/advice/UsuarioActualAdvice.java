@@ -22,7 +22,8 @@ public class UsuarioActualAdvice {
         Object rol = session.getAttribute("rol");
         return new UsuarioActualDTO(nombre, iniciales(nombre != null ? nombre : username.toString()), rol != null ? rol.toString() : null,
                 idDe(session, "idDonante"),
-                idDe(session, "idEntidadBeneficiaria"));
+                idDe(session, "idEntidadBeneficiaria"),
+                idDe(session, "idRepartidor"));
     }
 
     // null si el usuario no está vinculado a un donante / entidad

@@ -272,6 +272,25 @@ public class EntidadController {
         }
     }
 
+    @GetMapping("/estado-necesidades")
+    public String estadoNecesidades(Model model) {
+        model.addAttribute("titulo", "Ver Necesidades");
+        model.addAttribute("paginaActiva", "estado-necesidades");
+        Long idEntidad = idEntidad(model);
+        if (idEntidad == null) return "entidad/estado-necesidades";
+        try {
+            // Solo las necesidades de la entidad logueada
+            List<NecesidadDTO> lista = donacionesService.necesidades().stream()
+                .filter(n -> n.solicitudResponse() != null
+                    && idEntidad.equals(n.solicitudResponse().idEntidadBeneficiaria()))
+                .toList();
+            model.addAttribute("necesidades", lista);
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("errorServicio", e.getMessage());
+        }
+        return "entidad/estado-necesidades";
+    }
+
     @GetMapping("/donaciones-asignadas")
     public String donacionesAsignadas(Model model) {
         model.addAttribute("titulo", "Donaciones Asignadas");
