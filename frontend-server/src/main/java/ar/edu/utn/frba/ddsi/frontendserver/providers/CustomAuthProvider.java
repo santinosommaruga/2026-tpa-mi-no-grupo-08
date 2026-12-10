@@ -72,12 +72,14 @@ public class CustomAuthProvider implements AuthenticationProvider {
             List<String> permisos = jwtClaimsReader.obtenerPermisos(claims);
             Long idDonante = jwtClaimsReader.obtenerDonanteId(claims);
             Long idEntidad = jwtClaimsReader.obtenerEntidadId(claims);
+            Long idRepartidor = jwtClaimsReader.obtenerRepartidorId(claims);
 
             request.getSession().setAttribute("rol", rol);
             request.getSession().setAttribute("permisos", permisos);
 
             request.getSession().setAttribute("idDonante", idDonante);
             request.getSession().setAttribute("idEntidadBeneficiaria", idEntidad);
+            request.getSession().setAttribute("idRepartidor", idRepartidor);
 
             // 4. Mapear autoridades para Spring Security del Frontend
             List<GrantedAuthority> authorities = new ArrayList<>();

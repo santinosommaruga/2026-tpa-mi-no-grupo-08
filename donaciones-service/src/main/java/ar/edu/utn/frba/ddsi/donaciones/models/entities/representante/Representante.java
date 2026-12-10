@@ -15,10 +15,10 @@ import java.util.List;
 @AllArgsConstructor
 public class Representante {
 
-  @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
-  // Esto es para memoria
   @Transient
   private Long idRepresentado;
 
@@ -29,6 +29,6 @@ public class Representante {
   private String nombre;
 
   @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-  @JoinColumn(name = "Representante_ID")
+  @JoinColumn(name = "representante_id")
   private List<Contacto> contactos;
 }

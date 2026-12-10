@@ -1,0 +1,18 @@
+type Query {
+    donaciones(fechaInicio: String, fechaFin: String): [Donacion]
+    donacion(id: ID!): Donacion
+}
+
+type Donacion {
+    idDonacion: ID
+    idDonante: ID
+    descripcion: String
+    fechaRegistro: String
+    itemsADonar: [ItemDonacion]
+}
+
+type ItemDonacion {
+    id: ID
+    cantidad: Int
+    descripcion: String
+}

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
+<th:block th:fragment="contenido">
+    <div th:replace="~{fragments/ui :: encabezado(icono='🚚', subtitulo='Tu camión, las paradas del recorrido en orden y el estado de cada entrega.', acciones=~{::acciones})}">
+        <div class="head-actions" th:ref="acciones">
+            <a class="btn btn-outline" th:href="@{/chofer/ruta}" title="Volver a cargar la hoja de ruta"><span aria-hidden="true">↻</span> Actualizar</a>
+        </div>
+    </div>
+
+    <div th:if="${sinVincular}" class="banner banner-warning" role="status">
+        <span aria-hidden="true">🔗</span>
+        <span><strong>Tu usuario todavía no está vinculado a un chofer.</strong> Pedile al administrador que revise tu cuenta.</span>
+    </div>
+
+    <p th:if="${errorServicio}" class="banner banner-danger" role="alert"><span aria-hidden="true">⚠</span> <span th:text="${errorServicio}">Logística no disponible</span></p>
+
+    <div th:if="${hoja == null and !sinVincular and errorServicio == null}" class="card card-pad" style="text-align:center">
+        <p style="font-size:var(--text-lg);margin:0 0 var(--space-2)"><span aria-hidden="true">🛣️</span> Todavía no tenés una ruta asignada.</p>
+        <p class="text-muted" style="margin:0">Cuando se planifiquen las entregas de tu camión, vas a ver acá las paradas del recorrido.</p>
+        <p class="hint" style="margin-top:var(--space-3)" th:text="'Tu número de chofer es ' + ${usuarioActual.idRepartidor} + ': es el que el administrador le asigna a tu camión.'">Tu número de chofer es 900.</p>
+    </div>
+
+    <th:block th:if="${hoja != null}">
+        <section aria-labelledby="ruta-title" class="card truck-card" th:style="${hoja.enCurso()} ? 'border-left:4px solid var(--color-info)' : ''">
+            <div class="t-head">
+                <span class="t-ico" aria-hidden="true">🚚</span>
+                <h2 id="ruta-title" style="font-size:var(--text-lg);margin:0">Camión <span th:text="${hoja.patenteCamion}">AB123CD</span></h2>
+                <span th:if="${hoja.planificada()}" class="badge badge-lista" style="margin-left:auto">Lista para salir</span>
+                <span th:if="${hoja.enCurso()}" class="badge badge-traslado" style="margin-left:auto">En recorrido</span>
+            </div>
+            <dl>
+                <div><dt>Fecha</dt><dd th:text="${hoja.fecha != null} ? ${#temporals.format(hoja.fecha, 'dd/MM/yyyy')} : '-'">06/07/2026</dd></div>
+                <div><dt>Sale de</dt><dd th:text="${hoja.origen}">Av. Corrientes 1234, CABA</dd></div>
+                <div><dt>Horario estimado</dt><dd th:text="${hoja.horaInicio()} + ' a ' + ${hoja.horaFin()}">09:00 a 09:45</dd></div>
+                <div><dt>Paradas</dt><dd th:text="${#lists.size(hoja.paradas)}">3</dd></div>
+                <div><dt>Distancia</dt><dd th:text="${hoja.distanciaTotalKm != null} ? ${#numbers.formatDecimal(hoja.distanciaTotalKm, 1, 'POINT', 1, 'COMMA')} + ' km' : '-'">12,5 km</dd></div>
+                <div><dt>Duración estimada</dt><dd th:text="${hoja.duracionTotalMins != null} ? ${hoja.duracionTotalMins} + ' min' : '-'">45 min</dd></div>
+            </dl>
+
+            <form th:if="${hoja.planificada()}" th:action="@{/chofer/ruta/iniciar}" method="post"
+                  onsubmit="return confirm('¿Iniciar el recorrido? Las entregas pasan a En traslado y se avisa a las entidades y a los donantes.')">
+                <button class="btn btn-primary btn-block" type="submit"><span aria-hidden="true">▶</span> Iniciar recorrido</button>
+            </form>
+            <p th:if="${hoja.enCurso()}" class="banner banner-info" style="margin:0"><span aria-hidden="true">🛰️</span> Recorrido en curso. La ubicación del camión se informa sola por GPS.</p>
+        </section>
+
+        <section aria-labelledby="paradas-title" style="margin-top:var(--space-6)">
+            <h2 id="paradas-title">Paradas</h2>
+            <div class="table-wrap">
+                <table class="table">
+                    <caption class="visually-hidden">Paradas del recorrido en orden</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Llegada estimada</th>
+                        <th scope="col">Entrega</th>
+                        <th scope="col">Dirección</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col"><span class="visually-hidden">Cómo llegar</span></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${hoja.paradas}">
+                        <td class="cell-strong" th:text="${p.numero}">1</td>
+                        <td th:text="${p.hora()}">09:30</td>
+                        <td th:text="${p.codigoEntrega}">ENT-0001</td>
+                        <td th:text="${p.direccion != null} ? ${p.direccion} : '-'">Calle Falsa 123</td>
+                        <td>
+                  <span th:switch="${p.estadoEntrega}">
+                    <span th:case="'PENDIENTE'" class="badge badge-lista">Lista para entregar</span>
+                    <span th:case="'EN_TRASLADO'" class="badge badge-traslado">En traslado</span>
+                    <span th:case="'ENTREGADA'" class="badge badge-entregada">Entregada</span>
+                    <span th:case="'NO_RECIBIDA'" class="badge badge-fallida" th:title="${p.motivoNoEntrega}">No entregada</span>
+                    <span th:case="*" class="badge">-</span>
+                  </span>
+                        </td>
+                        <td>
+                            <a th:if="${p.latitud != null and p.longitud != null}" class="btn btn-ghost btn-sm" target="_blank" rel="noopener"
+                               th:href="@{https://www.google.com/maps/dir/(api=1,destination=${p.latitud} + ',' + ${p.longitud})}">Cómo llegar</a>
+                            <!--/* Flujo de error 3: solo con el recorrido en curso y la entrega todavía arriba del camión */-->
+                            <button th:if="${hoja.enCurso() and p.estadoEntrega == 'EN_TRASLADO'}" class="btn btn-outline btn-sm" type="button"
+                                    data-modal-open="#modal-entrega-fallida"
+                                    th:attr="data-fill-entrega=${p.idEntrega},data-fill-codigo=${p.codigoEntrega},data-fill-direccion=${p.direccion} ?: ''">
+                                <span aria-hidden="true">⚠</span> No se pudo entregar</button>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Modal: entrega no satisfactoria en el destino (flujo de error 3) -->
+        <div th:if="${hoja.enCurso()}" class="modal-backdrop" id="modal-entrega-fallida">
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mef-title" aria-describedby="mef-desc">
+                <span class="modal-ico" aria-hidden="true">⚠</span>
+                <h2 id="mef-title">No se pudo entregar <span data-slot="codigo"></span></h2>
+                <p id="mef-desc" class="text-small text-muted">
+                    <span data-slot="direccion"></span><br>
+                    Se avisa a la entidad, al donante y a la administración. La donación sigue en el camión y vuelve con vos al depósito.
+                </p>
+                <form th:action="@{/chofer/ruta/entregas/fallida}" method="post">
+                    <input type="hidden" name="idEntrega" data-slot="entrega">
+                    <div class="field" style="margin-top:var(--space-4)">
+                        <label for="mef-motivo">¿Qué pasó? <span class="req" aria-hidden="true">*</span></label>
+                        <textarea class="input" id="mef-motivo" name="motivo" required maxlength="500" data-autofocus
+                                  placeholder="Ej: la entidad estaba cerrada, nadie pudo recibir, la dirección no existe…"></textarea>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn btn-outline" type="button" data-modal-close>Cancelar</button>
+                        <button class="btn btn-danger" type="submit">Registrar entrega fallida</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </th:block>
+</th:block>
+</html>

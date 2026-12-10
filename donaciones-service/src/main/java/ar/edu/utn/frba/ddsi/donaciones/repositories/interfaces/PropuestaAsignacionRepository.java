@@ -21,5 +21,5 @@ public interface PropuestaAsignacionRepository {
     List<PropuestaAsignacion> saveAll(List<PropuestaAsignacion> propuestasAPersistir);
 
     void delete(Long idPropuesta);
-    
+
 }

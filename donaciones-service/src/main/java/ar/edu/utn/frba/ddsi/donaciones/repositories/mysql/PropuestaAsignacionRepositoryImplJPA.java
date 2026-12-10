@@ -61,4 +61,9 @@ public class PropuestaAsignacionRepositoryImplJPA implements PropuestaAsignacion
     public void delete(Long idPropuesta) {
         springDataRepository.deleteById(idPropuesta);
     }
+
+    @Override
+    public PropuestaAsignacion findByDonacionAsignada(Long idDonacionSegmentada) {
+        return springDataRepository.findByDonacionIdAndAsignadaTrue(idDonacionSegmentada).orElse(null);
+    }
 }

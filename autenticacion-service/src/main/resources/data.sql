@@ -63,3 +63,12 @@ INSERT IGNORE INTO rol_permisos (rol_id, permiso_id) VALUES
 -- ROL REPARTIDOR (id=4): Operaciones de logística y transporte
 INSERT IGNORE INTO rol_permisos (rol_id, permiso_id) VALUES
 (4, 25), (4, 27);
+
+-- 4. Chofer de prueba
+INSERT IGNORE INTO usuarios (nombre, mail, contrasenia, rol_id, repartidor_id) VALUES
+('Martín Sosa', 'chofer@donatrack.com', '$2a$10$ksUHK7WagU8blA5LGbmL/eq8LcKp3dpQz1NP1tsXlC6hpzBGHIgrO', 4, 900);
+
+
+-- 5. Administrador de prueba
+INSERT IGNORE INTO usuarios (nombre, mail, contrasenia, rol_id) VALUES
+('Administración DonaTrack', 'admin@donatrack.com', '$2a$10$voGbJ1b0Wijwy3Zn2299DeNtUNnrjzSd/uwr6blbekJ0A709.VtKm', 1);

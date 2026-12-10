@@ -10,4 +10,6 @@ import java.util.Optional;
 public interface CamionRepositorySpringData extends MongoRepository<Camion, String> {
 
     Optional<Camion> findByPatenteIgnoreCase(String patente);
+
+    Optional<Camion> findByIdChofer(Long idChofer);
 }

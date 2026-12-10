@@ -17,13 +17,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-/**
- * Configuración de Seguridad para donaciones-service (Backend operativo).
- * Permite acceso público a:
- * 1. /metricas/** (Métricas públicas para la Landing Page)
- * 2. /api/auth/** (Autenticación si se invoca directo)
- * 3. Documentación Swagger / OpenAPI
- */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity(prePostEnabled = true)
@@ -62,13 +55,20 @@ public class SecurityConfig {
                         // 3. Documentación Swagger / OpenAPI
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
 
-                        // 4. Endpoints que consumen incentivos y logística entre servicios (todavía sin token)
+                        // 4. Endpoints de donantes, entidades beneficiarias y representantes consumidos entre servicios
                         .requestMatchers(HttpMethod.GET, "/donantes/*/donaciones/segmentadas", "/subcategorias/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/donaciones/segmentadas/*/estado").permitAll()
+                        .requestMatchers("/donantes/**", "/entidades-beneficiarias/**", "/representantes/**").permitAll()
 
-                        // 5. Cualquier otra petición requiere autenticación con JWT
+                        // 5. Actuator para Prometheus
+                        .requestMatchers("/actuator/**").permitAll()
+
+                        // 6. GraphQL
+                        .requestMatchers("/graphql", "/graphiql/**").permitAll()
+
+                        // 7. Cualquier otra petición requiere autenticación con JWT
                         .anyRequest().authenticated()
-                )
+                    )
                 .addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

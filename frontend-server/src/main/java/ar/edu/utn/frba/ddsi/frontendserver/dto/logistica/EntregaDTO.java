@@ -15,8 +15,20 @@ public record EntregaDTO(
         Long idEntidadBeneficiaria,
         LocalDateTime fechaEntrega,
         List<String> fotos,
-        String motivoNoEntrega
+        String motivoNoEntrega,
+        LocalDateTime fechaNoEntrega,
+        String noEntregaReportadaPor
 ) {
+    public boolean noRecibida() {
+        return "NO_RECIBIDA".equals(estado);
+    }
+
+    public String reportadaPorTexto() {
+        if ("CHOFER".equals(noEntregaReportadaPor)) return "Chofer";
+        if ("ENTIDAD".equals(noEntregaReportadaPor)) return "Entidad";
+        return "—";
+    }
+
     public boolean pendiente() {
         return "PENDIENTE".equals(estado);
     }

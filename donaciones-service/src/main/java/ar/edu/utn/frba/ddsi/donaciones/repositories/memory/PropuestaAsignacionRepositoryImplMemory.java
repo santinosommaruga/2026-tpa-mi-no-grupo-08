@@ -95,4 +95,9 @@ public class PropuestaAsignacionRepositoryImplMemory implements PropuestaAsignac
             entidades.remove(entidad);
         }
     }
+
+    @Override
+    public PropuestaAsignacion findByDonacionAsignada(Long idDonacionSegmentada) {
+        return null;
+    }
 }

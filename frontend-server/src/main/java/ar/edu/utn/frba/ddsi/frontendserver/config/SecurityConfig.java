@@ -36,21 +36,25 @@ public class SecurityConfig {
                 .build();
     }
 
-    @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/auth/google", "/donantes/importacion/**"))
+                .csrf(csrf -> csrf.ignoringRequestMatchers(
+                        "/auth/google", "/donantes/importacion/**",
+                        "/entidad/**", "/donante/**", "/admin/**", "/registro/**"
+                ))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/", "/index", "/index.html",
                                 "/mapa-donaciones.html",
-                                "/registro.html", "/registro", "/templates/registro.html",
+                                "/registro.html", "/registro", "/registro/**", "/templates/registro.html",
                                 "/registro-google.html", "/registro-google", "/templates/registro-google.html",
                                 "/legal.html"
                         ).permitAll()
                         .requestMatchers("/login", "/auth/google", "/error", "/404", "/403").permitAll()
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/img/**", "/favicon.ico", "/webjars/**", "/fotos/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/actuator/**").permitAll()
+                        .requestMatchers("/chofer/**").hasRole("REPARTIDOR")
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
@@ -66,7 +70,9 @@ public class SecurityConfig {
                                     response.sendRedirect("/donante/dashboard");
                                 } else if ("ENTIDAD".equalsIgnoreCase(rol)) {
                                     response.sendRedirect("/entidad/dashboard");
-                                } else {
+                                } else if ("REPARTIDOR".equalsIgnoreCase(rol)) {
+                                    response.sendRedirect("/chofer/ruta");
+                                }else {
                                     response.sendRedirect("/mapa-donaciones.html");
                                 }
                             }
@@ -94,7 +100,6 @@ public class SecurityConfig {
                                 response.sendRedirect("/403")
                         )
                 );
-
-        return http.build();
-    }
+    return http.build();
+  }
 }

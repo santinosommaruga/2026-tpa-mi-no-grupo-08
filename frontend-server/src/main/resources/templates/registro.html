@@ -81,16 +81,17 @@
 
       <!-- ============ PANEL DONANTE ============ -->
       <section id="panel-donante" role="tabpanel" aria-labelledby="tab-donante">
-        <form th:action="@{/login}" method="get" novalidate>
+        <!-- Panel Donante Form -->
+        <form th:action="@{/registro/donante}" method="post" novalidate>
           <fieldset style="margin-bottom:var(--space-4)">
             <legend class="visually-hidden">Tipo de persona donante</legend>
             <div class="segmented" data-switch-group="tipo-persona">
               <label class="seg">
-                <input type="radio" name="tipo-persona" value="fisica" checked onclick="switchDonorType('fisica')">
+                <input type="radio" name="tipoDonante" value="HUMANO" checked onclick="switchDonorType('fisica')">
                 <span>Persona humana</span>
               </label>
               <label class="seg">
-                <input type="radio" name="tipo-persona" value="juridica" onclick="switchDonorType('juridica')">
+                <input type="radio" name="tipoDonante" value="JURIDICO" onclick="switchDonorType('juridica')">
                 <span>Empresa / Organización</span>
               </label>
             </div>
@@ -99,34 +100,34 @@
           <div class="form-grid">
             <div class="field full" id="field-nombre-humana">
               <label for="d-nombre">Nombre y Apellido</label>
-              <input class="input" id="d-nombre" type="text" placeholder="Ej: Ana María González" required>
+              <input class="input" id="d-nombre" name="nombre" type="text" placeholder="Ej: Ana María González" required>
             </div>
             <div class="field full" id="field-razon-social" style="display:none">
               <label for="d-razon">Razón social</label>
-              <input class="input" id="d-razon" type="text" placeholder="Ej: Empresa Ejemplo S.A.">
+              <input class="input" id="d-razon" name="razonSocial" type="text" placeholder="Ej: Empresa Ejemplo S.A.">
             </div>
 
             <div class="field" id="field-doc-humana">
               <label for="d-doc">Documento (DNI/LC/LE)</label>
-              <input class="input" id="d-doc" type="text" placeholder="Sin puntos: 12345678">
+              <input class="input" id="d-doc" name="documento" type="text" placeholder="Sin puntos: 12345678">
             </div>
             <div class="field" id="field-cuit-juridica" style="display:none">
               <label for="d-cuit">CUIT / CUIL</label>
-              <input class="input" id="d-cuit" type="text" placeholder="Sin guiones: 30123456789">
+              <input class="input" id="d-cuit" name="cuit" type="text" placeholder="Sin guiones: 30123456789">
             </div>
 
             <div class="field">
               <label for="d-email">Correo electrónico</label>
-              <input class="input" id="d-email" type="email" placeholder="ejemplo@email.com" required>
+              <input class="input" id="d-email" name="mail" type="email" placeholder="ejemplo@email.com" required>
             </div>
             <div class="field">
               <label for="d-pass">Contraseña</label>
-              <input class="input" id="d-pass" type="password" placeholder="Mínimo 8 caracteres" required>
+              <input class="input" id="d-pass" name="password" type="password" placeholder="Mínimo 8 caracteres" required>
             </div>
 
             <div class="field full">
               <label for="d-dir">Dirección de retiro habitual</label>
-              <input class="input" id="d-dir" type="text" placeholder="Calle, número, localidad">
+              <input class="input" id="d-dir" name="direccion" type="text" placeholder="Calle, número, localidad">
             </div>
           </div>
 
@@ -138,31 +139,34 @@
 
       <!-- ============ PANEL ENTIDAD ============ -->
       <section id="panel-entidad" role="tabpanel" aria-labelledby="tab-entidad" style="display:none">
-        <form th:action="@{/login}" method="get" novalidate>
+        <!-- Panel Entidad Form -->
+        <form th:action="@{/registro/entidad}" method="post" novalidate>
+          <input type="hidden" id="e-lat" name="latitud">
+          <input type="hidden" id="e-lng" name="longitud">
           <div class="form-grid">
             <div class="field full">
               <label for="e-razon">Nombre / Razón social de la organización</label>
-              <input class="input" id="e-razon" type="text" placeholder="Ej: Comedor Comunitario Los Halcones" required>
+              <input class="input" id="e-razon" name="razonSocial" type="text" placeholder="Ej: Comedor Comunitario Los Halcones" required>
             </div>
             <div class="field">
               <label for="e-cuit">CUIT de la institución</label>
-              <input class="input" id="e-cuit" type="text" placeholder="30-12345678-9" required>
+              <input class="input" id="e-cuit" name="cuit" type="text" placeholder="30-12345678-9" required>
             </div>
             <div class="field">
               <label for="e-tel">Teléfono de contacto</label>
-              <input class="input" id="e-tel" type="tel" placeholder="011 4000-0000" required>
+              <input class="input" id="e-tel" name="telefono" type="tel" placeholder="011 4000-0000" required>
             </div>
             <div class="field">
               <label for="e-email">Correo electrónico institucional</label>
-              <input class="input" id="e-email" type="email" placeholder="contacto@organizacion.org" required>
+              <input class="input" id="e-email" name="mail" type="email" placeholder="contacto@organizacion.org" required>
             </div>
             <div class="field">
               <label for="e-pass">Contraseña</label>
-              <input class="input" id="e-pass" type="password" placeholder="Mínimo 8 caracteres" required>
+              <input class="input" id="e-pass" name="password" type="password" placeholder="Mínimo 8 caracteres" required>
             </div>
             <div class="field full">
               <label for="e-dir">Dirección de la sede / punto de recepción</label>
-              <input class="input" id="e-dir" type="text" placeholder="Calle, número, partido, provincia" required>
+              <input class="input" id="e-dir" name="direccion" type="text" placeholder="Calle, número, partido, provincia" required>
             </div>
           </div>
 
@@ -253,7 +257,34 @@
     if (window.location.hash === '#entidad') {
       switchRegisterTab('entidad');
     }
+
+    const dirInput = document.getElementById('e-dir');
+    if (dirInput) {
+      const geocodeAddress = function() {
+        const val = dirInput.value;
+        if (!val || !val.trim()) return;
+        let query = val.trim();
+        if (!query.toLowerCase().includes('argentina')) {
+          query += ', Buenos Aires, Argentina';
+        }
+        fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(query))
+                .then(function(res) { return res.json(); })
+                .then(function(data) {
+                  if (data && data.length > 0) {
+                    document.getElementById('e-lat').value = data[0].lat;
+                    document.getElementById('e-lng').value = data[0].lon;
+                  }
+                })
+                .catch(function(err) { console.error('Error geocodificando dirección:', err); });
+      };
+
+      dirInput.addEventListener('change', geocodeAddress);
+      dirInput.addEventListener('blur', geocodeAddress);
+    }
   });
 </script>
 </body>
 </html>
+
+
+

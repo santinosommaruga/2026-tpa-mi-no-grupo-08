@@ -14,6 +14,9 @@ public class DonanteForm {
   private String mail;
   private String telefono;
   private String tipoContactoPreferido = "EMAIL";
+  private String password;
+
+  public String getPassword() {return password;}
 
   public String getTipoDonante() { return tipoDonante; }
   public void setTipoDonante(String tipoDonante) { this.tipoDonante = tipoDonante; }

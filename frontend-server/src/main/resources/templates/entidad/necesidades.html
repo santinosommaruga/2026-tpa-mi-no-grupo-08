@@ -1,154 +1,619 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
 <th:block th:fragment="contenido">
-      <div class="content-inner" style="max-width:880px">
-      <nav th:replace="~{fragments/ui :: migas}"></nav>
+  <!-- Leaflet CSS para el mapa interactivo -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 
-      <div th:replace="~{fragments/ui :: encabezado(icono='📋', subtitulo='Detallá los bienes que tu entidad necesita recibir.')}"></div>
+  <div class="content-inner" style="max-width:880px">
 
-      <!-- REQ 10: registro de necesidades materiales concretas -->
-      <p th:if="${errorServicio}" class="banner banner-danger" role="alert" th:text="${errorServicio}"></p>
-      <form class="card card-pad" th:action="@{/entidad/necesidades}" th:object="${necesidadForm}" method="post">
-        <h2 class="form-section-band"><span aria-hidden="true">📦</span> Detalle de bienes necesarios</h2>
+    <h1 style="margin:0 0 8px 0; font-size:28px; font-weight:800; color:var(--color-text, #0f172a);">Registro de Necesidades</h1>
+    <p style="margin:0 0 24px 0; color:var(--color-text-muted, #64748b); font-size:15px;">Detallá los bienes que tu entidad necesita recibir.</p>
 
-        <div id="lista-bienes">
+    <!-- Fragmento de Snackbar Reutilizable para Mensajes/Alertas -->
+    <div th:replace="~{fragments/snackbar :: snackbar}"></div>
+
+    <!-- REQ 10: registro de necesidades materiales concretas -->
+    <form class="card card-pad" novalidate th:action="@{/entidad/necesidades}" method="post">
+      <h2 class="form-section-band"><span aria-hidden="true">📦</span> Detalle de bienes necesarios</h2>
+
+      <div id="lista-bienes">
         <div class="bien-block">
-          <div class="bien-head">
+          <div class="bien-head" style="display:flex; justify-content:space-between; align-items:center;">
             <h3>Bien 1</h3>
           </div>
           <div class="form-grid">
             <div class="field full">
-              <label for="n-desc">Descripción del bien <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="n-desc" type="text" th:field="*{descripcion}" placeholder="Ej: Paquetes de fideos secos para el comedor" required>
+              <label for="n-desc-1">Descripción del bien <span class="req" aria-hidden="true">*</span></label>
+              <input class="input n-desc" id="n-desc-1" type="text" placeholder="Ej: Paquetes de fideos secos para el comedor" required>
             </div>
             <div class="field">
-              <label for="n-cat">Categoría <span class="req" aria-hidden="true">*</span></label>
-              <select class="input" id="n-cat" required>
+              <label for="n-cat-1">Categoría <span class="req" aria-hidden="true">*</span></label>
+              <select class="input n-cat" id="n-cat-1" required>
                 <option value="">No seleccionado</option>
-                <option>Alimentos</option>
-                <option>Vestimenta</option>
-                <option>Mobiliario</option>
-                <option>Juguetes</option>
-                <option>Libros</option>
+                <option th:each="cat : ${categorias}"
+                        th:value="${cat.idCategoria}"
+                        th:text="${cat.nombre}">
+                </option>
               </select>
             </div>
             <div class="field">
-              <label for="n-subcat">Subcategoría <span class="req" aria-hidden="true">*</span></label>
-              <select class="input" id="n-subcat" th:field="*{idSubcategoria}" required aria-describedby="hint-subcat">
+              <label for="n-subcat-1">Subcategoría <span class="req" aria-hidden="true">*</span></label>
+              <select class="input n-subcat" id="n-subcat-1" required disabled aria-describedby="hint-subcat-1">
                 <option value="">No seleccionado</option>
-                <option th:each="subcategoria : ${subcategorias}"
-                        th:value="${subcategoria.idSubcategoria}"
-                        th:text="${subcategoria.nombre}">Subcategoría</option>
+                <option th:each="sub : ${subcategorias}"
+                        th:value="${sub.idSubcategoria}"
+                        th:data-categoria="${sub.categoriaResponse != null ? sub.categoriaResponse.idCategoria : ''}"
+                        th:data-unidad="${sub.unidad}"
+                        th:text="${sub.nombre}">
+                </option>
               </select>
-              <p class="hint" id="hint-subcat">La subcategoría permite al sistema vincular tu necesidad con donaciones compatibles.</p>
+              <p class="hint" id="hint-subcat-1">La subcategoría permite al sistema vincular tu necesidad con donaciones compatibles.</p>
             </div>
             <div class="field">
-              <label for="n-cant">Cantidad <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="n-cant" type="number" min="1" th:field="*{cantidad}" required>
+              <label for="n-cant-1">Cantidad <span class="req" aria-hidden="true">*</span></label>
+              <input class="input n-cant" id="n-cant-1" type="number" min="1" value="1" required>
             </div>
             <div class="field">
-              <label for="n-unidad">Unidad <span class="req" aria-hidden="true">*</span></label>
-              <select class="input" id="n-unidad" th:field="*{unidad}" required>
-                <option value="UNIDADES">Unidades</option>
-                <option value="KILOGRAMOS">Kilogramos</option>
-                <option value="GRAMOS">Gramos</option>
-                <option value="LITROS">Litros</option>
-              </select>
-            </div>
-            <div class="field full">
-              <label for="n-obs">Observaciones <span class="text-muted">(Opcional)</span></label>
-              <textarea class="input" id="n-obs" placeholder="Observaciones sobre el bien"></textarea>
+              <label for="n-unidad-1">Unidad</label>
+              <input class="input n-unidad" id="n-unidad-1" type="text" value="---" readonly disabled style="cursor: default;" title="La unidad se establece automáticamente según la Subcategoría elegida">
             </div>
           </div>
         </div>
 
-        </div>
-
-        <p style="margin-top:var(--space-3)">
-          <button class="btn btn-ghost" type="button" data-add-bien="#lista-bienes">＋ Agregar bien</button>
-        </p>
-
-        <h2 class="form-section-band"><span aria-hidden="true">🔁</span> Tipo de necesidad</h2>
-        <fieldset>
-          <legend class="visually-hidden">Tipo de necesidad</legend>
-          <div class="segmented">
-            <label class="seg">
-              <input type="radio" th:field="*{tipoSolicitud}" value="RECURRENTE" data-show="#periodo-wrap" data-hide="">
-              <span class="soft">Recurrente</span>
-            </label>
-            <label class="seg">
-              <input type="radio" th:field="*{tipoSolicitud}" value="EXTRAORDINARIO" data-show="" data-hide="#periodo-wrap">
-              <span class="soft">Extraordinaria</span>
-            </label>
-          </div>
-          <p class="hint">Las necesidades <strong>recurrentes</strong> son consumos habituales que se renuevan por período; las <strong>extraordinarias</strong> surgen ante situaciones puntuales o emergencias.</p>
-        </fieldset>
-        <div class="field" id="periodo-wrap" style="max-width:320px;margin-top:var(--space-3)">
-          <label for="n-periodo">Período de la necesidad recurrente <span class="req" aria-hidden="true">*</span></label>
-          <select class="input" id="n-periodo" th:field="*{plazo}">
-            <option value="SEMANAL">Semanal</option>
-            <option value="MENSUAL">Mensual</option>
-            <option value="TRIMESTRAL">Trimestral</option>
-          </select>
-        </div>
-
-        <h2 class="form-section-band"><span aria-hidden="true">📍</span> Ubicación de entrega</h2>
-        <div class="form-grid">
-          <div class="field full">
-            <label for="n-dir">Dirección <span class="req" aria-hidden="true">*</span></label>
-            <input class="input" id="n-dir" type="text" placeholder="Dirección de entrega" value="Calle Principal 456, Escobar" required>
-          </div>
-          <div class="field full">
-            <label for="n-ref">Referencias adicionales <span class="text-muted">(Opcional)</span></label>
-            <textarea class="input" id="n-ref" placeholder="Ej: Entre calles, color de casa, etc."></textarea>
-          </div>
-        </div>
-        <div class="map-frame" style="min-height:180px;margin-top:var(--space-3);background:#39619c url('/img/mapa-gta.jpg') center/cover no-repeat" role="img" aria-label="Vista previa de la ubicación de entrega en el mapa">
-          <span class="map-marker" style="left:52%;top:55%"><span class="pin"></span></span>
-        </div>
-
-        <h2 class="form-section-band"><span aria-hidden="true">👤</span> Contacto</h2>
-        <div class="form-grid">
-          <div class="field full">
-            <label for="n-contacto">Nombre de contacto <span class="req" aria-hidden="true">*</span></label>
-            <input class="input" id="n-contacto" type="text" placeholder="Nombre del contacto" value="Laura Fernández" required autocomplete="name">
-          </div>
-          <div class="field">
-            <label for="n-tel">Teléfono <span class="req" aria-hidden="true">*</span></label>
-            <input class="input" id="n-tel" type="tel" placeholder="Número de teléfono" value="+54 9 11 4444-3333" required autocomplete="tel">
-          </div>
-          <div class="field">
-            <label for="n-email">Correo electrónico <span class="req" aria-hidden="true">*</span></label>
-            <input class="input" id="n-email" type="email" placeholder="Correo electrónico de contacto" value="laura@escobarsonrisas.org" required autocomplete="email">
-          </div>
-        </div>
-
-        <h2 class="form-section-band"><span aria-hidden="true">📎</span> Adjuntos</h2>
-        <label class="dropzone" style="position:relative">
-          <span class="dz-ico" aria-hidden="true">📤</span>
-          <strong>Adjuntar documentos o imágenes (opcional)</strong>
-          <span class="hint">JPG, PNG, PDF · hasta 5 MB por archivo</span>
-          <input type="file" multiple accept=".jpg,.jpeg,.png,.pdf" data-output="#adj-out" aria-label="Adjuntar documentos o imágenes">
-        </label>
-        <p class="hint" id="adj-out" aria-live="polite"></p>
-
-        <div class="form-actions">
-          <a class="btn btn-outline left" href="dashboard.html"><span aria-hidden="true">✕</span> Cancelar</a>
-          <button class="btn btn-outline" type="button" data-toast="La necesidad se guardó como borrador." data-toast-type="info"><span aria-hidden="true">💾</span> Guardar como borrador</button>
-          <button class="btn btn-primary" type="submit"><span class="spinner" aria-hidden="true"></span> Registrar necesidad</button>
-        </div>
-      </form>
       </div>
 
-      <!--/* Script propio de la página */-->
-<script>
-  // Muestra el período solo para necesidades recurrentes
-  document.querySelectorAll('input[name="tipoSolicitud"]').forEach(function (radio) {
-    radio.addEventListener('change', function () {
+      <p style="margin-top:var(--space-3)">
+        <button class="btn btn-primary btn-block" type="button" id="btn-agregar-bien">＋ Agregar bien</button>
+      </p>
+
+      <h2 class="form-section-band"><span aria-hidden="true">🔁</span> Tipo de necesidad</h2>
+      <fieldset>
+        <legend class="visually-hidden">Tipo de necesidad</legend>
+        <div class="segmented">
+          <label class="seg">
+            <input type="radio" name="tipo-nec" checked data-show="#periodo-wrap" data-hide="">
+            <span class="soft">Recurrente</span>
+          </label>
+          <label class="seg">
+            <input type="radio" name="tipo-nec" data-show="" data-hide="#periodo-wrap">
+            <span class="soft">Extraordinaria</span>
+          </label>
+        </div>
+        <p class="hint">Las necesidades <strong>recurrentes</strong> son consumos habituales que se renuevan por período; las <strong>extraordinarias</strong> surgen ante situaciones puntuales o emergencias.</p>
+      </fieldset>
+      <div class="field full" id="periodo-wrap" style="margin-top:var(--space-3)">
+        <label for="n-periodo">Período de la necesidad recurrente <span class="req" aria-hidden="true">*</span></label>
+        <select class="input" id="n-periodo" name="periodo">
+          <option value="" selected>No seleccionado</option>
+          <option th:each="plazo : ${plazosSolicitud}"
+                  th:value="${plazo}"
+                  th:text="${plazo}">
+          </option>
+          <!-- Opciones estáticas de respaldo -->
+          <option th:if="${plazosSolicitud == null or #lists.isEmpty(plazosSolicitud)}" value="SEMANAL">SEMANAL</option>
+          <option th:if="${plazosSolicitud == null or #lists.isEmpty(plazosSolicitud)}" value="MENSUAL">MENSUAL</option>
+          <option th:if="${plazosSolicitud == null or #lists.isEmpty(plazosSolicitud)}" value="TRIMESTRAL">TRIMESTRAL</option>
+        </select>
+      </div>
+
+      <h2 class="form-section-band"><span aria-hidden="true">📍</span> Ubicación de entrega</h2>
+      <div class="form-grid">
+        <div class="field full">
+          <label for="n-dir">Dirección <span class="req" aria-hidden="true">*</span></label>
+          <div style="display:flex;gap:var(--space-2)">
+            <input class="input" id="n-dir" type="text" placeholder="Dirección de entrega" th:value="${entidad != null and entidad.direccion != null and !#strings.isEmpty(entidad.direccion) ? entidad.direccion : ''}" required style="flex:1">
+            <button class="btn btn-outline" type="button" id="btn-buscar-dir">🔍 Buscar en mapa</button>
+          </div>
+        </div>
+
+      </div>
+      <div class="map-frame" id="mapa-ubicacion" style="min-height:320px;margin-top:var(--space-3);border-radius:var(--radius-md);z-index:1" th:attr="data-lat=${entidad != null ? entidad.latitud : ''}, data-lng=${entidad != null ? entidad.longitud : ''}" role="region" aria-label="Vista previa e interacción de la ubicación de entrega en el mapa"></div>
+
+      <!-- SECCIÓN CONTACTO / SELECCIÓN DE REPRESENTANTES -->
+      <h2 class="form-section-band"><span aria-hidden="true">👤</span> Contacto</h2>
+
+      <!-- Opción A: Si SÍ hay contactos registrados -->
+      <div id="contactos-tabla-wrap" th:if="${representantes != null and !#lists.isEmpty(representantes)}" style="margin-top:var(--space-3);">
+        <p class="hint" style="margin-top:0; margin-bottom:var(--space-3); font-weight:500;">
+          Seleccioná los contactos de tu entidad que gestionarán la recepción de esta necesidad:
+        </p>
+        <div style="overflow-x:auto; border:1px solid var(--color-border); border-radius:var(--radius-md);">
+          <table class="table" style="width:100%; border-collapse:collapse; text-align:left;">
+            <thead>
+            <tr style="border-bottom:2px solid var(--color-border); background-color:var(--color-surface-hover, rgba(0,0,0,0.02));">
+              <th style="padding:12px 10px; width:50px; text-align:center;">Seleccionar</th>
+              <th style="padding:12px 10px;">Nombre</th>
+              <th style="padding:12px 10px;">Teléfono</th>
+              <th style="padding:12px 10px;">Mail</th>
+              <th style="padding:12px 10px;">WhatsApp</th>
+              <th style="padding:12px 10px;">Preferido</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${representantes}" style="border-bottom:1px solid var(--color-border); cursor:pointer;" onclick="var cb = this.querySelector('input[type=checkbox]'); if (event.target !== cb) cb.checked = !cb.checked;">
+              <td style="padding:10px; text-align:center;" onclick="event.stopPropagation();">
+                <input type="checkbox" name="idRepresentantesSeleccionados" th:value="${r.idRepresentante}" style="width:18px; height:18px; cursor:pointer;">
+              </td>
+              <td th:text="${r.nombre != null and !#strings.isEmpty(r.nombre)} ? ${r.nombre} : 'N/A'" style="padding:10px; font-weight:500;">Laura Fernández</td>
+              <td th:text="${r.telefono != null and !#strings.isEmpty(r.telefono)} ? ${r.telefono} : 'N/A'" style="padding:10px;">+54 9 11 4444-3333</td>
+              <td th:text="${r.mail != null and !#strings.isEmpty(r.mail)} ? ${r.mail} : 'N/A'" style="padding:10px;">laura@escobarsonrisas.org</td>
+              <td th:text="${r.whatsapp != null and !#strings.isEmpty(r.whatsapp)} ? ${r.whatsapp} : 'N/A'" style="padding:10px;">+54 9 11 4444-3333</td>
+              <td th:text="${r.tipoContactoPreferido == 'TELEFONO' ? 'Teléfono' : (r.tipoContactoPreferido == 'WHATSAPP' ? 'WhatsApp' : (r.tipoContactoPreferido == 'MAIL' ? 'Mail' : 'N/A'))}" style="padding:10px;">Mail</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Opción B: Si NO hay contactos registrados -->
+      <div id="contactos-vacio-wrap" th:if="${representantes == null or #lists.isEmpty(representantes)}" style="margin-top:var(--space-3); padding:var(--space-4); background-color:var(--color-surface-hover, rgba(0,0,0,0.02)); border:1px solid var(--color-border); border-radius:var(--radius-md);">
+        <p style="margin:0 0 var(--space-3); font-size:var(--text-base); color:var(--color-text); font-weight:500;">
+          Todavía no tenés contactos asignados. Se va a usar el teléfono de tu organización.
+        </p>
+        <div class="field full">
+          <label for="n-tel-org">Teléfono de la organización</label>
+          <input class="input" id="n-tel-org" type="tel" th:value="${entidad != null and entidad.telefono != null ? entidad.telefono : ''}" readonly disabled style="cursor:default; opacity:0.85;">
+        </div>
+      </div>
+
+      <p class="hint" id="adj-out" aria-live="polite" style="margin-top:var(--space-4);"></p>
+
+      <div class="form-actions">
+        <a class="btn btn-outline left" href="dashboard.html"><span aria-hidden="true">✕</span> Cancelar</a>
+
+        <button class="btn btn-primary" type="button" id="btn-registrar-necesidad"><span class="spinner" aria-hidden="true"></span> Registrar necesidad</button>
+      </div>
+    </form>
+  </div>
+
+  <!--/* Leaflet JS para el mapa e interacción */-->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <!--/* Script propio de la página */-->
+  <script>
+    // Muestra el período solo para necesidades recurrentes
+    function actualizarPeriodo() {
       var wrap = document.getElementById('periodo-wrap');
-      wrap.hidden = !radio.checked || !radio.getAttribute('data-show');
+      var radioRecurrente = document.querySelector('input[name="tipo-nec"][data-show="#periodo-wrap"]');
+      if (wrap) {
+        wrap.style.display = (radioRecurrente && radioRecurrente.checked) ? 'block' : 'none';
+      }
+    }
+
+    document.querySelectorAll('input[name="tipo-nec"]').forEach(function (radio) {
+      radio.addEventListener('change', actualizarPeriodo);
     });
-  });
-</script>
+    actualizarPeriodo();
+
+    // Lógica para vinculación y filtrado de Categorías, Subcategorías y Unidad
+    function vincularEventosBienBlock(block) {
+      var catSelect = block.querySelector('.n-cat');
+      var subSelect = block.querySelector('.n-subcat');
+      var unidadInput = block.querySelector('.n-unidad');
+
+      if (!catSelect || !subSelect || !unidadInput) return;
+
+      catSelect.addEventListener('change', function () {
+        var catId = catSelect.value;
+        subSelect.value = '';
+        unidadInput.value = '---';
+        unidadInput.disabled = true;
+
+        if (!catId) {
+          subSelect.disabled = true;
+          Array.from(subSelect.options).forEach(function (opt) {
+            if (opt.value === '') {
+              opt.hidden = false;
+              opt.disabled = false;
+            } else {
+              opt.hidden = true;
+              opt.disabled = true;
+            }
+          });
+        } else {
+          subSelect.disabled = false;
+          Array.from(subSelect.options).forEach(function (opt) {
+            if (opt.value === '') {
+              opt.hidden = false;
+              opt.disabled = false;
+            } else {
+              var esPerteneciente = opt.getAttribute('data-categoria') === catId;
+              opt.hidden = !esPerteneciente;
+              opt.disabled = !esPerteneciente;
+            }
+          });
+        }
+      });
+
+      subSelect.addEventListener('change', function () {
+        var selectedOpt = subSelect.options[subSelect.selectedIndex];
+        if (selectedOpt && selectedOpt.value && selectedOpt.getAttribute('data-unidad')) {
+          unidadInput.value = selectedOpt.getAttribute('data-unidad');
+          unidadInput.disabled = false;
+        } else {
+          unidadInput.value = '---';
+          unidadInput.disabled = true;
+        }
+      });
+    }
+
+    // Inicializar eventos en el primer bloque de Bien
+    document.querySelectorAll('.bien-block').forEach(function (block) {
+      vincularEventosBienBlock(block);
+    });
+
+    // Botón "+ Agregar bien" con validación de campos del bien anterior
+    var btnAgregarBien = document.getElementById('btn-agregar-bien');
+    if (btnAgregarBien) {
+      btnAgregarBien.addEventListener('click', function () {
+        var listaBienes = document.getElementById('lista-bienes');
+        var bloques = listaBienes.querySelectorAll('.bien-block');
+        var ultimoBloque = bloques[bloques.length - 1];
+
+        // Validar campos requeridos en el bien actual
+        var descInput = ultimoBloque.querySelector('.n-desc');
+        var catSelect = ultimoBloque.querySelector('.n-cat');
+        var subSelect = ultimoBloque.querySelector('.n-subcat');
+        var cantInput = ultimoBloque.querySelector('.n-cant');
+
+        var valido = true;
+        var camposAValidar = [descInput, catSelect, subSelect, cantInput];
+
+        camposAValidar.forEach(function (field) {
+          if (!field) return;
+          var esInvalido = false;
+          if (field.tagName === 'SELECT') {
+            esInvalido = !field.value || field.value === '';
+          } else if (field.type === 'number') {
+            esInvalido = !field.value || parseFloat(field.value) <= 0;
+          } else {
+            esInvalido = !field.value || field.value.trim() === '';
+          }
+
+          if (esInvalido) {
+            valido = false;
+            field.classList.add('input-error');
+            field.style.borderColor = 'var(--color-danger, #dc2626)';
+
+            function quitarError() {
+              field.classList.remove('input-error');
+              field.style.borderColor = '';
+              field.removeEventListener('input', quitarError);
+              field.removeEventListener('change', quitarError);
+            }
+            field.addEventListener('input', quitarError);
+            field.addEventListener('change', quitarError);
+          }
+        });
+
+        if (!valido) {
+          if (window.mostrarSnackbar) {
+            window.mostrarSnackbar('Por favor completá los campos obligatorios del bien actual antes de agregar uno nuevo.', 'error');
+          }
+          return;
+        }
+
+        var nuevoIndice = bloques.length + 1;
+        var nuevoBloque = ultimoBloque.cloneNode(true);
+
+        var tituloBlock = nuevoBloque.querySelector('.bien-head h3');
+        if (tituloBlock) tituloBlock.textContent = 'Bien ' + nuevoIndice;
+
+        var btnRemoveExistente = nuevoBloque.querySelector('.btn-quitar-bien');
+        if (btnRemoveExistente) btnRemoveExistente.remove();
+
+        var btnQuitar = document.createElement('button');
+        btnQuitar.type = 'button';
+        btnQuitar.className = 'btn btn-outline btn-sm btn-quitar-bien';
+        btnQuitar.innerHTML = '🗑️ Quitar';
+        btnQuitar.style.color = 'var(--color-danger, #dc2626)';
+        btnQuitar.style.borderColor = 'var(--color-danger, #dc2626)';
+
+        btnQuitar.addEventListener('click', function () {
+          nuevoBloque.remove();
+          document.querySelectorAll('#lista-bienes .bien-block').forEach(function (b, idx) {
+            var h3 = b.querySelector('.bien-head h3');
+            if (h3) h3.textContent = 'Bien ' + (idx + 1);
+          });
+        });
+
+        var headDiv = nuevoBloque.querySelector('.bien-head');
+        if (headDiv) headDiv.appendChild(btnQuitar);
+
+        var nDesc = nuevoBloque.querySelector('.n-desc');
+        var nCat = nuevoBloque.querySelector('.n-cat');
+        var nSub = nuevoBloque.querySelector('.n-subcat');
+        var nCant = nuevoBloque.querySelector('.n-cant');
+        var nUnidad = nuevoBloque.querySelector('.n-unidad');
+
+        if (nDesc) { nDesc.id = 'n-desc-' + nuevoIndice; nDesc.value = ''; nDesc.classList.remove('input-error'); nDesc.style.borderColor = ''; }
+        if (nCat) { nCat.id = 'n-cat-' + nuevoIndice; nCat.value = ''; nCat.classList.remove('input-error'); nCat.style.borderColor = ''; }
+        if (nSub) {
+          nSub.id = 'n-subcat-' + nuevoIndice;
+          nSub.value = '';
+          nSub.disabled = true;
+          nSub.classList.remove('input-error');
+          nSub.style.borderColor = '';
+          Array.from(nSub.options).forEach(function (opt) {
+            if (opt.value === '') { opt.hidden = false; opt.disabled = false; }
+            else { opt.hidden = true; opt.disabled = true; }
+          });
+        }
+        if (nCant) { nCant.id = 'n-cant-' + nuevoIndice; nCant.value = '1'; nCant.classList.remove('input-error'); nCant.style.borderColor = ''; }
+        if (nUnidad) { nUnidad.id = 'n-unidad-' + nuevoIndice; nUnidad.value = '---'; nUnidad.disabled = true; }
+
+        vincularEventosBienBlock(nuevoBloque);
+        listaBienes.appendChild(nuevoBloque);
+      });
+    }
+
+    // Inicialización de mapa Leaflet / OpenStreetMap para Ubicación de Entrega
+    (function () {
+      var mapContainer = document.getElementById('mapa-ubicacion');
+      if (!mapContainer || typeof L === 'undefined') return;
+
+      var latDb = mapContainer.getAttribute('data-lat');
+      var lngDb = mapContainer.getAttribute('data-lng');
+      var centroInicial = (latDb && lngDb && !isNaN(parseFloat(latDb)) && !isNaN(parseFloat(lngDb)))
+              ? [parseFloat(latDb), parseFloat(lngDb)]
+              : [-34.6037, -58.3816];
+
+      var map = L.map('mapa-ubicacion').setView(centroInicial, 14);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      }).addTo(map);
+
+      var marker = L.marker(centroInicial, { draggable: true }).addTo(map);
+      var dirInput = document.getElementById('n-dir');
+      var btnBuscar = document.getElementById('btn-buscar-dir');
+
+      var popupTextoInicial = '<b>Ubicación de entrega</b><br>' + (dirInput && dirInput.value ? dirInput.value : 'Dirección de entrega');
+      marker.bindPopup(popupTextoInicial).openPopup();
+
+      function actualizarUbicacion(lat, lng, titulo) {
+        var latlng = [lat, lng];
+        marker.setLatLng(latlng);
+        map.setView(latlng, 15);
+        var texto = '<b>Ubicación de entrega</b><br>' + (titulo || (dirInput ? dirInput.value : 'Ubicación seleccionada'));
+        marker.bindPopup(texto).openPopup();
+      }
+
+      function buscarDireccion(direccion) {
+        if (!direccion || direccion.trim() === '') return;
+        var url = 'https://nominatim.openstreetmap.org/search?format=json&q=' + encodeURIComponent(direccion);
+        fetch(url)
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                  if (data && data.length > 0) {
+                    var lat = parseFloat(data[0].lat);
+                    var lon = parseFloat(data[0].lon);
+                    var nombre = data[0].display_name;
+                    actualizarUbicacion(lat, lon, nombre);
+                  }
+                })
+                .catch(function (err) { console.error('Error al geocodificar dirección:', err); });
+      }
+
+      if (dirInput) {
+        dirInput.addEventListener('change', function () {
+          buscarDireccion(dirInput.value);
+        });
+        dirInput.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            buscarDireccion(dirInput.value);
+          }
+        });
+      }
+
+      if (btnBuscar) {
+        btnBuscar.addEventListener('click', function () {
+          if (dirInput) buscarDireccion(dirInput.value);
+        });
+      }
+
+      marker.on('dragend', function () {
+        var pos = marker.getLatLng();
+        reverseGeocode(pos.lat, pos.lng);
+      });
+
+      map.on('click', function (e) {
+        actualizarUbicacion(e.latlng.lat, e.latlng.lng);
+        reverseGeocode(e.latlng.lat, e.latlng.lng);
+      });
+
+      function reverseGeocode(lat, lng) {
+        var url = 'https://nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lng;
+        fetch(url)
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                  if (data && data.display_name) {
+                    if (dirInput) dirInput.value = data.display_name;
+                    marker.bindPopup('<b>Ubicación de entrega</b><br>' + data.display_name).openPopup();
+                  }
+                })
+                .catch(function (err) { console.error('Error en geocodificación inversa:', err); });
+      }
+
+      if (latDb && lngDb && !isNaN(parseFloat(latDb)) && !isNaN(parseFloat(lngDb))) {
+        actualizarUbicacion(parseFloat(latDb), parseFloat(lngDb), dirInput ? dirInput.value : 'Sede de la entidad');
+      } else if (dirInput && dirInput.value && dirInput.value.trim() !== '') {
+        buscarDireccion(dirInput.value);
+      }
+    })();
+
+    // Validaciones al Registrar Necesidad
+    var btnRegistrar = document.getElementById('btn-registrar-necesidad');
+    if (btnRegistrar) {
+      btnRegistrar.addEventListener('click', function (e) {
+        e.preventDefault();
+
+        var form = btnRegistrar.closest('form');
+        var errores = [];
+
+        // 1. Validación de Bienes:
+        // Debe haber por lo menos un bien válido (misma regla de campos completos)
+        var bloques = document.querySelectorAll('#lista-bienes .bien-block');
+        var alMenosUnBienValido = false;
+        var hayCamposBienesInvalidos = false;
+
+        bloques.forEach(function (block) {
+          var descInput = block.querySelector('.n-desc');
+          var catSelect = block.querySelector('.n-cat');
+          var subSelect = block.querySelector('.n-subcat');
+          var cantInput = block.querySelector('.n-cant');
+
+          var descVal = descInput ? descInput.value.trim() : '';
+          var catVal = catSelect ? catSelect.value : '';
+          var subVal = subSelect ? subSelect.value : '';
+          var cantVal = cantInput ? parseFloat(cantInput.value) : 0;
+
+          var esValido = (descVal !== '') && (catVal !== '') && (subVal !== '') && (cantVal > 0);
+
+          if (esValido) {
+            alMenosUnBienValido = true;
+          } else {
+            [descInput, catSelect, subSelect, cantInput].forEach(function (field) {
+              if (field) {
+                var invalido = false;
+                if (field.tagName === 'SELECT') invalido = !field.value || field.value === '';
+                else if (field.type === 'number') invalido = !field.value || parseFloat(field.value) <= 0;
+                else invalido = !field.value || field.value.trim() === '';
+
+                if (invalido) {
+                  hayCamposBienesInvalidos = true;
+                  field.classList.add('input-error');
+                  field.style.borderColor = 'var(--color-danger, #dc2626)';
+
+                  function quitarErr() {
+                    field.classList.remove('input-error');
+                    field.style.borderColor = '';
+                    field.removeEventListener('input', quitarErr);
+                    field.removeEventListener('change', quitarErr);
+                  }
+                  field.addEventListener('input', quitarErr);
+                  field.addEventListener('change', quitarErr);
+                }
+              }
+            });
+          }
+        });
+
+        if (!alMenosUnBienValido) {
+          errores.push('Debe ingresar al menos un bien válido con descripción, categoría, subcategoría y cantidad.');
+        } else if (hayCamposBienesInvalidos) {
+          errores.push('Por favor completá los campos obligatorios de los bienes agregados.');
+        }
+
+        // 2. Tipo de necesidad y selector de período
+        var radioRecurrente = document.querySelector('input[name="tipo-nec"][data-show="#periodo-wrap"]');
+        var esRecurrente = radioRecurrente && radioRecurrente.checked;
+
+        if (esRecurrente) {
+          var periodoSelect = document.getElementById('n-periodo');
+          if (!periodoSelect || !periodoSelect.value || periodoSelect.value.trim() === '') {
+            errores.push('Para necesidades de tipo recurrente, debés seleccionar un período.');
+            if (periodoSelect) {
+              periodoSelect.classList.add('input-error');
+              periodoSelect.style.borderColor = 'var(--color-danger, #dc2626)';
+
+              function quitarErrPeriodo() {
+                periodoSelect.classList.remove('input-error');
+                periodoSelect.style.borderColor = '';
+                periodoSelect.removeEventListener('change', quitarErrPeriodo);
+              }
+              periodoSelect.addEventListener('change', quitarErrPeriodo);
+            }
+          }
+        }
+
+        // 3. Dirección de entrega
+        var dirInput = document.getElementById('n-dir');
+        if (!dirInput || !dirInput.value || dirInput.value.trim() === '') {
+          errores.push('La dirección de entrega no puede estar vacía.');
+          if (dirInput) {
+            dirInput.classList.add('input-error');
+            dirInput.style.borderColor = 'var(--color-danger, #dc2626)';
+
+            function quitarErrDir() {
+              dirInput.classList.remove('input-error');
+              dirInput.style.borderColor = '';
+              dirInput.removeEventListener('input', quitarErrDir);
+            }
+            dirInput.addEventListener('input', quitarErrDir);
+          }
+        }
+
+        // 4. Contactos: sin validación por el momento.
+
+        // Si hay errores: mostrar snackbar
+        if (errores.length > 0) {
+          if (window.mostrarSnackbar) {
+            window.mostrarSnackbar(errores[0], 'error');
+          }
+          return false;
+        }
+
+        // Si todo es válido, armar payload JSON y enviar a /entidad/necesidades
+        var tipoSolicitud = esRecurrente ? "RECURRENTE" : "EXTRAORDINARIO";
+        var periodoSelect = document.getElementById("n-periodo");
+        var plazoVal = (esRecurrente && periodoSelect) ? periodoSelect.value : "";
+
+        var bienesList = [];
+        bloques.forEach(function (block) {
+          var descInput = block.querySelector(".n-desc");
+          var subSelect = block.querySelector(".n-subcat");
+          var cantInput = block.querySelector(".n-cant");
+          var unidadInput = block.querySelector(".n-unidad");
+
+          var descVal = descInput ? descInput.value.trim() : "";
+          var subVal = subSelect ? subSelect.value : "";
+          var cantVal = cantInput ? parseInt(cantInput.value, 10) : 0;
+          var unidadVal = (unidadInput && unidadInput.value && unidadInput.value !== "---") ? unidadInput.value : "UNIDADES";
+
+          if (descVal && subVal && cantVal > 0) {
+            bienesList.push({
+              idSubcategoria: parseInt(subVal, 10),
+              descripcion: descVal,
+              cantidad: cantVal,
+              unidad: unidadVal
+            });
+          }
+        });
+
+        var payload = {
+          tipoSolicitud: tipoSolicitud,
+          plazo: plazoVal,
+          bienes: bienesList
+        };
+
+        fetch("/entidad/necesidades", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        })
+                .then(function (res) {
+                  var isJson = res.headers.get("content-type") && res.headers.get("content-type").indexOf("application/json") !== -1;
+                  if (res.ok) return isJson ? res.json() : {};
+                  if (isJson) {
+                    return res.json().then(function (data) { throw new Error(data.error || "Error al registrar la necesidad."); });
+                  } else {
+                    throw new Error("Ocurrió un problema al guardar la necesidad en el servidor.");
+                  }
+                })
+                .then(function () {
+                  if (window.mostrarSnackbar) window.mostrarSnackbar("¡Necesidad registrada correctamente!", "success");
+                  setTimeout(function () {
+                    window.location.href = "/entidad/dashboard";
+                  }, 1200);
+                })
+                .catch(function (err) {
+                  if (window.mostrarSnackbar) window.mostrarSnackbar(err.message, "error");
+                });
+      });
+    }
+  </script>
+
 </th:block>
 </html>

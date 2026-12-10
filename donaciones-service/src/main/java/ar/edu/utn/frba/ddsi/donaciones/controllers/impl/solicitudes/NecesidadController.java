@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.controllers.impl.solicitudes;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.ColeccionNecesidadesResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.NecesidadRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.NecesidadResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.RecepcionNecesidadRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.estados.CambioEstadoNecesidadRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.estados.CambioEstadoNecesidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.necesidades.data.estados.EstadoNecesidadResponse;
@@ -71,6 +72,20 @@ public class NecesidadController{
     public HistorialEstadoNecesidadResponse getHistorialEstados(@PathVariable Long idNecesidad) {
         return service.getHistorialEstadosNecesidad(idNecesidad);
     }
+
+    @PostMapping("/{idNecesidad}/recepcion")
+    public NecesidadResponse registrarRecepcion(@PathVariable Long idNecesidad,
+                                                @RequestBody RecepcionNecesidadRequest request) {
+        return service.registrarRecepcion(idNecesidad, request.cantidadRecibida());
+    }
+
+    // forzar=true simula que pasaron 10 años, sirve para la demo
+    @PostMapping("/renovacion")
+    public java.util.Map<String, Integer> renovar(@RequestParam(defaultValue = "false") boolean forzar) {
+        LocalDate hoy = forzar ? LocalDate.now().plusYears(10) : LocalDate.now();
+        return java.util.Map.of("renovadas", service.renovarNecesidadesRecurrentes(hoy));
+    }
+
     /*
      * DELETE
      * */

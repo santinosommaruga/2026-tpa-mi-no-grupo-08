@@ -42,6 +42,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.PropuestaAsignacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -388,6 +391,10 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
         donacionSegmentada.agregarEstadoEntrega(nuevoEstado);
         donacionSegmentadaRepository.save(donacionSegmentada);
 
+        if (proximoEstado == TipoEstadoDonacion.ENTREGADA) {
+            actualizarCoberturaDeNecesidad(donacionSegmentada);
+        }
+
         return new CambioEstadoEntregaDonacionSegmentadaResponse(
                 nuevoEstado.getId(),
                 donacionSegmentada.getId(),
@@ -677,5 +684,28 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
             ));
 
         return DonacionPendienteAsignacionResponse.fromEntity(donacion, coincidencias, porAlgoritmo);
+    }
+
+    private void actualizarCoberturaDeNecesidad(DonacionSegmentada donacionSegmentada) {
+        try {
+            PropuestaAsignacion propuesta = propuestaAsignacionRepository.findByDonacionAsignada(donacionSegmentada.getId());
+            if (propuesta == null || propuesta.getNecesidad() == null) return;
+
+            Necesidad necesidad = propuesta.getNecesidad();
+            necesidad.actualizarCobertura(donacionSegmentada.getCantidad());
+
+            EstadoNecesidad nuevoEstado = new EstadoNecesidad(
+                null,
+                necesidad.getId(),
+                LocalDateTime.now(),
+                necesidad.getTipoEstadoNecesidad(),
+                "Cobertura actualizada por entrega de donación #" + donacionSegmentada.getId()
+            );
+            necesidad.agregarEstado(nuevoEstado);
+            necesidadRepository.save(necesidad);
+        } catch (Exception e) {
+            System.err.println("No se pudo actualizar cobertura de necesidad para donación "
+                + donacionSegmentada.getId() + ": " + e.getMessage());
+        }
     }
 }

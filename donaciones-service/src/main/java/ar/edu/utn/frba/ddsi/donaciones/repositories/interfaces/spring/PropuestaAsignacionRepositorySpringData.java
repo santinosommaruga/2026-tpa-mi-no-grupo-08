@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.spring;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.PropuestaAsignacion;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import java.util.List;
@@ -11,4 +12,5 @@ public interface PropuestaAsignacionRepositorySpringData extends JpaRepository<P
     List<PropuestaAsignacion> findByDonacionId(Long idDonacion);
     List<PropuestaAsignacion> findByNecesidadId(Long idNecesidad);
     List<PropuestaAsignacion> findByVigenteTrue();
+    Optional<PropuestaAsignacion> findByDonacionIdAndAsignadaTrue(Long idDonacion);
 }

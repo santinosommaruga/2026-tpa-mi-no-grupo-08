@@ -33,10 +33,11 @@
               <div><dt>Capacidad de carga</dt><dd th:text="${#numbers.formatDecimal(c.capacidadCarga, 1, 'POINT', 0, 'COMMA')} + ' kg'">1.000 kg</dd></div>
               <div><dt>Volumen</dt><dd th:text="${#numbers.formatDecimal(c.capacidadVolumen, 1, 'POINT', 1, 'COMMA')} + ' m³'">12,0 m³</dd></div>
               <div><dt>Altura</dt><dd th:text="${#numbers.formatDecimal(c.altura, 1, 'POINT', 1, 'COMMA')} + ' m'">2,2 m</dd></div>
+              <div><dt>Chofer</dt><dd th:text="${c.idChofer != null} ? 'N° ' + ${c.idChofer} : 'Sin asignar'">N° 900</dd></div>
             </dl>
             <!--/* data-fill-* precarga el modal de edición con los datos de este camión (panel.js) */-->
             <button class="btn btn-outline btn-block" type="button" data-modal-open="#modal-editar-camion"
-                    th:attr="data-fill-id=${c.id},data-fill-titulo=${c.patente},data-fill-patente=${c.patente},data-fill-carga=${c.capacidadCarga},data-fill-volumen=${c.capacidadVolumen},data-fill-altura=${c.altura}">✏️ Editar datos</button>
+                    th:attr="data-fill-id=${c.id},data-fill-titulo=${c.patente},data-fill-patente=${c.patente},data-fill-carga=${c.capacidadCarga},data-fill-volumen=${c.capacidadVolumen},data-fill-altura=${c.altura},data-fill-chofer=${c.idChofer} ?: ''">✏️ Editar datos</button>
             <!--/* Thymeleaf no permite texto dinámico en onsubmit: el mensaje va en data-confirmar */-->
             <form th:action="@{/admin/camiones/{id}/eliminar(id=${c.id})}" method="post"
                   th:attr="data-confirmar=|¿Eliminar el camión ${c.patente} de la flota?|" onsubmit="return confirm(this.dataset.confirmar)">
@@ -62,6 +63,44 @@
                 <dd th:text="${ruta.ultimaActualizacion != null} ? ${#temporals.format(ruta.ultimaActualizacion, 'dd/MM/yyyy HH:mm')} : 'Sin datos del GPS todavía'">hace 2 minutos</dd></div>
             </dl>
           </article>
+        </div>
+      </section>
+
+      <!-- Flujo de error 3: entregas que no se pudieron concretar y esperan volver al depósito -->
+      <section th:unless="${#lists.isEmpty(entregasFallidas)}" aria-labelledby="fallidas-title" style="margin-top:var(--space-6)">
+        <h2 id="fallidas-title">Entregas fallidas para revisar</h2>
+        <p class="text-small text-muted">La donación sigue en el camión. Cuando vuelva al depósito, registralo y la entrega queda pendiente para la próxima planificación.</p>
+        <div class="table-wrap">
+          <table class="table">
+            <caption class="visually-hidden">Entregas que no se pudieron concretar</caption>
+            <thead>
+              <tr>
+                <th scope="col">Entrega</th>
+                <th scope="col">Camión</th>
+                <th scope="col">Entidad beneficiaria</th>
+                <th scope="col">Motivo</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Informó</th>
+                <th scope="col"><span class="visually-hidden">Acción</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="entrega : ${entregasFallidas}">
+                <td class="cell-strong" th:text="${entrega.codigo}">ENT-0001</td>
+                <td th:text="${entrega.patenteCamion != null} ? ${entrega.patenteCamion} : '-'">AB123CD</td>
+                <td th:text="'#' + ${entrega.idEntidadBeneficiaria}">#3</td>
+                <td th:text="${entrega.motivoNoEntrega}">La entidad estaba cerrada</td>
+                <td th:text="${entrega.fechaNoEntrega != null} ? ${#temporals.format(entrega.fechaNoEntrega, 'dd/MM/yyyy HH:mm')} : '-'">06/07/2026 10:15</td>
+                <td><span class="badge badge-fallida" th:text="${entrega.reportadaPorTexto()}">Chofer</span></td>
+                <td>
+                  <form th:action="@{/admin/entregas/{id}/vuelta-deposito(id=${entrega.id})}" method="post"
+                        th:attr="data-confirmar=|¿Confirmás que la donación de ${entrega.codigo} ya está en el depósito?|" onsubmit="return confirm(this.dataset.confirmar)">
+                    <button class="btn btn-outline btn-sm" type="submit"><span aria-hidden="true">🏠</span> Volvió al depósito</button>
+                  </form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
 
@@ -131,6 +170,12 @@
           <p class="hint">Se usa para validar restricciones de las rutas.</p>
           <p class="error-msg" th:errors="*{altura}">Error en la altura</p>
         </div>
+        <div class="field" th:classappend="${#fields.hasErrors('idChofer')} ? 'has-error'">
+          <label for="c-chofer">N° de chofer</label>
+          <input class="input" id="c-chofer" type="number" min="1" step="1" th:field="*{idChofer}" placeholder="Ej: 900">
+          <p class="hint">El chofer lo ve en su hoja de ruta. Dejalo vacío si el camión todavía no tiene chofer.</p>
+          <p class="error-msg" th:errors="*{idChofer}">Error en el chofer</p>
+        </div>
       </div>
       <div class="modal-actions">
         <button class="btn btn-outline" type="button" data-modal-close>Cancelar</button>
@@ -168,6 +213,12 @@
           <label for="ec-altura">Altura (m) <span class="req" aria-hidden="true">*</span></label>
           <input class="input" id="ec-altura" type="number" min="0.1" step="any" th:field="*{altura}" data-slot="altura">
           <p class="error-msg" th:errors="*{altura}">Error en la altura</p>
+        </div>
+        <div class="field" th:classappend="${#fields.hasErrors('idChofer')} ? 'has-error'">
+          <label for="ec-chofer">N° de chofer</label>
+          <input class="input" id="ec-chofer" type="number" min="1" step="1" th:field="*{idChofer}" data-slot="chofer">
+          <p class="hint">Si lo borrás, el camión queda sin chofer.</p>
+          <p class="error-msg" th:errors="*{idChofer}">Error en el chofer</p>
         </div>
       </div>
       <div class="modal-actions">

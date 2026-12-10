@@ -10,7 +10,6 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Stack;
 
 @Entity
 @Table(name = "solicitud")
@@ -19,7 +18,8 @@ import java.util.Stack;
 @AllArgsConstructor
 public class Solicitud {
 
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private LocalDate fechaRegistro;
@@ -38,7 +38,7 @@ public class Solicitud {
     private TipoPlazoSolicitud tipoPlazoSolicitud;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "Solicitud_ID")
+    @JoinColumn(name = "solicitud_id")
     @OrderBy("timestamp ASC")
     private List<EstadoSolicitud> historialEstados = new ArrayList<>();
 

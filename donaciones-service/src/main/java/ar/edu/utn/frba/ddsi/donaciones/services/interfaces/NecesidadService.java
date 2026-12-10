@@ -38,6 +38,9 @@ public interface NecesidadService{
 
     NecesidadResponse toResponse(Necesidad domain);
 
+    NecesidadResponse registrarRecepcion(Long idNecesidad, Double cantidadRecibida);
+    int renovarNecesidadesRecurrentes(LocalDate hoy);
+
     void delete(Long idNecesidad);
 
     void deleteBySolicitud(Long idSolicitud);

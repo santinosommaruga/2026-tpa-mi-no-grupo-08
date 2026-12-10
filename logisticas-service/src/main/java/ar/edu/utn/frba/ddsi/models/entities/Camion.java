@@ -19,4 +19,6 @@ public class Camion {
     private Double capacidadVolumen;
     private Double altura;
     private Double capacidadCarga;
+    @Indexed(unique = true, sparse = true)
+    private Long idChofer;
 }
