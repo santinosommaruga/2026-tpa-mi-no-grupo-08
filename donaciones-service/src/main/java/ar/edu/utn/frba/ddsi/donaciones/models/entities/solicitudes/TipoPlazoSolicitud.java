@@ -3,7 +3,6 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes;
 import java.time.LocalDate;
 
 public enum TipoPlazoSolicitud {
-  INMEDIATO,
   SEMANAL,
   QUINCENAL,
   MENSUAL,

@@ -12,10 +12,12 @@ import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteForm;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.NecesidadDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.RepresentanteDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.SubcategoriaDTO;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -39,6 +41,7 @@ public class DonacionesService {
   public ImportacionProgresoDTO obtenerProgresoImportacion(String path) {
     return donacionesClient.obtenerProgresoImportacion(path);
   }
+
   public DonanteDTO donante(Long idDonante) {
     return donacionesClient.donante(idDonante);
   }
@@ -51,8 +54,12 @@ public class DonacionesService {
     boolean esHumano = "HUMANO".equalsIgnoreCase(form.getTipoDonante());
 
     String nombreORazonSocial = esHumano
-        ? (form.getNombre() + " " + form.getApellido()).trim()
-        : form.getRazonSocial();
+            ? ((form.getNombre() != null ? form.getNombre() : "") + " " + (form.getApellido() != null ? form.getApellido() : "")).trim()
+            : form.getRazonSocial();
+
+    if (nombreORazonSocial == null || nombreORazonSocial.isBlank()) {
+      nombreORazonSocial = "Donante Anonimo";
+    }
 
     Long numeroDoc = null;
     if (form.getDocumento() != null && !form.getDocumento().isBlank()) {
@@ -61,20 +68,22 @@ public class DonacionesService {
       } catch (NumberFormatException ignored) {}
     }
 
-    Map<String, Object> request = Map.of(
-        "tipoDonante", esHumano ? "HUMANO" : "JURIDICO",
-        "nombreORazonSocial", nombreORazonSocial != null ? nombreORazonSocial : "",
-        "numeroDocumentoOCuil", numeroDoc != null ? numeroDoc : 0L,
-        "tipoJuridico", form.getTipoJuridico() != null ? form.getTipoJuridico() : "",
-        "rubro", form.getRubro() != null ? form.getRubro() : "",
-        "genero", form.getGenero() != null && !form.getGenero().isBlank()
-            ? form.getGenero().charAt(0) : 'X',
-        "direccion", form.getDireccion() != null ? form.getDireccion() : "",
-        "tipoContactoPreferido", form.getTipoContactoPreferido() != null
-            ? form.getTipoContactoPreferido() : "EMAIL",
-        "mail", form.getMail() != null ? form.getMail() : "",
-        "telefono", form.getTelefono() != null ? form.getTelefono() : ""
-    );
+    String tipoContacto = form.getTipoContactoPreferido();
+    if (tipoContacto == null || tipoContacto.isBlank() || "EMAIL".equalsIgnoreCase(tipoContacto)) {
+      tipoContacto = "MAIL";
+    }
+
+    Map<String, Object> request = new HashMap<>();
+    request.put("tipoDonante", esHumano ? "HUMANO" : "JURIDICO");
+    request.put("nombreORazonSocial", nombreORazonSocial);
+    request.put("numeroDocumentoOCuil", numeroDoc != null ? numeroDoc : 0L);
+    request.put("tipoJuridico", form.getTipoJuridico() != null ? form.getTipoJuridico() : "");
+    request.put("rubro", form.getRubro() != null ? form.getRubro() : "");
+    request.put("genero", form.getGenero() != null && !form.getGenero().isBlank() ? form.getGenero().charAt(0) : "X");
+    request.put("direccion", form.getDireccion() != null && !form.getDireccion().isBlank() ? form.getDireccion() : "Sin direccion especificada");
+    request.put("tipoContactoPreferido", tipoContacto);
+    request.put("mail", form.getMail() != null ? form.getMail() : "");
+    request.put("telefono", form.getTelefono() != null ? form.getTelefono() : "");
 
     return donacionesClient.crearDonante(request);
   }
@@ -86,32 +95,30 @@ public class DonacionesService {
   }
 
   public void registrarDonacion(DonacionForm form) {
-    // 1. Crear el bien
     Map<String, Object> bienRequest = Map.of(
-        "subcategoriaRequest", Map.of("idSubcategoria", form.getIdSubcategoria()),
-        "descripcion", form.getDescripcionBien() != null ? form.getDescripcionBien() : "",
-        "tipoBien", form.getFechaVencimiento() != null && !form.getFechaVencimiento().isBlank()
-            ? "PERECEDERO" : "NORMAL"
+            "subcategoriaRequest", Map.of("idSubcategoria", form.getIdSubcategoria()),
+            "descripcion", form.getDescripcionBien() != null ? form.getDescripcionBien() : "",
+            "tipoBien", form.getFechaVencimiento() != null && !form.getFechaVencimiento().isBlank()
+                    ? "PERECEDERO" : "NORMAL"
     );
     BienDTO bien = donacionesClient.crearBien(bienRequest);
 
-    // 2. Crear la donación con ese bien
     LocalDate fechaVto = null;
     if (form.getFechaVencimiento() != null && !form.getFechaVencimiento().isBlank()) {
       try { fechaVto = LocalDate.parse(form.getFechaVencimiento()); } catch (Exception ignored) {}
     }
 
     Map<String, Object> itemRequest = Map.of(
-        "idBien", bien.idBien(),
-        "cantidad", form.getCantidad() != null ? form.getCantidad() : 1.0,
-        "usado", Boolean.TRUE.equals(form.getUsado()),
-        "fechaVencimiento", fechaVto != null ? fechaVto.toString() : ""
+            "idBien", bien.idBien(),
+            "cantidad", form.getCantidad() != null ? form.getCantidad() : 1.0,
+            "usado", Boolean.TRUE.equals(form.getUsado()),
+            "fechaVencimiento", fechaVto != null ? fechaVto.toString() : ""
     );
 
     Map<String, Object> donacionRequest = Map.of(
-        "idDonante", form.getIdDonante(),
-        "descripcion", form.getDescripcion() != null ? form.getDescripcion() : "",
-        "itemsADonar", List.of(itemRequest)
+            "idDonante", form.getIdDonante(),
+            "descripcion", form.getDescripcion() != null ? form.getDescripcion() : "",
+            "itemsADonar", List.of(itemRequest)
     );
 
     donacionesClient.crearDonacion(donacionRequest);
@@ -139,15 +146,15 @@ public class DonacionesService {
 
   public List<DonacionSegmentadaDTO> donacionesPendientesAsignacion() {
     return donacionesEnDeposito().stream()
-        .filter(d -> "PENDIENTE".equals(d.estado()))
-        .toList();
+            .filter(d -> "PENDIENTE".equals(d.estado()))
+            .toList();
   }
 
   public void generarAsignacion() {
     donacionesClient.generarPropuestasAsignacion();
   }
 
-  // ---- Necesidades ----
+  // ---- Solicitudes y Necesidades ----
 
   public List<NecesidadDTO> necesidades() {
     return donacionesClient.necesidades();
@@ -155,6 +162,78 @@ public class DonacionesService {
 
   public void crearNecesidad(Object request) {
     donacionesClient.crearNecesidad(request);
+  }
+
+  @SuppressWarnings("unchecked")
+  public void registrarSolicitudYNecesidades(Long idEntidad, Map<String, Object> body) {
+    if (body == null) body = new HashMap<>();
+
+    String tipoSolicitud = (String) body.get("tipoSolicitud");
+    if (tipoSolicitud == null || tipoSolicitud.isBlank()) {
+      tipoSolicitud = "RECURRENTE";
+    } else {
+      tipoSolicitud = tipoSolicitud.trim().toUpperCase();
+    }
+
+    String plazo = (String) body.get("plazo");
+    if ("RECURRENTE".equalsIgnoreCase(tipoSolicitud) && (plazo == null || plazo.isBlank())) {
+      plazo = "MENSUAL";
+    }
+
+    // 1. Registrar la Solicitud en el microservicio de donaciones
+    Map<String, Object> solicitudReq = new HashMap<>();
+    solicitudReq.put("tipoSolicitud", tipoSolicitud);
+    solicitudReq.put("idEntidadBeneficiaria", idEntidad);
+    if (plazo != null && !plazo.isBlank()) {
+      solicitudReq.put("plazo", plazo.trim().toUpperCase());
+    }
+
+    var solicitudResp = donacionesClient.crearSolicitud(solicitudReq);
+    Long idSolicitud = solicitudResp != null ? solicitudResp.idSolicitud() : null;
+
+    // 2. Registrar cada Necesidad (bien) en el microservicio de donaciones
+    List<Map<String, Object>> bienes = (List<Map<String, Object>>) body.get("bienes");
+    if (bienes != null && !bienes.isEmpty()) {
+      for (Map<String, Object> bien : bienes) {
+        if (bien == null) continue;
+        Object idSubObj = bien.get("idSubcategoria");
+        Long idSubcategoria = null;
+        if (idSubObj instanceof Number) {
+          idSubcategoria = ((Number) idSubObj).longValue();
+        } else if (idSubObj != null) {
+          try { idSubcategoria = Long.parseLong(idSubObj.toString()); } catch (Exception ignored) {}
+        }
+
+        String descripcion = (String) bien.get("descripcion");
+        Object cantObj = bien.get("cantidad");
+        int cantidad = 1;
+        if (cantObj instanceof Number) {
+          cantidad = ((Number) cantObj).intValue();
+        } else if (cantObj != null) {
+          try { cantidad = Integer.parseInt(cantObj.toString()); } catch (Exception ignored) {}
+        }
+
+        String unidad = (String) bien.get("unidad");
+        if (unidad == null || unidad.isBlank() || "---".equals(unidad)) {
+          unidad = "UNIDADES";
+        }
+
+        Map<String, Object> solMap = new HashMap<>();
+        solMap.put("idSolicitud", idSolicitud);
+
+        Map<String, Object> subMap = new HashMap<>();
+        subMap.put("idSubcategoria", idSubcategoria);
+
+        Map<String, Object> necesidadReq = new HashMap<>();
+        necesidadReq.put("solicitudRequest", solMap);
+        necesidadReq.put("subcategoriaRequest", subMap);
+        necesidadReq.put("descripcion", descripcion != null ? descripcion : "");
+        necesidadReq.put("cantidad", cantidad);
+        necesidadReq.put("unidad", unidad.trim().toUpperCase());
+
+        donacionesClient.crearNecesidad(necesidadReq);
+      }
+    }
   }
 
   // ---- Entidades ----
@@ -165,5 +244,124 @@ public class DonacionesService {
 
   public EntidadBeneficiariaDTO entidad(Long idEntidad) {
     return donacionesClient.entidad(idEntidad);
+  }
+
+  public EntidadBeneficiariaDTO registrarEntidad(String razonSocial, String direccion, String telefono, String mail) {
+    return registrarEntidad(razonSocial, direccion, telefono, mail, null, null);
+  }
+
+  public EntidadBeneficiariaDTO registrarEntidad(String razonSocial, String direccion, String telefono, String mail, Double latitud, Double longitud) {
+    String cleanName = (razonSocial != null && !razonSocial.isBlank()) ? razonSocial.trim() : "Entidad Beneficiaria";
+    String cleanDir = (direccion != null && !direccion.isBlank()) ? direccion.trim() : "Sin direccion especificada";
+    String cleanTel = (telefono != null && !telefono.isBlank()) ? telefono.trim() : "011 0000-0000";
+
+    if (latitud == null || longitud == null) {
+      Double[] coords = geocodificarDireccion(cleanDir);
+      if (coords != null) {
+        latitud = coords[0];
+        longitud = coords[1];
+      }
+    }
+
+    Map<String, Object> request = new HashMap<>();
+    request.put("razonSocial", cleanName);
+    request.put("direccion", cleanDir);
+    request.put("telefono", cleanTel);
+    if (latitud != null) request.put("latitud", latitud);
+    if (longitud != null) request.put("longitud", longitud);
+
+    return donacionesClient.crearEntidadBeneficiaria(request);
+  }
+
+  // ---- Representantes ----
+
+  public List<RepresentanteDTO> listarRepresentantesDeEntidad(Long idEntidad) {
+    return donacionesClient.obtenerRepresentantesDeEntidad(idEntidad);
+  }
+
+  public RepresentanteDTO crearRepresentante(Long idEntidad, String nombre, String telefono, String mail, String whatsapp, String tipoContactoPreferido) {
+    String cleanName = (nombre != null && !nombre.isBlank()) ? nombre.trim() : "Representante";
+    String cleanTel = (telefono != null && !telefono.isBlank()) ? telefono.trim() : "";
+    String cleanMail = (mail != null && !mail.isBlank()) ? mail.trim() : "";
+    String cleanWsp = (whatsapp != null && !whatsapp.isBlank()) ? whatsapp.trim() : cleanTel;
+
+    String tipoContacto = (tipoContactoPreferido != null && !tipoContactoPreferido.isBlank())
+            ? tipoContactoPreferido.trim().toUpperCase()
+            : (!cleanMail.isEmpty() ? "MAIL" : (!cleanTel.isEmpty() ? "TELEFONO" : "MAIL"));
+
+    Map<String, Object> request = new HashMap<>();
+    request.put("idRepresentado", idEntidad);
+    request.put("tipoRepresentado", "ENTIDAD_BENEFICIARIA");
+    request.put("nombre", cleanName);
+    request.put("telefono", cleanTel);
+    request.put("mail", cleanMail);
+    request.put("whatsapp", cleanWsp);
+    request.put("tipoContactoPreferido", tipoContacto);
+
+    return donacionesClient.crearRepresentante(request);
+  }
+
+  public RepresentanteDTO actualizarRepresentante(Long idRepresentante, Long idEntidad, String nombre, String telefono, String mail, String whatsapp, String tipoContactoPreferido) {
+    String cleanName = (nombre != null && !nombre.isBlank()) ? nombre.trim() : "Representante";
+    String cleanTel = (telefono != null && !telefono.isBlank()) ? telefono.trim() : "";
+    String cleanMail = (mail != null && !mail.isBlank()) ? mail.trim() : "";
+    String cleanWsp = (whatsapp != null && !whatsapp.isBlank()) ? whatsapp.trim() : cleanTel;
+
+    String tipoContacto = (tipoContactoPreferido != null && !tipoContactoPreferido.isBlank())
+            ? tipoContactoPreferido.trim().toUpperCase()
+            : (!cleanMail.isEmpty() ? "MAIL" : (!cleanTel.isEmpty() ? "TELEFONO" : "MAIL"));
+
+    Map<String, Object> request = new HashMap<>();
+    request.put("idRepresentante", idRepresentante);
+    request.put("idRepresentado", idEntidad);
+    request.put("tipoRepresentado", "ENTIDAD_BENEFICIARIA");
+    request.put("nombre", cleanName);
+    request.put("telefono", cleanTel);
+    request.put("mail", cleanMail);
+    request.put("whatsapp", cleanWsp);
+    request.put("tipoContactoPreferido", tipoContacto);
+
+    return donacionesClient.actualizarRepresentante(idRepresentante, request);
+  }
+
+  public void eliminarRepresentante(Long idRepresentante) {
+    donacionesClient.eliminarRepresentante(idRepresentante);
+  }
+
+  private Double[] geocodificarDireccion(String direccion) {
+    try {
+      String query = direccion.trim();
+      if (!query.toLowerCase().contains("argentina")) {
+        query += ", Buenos Aires, Argentina";
+      }
+      String urlStr = "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
+              java.net.URLEncoder.encode(query, java.nio.charset.StandardCharsets.UTF_8);
+      java.net.URL url = new java.net.URI(urlStr).toURL();
+      java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
+      conn.setRequestMethod("GET");
+      conn.setRequestProperty("User-Agent", "DonaTrack-FrontendServer/1.0");
+      conn.setConnectTimeout(3000);
+      conn.setReadTimeout(3000);
+
+      if (conn.getResponseCode() == 200) {
+        try (java.io.InputStream is = conn.getInputStream()) {
+          String json = new String(is.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+          int latIdx = json.indexOf("\"lat\":\"");
+          int lonIdx = json.indexOf("\"lon\":\"");
+          if (latIdx != -1 && lonIdx != -1) {
+            latIdx += 7;
+            int latEnd = json.indexOf("\"", latIdx);
+            lonIdx += 7;
+            int lonEnd = json.indexOf("\"", lonIdx);
+            if (latEnd > latIdx && lonEnd > lonIdx) {
+              double lat = Double.parseDouble(json.substring(latIdx, latEnd));
+              double lon = Double.parseDouble(json.substring(lonIdx, lonEnd));
+              return new Double[]{lat, lon};
+            }
+          }
+        }
+      }
+    } catch (Exception ignored) {}
+    return null;
   }
 }

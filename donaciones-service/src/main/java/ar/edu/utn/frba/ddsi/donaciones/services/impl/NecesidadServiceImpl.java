@@ -15,9 +15,8 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.ConflictException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Subcategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Unidad;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.TipoEstadoNecesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.TipoEstadoNecesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.solicitudes.Solicitud;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.NecesidadRepository;
@@ -25,7 +24,6 @@ import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.NecesidadService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.SolicitudService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.SubcategoriaService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
-import lombok.AllArgsConstructor;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
@@ -54,8 +52,7 @@ public class NecesidadServiceImpl implements NecesidadService {
         this.necesidadRepository = necesidadRepository;
     }
 
-    // TODO Implementar esto bien
-    private String mensaje_solicitud = "La Necesidad aun no se encuentra asignada";
+    private final String mensaje_solicitud = "Se creó la necesidad correctamente";
 
     private void validateRequest(NecesidadRequest request) {
 
@@ -77,7 +74,7 @@ public class NecesidadServiceImpl implements NecesidadService {
     @Override
     public Necesidad getNecesidad(Long idNecesidad) {
         Necesidad necesidad = necesidadRepository.findByID(idNecesidad);
-        if(necesidad == null) throw new ResourceNotFoundException("La Necesidad" + idNecesidad + " no se encuentra en el repositorio");
+        if(necesidad == null) throw new ResourceNotFoundException("La Necesidad " + idNecesidad + " no se encuentra en el repositorio");
         return necesidad;
     }
     @Override
@@ -89,13 +86,13 @@ public class NecesidadServiceImpl implements NecesidadService {
         List<EstadoNecesidad> historialEstados = new ArrayList<>();
         historialResponse.forEach(
                 response ->
-            historialEstados.add(new EstadoNecesidad(
-                    response.idEstado(),
-                    response.idNecesidad(),
-                    response.timestamp(),
-                    this.getEstado(response.estado()),
-                    response.descripcion()
-            ))
+                        historialEstados.add(new EstadoNecesidad(
+                                response.idEstado(),
+                                response.idNecesidad(),
+                                response.timestamp(),
+                                this.getEstado(response.estado()),
+                                response.descripcion()
+                        ))
         );
         return historialEstados;
     }
@@ -120,7 +117,7 @@ public class NecesidadServiceImpl implements NecesidadService {
     public HistorialEstadoNecesidadResponse toResponse(Long idNecesidad, List<EstadoNecesidad> historialEstados) {
         return new HistorialEstadoNecesidadResponse(
                 idNecesidad,
-                historialEstados.stream().map(this::toResponse).toList()
+                historialEstados != null ? historialEstados.stream().map(this::toResponse).toList() : List.of()
         );
     }
     public EstadoNecesidadResponse toResponse(EstadoNecesidad estadoNecesidad) {
@@ -156,19 +153,19 @@ public class NecesidadServiceImpl implements NecesidadService {
             fechaRegistro
         );
 
-        necesidad = necesidadRepository.save(necesidad);
-
         LocalDateTime timestamp = LocalDateTime.now();
 
         EstadoNecesidad estadoNecesidad = new EstadoNecesidad(
                 null,
-                necesidad.getId(),
+                null,
                 timestamp,
                 estadoInicial,
-                mensaje_solicitud
+                "Se creó la necesidad correctamente"
         );
-        estadoNecesidad = necesidadRepository.actualizarEstado(estadoNecesidad);
         necesidad.agregarEstado(estadoNecesidad);
+
+        necesidad = necesidadRepository.save(necesidad);
+
         return toResponse(necesidad);
     }
 
@@ -194,9 +191,9 @@ public class NecesidadServiceImpl implements NecesidadService {
     @Override
     public ColeccionNecesidadesResponse findAll(LocalDate fechaInicio, LocalDate fechaFin) {
         List<NecesidadResponse> necesidades = necesidadRepository.findAll(fechaInicio, fechaFin)
-                                                .stream()
-                                                .map(this::toResponse)
-                                                .toList();
+                .stream()
+                .map(this::toResponse)
+                .toList();
         return new ColeccionNecesidadesResponse(fechaInicio, fechaFin, necesidades);
     }
 
@@ -205,6 +202,7 @@ public class NecesidadServiceImpl implements NecesidadService {
         Necesidad necesidad = this.getNecesidad(idNecesidad);
         return toResponse(necesidad);
     }
+
     @Override
     public NecesidadResponse findOrCreate(NecesidadRequest necesidadRequest) {
         if (necesidadRequest == null) return null;
@@ -214,6 +212,7 @@ public class NecesidadServiceImpl implements NecesidadService {
         Necesidad necesidad = necesidadRepository.findByID(necesidadRequest.idNecesidad());
         return necesidad != null ? toResponse(necesidad) : create(necesidadRequest);
     }
+
     @Override
     public NecesidadesSegunSolicitudResponse findBySolicitud(Long idSolicitud) {
         List<NecesidadResponse> necesidades = necesidadRepository.findBySolicitud(idSolicitud)
@@ -230,9 +229,9 @@ public class NecesidadServiceImpl implements NecesidadService {
     public NecesidadesSegunEstadoResponse findByEstado(String estado, LocalDate fechaInicio, LocalDate fechaFin) {
         TipoEstadoNecesidad tipoEstadoNecesidad = this.getEstado(estado);
         List<NecesidadResponse> necesidades = necesidadRepository.findByEstado(tipoEstadoNecesidad.name(), fechaInicio, fechaFin)
-                                                .stream()
-                                                .map(this::toResponse)
-                                                .toList();
+                .stream()
+                .map(this::toResponse)
+                .toList();
         return new NecesidadesSegunEstadoResponse(
                 estado,
                 fechaInicio,
@@ -261,6 +260,7 @@ public class NecesidadServiceImpl implements NecesidadService {
     public void delete(Long idNecesidad) {
         necesidadRepository.delete(idNecesidad);
     }
+
     @Override
     public void deleteBySolicitud(Long idSolicitud) {
         this.findBySolicitud(idSolicitud)
@@ -269,6 +269,7 @@ public class NecesidadServiceImpl implements NecesidadService {
                 .map(NecesidadResponse::idNecesidad)
                 .forEach(this::delete);
     }
+
     @Override
     public void deleteBySubcategoria(Long idSubcategoria) {
         this.findBySubcategoria(idSubcategoria, null, null)

@@ -9,16 +9,17 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "Estado_Solicitud")
+@Table(name = "estado_solicitud")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class EstadoSolicitud {
 
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Transient // Para el repositorio en memoria
+    @Transient
     private Long idSolicitud;
 
     private LocalDateTime timestamp;
