@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.frontendserver.dto.EstadoColaImportacionDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.ImportacionProgresoDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.BienDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.CategoriaDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.CambioEstadoDonacionSegmentadaRequestDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.ColeccionBienesDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.ColeccionCategoriasDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.ColeccionDonacionesSegmentadasDTO;
@@ -119,6 +120,12 @@ public class DonacionesClient extends ApiClient {
     return llamar(() -> http.get().uri("/donaciones/segmentadas")
         .headers(this::auth).retrieve()
         .body(ColeccionDonacionesSegmentadasDTO.class));
+  }
+
+  public void cambiarEstadoDonacionSegmentada(Long id, CambioEstadoDonacionSegmentadaRequestDTO request) {
+    ejecutar(() -> http.post().uri("/donaciones/segmentadas/{id}/estado", id)
+        .headers(this::auth).contentType(MediaType.APPLICATION_JSON)
+        .body(request).retrieve().toBodilessEntity());
   }
 
   public PropuestasDashboardResponseDTO propuestasDeAsignacion() {

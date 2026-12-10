@@ -145,7 +145,7 @@
       <h2 id="reg-donacion-title" class="section-title"><span aria-hidden="true">🎁</span> Registrar donación</h2>
       <p class="section-sub">Completá los bienes que el donante está entregando en el depósito.</p>
 
-      <form th:action="@{/admin/donaciones}" th:object="${donacionForm}" method="post">
+      <form th:action="@{/admin/donaciones}" th:object="${donacionForm}" method="post" enctype="multipart/form-data">
 
         <div class="form-grid">
           <div class="field">
@@ -221,6 +221,12 @@
                 <label for="b1-cant">Cantidad <span class="req" aria-hidden="true">*</span></label>
                 <input class="input" id="b1-cant" type="number" min="0.1" step="0.1" th:field="*{bienes[0].cantidad}">
               </div>
+              <div class="field">
+                <label for="b1-foto">Imagen del bien <span class="text-muted">(opcional)</span></label>
+                <input class="input" id="b1-foto" type="file" name="bienes[0].foto"
+                       accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+                <small class="hint">JPG o PNG, hasta 5 MB.</small>
+              </div>
               <div class="field bien-nuevo">
                 <label for="b1-tipo">Tipo de bien <span class="req" aria-hidden="true">*</span></label>
                 <select class="input" id="b1-tipo" th:field="*{bienes[0].tipoBien}">
@@ -238,7 +244,7 @@
                 </select>
               </div>
               <div class="field bien-perecedero">
-                <label for="b1-vto">Fecha de vencimiento <span class="text-muted">(solo perecederos)</span></label>
+                <label for="b1-vto">Fecha de vencimiento <span class="req" aria-hidden="true">*</span> <span class="text-muted">(solo perecederos)</span></label>
                 <input class="input" id="b1-vto" type="date" th:field="*{bienes[0].fechaVencimiento}">
               </div>
             </div>
@@ -287,8 +293,10 @@
       var tipoNuevo = bloque.querySelector('[name$=".tipoBien"]');
       var opcionExistente = selectorExistente.options[selectorExistente.selectedIndex];
       var tipo = esExistente ? (opcionExistente ? opcionExistente.dataset.tipo : '') : tipoNuevo.value;
+      var fechaVencimiento = bloque.querySelector('[name$=".fechaVencimiento"]');
       bloque.querySelector('.bien-estado-uso').hidden = tipo !== 'ESTADO_USO';
       bloque.querySelector('.bien-perecedero').hidden = tipo !== 'PERECEDERO';
+      fechaVencimiento.required = tipo === 'PERECEDERO';
     }
 
     function configurarBloqueBien(bloque) {

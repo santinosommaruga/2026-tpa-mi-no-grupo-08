@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones;
 
+import org.springframework.web.multipart.MultipartFile;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,6 +29,7 @@ public class DonacionForm {
     private Double cantidad = 1.0;
     private Boolean usado = false;
     private String fechaVencimiento;
+    private MultipartFile foto;
 
     public String getModoBien() { return modoBien; }
     public void setModoBien(String modoBien) { this.modoBien = modoBien; }
@@ -51,5 +54,8 @@ public class DonacionForm {
 
     public String getFechaVencimiento() { return fechaVencimiento; }
     public void setFechaVencimiento(String fechaVencimiento) { this.fechaVencimiento = fechaVencimiento; }
+
+    public MultipartFile getFoto() { return foto; }
+    public void setFoto(MultipartFile foto) { this.foto = foto; }
   }
 }

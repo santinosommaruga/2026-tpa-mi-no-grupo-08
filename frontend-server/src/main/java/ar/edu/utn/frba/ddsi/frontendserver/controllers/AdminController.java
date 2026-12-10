@@ -1,11 +1,14 @@
 package ar.edu.utn.frba.ddsi.frontendserver.controllers;
 
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.CategoriaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionForm;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionPendienteAsignacionDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionSegmentadaDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteForm;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.PropuestaAsignacionResponseDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.PropuestasDashboardResponseDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.SubcategoriaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.incentivos.MesRankingDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.CamionDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.CamionForm;
@@ -27,7 +30,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/admin")
@@ -137,16 +147,102 @@ public class AdminController {
     }
 
     @GetMapping("/deposito")
-    public String deposito(Model model) {
+    public String deposito(@RequestParam(name = "categoriaId", required = false) Long categoriaId,
+                           @RequestParam(name = "subcategoriaId", required = false) Long subcategoriaId,
+                           @RequestParam(name = "vencimientoDesde", required = false) LocalDate vencimientoDesde,
+                           @RequestParam(name = "vencimientoHasta", required = false) LocalDate vencimientoHasta,
+                           @RequestParam(name = "donante", required = false) String donante,
+                           Model model) {
         model.addAttribute("titulo", "Donaciones en Depósito");
         model.addAttribute("paginaActiva", "deposito");
+        model.addAttribute("donacionesSegmentadas", List.of());
+        model.addAttribute("donantesPorId", Map.of());
+        model.addAttribute("subcategoriasPorId", Map.of());
+        model.addAttribute("categoriasDeposito", List.of());
+        model.addAttribute("subcategoriasDeposito", List.of());
+        model.addAttribute("totalDonaciones", 0);
+        model.addAttribute("categoriaSeleccionada", categoriaId);
+        model.addAttribute("subcategoriaSeleccionada", subcategoriaId);
+        model.addAttribute("vencimientoDesde", vencimientoDesde);
+        model.addAttribute("vencimientoHasta", vencimientoHasta);
+        model.addAttribute("donanteBuscado", donante);
         try {
-            List<DonacionSegmentadaDTO> donaciones = donacionesService.donacionesEnDeposito();
-            model.addAttribute("donacionesSegmentadas", donaciones);
+            List<DonacionSegmentadaDTO> todasLasDonaciones = donacionesService.donacionesEnDeposito();
+            List<DonanteDTO> donantes = donacionesService.listarDonantes();
+            List<SubcategoriaDTO> subcategorias = donacionesService.todasLasSubcategorias();
+            Map<Long, DonanteDTO> donantesPorId = donantes.stream().collect(
+                Collectors.toMap(DonanteDTO::idDonante, Function.identity()));
+            Map<Long, SubcategoriaDTO> subcategoriasPorId = subcategorias.stream().collect(
+                Collectors.toMap(SubcategoriaDTO::idSubcategoria, Function.identity()));
+            List<CategoriaDTO> categorias = subcategorias.stream()
+                .map(SubcategoriaDTO::categoriaResponse)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap(CategoriaDTO::idCategoria, Function.identity(), (primera, ignorada) -> primera))
+                .values().stream()
+                .sorted(Comparator.comparing(CategoriaDTO::nombre, String.CASE_INSENSITIVE_ORDER))
+                .toList();
+
+            String busquedaDonante = donante == null ? "" : donante.trim().toLowerCase(Locale.ROOT);
+            String busquedaDocumento = donante == null ? "" : donante.replaceAll("\\D", "");
+            List<DonacionSegmentadaDTO> donacionesFiltradas = todasLasDonaciones.stream()
+                .filter(donacion -> {
+                    SubcategoriaDTO subcategoria = subcategoriasPorId.get(donacion.idSubcategoria());
+                    DonanteDTO donanteDTO = donantesPorId.get(donacion.idDonante());
+                    boolean coincideCategoria = categoriaId == null || (subcategoria != null
+                        && subcategoria.categoriaResponse() != null
+                        && Objects.equals(categoriaId, subcategoria.categoriaResponse().idCategoria()));
+                    boolean coincideSubcategoria = subcategoriaId == null
+                        || Objects.equals(subcategoriaId, donacion.idSubcategoria());
+                    boolean coincideDonante = busquedaDonante.isEmpty() || (donanteDTO != null
+                        && ((donanteDTO.nombreORazonSocial() != null
+                            && donanteDTO.nombreORazonSocial().toLowerCase(Locale.ROOT).contains(busquedaDonante))
+                            || (!busquedaDocumento.isEmpty() && donanteDTO.numeroDocumentoOCuil() != null
+                            && donanteDTO.numeroDocumentoOCuil().toString().contains(busquedaDocumento))));
+                    boolean coincideVencimiento = donacion.itemsADonar() != null && donacion.itemsADonar().stream()
+                        .anyMatch(item -> item.fechaVencimiento() != null
+                            && (vencimientoDesde == null || !item.fechaVencimiento().isBefore(vencimientoDesde))
+                            && (vencimientoHasta == null || !item.fechaVencimiento().isAfter(vencimientoHasta)));
+                    boolean sinFiltroVencimiento = vencimientoDesde == null && vencimientoHasta == null;
+                    return coincideCategoria && coincideSubcategoria && coincideDonante
+                        && (sinFiltroVencimiento || coincideVencimiento);
+                })
+                .toList();
+
+            model.addAttribute("donacionesSegmentadas", donacionesFiltradas);
+            model.addAttribute("donantesPorId", donantesPorId);
+            model.addAttribute("subcategoriasPorId", subcategoriasPorId);
+            model.addAttribute("categoriasDeposito", categorias);
+            model.addAttribute("subcategoriasDeposito", subcategorias);
+            model.addAttribute("totalDonaciones", donacionesFiltradas.size());
         } catch (ApiException | ServicioNoDisponibleException e) {
             model.addAttribute("errorServicio", e.getMessage());
         }
         return "admin/deposito";
+    }
+
+    @PostMapping("/deposito/{idDonacionSegmentada}/vencida")
+    public String marcarDonacionVencida(@PathVariable Long idDonacionSegmentada,
+                                        @RequestParam(name = "categoriaId", required = false) Long categoriaId,
+                                        @RequestParam(name = "subcategoriaId", required = false) Long subcategoriaId,
+                                        @RequestParam(name = "vencimientoDesde", required = false) LocalDate vencimientoDesde,
+                                        @RequestParam(name = "vencimientoHasta", required = false) LocalDate vencimientoHasta,
+                                        @RequestParam(name = "donante", required = false) String donante,
+                                        RedirectAttributes redirectAttributes) {
+        try {
+            donacionesService.marcarDonacionVencida(idDonacionSegmentada);
+            redirectAttributes.addFlashAttribute("mensaje",
+                "La donación #" + idDonacionSegmentada + " se marcó como vencida.");
+            redirectAttributes.addFlashAttribute("tipoMensaje", "success");
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
+            redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
+        }
+        redirectAttributes.addAttribute("categoriaId", categoriaId);
+        redirectAttributes.addAttribute("subcategoriaId", subcategoriaId);
+        redirectAttributes.addAttribute("vencimientoDesde", vencimientoDesde);
+        redirectAttributes.addAttribute("vencimientoHasta", vencimientoHasta);
+        redirectAttributes.addAttribute("donante", donante);
+        return "redirect:/admin/deposito";
     }
 
     @GetMapping("/asignacion")

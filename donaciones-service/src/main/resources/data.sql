@@ -195,6 +195,9 @@ CREATE TABLE estado_entrega_fotos (
 CREATE TABLE solicitud (
                            id BIGINT AUTO_INCREMENT PRIMARY KEY,
                            fecha_registro DATE,
+                           tipo_solicitud VARCHAR(50),
+                           tipo_estado_solicitud VARCHAR(50),
+                           tipo_plazo_solicitud VARCHAR(50),
                            entidad_beneficiaria_id BIGINT,
                            CONSTRAINT FK_Solicitud_Entidad FOREIGN KEY (entidad_beneficiaria_id) REFERENCES entidad_beneficiaria (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -273,6 +276,34 @@ INSERT INTO entidad_beneficiaria (id, razon_social, direccion, telefono, latitud
                                                                                                 (3, 'Escuela Rural N°10 La Esperanza', 'Ruta 8 Km 65, Exaltación de la Cruz', '02323-491200', -34.3310, -59.0830),
                                                                                                 (4, 'Centro Comunitario Esperanza Barrial', 'Av. Perón 3200, La Matanza', '011-4696-8800', -34.7210, -58.5620);
 
+-- Representante de prueba para recibir notificaciones de asignación
+INSERT INTO representante (id, nombre, entidad_beneficiaria_id) VALUES
+                                                                    (1, 'Representante de prueba', 1);
+
+INSERT INTO contacto (id, contacto, tipo_contacto_enum, preferido, Representante_ID) VALUES
+                                                                                         (1, 'litovchenko5108@gmail.com', 'MAIL', TRUE, 1);
+
+INSERT INTO contacto (id, contacto, tipo_contacto_enum, preferido, Donante_ID) VALUES
+                                                                                  (2, 'litovchenko5108@gmail.com', 'MAIL', TRUE, 1);
+
+-- Solicitudes y necesidades activas para probar el matchmaking
+INSERT INTO solicitud (id, fecha_registro, tipo_solicitud, tipo_estado_solicitud, tipo_plazo_solicitud, entidad_beneficiaria_id) VALUES
+                                                                          (1, CURDATE(), 'EXTRAORDINARIO', 'PENDIENTE', 'INMEDIATO', 1),
+                                                                          (2, CURDATE(), 'RECURRENTE', 'PENDIENTE', 'MENSUAL', 2),
+                                                                          (3, CURDATE(), 'EXTRAORDINARIO', 'PENDIENTE', 'SEMANAL', 3),
+                                                                          (4, CURDATE(), 'RECURRENTE', 'PENDIENTE', 'MENSUAL', 4);
+
+INSERT INTO necesidad (id, descripcion, cantidad, unidad, estado_actual, fecha_registro, Subcategoria_ID, Solicitud_ID) VALUES
+                                                                  (1, 'Paquetes de fideos para comedor comunitario', 200, 'UNIDADES', 'NO_CUBIERTA', CURDATE(), 1, 1),
+                                                                  (2, 'Camperas de abrigo para niños', 40, 'UNIDADES', 'NO_CUBIERTA', CURDATE(), 2, 2),
+                                                                  (3, 'Sillas escolares para aulas rurales', 30, 'UNIDADES', 'NO_CUBIERTA', CURDATE(), 3, 3),
+                                                                  (4, 'Botiquines y gasas para atención comunitaria', 15, 'UNIDADES', 'PARCIALMENTE_CUBIERTA', CURDATE(), 4, 4),
+                                                                  (5, 'Kits de higiene personal para familias', 20, 'UNIDADES', 'NO_CUBIERTA', CURDATE(), 5, 1),
+                                                                  (6, 'Fideos secos para preparar viandas', 80, 'UNIDADES', 'NO_CUBIERTA', CURDATE(), 1, 2),
+                                                                  (7, 'Paquetes de tallarines para comedor escolar', 120, 'UNIDADES', 'PARCIALMENTE_CUBIERTA', CURDATE(), 1, 3),
+                                                                  (8, 'Fideos secos variados para familias', 60, 'UNIDADES', 'NO_CUBIERTA', CURDATE(), 1, 4),
+                                                                  (9, 'Fideos para reforzar las viandas del comedor', 150, 'UNIDADES', 'NO_CUBIERTA', CURDATE(), 1, 1);
+
 -- 6. Donaciones
 INSERT INTO donacion (id, Donante_ID, fecha_registro, descripcion) VALUES
                                                                        (1, 1, CURDATE(), 'Donación de alimentos para comedores comunitarios'),
@@ -291,7 +322,7 @@ INSERT INTO item_donacion (id, Bien_ID, cantidad, usado, fecha_vencimiento, path
 
 -- 8. Donaciones Segmentadas (Con peso, alto_m, ancho_m, profundidad_m)
 INSERT INTO donacion_segmentada (id, Donacion_ID, Subcategoria_ID, Donante_ID, estado_actual, unidad, cantidad, peso, alto_m, ancho_m, profundidad_m, fecha_registro) VALUES
-                                                                                                                                                                          (1, 1, 1, 1, 'ENTREGADA', 'UNIDADES', 120.0, 15.0, 0.5, 0.4, 0.3, CURDATE()),
+                                                                                                                                                                          (1, 1, 1, 1, 'EN_DEPOSITO', 'UNIDADES', 120.0, 15.0, 0.5, 0.4, 0.3, CURDATE()),
                                                                                                                                                                           (2, 2, 2, 2, 'ENTREGADA', 'UNIDADES', 80.0, 25.0, 0.8, 0.6, 0.4, CURDATE()),
                                                                                                                                                                           (3, 3, 3, 3, 'ENTREGADA', 'UNIDADES', 45.0, 60.0, 1.2, 0.8, 0.6, CURDATE()),
                                                                                                                                                                           (4, 4, 4, 4, 'ENTREGADA', 'UNIDADES', 30.0, 10.0, 0.4, 0.3, 0.2, CURDATE()),
@@ -307,7 +338,7 @@ INSERT INTO donacion_segmentada_item_donacion (donacion_segmentada_id, item_dona
 
 -- 10. Trazabilidad de Estados
 INSERT INTO estado_donacion_segmentada (id, estado, timestamp, descripcion, Donacion_Segmentada_ID) VALUES
-                                                                                                        (1, 'ENTREGADA', NOW(), 'Donación entregada a la entidad beneficiaria', 1),
+                                                                                                        (1, 'EN_DEPOSITO', NOW(), 'Donación disponible para asignación', 1),
                                                                                                         (2, 'ENTREGADA', NOW(), 'Donación entregada a la entidad beneficiaria', 2),
                                                                                                         (3, 'ENTREGADA', NOW(), 'Donación entregada a la entidad beneficiaria', 3),
                                                                                                         (4, 'ENTREGADA', NOW(), 'Donación entregada a la entidad beneficiaria', 4),

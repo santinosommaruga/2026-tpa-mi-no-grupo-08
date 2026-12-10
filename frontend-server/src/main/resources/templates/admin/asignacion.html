@@ -119,7 +119,7 @@
             <button th:each="entry, iter : ${donacionActual.porAlgoritmo}"
                     type="button" role="tab"
                     th:id="'tab-algo-' + ${iter.index}"
-                    th:attr="aria-selected=${(!tieneCoincidencias and iter.index == 0) ? 'true' : 'false'},aria-controls='panel-algo-' + ${iter.index},tabindex=${(!tieneCoincidencias and iter.index == 0) ? '0' : '-1'}"
+                    th:attr="aria-selected=${(!tieneCoincidencias and iter.index == 0) ? 'true' : 'false'},aria-controls='panel-algo-' + ${iter.index},tabindex=${(!tieneCoincidencias and iter.index == 0) ? '0' : '-1'},data-algoritmo=${entry.key},data-cantidad-propuestas=${#lists.size(entry.value)}"
                     th:text="${entry.key} + ' (' + ${#lists.size(entry.value)} + ')'">Algoritmo (0)</button>
           </div>
 
@@ -131,8 +131,8 @@
               <div style="display:grid;gap:var(--space-3)">
                 <div th:each="p, iter : ${donacionActual.coincidencias}"
                      class="rank-item"
-                     th:classappend="${propuestaSeleccionada != null and propuestaSeleccionada.id == p.id} ? 'selected'"
-                     th:attr="data-propuesta-id=${p.id},
+                     th:classappend="${propuestaSeleccionada != null and propuestaSeleccionada.idNecesidad == p.idNecesidad} ? 'selected'"
+                     th:attr="data-propuesta-id=${p.id},data-necesidad-id=${p.idNecesidad},
                               data-entidad=${p.nombreEntidadBeneficiaria ?: 'Entidad #' + p.idEntidadBeneficiaria},
                               data-necesidad=${(p.descripcionNecesidad ?: 'Necesidad #' + p.idNecesidad) + (p.cantidadNecesidad != null ? ' · ' + p.cantidadNecesidad + ' ' + (p.unidadNecesidad ?: '') : '')},
                               data-score=${#numbers.formatDecimal((p.score != null ? p.score : 0) * 100, 1, 0)}">
@@ -140,7 +140,7 @@
                   <div class="r-body">
                     <strong th:text="${p.nombreEntidadBeneficiaria ?: 'Entidad #' + p.idEntidadBeneficiaria}">Comedor</strong>
                     <span class="badge badge-success no-dot badge-seleccionada"
-                          th:hidden="${propuestaSeleccionada == null or propuestaSeleccionada.id != p.id}">✓ Seleccionada</span>
+                          th:hidden="${propuestaSeleccionada == null or propuestaSeleccionada.idNecesidad != p.idNecesidad}">✓ Seleccionada</span>
                     <br>
                     <span class="text-small text-muted" th:text="${p.direccionEntidadBeneficiaria ?: 'Dirección no informada'}">Escobar, Buenos Aires</span><br>
                     <span class="text-small"
@@ -155,7 +155,12 @@
                   <div style="display:grid;gap:4px;justify-items:center" class="r-actions">
                     <span class="badge badge-success no-dot" title="Aparece en el Top 10 de todos los algoritmos">✓ Coincide</span>
                     <button class="btn btn-outline btn-sm btn-seleccionar" type="button"
-                            th:attr="data-propuesta-id=${p.id}">Seleccionar</button>
+                            th:attr="data-propuesta-id=${p.id},data-necesidad-id=${p.idNecesidad},
+                                     data-entidad=${p.nombreEntidadBeneficiaria ?: 'Entidad #' + p.idEntidadBeneficiaria},
+                                     data-necesidad=${(p.descripcionNecesidad ?: 'Necesidad #' + p.idNecesidad) + (p.cantidadNecesidad != null ? ' · ' + p.cantidadNecesidad + ' ' + (p.unidadNecesidad ?: '') : '')},
+                                     data-score=${#numbers.formatDecimal((p.score != null ? p.score : 0) * 100, 1, 0)},
+                                     aria-pressed=${propuestaSeleccionada != null and propuestaSeleccionada.idNecesidad == p.idNecesidad}"
+                            th:text="${propuestaSeleccionada != null and propuestaSeleccionada.idNecesidad == p.idNecesidad} ? '✓ Seleccionada' : 'Seleccionar'">Seleccionar</button>
                   </div>
                 </div>
               </div>
@@ -168,36 +173,41 @@
                role="tabpanel"
                th:attr="aria-labelledby='tab-algo-' + ${iter.index}"
                th:hidden="${tieneCoincidencias or iter.index != 0}">
-            <div class="table-wrap">
-              <table class="table" style="min-width:560px">
-                <caption class="visually-hidden" th:text="'Ranking de ' + ${entry.key}">Ranking</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">#</th>
-                    <th scope="col">Entidad</th>
-                    <th scope="col">Ubicación</th>
-                    <th scope="col">Necesidad</th>
-                    <th scope="col">Puntaje</th>
-                    <th scope="col"><span class="visually-hidden">Acción</span></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr th:each="p, rIter : ${entry.value}">
-                    <td th:text="${rIter.count}">1</td>
-                    <td class="cell-strong" th:text="${p.nombreEntidadBeneficiaria ?: 'Entidad #' + p.idEntidadBeneficiaria}">Entidad</td>
-                    <td th:text="${p.direccionEntidadBeneficiaria ?: '—'}">Dirección</td>
-                    <td th:text="${(p.descripcionNecesidad ?: 'Necesidad #' + p.idNecesidad) + (p.cantidadNecesidad != null ? ' · ' + p.cantidadNecesidad + ' ' + (p.unidadNecesidad ?: '') : '')}">Necesidad</td>
-                    <td><strong th:text="${#numbers.formatDecimal(p.score != null ? p.score : 0, 1, 'POINT', 2, 'COMMA')}">0,98</strong></td>
-                    <td>
-                      <button class="btn btn-outline btn-sm btn-seleccionar" type="button"
-                              th:attr="data-propuesta-id=${p.id},
-                                       data-entidad=${p.nombreEntidadBeneficiaria ?: 'Entidad #' + p.idEntidadBeneficiaria},
-                                       data-necesidad=${(p.descripcionNecesidad ?: 'Necesidad #' + p.idNecesidad) + (p.cantidadNecesidad != null ? ' · ' + p.cantidadNecesidad + ' ' + (p.unidadNecesidad ?: '') : '')},
-                                       data-score=${#numbers.formatDecimal((p.score != null ? p.score : 0) * 100, 1, 0)}">Seleccionar</button>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+            <div style="display:grid;gap:var(--space-3)">
+              <div th:each="p, rIter : ${entry.value}"
+                   class="rank-item"
+                   th:classappend="${propuestaSeleccionada != null and propuestaSeleccionada.idNecesidad == p.idNecesidad} ? 'selected'"
+                   th:attr="data-propuesta-id=${p.id},data-necesidad-id=${p.idNecesidad},
+                            data-entidad=${p.nombreEntidadBeneficiaria ?: 'Entidad #' + p.idEntidadBeneficiaria},
+                            data-necesidad=${(p.descripcionNecesidad ?: 'Necesidad #' + p.idNecesidad) + (p.cantidadNecesidad != null ? ' · ' + p.cantidadNecesidad + ' ' + (p.unidadNecesidad ?: '') : '')},
+                            data-score=${#numbers.formatDecimal((p.score != null ? p.score : 0) * 100, 1, 0)}">
+                <span class="pos" aria-hidden="true" th:text="${rIter.count}">1</span>
+                <div class="r-body">
+                  <strong th:text="${p.nombreEntidadBeneficiaria ?: 'Entidad #' + p.idEntidadBeneficiaria}">Entidad</strong>
+                  <span class="badge badge-success no-dot badge-seleccionada"
+                        th:hidden="${propuestaSeleccionada == null or propuestaSeleccionada.idNecesidad != p.idNecesidad}">✓ Seleccionada</span>
+                  <br>
+                  <span class="text-small text-muted" th:text="${p.direccionEntidadBeneficiaria ?: 'Dirección no informada'}">Dirección</span><br>
+                  <span class="text-small"
+                        th:text="${(p.tipoSolicitud != null ? 'Solicitud ' + p.tipoSolicitud.toLowerCase() : 'Necesidad') + (p.tipoPlazoSolicitud != null ? ' (' + p.tipoPlazoSolicitud.toLowerCase() + ')' : '') + ': ' + (p.descripcionNecesidad ?: '—') + (p.cantidadNecesidad != null ? ' · ' + p.cantidadNecesidad + ' ' + (p.unidadNecesidad ?: '') : '')}">
+                    Necesidad
+                  </span>
+                </div>
+                <div class="score">
+                  <span class="s-num" th:text="${#numbers.formatDecimal((p.score != null ? p.score : 0) * 100, 1, 0)}">98</span>
+                  <span class="s-lbl">Puntaje</span>
+                </div>
+                <div style="display:grid;gap:4px;justify-items:center" class="r-actions">
+                  <span class="badge badge-success no-dot" th:if="${p.coincideConTodos}" title="Aparece en el Top 10 de todos los algoritmos">✓ Coincide</span>
+                  <button class="btn btn-outline btn-sm btn-seleccionar" type="button"
+                          th:attr="data-propuesta-id=${p.id},data-necesidad-id=${p.idNecesidad},
+                                   data-entidad=${p.nombreEntidadBeneficiaria ?: 'Entidad #' + p.idEntidadBeneficiaria},
+                                   data-necesidad=${(p.descripcionNecesidad ?: 'Necesidad #' + p.idNecesidad) + (p.cantidadNecesidad != null ? ' · ' + p.cantidadNecesidad + ' ' + (p.unidadNecesidad ?: '') : '')},
+                                   data-score=${#numbers.formatDecimal((p.score != null ? p.score : 0) * 100, 1, 0)},
+                                   aria-pressed=${propuestaSeleccionada != null and propuestaSeleccionada.idNecesidad == p.idNecesidad}"
+                          th:text="${propuestaSeleccionada != null and propuestaSeleccionada.idNecesidad == p.idNecesidad} ? '✓ Seleccionada' : 'Seleccionar'">Seleccionar</button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -282,6 +292,8 @@
 
       function seleccionarPropuesta(id, entidad, necesidad, score) {
         if (!id) return;
+        var btnSeleccionado = document.querySelector('.btn-seleccionar[data-propuesta-id="' + id + '"]');
+        var necesidadId = btnSeleccionado ? btnSeleccionado.getAttribute('data-necesidad-id') : null;
         if (inputPropuesta) inputPropuesta.value = id;
         if (modalEntidad && entidad) modalEntidad.textContent = entidad;
         if (modalNecesidad && necesidad) modalNecesidad.textContent = necesidad;
@@ -289,25 +301,40 @@
         if (btnAbrirConfirmar) btnAbrirConfirmar.disabled = false;
 
         document.querySelectorAll('.rank-item').forEach(function (item) {
-          var match = item.getAttribute('data-propuesta-id') === String(id);
+          var match = necesidadId
+            ? item.getAttribute('data-necesidad-id') === necesidadId
+            : item.getAttribute('data-propuesta-id') === String(id);
           item.classList.toggle('selected', match);
           var badge = item.querySelector('.badge-seleccionada');
           if (badge) badge.hidden = !match;
+          var itemButton = item.querySelector('.btn-seleccionar');
+          if (itemButton) {
+            itemButton.setAttribute('aria-pressed', String(match));
+            itemButton.textContent = match ? '✓ Seleccionada' : 'Seleccionar';
+          }
         });
       }
 
       document.querySelectorAll('.btn-seleccionar').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var id = btn.getAttribute('data-propuesta-id');
-          var card = btn.closest('.rank-item');
-          var entidad = btn.getAttribute('data-entidad') || (card ? card.getAttribute('data-entidad') : '');
-          var necesidad = btn.getAttribute('data-necesidad') || (card ? card.getAttribute('data-necesidad') : '');
-          var score = btn.getAttribute('data-score') || (card ? card.getAttribute('data-score') : '0');
+        var card = btn.closest('.rank-item');
+        var entidad = btn.getAttribute('data-entidad') || (card ? card.getAttribute('data-entidad') : '');
+        var necesidad = btn.getAttribute('data-necesidad') || (card ? card.getAttribute('data-necesidad') : '');
+        var score = btn.getAttribute('data-score') || (card ? card.getAttribute('data-score') : '0');
           seleccionarPropuesta(id, entidad, necesidad, score);
           if (btnAbrirConfirmar) {
             btnAbrirConfirmar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }
         });
+      });
+
+      document.querySelectorAll('.pill-tabs [role="tab"][data-algoritmo]').forEach(function (tab) {
+        var nombre = tab.getAttribute('data-algoritmo')
+          .replace(/[_-]+/g, ' ')
+          .toLowerCase();
+        tab.textContent = nombre.charAt(0).toUpperCase() + nombre.slice(1)
+          + ' (' + tab.getAttribute('data-cantidad-propuestas') + ')';
       });
 
       // Modal de confirmación
