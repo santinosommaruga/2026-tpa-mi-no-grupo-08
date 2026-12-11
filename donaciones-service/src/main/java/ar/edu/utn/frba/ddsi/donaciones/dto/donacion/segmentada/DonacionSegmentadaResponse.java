@@ -20,6 +20,11 @@ public record DonacionSegmentadaResponse(
         String estado,
         LocalDate fechaRegistro,
         HistorialEstadoDonacionSegmentadaResponse historialEstados,
-        HistorialEstadoEntregaDonacionSegmentadaResponse historialEntregas
+        HistorialEstadoEntregaDonacionSegmentadaResponse historialEntregas,
+        // Para mostrarla en el panel del donante sin pedir cada dato por separado
+        String categoria,
+        String subcategoria,
+        Long idEntidadBeneficiaria,
+        String entidadBeneficiaria
 ) {}
 

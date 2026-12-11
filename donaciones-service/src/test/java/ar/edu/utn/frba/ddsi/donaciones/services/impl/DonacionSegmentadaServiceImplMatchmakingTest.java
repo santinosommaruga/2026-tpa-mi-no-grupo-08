@@ -118,7 +118,8 @@ public class DonacionSegmentadaServiceImplMatchmakingTest {
                 necesidadRepository,
                 propuestaAsignacionRepository,
                 algoritmos,
-                notificacionAsignacionService
+                notificacionAsignacionService,
+                org.mockito.Mockito.mock(org.springframework.context.ApplicationEventPublisher.class)
         );
     }
 

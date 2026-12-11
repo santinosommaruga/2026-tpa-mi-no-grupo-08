@@ -5,152 +5,98 @@
 
       <div th:replace="~{fragments/ui :: encabezado(icono='🏢', titulo='Entidades Beneficiarias Registradas', subtitulo='Conocé las organizaciones que reciben donaciones y sus necesidades actuales.')}"></div>
 
-      <!-- REQ 6: navegación por entidades registradas -->
-      <form class="card card-pad" aria-label="Búsqueda y filtros de entidades">
+      <!-- REQ 6: navegación por entidades registradas, con búsqueda y filtros reales -->
+      <p th:if="${errorServicio}" class="banner banner-danger" role="alert"><span aria-hidden="true">⚠</span> <span th:text="${errorServicio}">Error</span></p>
+      <form class="card card-pad" method="get" th:action="@{/donante/entidades}" aria-label="Búsqueda y filtros de entidades"
+            data-cargando="Buscando…" data-skeleton="#listado-entidades">
         <div class="filters filters-search">
           <div class="field">
             <label class="visually-hidden" for="buscar-entidad">Buscar entidades</label>
             <div class="input-icon-wrap">
               <span class="in-ico" aria-hidden="true">🔍</span>
-              <input class="input" id="buscar-entidad" type="search" placeholder="Buscar entidades…">
+              <input class="input" id="buscar-entidad" name="q" type="search" placeholder="Buscar por nombre o dirección…" th:value="${q}">
             </div>
           </div>
           <div class="field">
-            <label class="visually-hidden" for="tipo-entidad">Tipo de entidad</label>
-            <select class="input" id="tipo-entidad">
-              <option>Tipo de entidad</option>
-              <option>Escuela</option>
-              <option>Comedor</option>
-              <option>Hogar</option>
-              <option>ONG</option>
-              <option>Centro comunitario</option>
-              <option>Fundación</option>
+            <label class="visually-hidden" for="cat-entidad">Qué necesita</label>
+            <select class="input" id="cat-entidad" name="categoria" title="Entidades con necesidades abiertas de esta categoría">
+              <option value="">Necesita cualquier categoría</option>
+              <option th:if="${resultado != null}" th:each="c : ${resultado.categorias}" th:value="${c}" th:text="${c}" th:selected="${categoria == c}">Alimentos</option>
             </select>
           </div>
-          <div class="field">
-            <label class="visually-hidden" for="ubicacion">Ubicación</label>
-            <select class="input" id="ubicacion">
-              <option>Ubicación</option>
-              <option>CABA</option>
-              <option>GBA Norte</option>
-              <option>GBA Oeste</option>
-              <option>GBA Sur</option>
-              <option>Interior</option>
-            </select>
+          <div class="field" style="align-self:center">
+            <label class="check"><input type="checkbox" name="conNecesidades" value="true" th:checked="${conNecesidades}"> Solo con necesidades abiertas</label>
           </div>
           <div class="filter-actions">
-            <button class="btn btn-primary" type="button" data-toast="Filtros aplicados: se actualizaron las entidades." data-spin><span class="spinner" aria-hidden="true"></span> Filtrar</button>
+            <a class="btn btn-outline" th:href="@{/donante/entidades}" title="Restablece la búsqueda"><span aria-hidden="true">↺</span> Limpiar</a>
+            <button class="btn btn-primary" type="submit">Filtrar</button>
           </div>
         </div>
       </form>
 
-      <section style="margin-top:var(--space-5)" aria-label="Listado de entidades beneficiarias" data-skeleton="1000">
+      <section id="listado-entidades" style="margin-top:var(--space-5)" aria-label="Listado de entidades beneficiarias" th:if="${resultado != null}">
         <div class="skeleton grid grid-3" hidden aria-hidden="true">
           <div class="sk-line" style="height:180px;border-radius:var(--radius-lg)"></div>
           <div class="sk-line" style="height:180px;border-radius:var(--radius-lg)"></div>
           <div class="sk-line" style="height:180px;border-radius:var(--radius-lg)"></div>
         </div>
-
         <div class="lazy-content">
-          <div class="grid grid-3">
-            <article class="card entity-card">
+          <p th:unless="${resultado.necesidadesDisponibles}" class="banner banner-info"><span aria-hidden="true">ℹ️</span> No pudimos traer las necesidades de las entidades; se muestran sin ese dato.</p>
+          <p th:if="${resultado.total == 0}" class="text-muted">
+            <th:block th:text="${resultado.totalSinFiltro == 0} ? 'Todavía no hay entidades beneficiarias registradas.' : 'Ninguna entidad coincide con la búsqueda.'"></th:block>
+            <a th:if="${resultado.totalSinFiltro > 0}" th:href="@{/donante/entidades}">Ver todas</a>
+          </p>
+          <div class="grid grid-3" th:if="${resultado.total > 0}">
+            <article class="card entity-card" th:each="v : ${resultado.entidades}" th:with="e=${v.entidad}, n=${#lists.size(v.necesidadesAbiertas)}">
               <div class="e-head">
-                <span class="e-ico" aria-hidden="true">🏫</span>
-                <div><h3>Escuela Rural “El Sol”</h3><span class="e-type">Escuela</span></div>
+                <span class="e-ico" aria-hidden="true">🏢</span>
+                <div><h3 th:text="${e.razonSocial}">Entidad</h3><span class="e-type" th:text="${e.telefono != null} ? 'Tel. ' + ${e.telefono} : 'Entidad beneficiaria'">Entidad</span></div>
               </div>
-              <p class="text-small" style="margin:0"><strong>Dirección:</strong> Camino Vecinal S/N, La Esperanza</p>
-              <div><span class="chip"><span aria-hidden="true">🟢</span> Activa</span> <span class="chip">2 necesidades abiertas</span></div>
-              <p class="text-small text-muted" style="margin:0"><strong>Necesidades:</strong> material escolar, libros de cuentos, ropa de abrigo para niños.</p>
-              <div class="e-foot"><button class="btn btn-primary btn-sm" type="button" data-modal-open="#modal-entidad" data-fill-nombre="Escuela Rural “El Sol”" data-fill-tipo="Escuela" data-fill-direccion="Camino Vecinal S/N, La Esperanza" data-fill-abiertas="2 necesidades abiertas" data-fill-necesidades="Material escolar, libros de cuentos y ropa de abrigo para niños.">Ver detalle</button></div>
-            </article>
-
-            <article class="card entity-card">
-              <div class="e-head">
-                <span class="e-ico" aria-hidden="true">🍲</span>
-                <div><h3>Comedor Solidario “Manos Amigas”</h3><span class="e-type">Comedor</span></div>
+              <p class="text-small" style="margin:0"><strong>Dirección:</strong> <span th:text="${e.direccion} ?: '—'">Calle 123</span></p>
+              <div>
+                <span class="chip" th:if="${n > 0}"><span aria-hidden="true">🟢</span> <th:block th:text="${n == 1} ? '1 necesidad abierta' : ${n} + ' necesidades abiertas'"></th:block></span>
+                <span class="chip" th:if="${n == 0}"><span aria-hidden="true">✔️</span> Sin necesidades abiertas</span>
               </div>
-              <p class="text-small" style="margin:0"><strong>Dirección:</strong> Calle Principal 456, Barrio Centro</p>
-              <div><span class="chip"><span aria-hidden="true">🟢</span> Activa</span> <span class="chip">1 necesidad abierta</span></div>
-              <p class="text-small text-muted" style="margin:0"><strong>Necesidades:</strong> alimentos no perecederos, utensilios de cocina, productos de limpieza.</p>
-              <div class="e-foot"><button class="btn btn-primary btn-sm" type="button" data-modal-open="#modal-entidad" data-fill-nombre="Comedor Solidario “Manos Amigas”" data-fill-tipo="Comedor" data-fill-direccion="Calle Principal 456, Barrio Centro" data-fill-abiertas="1 necesidad abierta" data-fill-necesidades="Alimentos no perecederos, utensilios de cocina y productos de limpieza.">Ver detalle</button></div>
-            </article>
-
-            <article class="card entity-card">
-              <div class="e-head">
-                <span class="e-ico" aria-hidden="true">🏠</span>
-                <div><h3>Hogar de Ancianos “Dulce Morada”</h3><span class="e-type">Hogar</span></div>
-              </div>
-              <p class="text-small" style="margin:0"><strong>Dirección:</strong> Avenida de los Sauces 789, Villa Serena</p>
-              <div><span class="chip"><span aria-hidden="true">🟢</span> Activa</span> <span class="chip">1 necesidad abierta</span></div>
-              <p class="text-small text-muted" style="margin:0"><strong>Necesidades:</strong> pañales para adultos, medicamentos básicos, ropa de cama.</p>
-              <div class="e-foot"><button class="btn btn-primary btn-sm" type="button" data-modal-open="#modal-entidad" data-fill-nombre="Hogar de Ancianos “Dulce Morada”" data-fill-tipo="Hogar" data-fill-direccion="Avenida de los Sauces 789, Villa Serena" data-fill-abiertas="1 necesidad abierta" data-fill-necesidades="Pañales para adultos, medicamentos básicos y ropa de cama.">Ver detalle</button></div>
-            </article>
-
-            <article class="card entity-card">
-              <div class="e-head">
-                <span class="e-ico" aria-hidden="true">🐾</span>
-                <div><h3>Refugio Animal “Patitas Felices”</h3><span class="e-type">ONG</span></div>
-              </div>
-              <p class="text-small" style="margin:0"><strong>Dirección:</strong> Ruta Provincial 10 Km 4, Sauce Alegre</p>
-              <div><span class="chip"><span aria-hidden="true">🟢</span> Activa</span> <span class="chip">3 necesidades abiertas</span></div>
-              <p class="text-small text-muted" style="margin:0"><strong>Necesidades:</strong> alimento para perros y gatos, mantas, insumos veterinarios.</p>
-              <div class="e-foot"><button class="btn btn-primary btn-sm" type="button" data-modal-open="#modal-entidad" data-fill-nombre="Refugio Animal “Patitas Felices”" data-fill-tipo="ONG" data-fill-direccion="Ruta Provincial 10 Km 4, Sauce Alegre" data-fill-abiertas="3 necesidades abiertas" data-fill-necesidades="Alimento para perros y gatos, mantas e insumos veterinarios.">Ver detalle</button></div>
-            </article>
-
-            <article class="card entity-card">
-              <div class="e-head">
-                <span class="e-ico" aria-hidden="true">🏘️</span>
-                <div><h3>Centro Comunitario “Unión Vecinal”</h3><span class="e-type">Centro comunitario</span></div>
-              </div>
-              <p class="text-small" style="margin:0"><strong>Dirección:</strong> Pasaje Las Flores 101, Barrio Nuevo</p>
-              <div><span class="chip"><span aria-hidden="true">🟢</span> Activa</span> <span class="chip">2 necesidades abiertas</span></div>
-              <p class="text-small text-muted" style="margin:0"><strong>Necesidades:</strong> materiales para talleres (pinturas, telas), computadoras usadas, sillas.</p>
-              <div class="e-foot"><button class="btn btn-primary btn-sm" type="button" data-modal-open="#modal-entidad" data-fill-nombre="Centro Comunitario “Unión Vecinal”" data-fill-tipo="Centro comunitario" data-fill-direccion="Pasaje Las Flores 101, Barrio Nuevo" data-fill-abiertas="2 necesidades abiertas" data-fill-necesidades="Materiales para talleres (pinturas, telas), computadoras usadas y sillas.">Ver detalle</button></div>
-            </article>
-
-            <article class="card entity-card">
-              <div class="e-head">
-                <span class="e-ico" aria-hidden="true">🌈</span>
-                <div><h3>Fundación para Niños “Sonrisas del Mañana”</h3><span class="e-type">Fundación</span></div>
-              </div>
-              <p class="text-small" style="margin:0"><strong>Dirección:</strong> Calle de la Alegría 222, Ciudad Jardín</p>
-              <div><span class="chip"><span aria-hidden="true">🟢</span> Activa</span> <span class="chip">1 necesidad abierta</span></div>
-              <p class="text-small text-muted" style="margin:0"><strong>Necesidades:</strong> juguetes didácticos, ropa para bebés, leche en polvo.</p>
-              <div class="e-foot"><button class="btn btn-primary btn-sm" type="button" data-modal-open="#modal-entidad" data-fill-nombre="Fundación para Niños “Sonrisas del Mañana”" data-fill-tipo="Fundación" data-fill-direccion="Calle de la Alegría 222, Ciudad Jardín" data-fill-abiertas="1 necesidad abierta" data-fill-necesidades="Juguetes didácticos, ropa para bebés y leche en polvo.">Ver detalle</button></div>
+              <p class="text-small text-muted" style="margin:0" th:if="${n > 0}"><strong>Necesita:</strong> <span th:text="${v.resumenNecesidades()}">alimentos</span></p>
+              <div class="e-foot"><button class="btn btn-primary btn-sm" type="button" th:attr="data-modal-open='#modal-entidad-' + ${e.idEntidadBeneficiaria}">Ver detalle</button></div>
             </article>
           </div>
-
-          <div class="table-foot">
-            <p style="margin:0">Mostrando 1–6 de 18 entidades beneficiarias</p>
-            <nav class="pagination" aria-label="Paginación de entidades">
-              <span class="page disabled" aria-hidden="true">‹</span>
-              <a href="#" aria-current="page">1</a>
-              <a href="#" data-toast="Página 2 (demo del maquetado)." data-toast-type="info">2</a>
-              <a href="#" data-toast="Página 3 (demo del maquetado)." data-toast-type="info">3</a>
-              <a href="#" aria-label="Página siguiente" data-toast="Página 2 (demo del maquetado)." data-toast-type="info">›</a>
+          <div class="table-foot" th:if="${resultado.total > 0}">
+            <p style="margin:0" th:text="'Mostrando ' + ${resultado.desde} + '–' + ${resultado.hasta} + ' de ' + ${resultado.total} + (${resultado.total == 1} ? ' entidad beneficiaria' : ' entidades beneficiarias')">Mostrando 1–6 de 18</p>
+            <nav class="pagination" aria-label="Paginación de entidades" th:if="${resultado.totalPaginas > 1}">
+              <a th:each="p : ${#numbers.sequence(1, resultado.totalPaginas)}" th:text="${p}" data-skeleton-link="#listado-entidades"
+                 th:attr="aria-current=${p == resultado.pagina} ? 'page' : null"
+                 th:href="@{/donante/entidades(q=${q}, categoria=${categoria}, conNecesidades=${conNecesidades}, pagina=${p})}">1</a>
             </nav>
           </div>
         </div>
       </section>
 
       <!--/* Modales de la página: van dentro de "contenido" para que el layout los incluya */-->
-<!-- Modal: detalle de una entidad beneficiaria (contenido dinámico) -->
-<div class="modal-backdrop" id="modal-entidad">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ment-title">
+<!-- Modal: detalle de cada entidad de la página, con sus necesidades abiertas -->
+<th:block th:if="${resultado != null}">
+<div class="modal-backdrop" th:each="v : ${resultado.entidades}" th:with="e=${v.entidad}" th:id="'modal-entidad-' + ${e.idEntidadBeneficiaria}">
+  <div class="modal" role="dialog" aria-modal="true" th:attr="aria-labelledby='ment-title-' + ${e.idEntidadBeneficiaria}">
     <span class="modal-ico ok" aria-hidden="true">🏢</span>
-    <h2 id="ment-title" style="font-size:var(--text-xl)"><span data-slot="nombre">Entidad</span></h2>
-    <p class="text-small text-muted"><span data-slot="tipo">—</span> · <span class="badge badge-success no-dot">Activa</span></p>
+    <h2 th:id="'ment-title-' + ${e.idEntidadBeneficiaria}" style="font-size:var(--text-xl)" th:text="${e.razonSocial}">Entidad</h2>
     <dl class="kv-box">
-      <div class="kv"><dt>Dirección</dt><dd data-slot="direccion">—</dd></div>
-      <div class="kv"><dt>Necesidades abiertas</dt><dd data-slot="abiertas">—</dd></div>
-      <div class="kv"><dt>Qué necesita</dt><dd data-slot="necesidades" style="text-align:right;max-width:60%">—</dd></div>
+      <div class="kv"><dt>Dirección</dt><dd th:text="${e.direccion} ?: '—'">—</dd></div>
+      <div class="kv"><dt>Teléfono</dt><dd th:text="${e.telefono} ?: '—'">—</dd></div>
+      <div class="kv"><dt>Necesidades abiertas</dt><dd th:text="${#lists.size(v.necesidadesAbiertas)}">0</dd></div>
     </dl>
+    <ul th:unless="${#lists.isEmpty(v.necesidadesAbiertas)}" class="text-small" style="margin:var(--space-3) 0 0;padding-left:var(--space-5)">
+      <li th:each="nec : ${v.necesidadesAbiertas}">
+        <strong th:text="${nec.subcategoriaResponse != null} ? ${nec.subcategoriaResponse.nombre} : ${nec.descripcion}">Fideos</strong>
+        <span class="text-muted" th:text="' — ' + ${nec.descripcion} + ' (' + ${#numbers.formatDecimal(nec.cantidadCubierta ?: 0, 1, 0)} + ' de ' + ${nec.cantidad} + ' cubiertas)'"></span>
+      </li>
+    </ul>
     <p class="hint">¿Querés ayudar? Acercá tu donación al depósito de UTN Solidaria: el sistema la vincula automáticamente con las necesidades compatibles por subcategoría.</p>
     <div class="modal-actions">
       <button class="btn btn-outline" type="button" data-modal-close data-autofocus>Cerrar</button>
-      <a class="btn btn-primary" href="mis-donaciones.html">Ver mis donaciones</a>
+      <a class="btn btn-primary" th:href="@{/donante/mis-donaciones}">Ver mis donaciones</a>
     </div>
   </div>
 </div>
+</th:block>
 </th:block>
 </html>

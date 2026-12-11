@@ -7,7 +7,7 @@
         <div th:replace="~{fragments/ui :: encabezado(icono='👥', subtitulo='Gestioná las personas de contacto de tu entidad beneficiaria.')}"></div>
 
         <!-- Fragmento de Snackbar Reutilizable para Mensajes/Alertas -->
-        <div th:replace="~{fragments/snackbar :: snackbar}"></div>
+        <!--/* La snackbar ahora la incluye el layout del panel */-->
 
         <!-- Estado VACÍO (si no hay representantes) -->
         <div id="empty-state" class="card card-pad" th:style="${#lists.isEmpty(representantes)} ? 'display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:var(--space-8) var(--space-4); margin-bottom:var(--space-5);' : 'display:none;'">

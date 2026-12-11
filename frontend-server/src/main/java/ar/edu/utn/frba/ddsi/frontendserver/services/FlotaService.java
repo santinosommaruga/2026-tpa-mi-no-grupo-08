@@ -111,8 +111,12 @@ public class FlotaService {
         logisticaClient.eliminarCamion(id);
     }
 
-    public void planificarPendientes() {
-        logisticaClient.planificarPendientes();
+    public int planificarPendientes() {
+        return logisticaClient.planificarPendientes();
+    }
+
+    public int planificacionesEnCurso() {
+        return logisticaClient.planificacionesEnCurso();
     }
 
     private void validar(CamionForm form) {

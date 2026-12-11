@@ -12,5 +12,7 @@ public interface RutaService {
     void iniciarRuta(String id);
     void planificar(PlanificacionRutaResponse response);
     void planificarPendientes();
+    // Igual que planificarPendientes, pero devuelve cuántas entregas se mandaron a planificar
+    int planificarPendientesAhora();
     void planificarPorLotes(List<String> idsEntregas);
 }

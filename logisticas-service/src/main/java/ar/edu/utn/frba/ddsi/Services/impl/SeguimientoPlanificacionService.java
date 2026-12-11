@@ -54,6 +54,10 @@ public class SeguimientoPlanificacionService {
                 respuesta.data() == null || respuesta.data().rutas() == null ? 0 : respuesta.data().rutas().size());
     }
 
+    public int enCurso() {
+        return solicitudes.findByEstado(SolicitudPlanificacion.PENDIENTE).size();
+    }
+
     @Scheduled(initialDelayString = "${planificacion_polling_inicio_ms:60000}",
             fixedDelayString = "${planificacion_polling_ms:30000}")
     public void consultarPendientes() {

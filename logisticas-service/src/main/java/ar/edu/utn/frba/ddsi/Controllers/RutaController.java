@@ -57,9 +57,15 @@ public class RutaController {
 
     // Planificación a demanda de todo lo pendiente
     @PostMapping("/planificar")
-    public ResponseEntity<Void> planificarPendientes() {
-        rutaService.planificarPendientes();
-        return ResponseEntity.status(HttpStatus.ACCEPTED).build();
+    public ResponseEntity<java.util.Map<String, Integer>> planificarPendientes() {
+        int entregas = rutaService.planificarPendientesAhora();
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(java.util.Map.of("entregas", entregas));
+    }
+
+    // Pedidos al planificador que todavía no tienen resultado (el front muestra "calculando rutas")
+    @GetMapping("/planificaciones/en-curso")
+    public java.util.Map<String, Integer> planificacionesEnCurso() {
+        return java.util.Map.of("cantidad", seguimientoPlanificacion.enCurso());
     }
 
     // URL de callback (webhook) del planificador externo.

@@ -176,7 +176,10 @@ public class DonanteServiceImpl implements DonanteService {
         }
 
         donante.setDireccion(request.direccion());
-        donante.setContactos(contactoHandler.getContactosOrThrow(request.tipoContactoPreferido(), request.mail(), request.telefono(), request.whatsapp()));
+        // Se reemplaza el contenido de la misma lista: con orphanRemoval, cambiar la lista entera
+        // hace que Hibernate falle ("collection ... was no longer referenced")
+        donante.getContactos().clear();
+        donante.getContactos().addAll(contactoHandler.getContactosOrThrow(request.tipoContactoPreferido(), request.mail(), request.telefono(), request.whatsapp()));
 
         donante = donanteRepository.save(donante);
         return toResponse(donante);

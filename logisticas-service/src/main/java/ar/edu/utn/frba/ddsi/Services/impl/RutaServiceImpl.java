@@ -118,12 +118,18 @@ public class RutaServiceImpl implements RutaService {
     @Scheduled(cron = "${planificacion_cron}", zone = "${jornada_zona}")
     @Override
     public void planificarPendientes() {
+        this.planificarPendientesAhora();
+    }
+
+    @Override
+    public int planificarPendientesAhora() {
         List<String> ids = entregaRepository.findPendientesSinRuta().stream().map(Entrega::getId).toList();
         if (ids.isEmpty()) {
             LOGGER.info("No hay entregas pendientes para planificar");
-            return;
+            return 0;
         }
         this.planificarPorLotes(ids);
+        return ids.size();
     }
 
     @Override

@@ -62,6 +62,20 @@ public class DonacionesClient extends ApiClient {
         .headers(this::auth).retrieve().body(DonacionesDelDonanteDTO.class));
   }
 
+  // Donaciones segmentadas del donante, con estado, categoría y entidad asignada
+  public java.util.List<ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.MiDonacionDTO> misDonaciones(Long idDonante) {
+    var r = llamar(() -> http.get().uri("/donantes/{id}/donaciones/segmentadas", idDonante)
+        .headers(this::auth).retrieve().body(ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.MisDonacionesDTO.class));
+    return r == null || r.donacionesSegmentadas() == null ? java.util.List.of() : r.donacionesSegmentadas();
+  }
+
+  // PUT /donantes/{id}: el donante actualiza sus datos de contacto
+  public DonanteDTO actualizarDonante(Long idDonante, Object request) {
+    return llamar(() -> http.put().uri("/donantes/{id}", idDonante)
+        .headers(this::auth).contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+        .body(request).retrieve().body(DonanteDTO.class));
+  }
+
   // ---- Categorías y Subcategorías ----
 
   public List<CategoriaDTO> categorias() {

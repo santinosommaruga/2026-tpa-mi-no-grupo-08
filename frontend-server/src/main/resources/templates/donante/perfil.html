@@ -51,29 +51,52 @@
               <label for="p-rubro">Rubro</label>
               <input class="input" id="p-rubro" type="text" readonly th:value="${d.rubro} ?: '—'" value="Alimentos">
             </div>
-            <div class="field full">
-              <label for="p-dir">Dirección</label>
-              <input class="input" id="p-dir" type="text" readonly th:value="${d.direccion} ?: '—'" value="Av. Corrientes 1234, CABA">
-            </div>
             <div class="field">
               <label for="p-email">Correo electrónico</label>
-              <input class="input" id="p-email" type="email" readonly th:value="${d.mail} ?: '—'" value="ana@email.com">
+              <input class="input" id="p-email" type="email" readonly th:value="${d.mail} ?: '—'" value="ana@email.com" aria-describedby="hint-mail">
+              <p class="hint" id="hint-mail">Es tu usuario para iniciar sesión; no se cambia desde acá.</p>
             </div>
-            <div class="field">
-              <label for="p-tel">Teléfono</label>
-              <input class="input" id="p-tel" type="tel" readonly th:value="${d.telefono} ?: '—'" value="+54 9 11 5555-5555">
-            </div>
-            <div class="field">
-              <label for="p-wpp">WhatsApp</label>
-              <input class="input" id="p-wpp" type="tel" readonly th:value="${d.whatsapp} ?: '—'" value="+54 9 11 5555-5555">
-            </div>
-            <div class="field">
-              <label for="p-medio">Medio de contacto preferido</label>
-              <input class="input" id="p-medio" type="text" readonly
-                     th:value="${d.tipoContactoPreferido == 'MAIL'} ? '📧 Email' : (${d.tipoContactoPreferido == 'TELEFONO'} ? '📞 Teléfono' : (${d.tipoContactoPreferido == 'WHATSAPP'} ? '💬 WhatsApp' : '—'))" value="📧 Email">
-            </div>
-            <p class="hint full">Por el medio preferido vas a recibir las notificaciones del sistema. Si hay un dato mal cargado, contactá al soporte.</p>
           </div>
+
+          <!--/* Datos de contacto editables: se guardan en el servicio de donaciones (PUT /donantes/{id}) */-->
+          <form th:if="${donante != null}" th:action="@{/donante/perfil}" method="post" class="form-grid" style="margin-top:var(--space-4)"
+                data-cargando="Guardando…" novalidate th:with="d=${donante}, c=${cambiosPerfil}">
+            <h3 class="full" style="font-size:var(--text-base);margin:0">Datos de contacto</h3>
+            <div class="field full" th:classappend="${erroresPerfil != null and erroresPerfil['direccion'] != null} ? 'has-error'">
+              <label for="p-dir">Dirección <span class="req" aria-hidden="true">*</span></label>
+              <input class="input" id="p-dir" name="direccion" type="text" required maxlength="200" autocomplete="street-address"
+                     th:value="${c != null} ? ${c.direccion} : ${d.direccion}" value="Av. Corrientes 1234, CABA">
+              <p class="error-msg" th:if="${erroresPerfil != null and erroresPerfil['direccion'] != null}" th:text="${erroresPerfil['direccion']}"></p>
+            </div>
+            <div class="field" th:classappend="${erroresPerfil != null and erroresPerfil['telefono'] != null} ? 'has-error'">
+              <label for="p-tel">Teléfono</label>
+              <input class="input" id="p-tel" name="telefono" type="tel" autocomplete="tel" placeholder="Ej: +54 11 5555-5555"
+                     th:value="${c != null} ? ${c.telefono} : ${d.telefono}">
+              <p class="error-msg" th:if="${erroresPerfil != null and erroresPerfil['telefono'] != null}" th:text="${erroresPerfil['telefono']}"></p>
+            </div>
+            <div class="field" th:classappend="${erroresPerfil != null and erroresPerfil['whatsapp'] != null} ? 'has-error'">
+              <label for="p-wpp">WhatsApp</label>
+              <input class="input" id="p-wpp" name="whatsapp" type="tel" placeholder="Ej: +54 9 11 5555-5555"
+                     th:value="${c != null} ? ${c.whatsapp} : ${d.whatsapp}">
+              <p class="error-msg" th:if="${erroresPerfil != null and erroresPerfil['whatsapp'] != null}" th:text="${erroresPerfil['whatsapp']}"></p>
+            </div>
+            <div class="field full" th:with="pref=${c != null} ? ${c.tipoContactoPreferido} : ${d.tipoContactoPreferido}"
+                 th:classappend="${erroresPerfil != null and erroresPerfil['tipoContactoPreferido'] != null} ? 'has-error'">
+              <label for="p-medio">Medio de contacto preferido</label>
+              <select class="input" id="p-medio" name="tipoContactoPreferido">
+                <option value="MAIL" th:selected="${pref == null or pref == 'MAIL'}">📧 Email</option>
+                <option value="TELEFONO" th:selected="${pref == 'TELEFONO'}">📞 Teléfono</option>
+                <option value="WHATSAPP" th:selected="${pref == 'WHATSAPP'}">💬 WhatsApp</option>
+              </select>
+              <p class="error-msg" th:if="${erroresPerfil != null and erroresPerfil['tipoContactoPreferido'] != null}" th:text="${erroresPerfil['tipoContactoPreferido']}"></p>
+              <p class="hint">Por este medio vas a recibir las notificaciones del sistema.</p>
+            </div>
+            <div class="form-actions full">
+              <button class="btn btn-primary" type="submit">Guardar cambios</button>
+            </div>
+          </form>
+
+          
         </section>
 
         <section aria-labelledby="impacto-title">
