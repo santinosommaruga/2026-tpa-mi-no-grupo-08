@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -292,17 +293,79 @@ public class EntidadController {
     }
 
     @GetMapping("/donaciones-asignadas")
-    public String donacionesAsignadas(Model model) {
+    public String donacionesAsignadas(@RequestParam(required = false) String estado, Model model) {
         model.addAttribute("titulo", "Donaciones Asignadas");
         model.addAttribute("paginaActiva", "donaciones-asignadas");
+        String filtro = estado != null && ESTADOS.contains(estado) ? estado : null;
+        model.addAttribute("estadoFiltro", filtro);
         Long idEntidad = idEntidad(model);
         if (idEntidad == null) return "entidad/donaciones-asignadas";
         try {
-            model.addAttribute("entregas", recepcionService.entregasDeLaEntidad(idEntidad, null));
+            model.addAttribute("entregas", recepcionService.entregasDeLaEntidad(idEntidad, filtro));
         } catch (ApiException | ServicioNoDisponibleException e) {
             model.addAttribute("errorServicio", e.getMessage());
         }
         return "entidad/donaciones-asignadas";
+    }
+
+    @GetMapping("/confirmar-recepcion")
+    public String confirmarRecepcion(@RequestParam(name = "entrega", required = false) String idEntrega,
+                                     Model model, RedirectAttributes redirectAttributes) {
+        Long idEntidad = idEntidad(model);
+        if (idEntidad != null && idEntrega == null) {
+            redirectAttributes.addFlashAttribute("mensaje", "Elegí la entrega que querés confirmar.");
+            redirectAttributes.addFlashAttribute("tipoMensaje", "info");
+            return "redirect:/entidad/donaciones-asignadas?estado=EN_TRASLADO";
+        }
+        model.addAttribute("recepcion", new RecepcionForm());
+        return vistaRecepcion(model, idEntrega, idEntidad, redirectAttributes);
+    }
+
+    @PostMapping("/confirmar-recepcion/{idEntrega}")
+    public String registrarRecepcion(@PathVariable String idEntrega,
+                                     @ModelAttribute("recepcion") RecepcionForm form,
+                                     BindingResult bindingResult,
+                                     Model model,
+                                     RedirectAttributes redirectAttributes) {
+        Long idEntidad = idEntidad(model);
+        if (idEntidad == null) return vistaRecepcion(model, idEntrega, null, redirectAttributes);
+        try {
+            if (form.noRecibida()) {
+                recepcionService.informarNoRecibida(idEntrega, idEntidad, form.getMotivo());
+                redirectAttributes.addFlashAttribute("mensaje", "Informaste que la entrega no llegó. La administración va a revisar el caso.");
+                redirectAttributes.addFlashAttribute("tipoMensaje", "info");
+            } else {
+                recepcionService.confirmarRecepcion(idEntrega, idEntidad, form.getFotos());
+                redirectAttributes.addFlashAttribute("mensaje", "Recepción confirmada. ¡Gracias! Se notificó a la persona donante.");
+                redirectAttributes.addFlashAttribute("tipoMensaje", "success");
+            }
+            return "redirect:/entidad/donaciones-asignadas";
+        } catch (ValidationException e) {
+            if (e.hasFieldErrors()) {
+                e.getFieldErrors().forEach((campo, error) -> bindingResult.rejectValue(campo, "error." + campo, error));
+            } else {
+                mostrarError(model, e.getMessage());
+            }
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            mostrarError(model, e.getMessage());
+        }
+        return vistaRecepcion(model, idEntrega, idEntidad, redirectAttributes);
+    }
+
+    private String vistaRecepcion(Model model, String idEntrega, Long idEntidad, RedirectAttributes redirectAttributes) {
+        model.addAttribute("titulo", "Confirmación de Recepción");
+        model.addAttribute("paginaActiva", "confirmar-recepcion");
+        if (idEntidad == null) return "entidad/confirmar-recepcion";
+        try {
+            model.addAttribute("entrega", recepcionService.entregaDeLaEntidad(idEntrega, idEntidad));
+        } catch (ApiException e) {
+            redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
+            redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
+            return "redirect:/entidad/donaciones-asignadas";
+        } catch (ServicioNoDisponibleException e) {
+            model.addAttribute("errorServicio", e.getMessage());
+        }
+        return "entidad/confirmar-recepcion";
     }
 
     @GetMapping("/notificaciones")

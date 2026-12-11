@@ -187,11 +187,12 @@ CREATE TABLE necesidad (
                            id BIGINT AUTO_INCREMENT PRIMARY KEY,
                            descripcion VARCHAR(255),
                            cantidad DOUBLE,
-                           cantidad_cubierta DOUBLE DEFAULT 0.0,
                            unidad VARCHAR(50),
+                           tipo_estado_necesidad VARCHAR(50),
                            estado_actual VARCHAR(50),
-                           fecha_registro DATE,
+                           cantidad_cubierta DOUBLE DEFAULT 0,
                            fecha_inicio_periodo DATE,
+                           fecha_registro DATE,
                            subcategoria_id BIGINT,
                            solicitud_id BIGINT,
                            CONSTRAINT fk_necesidad_subcategoria FOREIGN KEY (subcategoria_id) REFERENCES subcategoria (id),
@@ -307,6 +308,58 @@ INSERT INTO estado_donacion_segmentada (id, estado, timestamp, descripcion, dona
                                                                                                         (504, 'ASIGNADA', NOW() - INTERVAL 1 DAY, 'Asignada al Hogar de Niños San Martín', 502),
                                                                                                         (505, 'EN_DEPOSITO', NOW() - INTERVAL 2 DAY, 'Donación recibida en el depósito', 503),
                                                                                                         (506, 'ASIGNADA', NOW() - INTERVAL 1 DAY, 'Asignada al Centro Comunitario Esperanza Barrial', 503);
+-- Flujo 6/7: solicitud y necesidad de prueba, asignadas a la donación 501
+INSERT INTO solicitud (id, fecha_registro, entidad_beneficiaria_id, tipo_solicitud, tipo_estado_solicitud, tipo_plazo_solicitud) VALUES
+    (501, CURDATE(), 1, 'EXTRAORDINARIO', 'PENDIENTE', NULL);
+
+INSERT INTO necesidad (id, descripcion, cantidad, unidad, estado_actual, cantidad_cubierta, fecha_registro, subcategoria_id, solicitud_id) VALUES
+    (501, 'Fideos para el comedor', 30, 'UNIDADES', 'NO_CUBIERTA', 0, CURDATE(), 1, 501);
+
+-- Flujo 7: necesidad recurrente semanal con el período ya vencido (se renueva sola en la próxima revisión del scheduler)
+INSERT INTO solicitud (id, fecha_registro, entidad_beneficiaria_id, tipo_solicitud, tipo_estado_solicitud, tipo_plazo_solicitud) VALUES
+    (502, CURDATE() - INTERVAL 10 DAY, 1, 'RECURRENTE', 'PENDIENTE', 'SEMANAL');
+
+INSERT INTO necesidad (id, descripcion, cantidad, unidad, estado_actual, cantidad_cubierta, fecha_inicio_periodo, fecha_registro, subcategoria_id, solicitud_id) VALUES
+    (502, 'Fideos secos semanales para el comedor', 100, 'UNIDADES', 'CUBIERTA', 100, CURDATE() - INTERVAL 10 DAY, CURDATE() - INTERVAL 10 DAY, 1, 502);
+
+-- propuesta_asignacion no se recrea en cada arranque, por eso se borra antes de insertar
+DELETE FROM propuesta_asignacion WHERE id = 501;
+INSERT INTO propuesta_asignacion (id, donacion_segmentada_id, necesidad_id, score, nombre_algoritmo, coincide_con_todos, asignada, vigente, fecha_creacion) VALUES
+    (501, 501, 501, 1.0, 'MATCHMAKING', 1, 1, 1, CURDATE());
+
+-- Flujo 6: el camión ya salió con la donación 501 (la entrega queda EN_TRASLADO en logística)
+UPDATE donacion_segmentada SET estado_actual = 'EN_CAMINO' WHERE id = 501;
+INSERT INTO estado_donacion_segmentada (id, estado, timestamp, descripcion, donacion_segmentada_id) VALUES
+    (507, 'EN_CAMINO', NOW(), 'El camión salió hacia la entidad beneficiaria', 501);
+
+-- Flujo 7 (entrega parcial): 6 sillas usadas para una necesidad extraordinaria de 30 sillas
+INSERT INTO donacion (id, donante_id, fecha_registro, descripcion) VALUES
+    (504, 3, CURDATE(), '6 sillas usadas para el Comedor Infantil Escobar Sonrisas');
+
+INSERT INTO item_donacion (id, bien_id, cantidad, usado, fecha_vencimiento, path_foto, donacion_id) VALUES
+    (504, 3, 6.0, 1, NULL, '/img/donaciones/sillas.jpg', 504);
+
+INSERT INTO donacion_segmentada (id, donacion_id, subcategoria_id, donante_id, estado_actual, unidad, cantidad, peso, alto_m, ancho_m, profundidad_m, fecha_registro) VALUES
+    (504, 504, 3, 3, 'EN_CAMINO', 'UNIDADES', 6.0, 38.0, 0.8, 0.6, 0.4, CURDATE());
+
+INSERT INTO donacion_segmentada_item_donacion (donacion_segmentada_id, item_donacion_id) VALUES
+    (504, 504);
+
+INSERT INTO estado_donacion_segmentada (id, estado, timestamp, descripcion, donacion_segmentada_id) VALUES
+                                                                                                        (508, 'EN_DEPOSITO', NOW() - INTERVAL 2 DAY, 'Donación recibida en el depósito', 504),
+                                                                                                        (509, 'ASIGNADA', NOW() - INTERVAL 1 DAY, 'Asignada al Comedor Infantil Escobar Sonrisas', 504),
+                                                                                                        (510, 'EN_CAMINO', NOW(), 'El camión salió hacia la entidad beneficiaria', 504);
+
+INSERT INTO solicitud (id, fecha_registro, entidad_beneficiaria_id, tipo_solicitud, tipo_estado_solicitud, tipo_plazo_solicitud) VALUES
+    (503, CURDATE(), 1, 'EXTRAORDINARIO', 'PENDIENTE', NULL);
+
+INSERT INTO necesidad (id, descripcion, cantidad, unidad, estado_actual, cantidad_cubierta, fecha_registro, subcategoria_id, solicitud_id) VALUES
+    (503, 'Sillas para el comedor (inundación)', 30, 'UNIDADES', 'NO_CUBIERTA', 0, CURDATE(), 3, 503);
+
+DELETE FROM propuesta_asignacion WHERE id = 502;
+INSERT INTO propuesta_asignacion (id, donacion_segmentada_id, necesidad_id, score, nombre_algoritmo, coincide_con_todos, asignada, vigente, fecha_creacion) VALUES
+    (502, 504, 503, 1.0, 'MATCHMAKING', 1, 1, 1, CURDATE());
+
 
 -- 12. Datos de prueba para matchmaking: necesidades activas y donaciones en depósito
 INSERT INTO solicitud (id, fecha_registro, entidad_beneficiaria_id, tipo_solicitud, tipo_estado_solicitud, tipo_plazo_solicitud) VALUES
