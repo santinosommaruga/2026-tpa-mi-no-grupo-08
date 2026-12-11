@@ -1,15 +1,15 @@
 package ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones;
 
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.ArrayList;
+import java.util.List;
+
 public class DonacionForm {
 
   private Long idDonante;
   private String descripcion;
-  private Long idSubcategoria;
-  private String descripcionBien;
-  private Double cantidad = 1.0;
-  private String unidad = "Unidades";
-  private Boolean usado = false;
-  private String fechaVencimiento;
+  private List<BienForm> bienes = new ArrayList<>(List.of(new BienForm()));
 
   public Long getIdDonante() { return idDonante; }
   public void setIdDonante(Long idDonante) { this.idDonante = idDonante; }
@@ -17,21 +17,45 @@ public class DonacionForm {
   public String getDescripcion() { return descripcion; }
   public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
 
-  public Long getIdSubcategoria() { return idSubcategoria; }
-  public void setIdSubcategoria(Long idSubcategoria) { this.idSubcategoria = idSubcategoria; }
+  public List<BienForm> getBienes() { return bienes; }
+  public void setBienes(List<BienForm> bienes) { this.bienes = bienes; }
 
-  public String getDescripcionBien() { return descripcionBien; }
-  public void setDescripcionBien(String descripcionBien) { this.descripcionBien = descripcionBien; }
+  public static class BienForm {
+    private String modoBien = "NUEVO";
+    private Long idBien;
+    private Long idSubcategoria;
+    private String descripcionBien;
+    private String tipoBien;
+    private Double cantidad = 1.0;
+    private Boolean usado = false;
+    private String fechaVencimiento;
+    private MultipartFile foto;
 
-  public Double getCantidad() { return cantidad; }
-  public void setCantidad(Double cantidad) { this.cantidad = cantidad; }
+    public String getModoBien() { return modoBien; }
+    public void setModoBien(String modoBien) { this.modoBien = modoBien; }
 
-  public String getUnidad() { return unidad; }
-  public void setUnidad(String unidad) { this.unidad = unidad; }
+    public Long getIdBien() { return idBien; }
+    public void setIdBien(Long idBien) { this.idBien = idBien; }
 
-  public Boolean getUsado() { return usado; }
-  public void setUsado(Boolean usado) { this.usado = usado; }
+    public Long getIdSubcategoria() { return idSubcategoria; }
+    public void setIdSubcategoria(Long idSubcategoria) { this.idSubcategoria = idSubcategoria; }
 
-  public String getFechaVencimiento() { return fechaVencimiento; }
-  public void setFechaVencimiento(String fechaVencimiento) { this.fechaVencimiento = fechaVencimiento; }
+    public String getDescripcionBien() { return descripcionBien; }
+    public void setDescripcionBien(String descripcionBien) { this.descripcionBien = descripcionBien; }
+
+    public String getTipoBien() { return tipoBien; }
+    public void setTipoBien(String tipoBien) { this.tipoBien = tipoBien; }
+
+    public Double getCantidad() { return cantidad; }
+    public void setCantidad(Double cantidad) { this.cantidad = cantidad; }
+
+    public Boolean getUsado() { return usado; }
+    public void setUsado(Boolean usado) { this.usado = usado; }
+
+    public String getFechaVencimiento() { return fechaVencimiento; }
+    public void setFechaVencimiento(String fechaVencimiento) { this.fechaVencimiento = fechaVencimiento; }
+
+    public MultipartFile getFoto() { return foto; }
+    public void setFoto(MultipartFile foto) { this.foto = foto; }
+  }
 }

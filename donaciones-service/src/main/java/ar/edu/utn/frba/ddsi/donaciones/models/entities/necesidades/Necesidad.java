@@ -46,6 +46,7 @@ public class Necesidad {
     private Unidad unidad;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "estado_actual")
     private TipoEstadoNecesidad tipoEstadoNecesidad;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)

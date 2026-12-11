@@ -13,7 +13,7 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 @Entity
-@Table(name = "ItemDonacion")
+@Table(name = "item_donacion")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -46,7 +46,7 @@ public class ItemDonacion {
         if (tipoEste != tipoOtro) {
             return false;
         }
-        
+
         return switch (tipoEste) {
             case PERECEDERO -> Objects.equals(this.fechaVencimiento, otro.getFechaVencimiento());
             case ESTADO_USO -> Objects.equals(this.usado, otro.getUsado());

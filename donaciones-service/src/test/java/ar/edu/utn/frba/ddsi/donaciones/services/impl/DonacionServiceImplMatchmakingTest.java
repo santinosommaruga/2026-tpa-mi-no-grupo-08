@@ -28,6 +28,7 @@ import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.BienService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.DonacionSegmentadaService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.DonanteService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.ItemDonacionService;
+import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.NotificacionAsignacionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -46,7 +47,6 @@ import java.util.stream.Collectors;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
-import org.springframework.context.ApplicationEventPublisher;
 
 @ExtendWith(MockitoExtension.class)
 public class DonacionServiceImplMatchmakingTest {
@@ -68,7 +68,7 @@ public class DonacionServiceImplMatchmakingTest {
     @Mock
     private PropuestaAsignacionRepository propuestaAsignacionRepository;
     @Mock
-    private ApplicationEventPublisher eventPublisher;
+    private NotificacionAsignacionService notificacionAsignacionService;
 
     @Captor
     private ArgumentCaptor<List<PropuestaAsignacion>> propuestasCaptor;
@@ -98,7 +98,7 @@ public class DonacionServiceImplMatchmakingTest {
         this.donanteTest.setId(1L);
         this.donanteTest.setNombreORazonSocial("Empresa Donante Test");
 
-        this.entidadTest = new EntidadBeneficiaria(100L, "Comedor Esperanza", "Av. Siempreviva 742", "11223344", new ArrayList<>());
+        this.entidadTest = new EntidadBeneficiaria(100L, "Comedor Esperanza", "Av. Siempreviva 742", "11223344", null, null, new ArrayList<>());
     }
 
     private DonacionServiceImpl instanciarServicio(List<AlgoritmoMatchmaking> algoritmos) {
@@ -112,7 +112,7 @@ public class DonacionServiceImplMatchmakingTest {
                 necesidadRepository,
                 propuestaAsignacionRepository,
                 algoritmos,
-                eventPublisher
+                notificacionAsignacionService
         );
     }
 

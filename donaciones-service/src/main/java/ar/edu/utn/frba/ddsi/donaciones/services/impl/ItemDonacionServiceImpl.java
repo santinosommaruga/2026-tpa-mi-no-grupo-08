@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.item.ItemDonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.TipoBienEnum;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.ItemDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.ItemDonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.BienService;
@@ -13,6 +14,7 @@ import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.ItemDonacionService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -36,8 +38,14 @@ class ItemDonacionServiceImpl implements ItemDonacionService {
 
         if (request.idBien() != null) {
             Bien bien = bienService.getBien(request.idBien());
+            validarFechaVencimiento(bien, request.fechaVencimiento() != null
+                    ? request.fechaVencimiento() : item.getFechaVencimiento());
             item.setBien(bien);
+        } else {
+            validarFechaVencimiento(item.getBien(), request.fechaVencimiento() != null
+                    ? request.fechaVencimiento() : item.getFechaVencimiento());
         }
+        validarVencimientoNoPasado(item.getBien(), request.fechaVencimiento());
         if (request.cantidad() != null) item.setCantidad(request.cantidad());
         if (request.usado() != null) item.setUsado(request.usado());
         if (request.fechaVencimiento() != null) item.setFechaVencimiento(request.fechaVencimiento());
@@ -68,7 +76,10 @@ class ItemDonacionServiceImpl implements ItemDonacionService {
         if (request == null) return null;
         if (request.idItemDonacion() != null) {
             ItemDonacion existente = itemDonacionRepository.findByID(request.idItemDonacion());
-            if (existente != null) return existente;
+            if (existente != null) {
+                validarFechaVencimiento(existente.getBien(), existente.getFechaVencimiento());
+                return existente;
+            }
         }
 
         if (request.idBien() == null) {
@@ -76,6 +87,8 @@ class ItemDonacionServiceImpl implements ItemDonacionService {
         }
 
         Bien bien = bienService.getBien(request.idBien());
+        validarFechaVencimiento(bien, request.fechaVencimiento());
+        validarVencimientoNoPasado(bien, request.fechaVencimiento());
         ItemDonacion nuevoItem = new ItemDonacion(
                 null,
                 bien,
@@ -136,5 +149,18 @@ class ItemDonacionServiceImpl implements ItemDonacionService {
 
     private void validateRequest(ItemDonacionRequest request) {
         if (request == null) throw new BusinessException("El body de la request no debe ser nulo");
+    }
+
+    private void validarFechaVencimiento(Bien bien, LocalDate fechaVencimiento) {
+        if (bien != null && bien.getTipoBien() == TipoBienEnum.PERECEDERO && fechaVencimiento == null) {
+            throw new BusinessException("La fecha de vencimiento es obligatoria para los bienes perecederos");
+        }
+    }
+
+    private void validarVencimientoNoPasado(Bien bien, LocalDate fechaVencimiento) {
+        if (bien != null && bien.getTipoBien() == TipoBienEnum.PERECEDERO
+            && fechaVencimiento != null && fechaVencimiento.isBefore(LocalDate.now())) {
+            throw new BusinessException("La fecha de vencimiento no puede ser anterior a la fecha actual");
+        }
     }
 }

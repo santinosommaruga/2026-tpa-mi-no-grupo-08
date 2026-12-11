@@ -1,5 +1,9 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.asignaciones.DonacionPendienteAsignacionResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.asignaciones.PropuestaAsignacionResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.asignaciones.PropuestaCruce;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.asignaciones.PropuestasDashboardResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.ColeccionDonacionSegmentadaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.DonacionSegmentadaRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.DonacionSegmentadaResponse;
@@ -19,56 +23,83 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.categorias.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.DonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.ItemDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.PropuestaAsignacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.SegmentadorDonaciones;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.TipoEstadoDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.algoritmos.AlgoritmoMatchmaking;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.EstadoDonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.trazabilidad.EstadoEntregaDonacionSegmentada;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonacionSegmentadaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.NecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.PropuestaAsignacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.*;
 import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.PropuestaAsignacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.trazabilidad.EstadoNecesidad;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.Stack;
+import java.util.stream.Collectors;
 
 @Service
 public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService {
 
+    private static final Logger log = LoggerFactory.getLogger(DonacionSegmentadaServiceImpl.class);
+
     private final DonanteService donanteService;
     private final SubcategoriaService subcategoriaService;
     private final DonacionService donacionService;
+    private final SegmentadorDonaciones segmentadorDonaciones;
     private final ItemDonacionService itemDonacionService;
     private final BienService bienService;
     private final DonacionSegmentadaRepository donacionSegmentadaRepository;
-    private final PropuestaAsignacionRepository propuestaAsignacionRepository;
     private final NecesidadRepository necesidadRepository;
+    private final PropuestaAsignacionRepository propuestaAsignacionRepository;
+    private final List<AlgoritmoMatchmaking> algoritmosMatchmaking;
+    private final NotificacionAsignacionService notificacionAsignacionService;
 
     private String mensaje_donacion = "La donacion segmentada se encuentra en deposito";
 
     public DonacionSegmentadaServiceImpl(@Lazy DonanteService donanteService,
                                          SubcategoriaService subcategoriaService,
                                          DonacionService donacionService,
+                                         SegmentadorDonaciones segmentadorDonaciones,
                                          ItemDonacionService itemDonacionService,
                                          @Lazy BienService bienService,
                                          DonacionSegmentadaRepository donacionSegmentadaRepository,
+                                         NecesidadRepository necesidadRepository,
                                          PropuestaAsignacionRepository propuestaAsignacionRepository,
-                                         NecesidadRepository necesidadRepository) {
+                                         List<AlgoritmoMatchmaking> algoritmosMatchmaking,
+                                         NotificacionAsignacionService notificacionAsignacionService) {
         this.donanteService = donanteService;
         this.subcategoriaService = subcategoriaService;
         this.donacionService = donacionService;
+        this.segmentadorDonaciones = segmentadorDonaciones;
         this.itemDonacionService = itemDonacionService;
         this.bienService = bienService;
         this.donacionSegmentadaRepository = donacionSegmentadaRepository;
-        this.propuestaAsignacionRepository = propuestaAsignacionRepository;
         this.necesidadRepository = necesidadRepository;
+        this.propuestaAsignacionRepository = propuestaAsignacionRepository;
+        this.algoritmosMatchmaking = algoritmosMatchmaking;
+        this.notificacionAsignacionService = notificacionAsignacionService;
     }
 
     private TipoEstadoDonacion getEstado(String estado) {
@@ -164,6 +195,20 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
         donacionSegmentada = donacionSegmentadaRepository.save(donacionSegmentada);
 
         return toResponse(donacionSegmentada);
+    }
+
+    @Override
+    @Async
+    @Transactional
+    public void segmentarDonacionAsync(Long idDonacion) {
+        try {
+            Donacion donacion = donacionService.getDonacion(idDonacion);
+            segmentadorDonaciones.segmentarDonacion(donacion)
+                    .forEach(donacionSegmentadaRepository::save);
+        } catch (RuntimeException exception) {
+            log.error("Error al segmentar la donación {}", idDonacion, exception);
+            throw exception;
+        }
     }
 
     @Override
@@ -281,6 +326,7 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
     }
 
     @Override
+    @Transactional
     public CambioEstadoDonacionSegmentadaResponse cambioEstadoDonacionSegmentada(Long idDonacionSegmentada, CambioEstadoDonacionSegmentadaRequest request) {
         this.validateRequest(request);
         DonacionSegmentada donacionSegmentada = this.getDonacionSegmentada(idDonacionSegmentada);
@@ -290,17 +336,24 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
         }
         LocalDateTime timestamp = LocalDateTime.now();
         EstadoDonacionSegmentada nuevoEstado = new EstadoDonacionSegmentada(null, donacionSegmentada.getId(), proximoEstado, timestamp, request.descripcionEstado());
+        TipoEstadoDonacion estadoAnterior = donacionSegmentada.getEstadoActual();
         donacionSegmentada.setEstadoActual(proximoEstado);
         donacionSegmentada.agregarEstado(nuevoEstado);
         donacionSegmentadaRepository.save(donacionSegmentada);
+
+        // Al confirmarse la entrega se suma lo recibido a la cobertura de la necesidad
+        if (proximoEstado == TipoEstadoDonacion.ENTREGADA && estadoAnterior != TipoEstadoDonacion.ENTREGADA) {
+            actualizarCoberturaDeNecesidad(donacionSegmentada);
+        }
+
         return new CambioEstadoDonacionSegmentadaResponse(
-                nuevoEstado.getId(),
-                donacionSegmentada.getId(),
-                donacionSegmentada.getDonacion().getId(),
-                nuevoEstado.getEstado().name(),
-                timestamp,
-                nuevoEstado.getDescripcion(),
-                this.getHistorialEstadosDonacionSegmentada(donacionSegmentada.getId())
+            nuevoEstado.getId(),
+            donacionSegmentada.getId(),
+            donacionSegmentada.getDonacion().getId(),
+            nuevoEstado.getEstado().name(),
+            timestamp,
+            nuevoEstado.getDescripcion(),
+            this.getHistorialEstadosDonacionSegmentada(donacionSegmentada.getId())
         );
     }
 
@@ -471,6 +524,174 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
     @Override
     public void delete(Long idDonacionSegmentada) {
         donacionSegmentadaRepository.delete(idDonacionSegmentada);
+    }
+
+    @Override
+    @Transactional
+    public void procesoMatchmaking() {
+        List<DonacionSegmentada> donacionesPendientes = donacionSegmentadaRepository.findByTipoEstadoDonacion(TipoEstadoDonacion.EN_DEPOSITO);
+        List<Necesidad> necesidadesActivas = necesidadRepository.findNecesidadesActivas();
+
+        List<PropuestaAsignacion> vigentesAnteriores = propuestaAsignacionRepository.findByVigenteTrue();
+        if (vigentesAnteriores != null && !vigentesAnteriores.isEmpty()) {
+            vigentesAnteriores.forEach(PropuestaAsignacion::marcarComoNoVigente);
+            propuestaAsignacionRepository.saveAll(vigentesAnteriores);
+        }
+
+        for (DonacionSegmentada donacion : donacionesPendientes) {
+            List<List<PropuestaCruce>> rankingsPorAlgoritmo = new ArrayList<>();
+            for (AlgoritmoMatchmaking algoritmo : this.algoritmosMatchmaking) {
+                rankingsPorAlgoritmo.add(algoritmo.generarRanking(necesidadesActivas, donacion));
+            }
+            buscarCoincidenciasYPersistir(donacion, rankingsPorAlgoritmo);
+        }
+    }
+
+    @Override
+    @Transactional
+    public void asignarDonacionDePropuesta(Long idPropuesta) {
+        PropuestaAsignacion asignacion = propuestaAsignacionRepository.findById(idPropuesta);
+        if (asignacion == null) {
+            throw new ResourceNotFoundException("No se encontró la propuesta de asignación con id: " + idPropuesta);
+        }
+        DonacionSegmentada donacion = asignacion.getDonacion();
+        Necesidad necesidad = asignacion.getNecesidad();
+
+        if (donacion.getEstadoActual() != TipoEstadoDonacion.EN_DEPOSITO) {
+            throw new ConflictException("La donación segmentada ya no se encuentra pendiente de asignación");
+        }
+
+        List<PropuestaAsignacion> propuestasDeLaDonacion = propuestaAsignacionRepository.findByDonacion(donacion.getId());
+        if (propuestasDeLaDonacion != null && !propuestasDeLaDonacion.isEmpty()) {
+            propuestasDeLaDonacion.forEach(PropuestaAsignacion::marcarComoNoVigente);
+            propuestaAsignacionRepository.saveAll(propuestasDeLaDonacion);
+        }
+
+        asignacion.marcarComoAsignada();
+        asignacion.marcarComoNoVigente();
+        donacion.marcarComoAsignada();
+        necesidad.marcarComoCubierta();
+
+        propuestaAsignacionRepository.save(asignacion);
+        donacionSegmentadaRepository.save(donacion);
+        necesidadRepository.save(necesidad);
+
+        notificacionAsignacionService.notificarEntidad(donacion, necesidad.getSolicitud().getEntidadSolicitante());
+
+        notificacionAsignacionService.notificarDonante(donacion, necesidad.getSolicitud().getEntidadSolicitante());
+    }
+
+    private void buscarCoincidenciasYPersistir(
+        DonacionSegmentada donacion,
+        List<List<PropuestaCruce>> rankingsPorAlgoritmo
+    ) {
+        Set<Long> idsComunesATodos = calcularInterseccionIds(rankingsPorAlgoritmo);
+
+        for (List<PropuestaCruce> propuestasDeAlgoritmo : rankingsPorAlgoritmo) {
+            analizarYGuardarPropuestas(propuestasDeAlgoritmo, idsComunesATodos, donacion);
+        }
+    }
+
+    private Set<Long> calcularInterseccionIds(List<List<PropuestaCruce>> rankingsPorAlgoritmo) {
+        if (rankingsPorAlgoritmo.isEmpty()) {
+            return Collections.emptySet();
+        }
+
+        // Inicializamos la intersección con los IDs del primer algoritmo
+        Set<Long> interseccion = new HashSet<>(extraerIdsNecesidades(rankingsPorAlgoritmo.get(0)));
+
+        // Retenemos únicamente los IDs que también existan en los rankings restantes
+        for (int i = 1; i < rankingsPorAlgoritmo.size(); i++) {
+            interseccion.retainAll(extraerIdsNecesidades(rankingsPorAlgoritmo.get(i)));
+        }
+
+        return interseccion;
+    }
+
+    private Set<Long> extraerIdsNecesidades(List<PropuestaCruce> propuestas) {
+        return propuestas.stream()
+            .map(propuesta -> propuesta.necesidad().getId())
+            .collect(Collectors.toSet());
+    }
+
+    private void analizarYGuardarPropuestas(
+        List<PropuestaCruce> propuestas,
+        Set<Long> idsComunesATodos,
+        DonacionSegmentada donacion
+    ) {
+        LocalDate hoy = LocalDate.now();
+        List<PropuestaAsignacion> propuestasAPersistir = propuestas.stream()
+            .map(propuesta -> new PropuestaAsignacion(
+                null,
+                donacion,
+                propuesta.necesidad(),
+                propuesta.score(),
+                propuesta.nombreAlgoritmo(),
+                idsComunesATodos.contains(propuesta.necesidad().getId()),
+                false, // asignada
+                true,  // vigente
+                hoy
+            ))
+            .toList();
+
+        if (!propuestasAPersistir.isEmpty()) {
+            propuestaAsignacionRepository.saveAll(propuestasAPersistir);
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PropuestasDashboardResponse obtenerPropuestasParaDashboard() {
+        List<DonacionSegmentada> donacionesPendientes = donacionSegmentadaRepository
+            .findByTipoEstadoDonacion(TipoEstadoDonacion.EN_DEPOSITO)
+            .stream()
+            .sorted(Comparator.comparing(DonacionSegmentada::getFechaRegistro, Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(DonacionSegmentada::getId, Comparator.nullsLast(Comparator.naturalOrder())))
+            .toList();
+
+        List<PropuestaAsignacion> vigentes = propuestaAsignacionRepository.findByVigenteTrue();
+        Map<Long, List<PropuestaAsignacion>> propuestasPorDonacion = vigentes.stream()
+            .filter(p -> p != null && p.getDonacion() != null && p.getDonacion().getId() != null)
+            .collect(Collectors.groupingBy(p -> p.getDonacion().getId()));
+
+        List<DonacionPendienteAsignacionResponse> resultado = donacionesPendientes.stream()
+            .map(donacion -> construirDonacionPendienteResponse(
+                donacion,
+                propuestasPorDonacion.getOrDefault(donacion.getId(), List.of())
+            ))
+            .toList();
+
+        return new PropuestasDashboardResponse(resultado);
+    }
+
+    private DonacionPendienteAsignacionResponse construirDonacionPendienteResponse(
+        DonacionSegmentada donacion,
+        List<PropuestaAsignacion> propuestasDeDonacion
+    ) {
+        List<PropuestaAsignacion> ordenadas = propuestasDeDonacion.stream()
+            .sorted(Comparator.comparingDouble(PropuestaAsignacion::getScore).reversed())
+            .toList();
+
+        Map<Long, PropuestaAsignacionResponse> coincidenciasUnicas = new LinkedHashMap<>();
+        for (PropuestaAsignacion propuesta : ordenadas) {
+            if (!propuesta.isCoincideConTodos() || propuesta.getNecesidad() == null) {
+                continue;
+            }
+            coincidenciasUnicas.putIfAbsent(
+                propuesta.getNecesidad().getId(),
+                PropuestaAsignacionResponse.fromEntity(propuesta)
+            );
+        }
+        List<PropuestaAsignacionResponse> coincidencias = new ArrayList<>(coincidenciasUnicas.values());
+
+        Map<String, List<PropuestaAsignacionResponse>> porAlgoritmo = ordenadas.stream()
+            .collect(Collectors.groupingBy(
+                PropuestaAsignacion::getNombreAlgoritmo,
+                LinkedHashMap::new,
+                Collectors.mapping(PropuestaAsignacionResponse::fromEntity, Collectors.toList())
+            ));
+
+        return DonacionPendienteAsignacionResponse.fromEntity(donacion, coincidencias, porAlgoritmo);
     }
 
     private void actualizarCoberturaDeNecesidad(DonacionSegmentada donacionSegmentada) {

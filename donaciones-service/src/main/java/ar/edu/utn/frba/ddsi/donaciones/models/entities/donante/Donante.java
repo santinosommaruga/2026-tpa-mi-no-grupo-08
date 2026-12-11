@@ -12,8 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "donante")
 @Data
+@Table(name = "donante")
 @AllArgsConstructor
 @NoArgsConstructor
 public class Donante {

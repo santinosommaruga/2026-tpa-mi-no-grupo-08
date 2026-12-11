@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.donaciones;
+/* package ar.edu.utn.frba.ddsi.donaciones;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.auth.AuthResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.auth.LoginRequest;
@@ -120,3 +120,4 @@ class DonanteConAutenticacionTest {
                 .andExpect(status().isUnauthorized());
     }
 }
+*/

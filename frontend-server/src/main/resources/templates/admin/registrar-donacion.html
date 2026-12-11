@@ -145,7 +145,7 @@
       <h2 id="reg-donacion-title" class="section-title"><span aria-hidden="true">🎁</span> Registrar donación</h2>
       <p class="section-sub">Completá los bienes que el donante está entregando en el depósito.</p>
 
-      <form th:action="@{/admin/donaciones}" th:object="${donacionForm}" method="post">
+      <form th:action="@{/admin/donaciones}" th:object="${donacionForm}" method="post" enctype="multipart/form-data">
 
         <div class="form-grid">
           <div class="field">
@@ -165,16 +165,39 @@
           </div>
         </div>
 
-        <div style="margin-top:var(--space-4)">
+        <div th:if="${errorBienes}" class="banner banner-info" role="status" style="margin-top:var(--space-3)">
+          No se pudo cargar el catálogo de bienes existentes. Podés registrar bienes nuevos.
+        </div>
+
+        <div id="bienes-container" style="margin-top:var(--space-4)">
           <div class="bien-block">
             <div class="bien-head"><h3>Bien 1</h3></div>
             <div class="form-grid">
               <div class="field">
+                <label for="b1-modo">Bien <span class="req" aria-hidden="true">*</span></label>
+                <select class="input" id="b1-modo" th:field="*{bienes[0].modoBien}" required>
+                  <option value="NUEVO">Crear un bien nuevo</option>
+                  <option value="EXISTENTE">Reutilizar un bien existente</option>
+                </select>
+              </div>
+              <div class="field bien-existente" hidden>
+                <label for="b1-existente">Bien del catálogo <span class="req" aria-hidden="true">*</span></label>
+                <select class="input" id="b1-existente" th:field="*{bienes[0].idBien}">
+                  <option value="">— Seleccioná un bien —</option>
+                  <option th:each="bien : ${bienesCatalogo}"
+                          th:value="${bien.idBien}"
+                          th:attr="data-tipo=${bien.tipoBien}"
+                          th:text="${bien.descripcion + ' — ' + (bien.subcategoriaResponse != null ? bien.subcategoriaResponse.nombre : 'Sin subcategoría') + ' (' + bien.tipoBien + ')'}">
+                  </option>
+                </select>
+                <small class="text-muted" th:if="${#lists.isEmpty(bienesCatalogo)}">No hay bienes en el catálogo todavía.</small>
+              </div>
+              <div class="field bien-nuevo">
                 <label for="b1-desc">Descripción del bien <span class="req" aria-hidden="true">*</span></label>
-                <input class="input" id="b1-desc" type="text" th:field="*{descripcionBien}"
+                <input class="input" id="b1-desc" type="text" th:field="*{bienes[0].descripcionBien}"
                        placeholder="Ej: Fideos Don Vicente 500 g">
               </div>
-              <div class="field">
+              <div class="field bien-nuevo">
                 <label for="b1-cat">Categoría</label>
                 <select class="input" id="b1-cat">
                   <option value="">No seleccionado</option>
@@ -184,9 +207,9 @@
                   </option>
                 </select>
               </div>
-              <div class="field">
+              <div class="field bien-nuevo">
                 <label for="b1-sub">Subcategoría <span class="req" aria-hidden="true">*</span></label>
-                <select class="input" id="b1-sub" th:field="*{idSubcategoria}" required>
+                <select class="input" id="b1-sub" th:field="*{bienes[0].idSubcategoria}" required>
                   <option value="">No seleccionado</option>
                   <option th:each="sub : ${subcategorias}"
                           th:value="${sub.idSubcategoria}"
@@ -196,28 +219,44 @@
               </div>
               <div class="field">
                 <label for="b1-cant">Cantidad <span class="req" aria-hidden="true">*</span></label>
-                <input class="input" id="b1-cant" type="number" min="0.1" step="0.1" th:field="*{cantidad}">
+                <input class="input" id="b1-cant" type="number" min="0.1" step="0.1" th:field="*{bienes[0].cantidad}">
               </div>
               <div class="field">
+                <label for="b1-foto">Imagen del bien <span class="text-muted">(opcional)</span></label>
+                <input class="input" id="b1-foto" type="file" name="bienes[0].foto"
+                       accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+                <small class="hint">JPG o PNG, hasta 5 MB.</small>
+              </div>
+              <div class="field bien-nuevo">
+                <label for="b1-tipo">Tipo de bien <span class="req" aria-hidden="true">*</span></label>
+                <select class="input" id="b1-tipo" th:field="*{bienes[0].tipoBien}">
+                  <option value="">— Seleccioná un tipo —</option>
+                  <option value="NORMAL">Normal</option>
+                  <option value="PERECEDERO">Perecedero</option>
+                  <option value="ESTADO_USO">Estado de uso (nuevo/usado)</option>
+                </select>
+              </div>
+              <div class="field bien-estado-uso">
                 <label for="b1-estado">Estado del bien</label>
-                <select class="input" id="b1-estado" th:field="*{usado}">
+                <select class="input" id="b1-estado" th:field="*{bienes[0].usado}">
                   <option value="false">Nuevo / No aplica</option>
                   <option value="true">Usado</option>
                 </select>
               </div>
-              <div class="field">
-                <label for="b1-vto">Fecha de vencimiento <span class="text-muted">(solo perecederos)</span></label>
-                <input class="input" id="b1-vto" type="date" th:field="*{fechaVencimiento}">
+              <div class="field bien-perecedero">
+                <label for="b1-vto">Fecha de vencimiento <span class="req" aria-hidden="true">*</span> <span class="text-muted">(solo perecederos)</span></label>
+                <input class="input" id="b1-vto" type="date" th:field="*{bienes[0].fechaVencimiento}">
               </div>
             </div>
           </div>
         </div>
+        <button class="btn btn-outline" id="agregar-bien" type="button" style="margin-top:var(--space-3)">＋ Agregar bien</button>
 
         <p class="banner banner-info" style="margin-top:var(--space-4)">
           <span aria-hidden="true">🧩</span>
           <span>Al registrar, el sistema segmentará automáticamente la carga en
-              <strong>posibles donaciones independientes agrupadas por subcategoría</strong>
-              (y por fecha de vencimiento en el caso de perecederos).</span>
+              <strong>posibles donaciones independientes agrupadas por subcategoría</strong>,
+              separando también por fecha de vencimiento o estado nuevo/usado según el tipo de bien.</span>
         </p>
 
         <div class="form-actions">
@@ -229,6 +268,82 @@
   </div>
 
   <script>
+    var contenedorBienes = document.getElementById('bienes-container');
+    var botonAgregarBien = document.getElementById('agregar-bien');
+
+    function actualizarBloqueBien(bloque) {
+      var modo = bloque.querySelector('[name$=".modoBien"]');
+      var existente = bloque.querySelector('.bien-existente');
+      var selectorExistente = bloque.querySelector('[name$=".idBien"]');
+      var camposNuevos = bloque.querySelectorAll('.bien-nuevo');
+      var esExistente = modo.value === 'EXISTENTE';
+
+      existente.hidden = !esExistente;
+      selectorExistente.required = esExistente;
+      camposNuevos.forEach(function (campo) {
+        campo.hidden = esExistente;
+        var control = campo.querySelector('input, select');
+        if (control) {
+          control.required = !esExistente && (control.name.endsWith('.descripcionBien')
+            || control.name.endsWith('.idSubcategoria')
+            || control.name.endsWith('.tipoBien'));
+        }
+      });
+
+      var tipoNuevo = bloque.querySelector('[name$=".tipoBien"]');
+      var opcionExistente = selectorExistente.options[selectorExistente.selectedIndex];
+      var tipo = esExistente ? (opcionExistente ? opcionExistente.dataset.tipo : '') : tipoNuevo.value;
+      var fechaVencimiento = bloque.querySelector('[name$=".fechaVencimiento"]');
+      bloque.querySelector('.bien-estado-uso').hidden = tipo !== 'ESTADO_USO';
+      bloque.querySelector('.bien-perecedero').hidden = tipo !== 'PERECEDERO';
+      fechaVencimiento.required = tipo === 'PERECEDERO';
+      fechaVencimiento.min = new Date().toISOString().slice(0, 10);
+    }
+
+    function configurarBloqueBien(bloque) {
+      bloque.querySelector('[name$=".modoBien"]').addEventListener('change', function () {
+        actualizarBloqueBien(bloque);
+      });
+      bloque.querySelector('[name$=".idBien"]').addEventListener('change', function () {
+        actualizarBloqueBien(bloque);
+      });
+      bloque.querySelector('[name$=".tipoBien"]').addEventListener('change', function () {
+        actualizarBloqueBien(bloque);
+      });
+      actualizarBloqueBien(bloque);
+    }
+
+    configurarBloqueBien(contenedorBienes.firstElementChild);
+
+    botonAgregarBien.addEventListener('click', function () {
+      var index = contenedorBienes.children.length;
+      var bloque = contenedorBienes.firstElementChild.cloneNode(true);
+      bloque.querySelector('h3').textContent = 'Bien ' + (index + 1);
+
+      bloque.querySelectorAll('[name]').forEach(function (campo) {
+        campo.name = campo.name.replace('bienes[0]', 'bienes[' + index + ']');
+        if (campo.type === 'number') {
+          campo.value = '1';
+        } else {
+          campo.value = '';
+        }
+      });
+      bloque.querySelectorAll('select').forEach(function (select) {
+        select.selectedIndex = 0;
+      });
+      bloque.querySelector('[name$=".modoBien"]').value = 'NUEVO';
+      bloque.querySelector('[name$=".cantidad"]').value = '1';
+
+      bloque.querySelectorAll('[id]').forEach(function (elemento) {
+        elemento.id = elemento.id.replace(/^b1-/, 'b' + (index + 1) + '-');
+      });
+      bloque.querySelectorAll('label[for]').forEach(function (label) {
+        label.htmlFor = label.htmlFor.replace(/^b1-/, 'b' + (index + 1) + '-');
+      });
+      contenedorBienes.appendChild(bloque);
+      configurarBloqueBien(bloque);
+    });
+
     document.querySelectorAll('input[name="tipoDonante"]').forEach(function (radio) {
       radio.addEventListener('change', function () {
         var show = document.querySelector(radio.getAttribute('data-show'));

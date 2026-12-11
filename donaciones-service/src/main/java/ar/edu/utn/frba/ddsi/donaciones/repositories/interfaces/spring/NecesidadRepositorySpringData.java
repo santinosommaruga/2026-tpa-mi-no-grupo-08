@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.spring;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.TipoEstadoNecesidad;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -13,6 +14,8 @@ import java.util.List;
 public interface NecesidadRepositorySpringData extends JpaRepository<Necesidad, Long> {
 
     List<Necesidad> findByIdIn(List<Long> ids);
+
+    List<Necesidad> findByTipoEstadoNecesidadIn(List<TipoEstadoNecesidad> estados);
 
     @Query("SELECT n FROM Necesidad n WHERE " +
             "(:fechaInicio IS NULL OR n.fechaRegistro >= :fechaInicio) AND " +
@@ -36,7 +39,4 @@ public interface NecesidadRepositorySpringData extends JpaRepository<Necesidad, 
                                                        @Param("fechaInicio") LocalDate fechaInicio,
                                                        @Param("fechaFin") LocalDate fechaFin);
 
-    // TODO: No se si esta bien esta query
-    @Query("SELECT n FROM Necesidad n WHERE n.tipoEstadoNecesidad <> 'ENTREGADA' AND n.tipoEstadoNecesidad <> 'CANCELADA'")
-    List<Necesidad> findNecesidadesActivas();
 }

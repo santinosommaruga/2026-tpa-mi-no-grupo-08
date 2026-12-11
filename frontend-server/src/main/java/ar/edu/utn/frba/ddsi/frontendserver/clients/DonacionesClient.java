@@ -4,6 +4,8 @@ import ar.edu.utn.frba.ddsi.frontendserver.dto.EstadoColaImportacionDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.ImportacionProgresoDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.BienDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.CategoriaDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.CambioEstadoDonacionSegmentadaRequestDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.ColeccionBienesDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.ColeccionCategoriasDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.ColeccionDonacionesSegmentadasDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.ColeccionDonantesListDTO;
@@ -14,6 +16,7 @@ import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionesDelDonanteDT
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.NecesidadDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.PropuestasDashboardResponseDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.RepresentanteDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.SubcategoriaDTO;
 import org.springframework.beans.factory.annotation.Value;
@@ -39,65 +42,71 @@ public class DonacionesClient extends ApiClient {
 
   public DonanteDTO donante(Long idDonante) {
     return llamar(() -> http.get().uri("/donantes/{id}", idDonante)
-            .headers(this::auth).retrieve().body(DonanteDTO.class));
+        .headers(this::auth).retrieve().body(DonanteDTO.class));
   }
 
   public List<DonanteDTO> listarDonantes() {
     return llamar(() -> http.get().uri("/donantes")
-            .headers(this::auth).retrieve()
-            .body(ColeccionDonantesListDTO.class)).donantes();
+        .headers(this::auth).retrieve()
+        .body(ColeccionDonantesListDTO.class)).donantes();
   }
 
   public DonanteDTO crearDonante(Object request) {
     return llamar(() -> http.post().uri("/donantes")
-            .headers(this::auth).contentType(MediaType.APPLICATION_JSON)
-            .body(request).retrieve().body(DonanteDTO.class));
+        .headers(this::auth).contentType(MediaType.APPLICATION_JSON)
+        .body(request).retrieve().body(DonanteDTO.class));
   }
 
   public DonacionesDelDonanteDTO donacionesDelDonante(Long idDonante) {
     return llamar(() -> http.get().uri("/donantes/{id}/donaciones", idDonante)
-            .headers(this::auth).retrieve().body(DonacionesDelDonanteDTO.class));
+        .headers(this::auth).retrieve().body(DonacionesDelDonanteDTO.class));
   }
 
   // ---- Categorías y Subcategorías ----
 
   public List<CategoriaDTO> categorias() {
     return llamar(() -> http.get().uri("/categorias")
-            .headers(this::auth).retrieve()
-            .body(ColeccionCategoriasDTO.class)).categorias();
+        .headers(this::auth).retrieve()
+        .body(ColeccionCategoriasDTO.class)).categorias();
   }
 
   public List<SubcategoriaDTO> subcategoriasPorCategoria(Long idCategoria) {
     return llamar(() -> http.get().uri("/categorias/{id}/subcategorias", idCategoria)
-            .headers(this::auth).retrieve()
-            .body(ColeccionSubcategoriasDTO.class)).subcategorias();
+        .headers(this::auth).retrieve()
+        .body(ColeccionSubcategoriasDTO.class)).subcategorias();
   }
 
   public List<SubcategoriaDTO> todasLasSubcategorias() {
     return llamar(() -> http.get().uri("/subcategorias")
-            .headers(this::auth).retrieve()
-            .body(new ParameterizedTypeReference<ColeccionSubcategoriasDTO>() {})).subcategorias();
+        .headers(this::auth).retrieve()
+        .body(new ParameterizedTypeReference<ColeccionSubcategoriasDTO>() {})).subcategorias();
   }
 
   // ---- Bienes ----
 
+  public List<BienDTO> bienes() {
+    return llamar(() -> http.get().uri("/bienes")
+        .headers(this::auth).retrieve()
+        .body(ColeccionBienesDTO.class)).bienes();
+  }
+
   public BienDTO crearBien(Object request) {
     return llamar(() -> http.post().uri("/bienes")
-            .headers(this::auth).contentType(MediaType.APPLICATION_JSON)
-            .body(request).retrieve().body(BienDTO.class));
+        .headers(this::auth).contentType(MediaType.APPLICATION_JSON)
+        .body(request).retrieve().body(BienDTO.class));
   }
 
   // ---- Entidades beneficiarias ----
 
   public List<EntidadBeneficiariaDTO> entidades() {
     return llamar(() -> http.get().uri("/entidades-beneficiarias")
-            .headers(this::auth).retrieve()
-            .body(ColeccionEntidadesDTO.class)).entidadesBeneficiarias();
+        .headers(this::auth).retrieve()
+        .body(ColeccionEntidadesDTO.class)).entidadesBeneficiarias();
   }
 
   public EntidadBeneficiariaDTO entidad(Long idEntidad) {
     return llamar(() -> http.get().uri("/entidades-beneficiarias/{id}", idEntidad)
-            .headers(this::auth).retrieve().body(EntidadBeneficiariaDTO.class));
+        .headers(this::auth).retrieve().body(EntidadBeneficiariaDTO.class));
   }
 
   public EntidadBeneficiariaDTO crearEntidadBeneficiaria(Object request) {
@@ -136,14 +145,14 @@ public class DonacionesClient extends ApiClient {
 
   public Object crearDonacion(Object request) {
     return llamar(() -> http.post().uri("/donaciones")
-            .headers(this::auth).contentType(MediaType.APPLICATION_JSON)
-            .body(request).retrieve().body(Object.class));
+        .headers(this::auth).contentType(MediaType.APPLICATION_JSON)
+        .body(request).retrieve().body(Object.class));
   }
 
   public ColeccionDonacionesSegmentadasDTO donacionesSegmentadas() {
     return llamar(() -> http.get().uri("/donaciones/segmentadas")
-            .headers(this::auth).retrieve()
-            .body(ColeccionDonacionesSegmentadasDTO.class));
+        .headers(this::auth).retrieve()
+        .body(ColeccionDonacionesSegmentadasDTO.class));
   }
 
   // ---- Solicitudes ----
@@ -163,6 +172,18 @@ public class DonacionesClient extends ApiClient {
             .body(request).retrieve().body(SolicitudClientResponse.class));
   }
 
+  public void cambiarEstadoDonacionSegmentada(Long id, CambioEstadoDonacionSegmentadaRequestDTO request) {
+    ejecutar(() -> http.post().uri("/donaciones/segmentadas/{id}/estado", id)
+        .headers(this::auth).contentType(MediaType.APPLICATION_JSON)
+        .body(request).retrieve().toBodilessEntity());
+  }
+
+  public PropuestasDashboardResponseDTO propuestasDeAsignacion() {
+    return llamar(() -> http.get().uri("/donaciones/segmentadas/propuestas-asignacion")
+        .headers(this::auth).retrieve()
+        .body(PropuestasDashboardResponseDTO.class));
+  }
+
   // ---- Necesidades ----
 
   public List<NecesidadDTO> necesidades() {
@@ -179,14 +200,14 @@ public class DonacionesClient extends ApiClient {
 
   // ---- Matchmaking ----
 
-  public void generarPropuestasAsignacion() {
-    ejecutar(() -> http.post().uri("/donaciones/propuestas-asignacion")
-            .headers(this::auth).retrieve().toBodilessEntity());
+  public PropuestasDashboardResponseDTO generarPropuestasAsignacion() {
+    return llamar(() -> http.post().uri("/donaciones/segmentadas/propuestas-asignacion")
+        .headers(this::auth).retrieve().body(PropuestasDashboardResponseDTO.class));
   }
 
   public void confirmarAsignacion(Long idPropuesta) {
-    ejecutar(() -> http.patch().uri("/donaciones/propuestas-asignacion/{id}", idPropuesta)
-            .headers(this::auth).retrieve().toBodilessEntity());
+    ejecutar(() -> http.patch().uri("/donaciones/segmentadas/propuestas-asignacion/{id}", idPropuesta)
+        .headers(this::auth).retrieve().toBodilessEntity());
   }
 
   // ---- Importación Masiva de Donantes ----

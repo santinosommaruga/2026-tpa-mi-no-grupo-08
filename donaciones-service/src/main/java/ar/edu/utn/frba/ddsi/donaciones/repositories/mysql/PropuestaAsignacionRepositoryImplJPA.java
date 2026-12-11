@@ -22,12 +22,12 @@ public class PropuestaAsignacionRepositoryImplJPA implements PropuestaAsignacion
     }
 
     @Override
-    public PropuestaAsignacion findByID(Long idPropuesta) {
+    public PropuestaAsignacion findById(Long idPropuesta) {
         return springDataRepository.findById(idPropuesta).orElse(null);
     }
 
     @Override
-    public List<PropuestaAsignacion> findByID(List<Long> idsPropuestas) {
+    public List<PropuestaAsignacion> findById(List<Long> idsPropuestas) {
         if (idsPropuestas == null || idsPropuestas.isEmpty()) return List.of();
         return springDataRepository.findByIdIn(idsPropuestas);
     }
@@ -40,6 +40,11 @@ public class PropuestaAsignacionRepositoryImplJPA implements PropuestaAsignacion
     @Override
     public List<PropuestaAsignacion> findByNecesidad(Long idNecesidad) {
         return springDataRepository.findByNecesidadId(idNecesidad);
+    }
+
+    @Override
+    public List<PropuestaAsignacion> findByVigenteTrue() {
+        return springDataRepository.findByVigenteTrue();
     }
 
     @Override

@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "DonacionSegmentada")
+@Table(name = "donacion_segmentada")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -32,9 +32,9 @@ public class DonacionSegmentada {
 
   @ManyToMany
   @JoinTable(
-          name = "DonacionSegmentada_ItemDonacion",
-          joinColumns = @JoinColumn(name = "DonacionSegmentada_ID"),
-          inverseJoinColumns = @JoinColumn(name = "ItemDonacion_ID")
+          name = "donacion_segmentada_item_donacion",
+          joinColumns = @JoinColumn(name = "donacion_segmentada_id"),
+          inverseJoinColumns = @JoinColumn(name = "item_donacion_id")
   )
   private List<ItemDonacion> itemsADonar = new ArrayList<>();
 

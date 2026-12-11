@@ -66,7 +66,11 @@ public class SecurityConfig {
                         // 6. GraphQL
                         .requestMatchers("/graphql", "/graphiql/**").permitAll()
 
-                        // 7. Cualquier otra petición requiere autenticación con JWT
+                        // 7. Solo la persona administradora puede ejecutar o confirmar el matchmaking
+                        .requestMatchers(HttpMethod.POST, "/donaciones/segmentadas/propuestas-asignacion").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/donaciones/segmentadas/propuestas-asignacion/*").hasRole("ADMIN")
+
+                        // 8. Cualquier otra petición requiere autenticación con JWT
                         .anyRequest().authenticated()
                     )
                 .addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);

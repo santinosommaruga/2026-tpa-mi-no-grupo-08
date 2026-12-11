@@ -26,7 +26,7 @@ public class PropuestaAsignacionRepositoryImplMemory implements PropuestaAsignac
     }
 
     @Override
-    public PropuestaAsignacion findByID(Long idPropuesta) {
+    public PropuestaAsignacion findById(Long idPropuesta) {
         return entidades.stream()
                 .filter(entidad -> Objects.equals(entidad.getId(), idPropuesta))
                 .findFirst()
@@ -34,11 +34,11 @@ public class PropuestaAsignacionRepositoryImplMemory implements PropuestaAsignac
     }
 
     @Override
-    public List<PropuestaAsignacion> findByID(List<Long> idsPropuestas) {
+    public List<PropuestaAsignacion> findById(List<Long> idsPropuestas) {
         List<PropuestaAsignacion> entidadesEncontradas = new ArrayList<>();
         if (idsPropuestas == null || idsPropuestas.isEmpty()) return entidadesEncontradas;
         idsPropuestas.forEach(id -> {
-            PropuestaAsignacion entidad = findByID(id);
+            PropuestaAsignacion entidad = findById(id);
             if (entidad != null) {
                 entidadesEncontradas.add(entidad);
             }
@@ -63,6 +63,14 @@ public class PropuestaAsignacionRepositoryImplMemory implements PropuestaAsignac
     }
 
     @Override
+    public List<PropuestaAsignacion> findByVigenteTrue() {
+        if (entidades == null || entidades.isEmpty()) return List.of();
+        return entidades.stream()
+                .filter(p -> p != null && p.isVigente())
+                .toList();
+    }
+
+    @Override
     public PropuestaAsignacion save(PropuestaAsignacion entidad) {
         if (entidad.getId() == null) {
             entidad.setId(generadorId.siguiente());
@@ -82,7 +90,7 @@ public class PropuestaAsignacionRepositoryImplMemory implements PropuestaAsignac
 
     @Override
     public void delete(Long idPropuesta) {
-        PropuestaAsignacion entidad = findByID(idPropuesta);
+        PropuestaAsignacion entidad = findById(idPropuesta);
         if (entidad != null) {
             entidades.remove(entidad);
         }

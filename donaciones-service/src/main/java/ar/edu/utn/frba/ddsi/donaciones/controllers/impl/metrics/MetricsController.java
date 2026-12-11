@@ -15,6 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.PropuestaAsignacion;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.PropuestaAsignacionRepository;
 
 import java.time.LocalDate;
 import java.util.Comparator;
@@ -43,6 +45,7 @@ public class MetricsController {
     private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
     private final DonanteRepository donanteRepository;
     private final DonacionRepository donacionRepository;
+    private final PropuestaAsignacionRepository propuestaAsignacionRepository;
 
     /**
      * 1. Donaciones entregadas: cuenta las donaciones segmentadas cuyo estado actual es ENTREGADA
@@ -191,9 +194,15 @@ public class MetricsController {
         // Unidad: DonacionSegmentada.unidad.name
         String unidad = ds.getUnidad() != null ? ds.getUnidad().name() : "UNIDADES";
 
-        // Entidad Beneficiaria: placeholder para asignación futura
-        String entidadBeneficiaria = "Acá va el nombre de la Entidad Beneficiaria";
-
+        // Entidad Beneficiaria: sale de la propuesta de asignación aceptada para esta donación
+        String entidadBeneficiaria = "Entidad beneficiaria";
+        PropuestaAsignacion propuesta = propuestaAsignacionRepository.findByDonacionAsignada(ds.getId());
+        if (propuesta != null && propuesta.getNecesidad() != null
+            && propuesta.getNecesidad().getSolicitud() != null
+            && propuesta.getNecesidad().getSolicitud().getEntidadSolicitante() != null
+            && propuesta.getNecesidad().getSolicitud().getEntidadSolicitante().getRazonSocial() != null) {
+            entidadBeneficiaria = propuesta.getNecesidad().getSolicitud().getEntidadSolicitante().getRazonSocial();
+        }
         return new DonacionDestacadaDTO(
                 ds.getId(),
                 categoria,
