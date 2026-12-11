@@ -332,4 +332,32 @@ UPDATE donacion_segmentada SET estado_actual = 'EN_CAMINO' WHERE id = 501;
 INSERT INTO estado_donacion_segmentada (id, estado, timestamp, descripcion, donacion_segmentada_id) VALUES
     (507, 'EN_CAMINO', NOW(), 'El camión salió hacia la entidad beneficiaria', 501);
 
+-- Flujo 7 (entrega parcial): 6 sillas usadas para una necesidad extraordinaria de 30 sillas
+INSERT INTO donacion (id, donante_id, fecha_registro, descripcion) VALUES
+    (504, 3, CURDATE(), '6 sillas usadas para el Comedor Infantil Escobar Sonrisas');
+
+INSERT INTO item_donacion (id, bien_id, cantidad, usado, fecha_vencimiento, path_foto, donacion_id) VALUES
+    (504, 3, 6.0, 1, NULL, '/img/donaciones/sillas.jpg', 504);
+
+INSERT INTO donacion_segmentada (id, donacion_id, subcategoria_id, donante_id, estado_actual, unidad, cantidad, peso, alto_m, ancho_m, profundidad_m, fecha_registro) VALUES
+    (504, 504, 3, 3, 'EN_CAMINO', 'UNIDADES', 6.0, 38.0, 0.8, 0.6, 0.4, CURDATE());
+
+INSERT INTO donacion_segmentada_item_donacion (donacion_segmentada_id, item_donacion_id) VALUES
+    (504, 504);
+
+INSERT INTO estado_donacion_segmentada (id, estado, timestamp, descripcion, donacion_segmentada_id) VALUES
+                                                                                                        (508, 'EN_DEPOSITO', NOW() - INTERVAL 2 DAY, 'Donación recibida en el depósito', 504),
+                                                                                                        (509, 'ASIGNADA', NOW() - INTERVAL 1 DAY, 'Asignada al Comedor Infantil Escobar Sonrisas', 504),
+                                                                                                        (510, 'EN_CAMINO', NOW(), 'El camión salió hacia la entidad beneficiaria', 504);
+
+INSERT INTO solicitud (id, fecha_registro, entidad_beneficiaria_id, tipo_solicitud, tipo_estado_solicitud, tipo_plazo_solicitud) VALUES
+    (503, CURDATE(), 1, 'EXTRAORDINARIO', 'PENDIENTE', NULL);
+
+INSERT INTO necesidad (id, descripcion, cantidad, unidad, estado_actual, cantidad_cubierta, fecha_registro, subcategoria_id, solicitud_id) VALUES
+    (503, 'Sillas para el comedor (inundación)', 30, 'UNIDADES', 'NO_CUBIERTA', 0, CURDATE(), 3, 503);
+
+DELETE FROM propuesta_asignacion WHERE id = 502;
+INSERT INTO propuesta_asignacion (id, donacion_segmentada_id, necesidad_id, score, nombre_algoritmo, coincide_con_todos, asignada, vigente, fecha_creacion) VALUES
+    (502, 504, 503, 1.0, 'MATCHMAKING', 1, 1, 1, CURDATE());
+
 SET FOREIGN_KEY_CHECKS = 1;
