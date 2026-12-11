@@ -13,4 +13,7 @@ public interface PropuestaAsignacionRepositorySpringData extends JpaRepository<P
     List<PropuestaAsignacion> findByNecesidadId(Long idNecesidad);
     List<PropuestaAsignacion> findByVigenteTrue();
     Optional<PropuestaAsignacion> findByDonacionIdAndAsignadaTrue(Long idDonacion);
+
+    // Puede haber más de una propuesta asignada por donación (varios algoritmos): se toma la más reciente
+    Optional<PropuestaAsignacion> findFirstByDonacionIdAndAsignadaTrueOrderByIdDesc(Long idDonacion);
 }

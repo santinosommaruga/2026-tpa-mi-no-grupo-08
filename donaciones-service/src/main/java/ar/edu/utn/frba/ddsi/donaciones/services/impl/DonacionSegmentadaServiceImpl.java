@@ -478,9 +478,15 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
 
     // Entidad de la propuesta que se confirmó para esta donación (null si todavía no se asignó)
     private ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria entidadAsignada(DonacionSegmentada donacion) {
-        PropuestaAsignacion asignada = propuestaAsignacionRepository.findByDonacionAsignada(donacion.getId());
-        if (asignada == null || asignada.getNecesidad() == null || asignada.getNecesidad().getSolicitud() == null) return null;
-        return asignada.getNecesidad().getSolicitud().getEntidadSolicitante();
+        // Es un dato informativo: si falla, el listado de donaciones se devuelve igual, sin la entidad
+        try {
+            PropuestaAsignacion asignada = propuestaAsignacionRepository.findByDonacionAsignada(donacion.getId());
+            if (asignada == null || asignada.getNecesidad() == null || asignada.getNecesidad().getSolicitud() == null) return null;
+            return asignada.getNecesidad().getSolicitud().getEntidadSolicitante();
+        } catch (RuntimeException e) {
+            log.warn("No se pudo obtener la entidad asignada de la donación {}: {}", donacion.getId(), e.getMessage());
+            return null;
+        }
     }
 
     private HistorialEstadoDonacionSegmentadaResponse getHistorialEstadosResponse(Long idDonacion, List<EstadoDonacionSegmentada> historialEstados) {

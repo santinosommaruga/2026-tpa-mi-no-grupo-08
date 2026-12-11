@@ -64,6 +64,6 @@ public class PropuestaAsignacionRepositoryImplJPA implements PropuestaAsignacion
 
     @Override
     public PropuestaAsignacion findByDonacionAsignada(Long idDonacionSegmentada) {
-        return springDataRepository.findByDonacionIdAndAsignadaTrue(idDonacionSegmentada).orElse(null);
+        return springDataRepository.findFirstByDonacionIdAndAsignadaTrueOrderByIdDesc(idDonacionSegmentada).orElse(null);
     }
 }
