@@ -146,6 +146,8 @@ services:
       SPRING_RABBITMQ_HOST: donatrack-rabbitmq
       DONACIONES_SERVICE_URL: http://donatrack-donaciones:8080
       NOTIFICACIONES_URL: http://donatrack-notificaciones:8085
+      # Sin esto incentivos manda métricas y trazas a localhost:4318, que dentro del contenedor no existe
+      OTEL_ENDPOINT: http://donatrack-otel-collector:4318
       INCENTIVOS_N8N_BASEURL: http://donatrack-n8n:5678
       SPRING_HTTP_CLIENTS_IMPERATIVE_FACTORY: simple
       MANAGEMENT__ENDPOINTS__WEB__EXPOSURE__INCLUDE: "health,info,metrics,prometheus"
@@ -239,6 +241,7 @@ services:
     volumes:
       - grafana-data:/var/lib/grafana
       - ./observabilidad/dashboards.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml
+      - ./observabilidad/datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml
       - ./observabilidad/dashboards:/var/lib/grafana/dashboards
     depends_on:
       - prometheus

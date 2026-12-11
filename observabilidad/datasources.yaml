@@ -1,0 +1,11 @@
+apiVersion: 1
+
+# Fuente de datos que usa el dashboard «DonaTrack · Golden Signals por servicio» (uid fijo: prometheus)
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://donatrack-prometheus:9090
+    isDefault: true
+    editable: true
