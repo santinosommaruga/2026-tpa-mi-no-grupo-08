@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.DTOs.planificacionRutas.request.*;
 import ar.edu.utn.frba.ddsi.Exceptions.ErrorAPIException;
 import ar.edu.utn.frba.ddsi.Repositories.CamionRepository;
 import ar.edu.utn.frba.ddsi.Repositories.EntregaRepository;
+import ar.edu.utn.frba.ddsi.Repositories.RutaRepository;
 import ar.edu.utn.frba.ddsi.Services.PlanificacionExternaService;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.EstadoEntrega;
@@ -27,13 +28,15 @@ public class PlanificacionExternaServiceImpl implements PlanificacionExternaServ
     private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger(PlanificacionExternaServiceImpl.class);
     private final EntregaRepository entregaRepository;
     private final CamionRepository camionRepository;
+    private final RutaRepository rutaRepository;
     private final RestClient http;
     private final SolicitudPlanificacionRepositorySpringData solicitudes;
     public PlanificacionExternaServiceImpl( @Value("${planificacion_url}") String URLBase, EntregaRepository entregaRepository, CamionRepository camionRepository, RestClient.Builder restClientBuilder,
-                                           SolicitudPlanificacionRepositorySpringData solicitudes) {
+                                           SolicitudPlanificacionRepositorySpringData solicitudes, RutaRepository rutaRepository) {
         this.solicitudes = solicitudes;
         this.entregaRepository = entregaRepository;
         this.camionRepository = camionRepository;
+        this.rutaRepository = rutaRepository;
         this.http = restClientBuilder
                 .baseUrl(URLBase)
                 .build();
@@ -158,6 +161,8 @@ public class PlanificacionExternaServiceImpl implements PlanificacionExternaServ
     private List<CamionRequest> armarDataCamiones() {
         List<CamionRequest> camiones = camionRepository.findAll().stream()
                 .filter(camion -> camion.getCapacidadCarga() != null && camion.getCapacidadVolumen() != null)
+                // Un camión con una ruta planificada o en curso no recibe otra: el chofer ve una sola hoja de ruta
+                .filter(camion -> rutaRepository.findActualPorPatente(camion.getPatente()).isEmpty())
                 .map(camion -> new CamionRequest(
                         camion.getPatente(), // Usamos la patente como su ID para el planificador
                         camion.getCapacidadCarga(), // Capacidad Kg
@@ -165,7 +170,7 @@ public class PlanificacionExternaServiceImpl implements PlanificacionExternaServ
                 ))
                 .toList();
         if (camiones.isEmpty()) {
-            throw new IllegalArgumentException("No hay camiones cargados para planificar");
+            throw new IllegalArgumentException("No hay camiones libres para planificar: todos tienen una ruta planificada o en curso");
         }
         return camiones;
     }
