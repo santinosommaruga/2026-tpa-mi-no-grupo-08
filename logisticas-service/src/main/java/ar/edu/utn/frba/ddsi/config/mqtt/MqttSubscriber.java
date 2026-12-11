@@ -55,7 +55,7 @@ public class MqttSubscriber implements ApplicationRunner, MqttCallbackExtended {
 
     @Override
     public void messageArrived(String topic, MqttMessage message) {
-        LOGGER.info("Mensaje MQTT recibido en topico {} con {} bytes", topic, message.getPayload().length);
+        LOGGER.debug("Mensaje MQTT recibido en topico {} con {} bytes", topic, message.getPayload().length);
         messageDispatcher.dispatch(topic, message.getPayload());
     }
 

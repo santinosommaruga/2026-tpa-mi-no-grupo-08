@@ -24,10 +24,10 @@ public class PlanificacionExternaServiceImpl implements PlanificacionExternaServ
     private final EntregaRepository entregaRepository;
     private final CamionRepository camionRepository;
     private final RestClient http;
-    public PlanificacionExternaServiceImpl( @Value("${planificacion_url}") String URLBase, EntregaRepository entregaRepository, CamionRepository camionRepository) {
+    public PlanificacionExternaServiceImpl( @Value("${planificacion_url}") String URLBase, EntregaRepository entregaRepository, CamionRepository camionRepository, RestClient.Builder restClientBuilder) {
         this.entregaRepository = entregaRepository;
         this.camionRepository = camionRepository;
-        this.http = RestClient.builder()
+        this.http = restClientBuilder
                 .baseUrl(URLBase)
                 .build();
     }

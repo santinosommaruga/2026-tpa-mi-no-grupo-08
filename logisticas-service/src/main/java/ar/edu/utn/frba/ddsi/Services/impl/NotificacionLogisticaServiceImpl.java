@@ -92,7 +92,7 @@ public class NotificacionLogisticaServiceImpl implements NotificacionLogisticaSe
     try {
       notificacionPublisher.publicar(request);
     } catch (AmqpException e) {
-      LOGGER.warn("No se pudo publicar la notificación a {}: {}", request.destinatario(), e.getMessage());
+      LOGGER.warn("No se pudo publicar la notificación por {}: {}", request.medio(), e.getMessage());
     }
   }
 }

@@ -19,6 +19,7 @@ import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
 import ar.edu.utn.frba.ddsi.models.entities.Ruta.EstadoRuta;
 import ar.edu.utn.frba.ddsi.models.entities.Ruta.Parada;
 import ar.edu.utn.frba.ddsi.models.entities.Ruta.Ruta;
+import ar.edu.utn.frba.ddsi.observabilidad.MetricasLogistica;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -42,6 +43,7 @@ public class RutaServiceImpl implements RutaService {
     private final PlanificacionExternaService planificacionExternaService;
     private final NotificacionLogisticaService notificacionService;
     private final TrazabilidadDonacionService trazabilidad;
+    private final MetricasLogistica metricas;
     private final int planificacionCantMax;
     private final String depositoDireccion;
     private final ZoneId zona;
@@ -52,6 +54,7 @@ public class RutaServiceImpl implements RutaService {
                            EntregaRepository entregaRepository,
                            NotificacionLogisticaService notificacionService,
                            TrazabilidadDonacionService trazabilidad,
+                           MetricasLogistica metricas,
                            @Value("${planificacion_max_lote}") int planificacionCantMax,
                            @Value("${deposito_direccion}") String depositoDireccion,
                            @Value("${jornada_zona}") String zona) {
@@ -61,6 +64,7 @@ public class RutaServiceImpl implements RutaService {
         this.entregaRepository = entregaRepository;
         this.notificacionService = notificacionService;
         this.trazabilidad = trazabilidad;
+        this.metricas = metricas;
         this.planificacionCantMax = planificacionCantMax;
         this.depositoDireccion = depositoDireccion;
         this.zona = ZoneId.of(zona);
@@ -174,6 +178,7 @@ public class RutaServiceImpl implements RutaService {
         List<String> codigos = response.data().entregasNoAsignadas();
         if (codigos == null || codigos.isEmpty()) return;
         LOGGER.warn("La planificación {} dejó {} entregas sin asignar: {}", response.planificacionID(), codigos.size(), codigos);
+        metricas.entregasSinAsignar(codigos.size());
     }
 
     private LocalDate fechaDeLaRuta(String horaInicioEstimada) {

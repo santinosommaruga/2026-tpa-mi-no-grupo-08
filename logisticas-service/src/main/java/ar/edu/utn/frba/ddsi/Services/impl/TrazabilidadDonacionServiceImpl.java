@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.Clients.DonacionesClient;
 import ar.edu.utn.frba.ddsi.DTOs.CambioEstadoDonacionRequest;
 import ar.edu.utn.frba.ddsi.Services.TrazabilidadDonacionService;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
+import ar.edu.utn.frba.ddsi.observabilidad.MetricasLogistica;
 import feign.FeignException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,9 +15,11 @@ public class TrazabilidadDonacionServiceImpl implements TrazabilidadDonacionServ
     private static final Logger LOGGER = LoggerFactory.getLogger(TrazabilidadDonacionServiceImpl.class);
 
     private final DonacionesClient donacionesClient;
+    private final MetricasLogistica metricas;
 
-    public TrazabilidadDonacionServiceImpl(DonacionesClient donacionesClient) {
+    public TrazabilidadDonacionServiceImpl(DonacionesClient donacionesClient, MetricasLogistica metricas) {
         this.donacionesClient = donacionesClient;
+        this.metricas = metricas;
     }
 
     @Override
@@ -48,13 +51,16 @@ public class TrazabilidadDonacionServiceImpl implements TrazabilidadDonacionServ
     private void cambiar(Entrega entrega, String estado, String descripcion) {
         if (entrega.getDonacion() == null || entrega.getDonacion().getId() == null) {
             LOGGER.warn("La entrega {} no tiene donación asociada; no se informa el estado {}", entrega.getId(), estado);
+            metricas.cambioDeEstado(estado, "sin_donacion");
             return;
         }
         Long idDonacion = entrega.getDonacion().getId();
         try {
             donacionesClient.cambiarEstado(idDonacion, new CambioEstadoDonacionRequest(idDonacion, estado, descripcion));
+            metricas.cambioDeEstado(estado, "informado");
         } catch (FeignException e) {
             LOGGER.warn("No se pudo informar el estado {} de la donación {}: {}", estado, idDonacion, e.getMessage());
+            metricas.cambioDeEstado(estado, "error");
         }
     }
 }
