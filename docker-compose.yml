@@ -181,6 +181,7 @@ services:
       PLANIFICACION_API_KEY: ${PLANIFICACION_API_KEY:-}
       PLANIFICACION_CLIENT_SECRET: ${PLANIFICACION_CLIENT_SECRET:-}
       PLANIFICACION_CALLBACK: ${PLANIFICACION_CALLBACK:-http://localhost:8083/logisticas-service/rutas/planificacion}
+      LOGISTICA_MAPAURL: ${DONATRACK_FRONT_URL:-http://localhost:8081}/mapa/
       MANAGEMENT__ENDPOINTS__WEB__EXPOSURE__INCLUDE: "health,info,metrics,prometheus"
       MANAGEMENT__ENDPOINT__PROMETHEUS__ENABLED: "true"
       MANAGEMENT__TRACING__SAMPLING__PROBABILITY: "1.0"
@@ -207,6 +208,8 @@ services:
       DONACIONES_SERVICE_URL: http://donatrack-donaciones:8080
       LOGISTICAS_SERVICE_URL: http://donatrack-logisticas:8083
       INCENTIVOS_SERVICE_URL: http://donatrack-incentivos:8084
+      NOTIFICACIONES_SERVICE_URL: http://donatrack-notificaciones:8085
+      LOGISTICAS_WS_URL: ${DONATRACK_LOGISTICA_WS_URL:-http://localhost:8083/ws-logistica}
       MANAGEMENT__ENDPOINTS__WEB__EXPOSURE__INCLUDE: "health,info,metrics,prometheus"
       MANAGEMENT__ENDPOINT__PROMETHEUS__ENABLED: "true"
       MANAGEMENT__TRACING__SAMPLING__PROBABILITY: "1.0"
