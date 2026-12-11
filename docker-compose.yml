@@ -146,6 +146,7 @@ services:
       SPRING_RABBITMQ_HOST: donatrack-rabbitmq
       DONACIONES_SERVICE_URL: http://donatrack-donaciones:8080
       NOTIFICACIONES_URL: http://donatrack-notificaciones:8085
+      INCENTIVOS_N8N_BASEURL: http://donatrack-n8n:5678
       MANAGEMENT__ENDPOINTS__WEB__EXPOSURE__INCLUDE: "health,info,metrics,prometheus"
       MANAGEMENT__ENDPOINT__PROMETHEUS__ENABLED: "true"
       MANAGEMENT__TRACING__SAMPLING__PROBABILITY: "1.0"
