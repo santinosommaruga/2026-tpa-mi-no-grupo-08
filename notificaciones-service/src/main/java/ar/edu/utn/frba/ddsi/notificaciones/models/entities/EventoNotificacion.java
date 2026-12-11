@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.notificaciones.models.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import java.time.LocalDateTime;
@@ -23,6 +24,8 @@ public class EventoNotificacion {
   @Column(columnDefinition = "TEXT")
   private String detalle;
 
+  // Sin esto, al pasar a JSON la notificación incluye sus eventos y cada evento vuelve a incluir la notificación (ciclo infinito)
+  @JsonIgnore
   @ManyToOne
   @JoinColumn(name = "notificacion_id", nullable = false)
   private Notificacion notificacion;

@@ -69,6 +69,13 @@ public class DonanteController {
         } catch (ApiException | ServicioNoDisponibleException e) {
             model.addAttribute("errorServicio", e.getMessage());
         }
+        // Las últimas notificaciones reales del donante (si el servicio no responde, el resto del panel sigue andando)
+        try {
+            String mail = donacionesService.donante(idDonante).mail();
+            model.addAttribute("notificaciones",
+                notificacionesService.notificacionesDelUsuario(mail).stream().limit(3).toList());
+        } catch (ApiException | ServicioNoDisponibleException ignorada) {
+        }
         return "donante/dashboard";
     }
 
@@ -153,8 +160,8 @@ public class DonanteController {
             model.addAttribute("panelImpacto", incentivosService.panelImpacto(idDonante));
         } catch (ApiException e) {
             model.addAttribute("errorImpacto", e.getStatus() == 404
-                    ? "Todavía no estás registrado en el programa de incentivos. Tu impacto aparece con tu primera donación."
-                    : e.getMessage());
+                ? "Todavía no estás registrado en el programa de incentivos. Tu impacto aparece con tu primera donación."
+                : e.getMessage());
         } catch (ServicioNoDisponibleException e) {
             model.addAttribute("errorImpacto", e.getMessage());
         }

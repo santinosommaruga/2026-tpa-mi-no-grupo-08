@@ -1,128 +1,56 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
 <th:block th:fragment="contenido">
-      <nav th:replace="~{fragments/ui :: migas}"></nav>
+  <nav th:replace="~{fragments/ui :: migas}"></nav>
 
-      <div th:replace="~{fragments/ui :: encabezado(icono='🔔', subtitulo='Enterate cuando tus donaciones se asignan, cumplís misiones o subís de categoría.')}"></div>
+  <div th:replace="~{fragments/ui :: encabezado(icono='🔔', subtitulo='Enterate cuando tus donaciones se asignan, cumplís misiones o subís de categoría.')}"></div>
 
-      <!-- REQ 8: notificaciones al donante -->
-      <div class="card card-pad">
-        <div class="pill-tabs" role="tablist" aria-label="Filtrar notificaciones por tipo">
-          <button type="button" role="tab" aria-selected="true" data-filter="todas">Todas</button>
-          <button type="button" role="tab" aria-selected="false" data-filter="donaciones">Donaciones</button>
-          <button type="button" role="tab" aria-selected="false" data-filter="misiones">Misiones</button>
-          <button type="button" role="tab" aria-selected="false" data-filter="categoria">Categoría</button>
-          <button type="button" role="tab" aria-selected="false" data-filter="entregas">Entregas</button>
-        </div>
+  <div th:replace="${sinVincular} ? ~{fragments/ui :: sinVincular('donante')} : ~{}"></div>
+  <p th:if="${errorServicio}" class="banner banner-info" role="status"><span aria-hidden="true">ℹ️</span> <span th:text="${errorServicio}">Notificaciones no disponible</span></p>
 
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);flex-wrap:wrap;margin:var(--space-4) 0">
-          <label class="check"><input type="checkbox" id="solo-no-leidas"> Mostrar solo no leídas</label>
-          <button class="btn btn-outline" type="button" data-mark-all-read><span aria-hidden="true">✓✓</span> Marcar todas como leídas</button>
-        </div>
+  <!--/* Notificaciones reales del donante: las guarda notificaciones-service y se buscan por su mail */-->
+  <div class="card card-pad" th:unless="${sinVincular}">
+    <div class="pill-tabs" role="tablist" aria-label="Filtrar notificaciones por tipo">
+      <button type="button" role="tab" aria-selected="true" data-filter="todas">Todas</button>
+      <button type="button" role="tab" aria-selected="false" data-filter="donaciones">Donaciones</button>
+      <button type="button" role="tab" aria-selected="false" data-filter="misiones">Misiones</button>
+      <button type="button" role="tab" aria-selected="false" data-filter="otras">Otras</button>
+    </div>
 
-        <div class="notif-list" id="lista-notifs">
-          <article class="notif" data-cat="donaciones">
-            <span class="n-ico" aria-hidden="true">📬</span>
-            <div class="n-body">
-              <p class="n-title">Tu donación de <strong>“Ropa de abrigo”</strong> ha sido asignada a <strong>“Escuela Rural El Sol”</strong>.</p>
-              <span class="n-time">hace 5 min</span>
-              <div class="n-actions">
-                <a class="btn btn-primary btn-sm" href="mis-donaciones.html">Ver detalles de donación</a>
-                <button class="btn btn-ghost btn-sm" type="button" data-mark-read>Marcar como leída</button>
-              </div>
-            </div>
-          </article>
+    <div style="margin-top:var(--space-4)">
+      <th:block th:replace="~{fragments/notificaciones :: lista(${notificaciones})}"></th:block>
+      <p class="banner banner-info" id="sin-resultados" hidden><span aria-hidden="true">ℹ️</span> No hay notificaciones para el filtro seleccionado.</p>
+    </div>
 
-          <article class="notif" data-cat="misiones">
-            <span class="n-ico" aria-hidden="true">⭐</span>
-            <div class="n-body">
-              <p class="n-title"><strong>¡Misión cumplida!</strong> Has completado la misión <strong>“Racha de Donaciones”</strong>.</p>
-              <span class="n-time">hace 1 hora</span>
-              <div class="n-actions">
-                <a class="btn btn-primary btn-sm" href="incentivos.html">Ver mis incentivos</a>
-                <button class="btn btn-ghost btn-sm" type="button" data-mark-read>Marcar como leída</button>
-              </div>
-            </div>
-          </article>
+    <div class="table-foot" th:if="${notificaciones != null and !#lists.isEmpty(notificaciones)}">
+      <p style="margin:0" th:text="'Mostrando ' + ${#lists.size(notificaciones)} + (${#lists.size(notificaciones)} == 1 ? ' notificación' : ' notificaciones')">Mostrando 5 notificaciones</p>
+    </div>
+  </div>
 
-          <article class="notif" data-cat="categoria">
-            <span class="n-ico" aria-hidden="true">📈</span>
-            <div class="n-body">
-              <p class="n-title"><strong>¡Felicidades!</strong> Has ascendido a la categoría de <strong>Sostenedor</strong>.</p>
-              <span class="n-time">hace 3 horas</span>
-              <div class="n-actions">
-                <a class="btn btn-primary btn-sm" href="incentivos.html">Explorar beneficios</a>
-                <button class="btn btn-ghost btn-sm" type="button" data-mark-read>Marcar como leída</button>
-              </div>
-            </div>
-          </article>
+  <!--/* Script propio de la página */-->
+  <script>
+    // Filtrado de notificaciones por tipo
+    (function () {
+      var tabs = document.querySelectorAll('.pill-tabs [role="tab"]');
+      var vacio = document.getElementById('sin-resultados');
 
-          <article class="notif is-read" data-cat="entregas">
-            <span class="n-ico" aria-hidden="true">🤝</span>
-            <div class="n-body">
-              <p class="n-title">Tu donación de <strong>“Alimentos no perecederos”</strong> ha sido recibida por <strong>“Comedor Solidario Manos Amigas”</strong>.</p>
-              <span class="n-time">hace 1 día</span>
-              <div class="n-actions">
-                <button class="btn btn-primary btn-sm" type="button" data-toast="¡Gracias enviado a la entidad! (demo del maquetado)"><span aria-hidden="true">💜</span> Agradecer</button>
-                <button class="btn btn-ghost btn-sm" type="button" data-mark-read>Marcar como no leída</button>
-              </div>
-            </div>
-          </article>
-
-          <article class="notif is-read" data-cat="donaciones">
-            <span class="n-ico" aria-hidden="true">📬</span>
-            <div class="n-body">
-              <p class="n-title">Tu donación de <strong>“Juguetes didácticos”</strong> ha sido asignada a <strong>“Fundación para Niños Sonrisas del Mañana”</strong>.</p>
-              <span class="n-time">hace 2 días</span>
-              <div class="n-actions">
-                <a class="btn btn-primary btn-sm" href="mis-donaciones.html">Ver detalles de donación</a>
-                <button class="btn btn-ghost btn-sm" type="button" data-mark-read>Marcar como no leída</button>
-              </div>
-            </div>
-          </article>
-
-          <p class="banner banner-info" id="sin-resultados" hidden><span aria-hidden="true">ℹ️</span> No hay notificaciones para el filtro seleccionado.</p>
-        </div>
-
-        <div class="table-foot">
-          <p style="margin:0">Mostrando 1–5 de 12 notificaciones</p>
-          <nav class="pagination" aria-label="Paginación de notificaciones">
-            <span class="page disabled" aria-hidden="true">‹</span>
-            <a href="#" aria-current="page">1</a>
-            <a href="#" data-toast="Página 2 (demo del maquetado)." data-toast-type="info">2</a>
-            <a href="#" aria-label="Página siguiente" data-toast="Página 2 (demo del maquetado)." data-toast-type="info">›</a>
-          </nav>
-        </div>
-      </div>
-
-      <!--/* Script propio de la página */-->
-<script>
-  // Filtrado en vivo de notificaciones por tipo y estado de lectura (demo del maquetado)
-  (function () {
-    var tabs = document.querySelectorAll('.pill-tabs [role="tab"]');
-    var soloNoLeidas = document.getElementById('solo-no-leidas');
-    var vacio = document.getElementById('sin-resultados');
-
-    function aplicar() {
-      var activa = document.querySelector('.pill-tabs [aria-selected="true"]').getAttribute('data-filter');
-      var visibles = 0;
-      document.querySelectorAll('#lista-notifs .notif').forEach(function (n) {
-        var okCat = activa === 'todas' || n.getAttribute('data-cat') === activa;
-        var okLeida = !soloNoLeidas.checked || !n.classList.contains('is-read');
-        var mostrar = okCat && okLeida;
-        n.hidden = !mostrar;
-        if (mostrar) visibles++;
+      function aplicar() {
+        var activa = document.querySelector('.pill-tabs [aria-selected="true"]').getAttribute('data-filter');
+        var visibles = 0;
+        document.querySelectorAll('#lista-notifs .notif').forEach(function (n) {
+          var mostrar = activa === 'todas' || n.getAttribute('data-cat') === activa;
+          n.hidden = !mostrar;
+          if (mostrar) visibles++;
+        });
+        if (vacio) vacio.hidden = visibles > 0 || !document.getElementById('lista-notifs');
+      }
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          tabs.forEach(function (t) { t.setAttribute('aria-selected', String(t === tab)); });
+          aplicar();
+        });
       });
-      vacio.hidden = visibles > 0;
-    }
-    tabs.forEach(function (tab) {
-      tab.addEventListener('click', function () {
-        tabs.forEach(function (t) { t.setAttribute('aria-selected', String(t === tab)); });
-        aplicar();
-      });
-    });
-    soloNoLeidas.addEventListener('change', aplicar);
-  })();
-</script>
+    })();
+  </script>
 </th:block>
 </html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!--/* Lista de notificaciones reales (las guarda notificaciones-service). Recibe una lista de NotificacionDTO */-->
+<th:block th:fragment="lista(items)">
+    <p class="banner banner-info" th:if="${items == null or #lists.isEmpty(items)}" role="status">
+        <span aria-hidden="true">ℹ️</span> Todavía no tenés notificaciones.
+    </p>
+    <div class="notif-list" id="lista-notifs" th:unless="${items == null or #lists.isEmpty(items)}">
+        <article class="notif" th:each="n : ${items}"
+                 th:attr="data-cat=${n.tipo == 'DONACION_RECIBIDA' ? 'donaciones' : (n.tipo == 'MISION_COMPLETADA' ? 'misiones' : 'otras')}">
+      <span class="n-ico" aria-hidden="true" th:switch="${n.tipo}">
+        <th:block th:case="'BIENVENIDA'">👋</th:block>
+        <th:block th:case="'DONACION_RECIBIDA'">📬</th:block>
+        <th:block th:case="'MISION_COMPLETADA'">⭐</th:block>
+        <th:block th:case="'RECORDATORIO'">⏰</th:block>
+        <th:block th:case="*">🔔</th:block>
+      </span>
+            <div class="n-body">
+                <p class="n-title" th:text="${n.mensaje}">Tu donación fue asignada a una entidad.</p>
+                <span class="n-time">
+          <th:block th:text="${n.fechaAlta != null} ? ${#temporals.format(n.fechaAlta, 'dd/MM/yyyy')} : ''">11/12/2026</th:block>
+          ·
+          <th:block th:switch="${n.medio}">
+            <th:block th:case="'EMAIL'">Email</th:block>
+            <th:block th:case="'SMS'">SMS</th:block>
+            <th:block th:case="'WHATSAPP'">WhatsApp</th:block>
+            <th:block th:case="*">Aviso</th:block>
+          </th:block>
+        </span>
+                <span th:switch="${n.estado}">
+          <span th:case="'ENVIADA'" class="badge badge-success">Enviada</span>
+          <span th:case="'FALLIDA'" class="badge badge-warning" title="El servicio de envío falló: el sistema lo vuelve a intentar solo">Reintentando envío</span>
+          <span th:case="*" class="badge badge-info">En proceso</span>
+        </span>
+            </div>
+        </article>
+    </div>
+</th:block>
+</html>

@@ -1,63 +1,48 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
 <th:block th:fragment="contenido">
-      <div th:replace="~{fragments/ui :: encabezado(icono='🏠', titulo=${'¡Hola, ' + (usuarioActual?.nombre ?: 'Ana') + '!'}, subtitulo='Este es el resumen de tu actividad como donante.', acciones=~{::acciones})}">
-        <div class="head-actions" th:ref="acciones">
+  <div th:replace="~{fragments/ui :: encabezado(icono='🏠', titulo=${'¡Hola, ' + (usuarioActual?.nombre ?: 'Ana') + '!'}, subtitulo='Este es el resumen de tu actividad como donante.', acciones=~{::acciones})}">
+    <div class="head-actions" th:ref="acciones">
           <span th:if="${metricas != null}" class="badge badge-info" title="Tu categoría actual dentro del programa de incentivos"
                 th:switch="${metricas.categoriaActual}">Categoría: <th:block th:case="'SOSTENEDOR'">Sostenedor</th:block><th:block th:case="'TRANSFORMADOR'">Transformador</th:block><th:block th:case="*">Colaborador</th:block></span>
-        </div>
-      </div>
+    </div>
+  </div>
 
-      <div th:replace="${sinVincular} ? ~{fragments/ui :: sinVincular('donante')} : ~{}"></div>
-      <p th:if="${errorServicio}" class="banner banner-info" role="status"><span aria-hidden="true">ℹ️</span> <span th:text="${errorServicio}">Logística no disponible</span></p>
+  <div th:replace="${sinVincular} ? ~{fragments/ui :: sinVincular('donante')} : ~{}"></div>
+  <p th:if="${errorServicio}" class="banner banner-info" role="status"><span aria-hidden="true">ℹ️</span> <span th:text="${errorServicio}">Logística no disponible</span></p>
 
-      <!--/* Donaciones realizadas sale de Incentivos; el resto, de las entregas de Logística */-->
-      <div class="grid grid-4" th:unless="${sinVincular}">
-        <div class="card stat"><span class="num" th:text="${metricas?.donacionesTotales} ?: '—'">12</span><span class="lbl">Donaciones realizadas</span></div>
-        <div class="card stat"><span class="num" th:text="${resumen?.asignadas} ?: '—'">2</span><span class="lbl">Asignadas a una entidad</span></div>
-        <div class="card stat"><span class="num" th:text="${resumen?.enTraslado} ?: '—'">1</span><span class="lbl">En traslado</span></div>
-        <div class="card stat"><span class="num" th:text="${resumen?.entregadas} ?: '—'">8</span><span class="lbl">Entregadas</span></div>
-      </div>
+  <!--/* Donaciones realizadas sale de Incentivos; el resto, de las entregas de Logística */-->
+  <div class="grid grid-4" th:unless="${sinVincular}">
+    <div class="card stat"><span class="num" th:text="${metricas?.donacionesTotales} ?: '—'">12</span><span class="lbl">Donaciones realizadas</span></div>
+    <div class="card stat"><span class="num" th:text="${resumen?.asignadas} ?: '—'">2</span><span class="lbl">Asignadas a una entidad</span></div>
+    <div class="card stat"><span class="num" th:text="${resumen?.enTraslado} ?: '—'">1</span><span class="lbl">En traslado</span></div>
+    <div class="card stat"><span class="num" th:text="${resumen?.entregadas} ?: '—'">8</span><span class="lbl">Entregadas</span></div>
+  </div>
 
-      <div class="grid grid-3" style="margin-top:var(--space-5)">
-        <article class="card card-pad">
-          <h2 style="font-size:var(--text-base)"><span aria-hidden="true">📦</span> Mis Donaciones</h2>
-          <p class="text-small text-muted">Filtrá y revisá el estado de todas las donaciones que realizaste.</p>
-          <a class="btn btn-outline btn-block" th:href="@{/donante/mis-donaciones}">Ver mis donaciones</a>
-        </article>
-        <article class="card card-pad">
-          <h2 style="font-size:var(--text-base)"><span aria-hidden="true">🚚</span> Seguimiento de Entregas</h2>
-          <p class="text-small text-muted">Mirá en el mapa las entregas activas y la ubicación de los camiones.</p>
-          <a class="btn btn-outline btn-block" th:href="@{/donante/seguimiento}">Abrir mapa</a>
-        </article>
-        <article class="card card-pad">
-          <h2 style="font-size:var(--text-base)"><span aria-hidden="true">🏆</span> Incentivos</h2>
-          <p class="text-small text-muted">Completá misiones, ganá insignias y subí de categoría.</p>
-          <a class="btn btn-outline btn-block" th:href="@{/donante/incentivos}">Ver mis misiones</a>
-        </article>
-      </div>
+  <div class="grid grid-3" style="margin-top:var(--space-5)">
+    <article class="card card-pad">
+      <h2 style="font-size:var(--text-base)"><span aria-hidden="true">📦</span> Mis Donaciones</h2>
+      <p class="text-small text-muted">Filtrá y revisá el estado de todas las donaciones que realizaste.</p>
+      <a class="btn btn-outline btn-block" th:href="@{/donante/mis-donaciones}">Ver mis donaciones</a>
+    </article>
+    <article class="card card-pad">
+      <h2 style="font-size:var(--text-base)"><span aria-hidden="true">🚚</span> Seguimiento de Entregas</h2>
+      <p class="text-small text-muted">Mirá en el mapa las entregas activas y la ubicación de los camiones.</p>
+      <a class="btn btn-outline btn-block" th:href="@{/donante/seguimiento}">Abrir mapa</a>
+    </article>
+    <article class="card card-pad">
+      <h2 style="font-size:var(--text-base)"><span aria-hidden="true">🏆</span> Incentivos</h2>
+      <p class="text-small text-muted">Completá misiones, ganá insignias y subí de categoría.</p>
+      <a class="btn btn-outline btn-block" th:href="@{/donante/incentivos}">Ver mis misiones</a>
+    </article>
+  </div>
 
-      <div class="card card-pad" style="margin-top:var(--space-5)">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3);flex-wrap:wrap">
-          <h2 style="font-size:var(--text-base)"><span aria-hidden="true">🔔</span> Últimas notificaciones</h2>
-          <a class="text-small" th:href="@{/donante/notificaciones}" style="display:inline-flex;align-items:center;min-height:var(--hit-area)">Ver todas →</a>
-        </div>
-        <div class="notif-list">
-          <article class="notif">
-            <span class="n-ico" aria-hidden="true">📬</span>
-            <div class="n-body">
-              <p class="n-title">Tu donación de <strong>“Ropa de abrigo”</strong> fue asignada a <strong>“Escuela Rural El Sol”</strong>.</p>
-              <span class="n-time">hace 5 min</span>
-            </div>
-          </article>
-          <article class="notif is-read">
-            <span class="n-ico" aria-hidden="true">⭐</span>
-            <div class="n-body">
-              <p class="n-title"><strong>¡Misión cumplida!</strong> Completaste la misión <strong>“Racha de Donaciones”</strong>.</p>
-              <span class="n-time">hace 1 hora</span>
-            </div>
-          </article>
-        </div>
-      </div>
+  <div class="card card-pad" style="margin-top:var(--space-5)">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3);flex-wrap:wrap">
+      <h2 style="font-size:var(--text-base)"><span aria-hidden="true">🔔</span> Últimas notificaciones</h2>
+      <a class="text-small" th:href="@{/donante/notificaciones}" style="display:inline-flex;align-items:center;min-height:var(--hit-area)">Ver todas →</a>
+    </div>
+    <th:block th:replace="~{fragments/notificaciones :: lista(${notificaciones})}"></th:block>
+  </div>
 </th:block>
 </html>

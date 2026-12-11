@@ -9,5 +9,6 @@ public record NotificacionDTO(
     String destinatario,
     String mensaje,
     String estado,
-    LocalDateTime fechaEnviado
+    LocalDateTime fechaEnviado,
+    LocalDateTime fechaAlta
 ) {}

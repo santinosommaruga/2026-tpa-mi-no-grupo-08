@@ -16,10 +16,14 @@ public class NotificacionesService {
     this.notificacionesClient = notificacionesClient;
   }
 
-  // Ordenadas de más nueva a más vieja
+  // Ordenadas de más nueva a más vieja (por fecha de creación: una notificación que falló no tiene fecha de envío)
   public List<NotificacionDTO> notificacionesDelUsuario(String destinatario) {
+    // Sin destinatario el servicio de notificaciones devuelve las de todos: acá no se consulta
+    if (destinatario == null || destinatario.isBlank()) {
+      return List.of();
+    }
     return notificacionesClient.listarPorDestinatario(destinatario).stream()
-        .sorted(Comparator.comparing(NotificacionDTO::fechaEnviado,
+        .sorted(Comparator.comparing(NotificacionDTO::fechaAlta,
             Comparator.nullsLast(Comparator.reverseOrder())))
         .toList();
   }
