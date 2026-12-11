@@ -30,7 +30,7 @@ public class UbicacionCamionMessageHandler implements MqttMessageHandler<Ubicaci
     @Override
     public void handle(UbicacionCamionMessage message) {
 
-        LOGGER.info(
+        LOGGER.debug(
                 "Ubicacion de camion recibida. camionId={}, latitud={}, longitud={}",
                 message.camionId(),
                 message.latitud(),
