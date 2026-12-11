@@ -31,7 +31,6 @@ public class DonanteController{
      * */
 
     @PostMapping
-    @PreAuthorize("hasAuthority('CREAR_DONANTE')")
     public DonanteResponse create(@RequestBody DonanteRequest request) {
         return service.create(request);
     }
