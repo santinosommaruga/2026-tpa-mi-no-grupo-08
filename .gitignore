@@ -54,3 +54,6 @@ build/
 
 ### Variables locales de docker compose ###
 .env
+
+# Usuarios y clave de la demo que genera scripts/demo-flujo8-vm.sh
+demo-*-usuarios.txt
