@@ -22,8 +22,8 @@ public class RateLimitingFilter extends OncePerRequestFilter {
   private final Map<String, Bucket> buckets = new ConcurrentHashMap<>();
 
   private Bucket createBucket() {
-    // 20 requests por minuto por IP
-    Bandwidth limit = Bandwidth.classic(20, Refill.greedy(20, Duration.ofMinutes(1)));
+    // 100 requests por minuto por IP
+    Bandwidth limit = Bandwidth.classic(100, Refill.greedy(100, Duration.ofMinutes(1)));
     return Bucket.builder().addLimit(limit).build();
   }
 
@@ -49,5 +49,14 @@ public class RateLimitingFilter extends OncePerRequestFilter {
           "{\"error\": \"Too Many Requests\", \"message\": \"Has superado el límite de solicitudes. Intentá de nuevo en un minuto.\"}"
       );
     }
+  }
+
+  @Override
+  protected boolean shouldNotFilter(HttpServletRequest request) {
+    String path = request.getRequestURI();
+    return path.startsWith("/css/") || path.startsWith("/js/")
+        || path.startsWith("/img/") || path.startsWith("/images/")
+        || path.startsWith("/fotos/") || path.startsWith("/webjars/")
+        || path.startsWith("/actuator/") || path.equals("/favicon.ico");
   }
 }
