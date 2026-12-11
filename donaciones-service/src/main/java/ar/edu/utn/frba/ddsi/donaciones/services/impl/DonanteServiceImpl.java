@@ -68,6 +68,8 @@ public class DonanteServiceImpl implements DonanteService {
     private final List<ImportacionTareaInternal> historialTareas = new CopyOnWriteArrayList<>();
     private final AtomicReference<ImportacionTareaInternal> tareaActivaRef = new AtomicReference<>(null);
     private final ExecutorService queueExecutor = Executors.newSingleThreadExecutor();
+    // Flujo 1: usuario y mail con credenciales para cada donante nuevo de la carga masiva
+    private final CredencialesDonanteService credencialesDonanteService;
 
     private final NotificacionPublisher notificacionPublisher;
 
@@ -259,10 +261,10 @@ public class DonanteServiceImpl implements DonanteService {
                             }
                             donanteRepository.save(existente);
                         } else {
-                            donanteRepository.save(nuevo);
+                            credencialesDonanteService.crearUsuarioYEnviarCredenciales(donanteRepository.save(nuevo));
                         }
                     } else {
-                        donanteRepository.save(nuevo);
+                        credencialesDonanteService.crearUsuarioYEnviarCredenciales(donanteRepository.save(nuevo));
                     }
                 }
 

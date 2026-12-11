@@ -20,4 +20,6 @@ public class RegisterRequest {
     private Long idEntidad;
     private Long idRepartidor;
     private Long idAdmin;
+    // true: si ya hay un usuario con ese mail no se lo modifica y se responde 409 (lo usa la carga masiva de donantes)
+    private Boolean soloSiNoExiste;
 }
