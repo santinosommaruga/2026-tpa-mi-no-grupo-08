@@ -2,6 +2,8 @@ package ar.edu.utn.frba.ddsi.frontendserver.clients;
 
 import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ApiException;
 import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ServicioNoDisponibleException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
@@ -17,13 +19,35 @@ public abstract class ApiClient {
 
     protected final RestClient http;
     private final String nombreServicio;
+    private RenovadorDeToken renovadorDeToken;
 
     protected ApiClient(String baseUrl, String nombreServicio) {
         this.http = RestClient.builder().baseUrl(baseUrl).build();
         this.nombreServicio = nombreServicio;
     }
 
+    @Autowired
+    public void setRenovadorDeToken(RenovadorDeToken renovadorDeToken) {
+        this.renovadorDeToken = renovadorDeToken;
+    }
+
     protected <T> T llamar(Supplier<T> llamada) {
+        try {
+            return llamada.get();
+        } catch (HttpClientErrorException.Unauthorized e) {
+            // Venció el access token: se renueva y se reintenta una vez (el header se arma de nuevo con el token nuevo)
+            if (renovadorDeToken != null && renovadorDeToken.renovar()) {
+                return llamarSinReintento(llamada);
+            }
+            throw new ApiException(e.getStatusCode().value(), mensajeDe(e));
+        } catch (RestClientResponseException e) {
+            throw new ApiException(e.getStatusCode().value(), mensajeDe(e));
+        } catch (ResourceAccessException e) {
+            throw new ServicioNoDisponibleException(nombreServicio);
+        }
+    }
+
+    private <T> T llamarSinReintento(Supplier<T> llamada) {
         try {
             return llamada.get();
         } catch (RestClientResponseException e) {
