@@ -7,6 +7,9 @@ import ar.edu.utn.frba.ddsi.Repositories.EntregaRepository;
 import ar.edu.utn.frba.ddsi.Services.PlanificacionExternaService;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.EstadoEntrega;
+import ar.edu.utn.frba.ddsi.DTOs.planificacionRutas.response.EstadoPlanificacionResponse;
+import ar.edu.utn.frba.ddsi.Repositories.spring.SolicitudPlanificacionRepositorySpringData;
+import ar.edu.utn.frba.ddsi.models.entities.Planificacion.SolicitudPlanificacion;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
@@ -21,10 +24,14 @@ import java.util.List;
 //Este seria nuestro "ADAPTER"
 @Service
 public class PlanificacionExternaServiceImpl implements PlanificacionExternaService {
+    private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger(PlanificacionExternaServiceImpl.class);
     private final EntregaRepository entregaRepository;
     private final CamionRepository camionRepository;
     private final RestClient http;
-    public PlanificacionExternaServiceImpl( @Value("${planificacion_url}") String URLBase, EntregaRepository entregaRepository, CamionRepository camionRepository, RestClient.Builder restClientBuilder) {
+    private final SolicitudPlanificacionRepositorySpringData solicitudes;
+    public PlanificacionExternaServiceImpl( @Value("${planificacion_url}") String URLBase, EntregaRepository entregaRepository, CamionRepository camionRepository, RestClient.Builder restClientBuilder,
+                                           SolicitudPlanificacionRepositorySpringData solicitudes) {
+        this.solicitudes = solicitudes;
         this.entregaRepository = entregaRepository;
         this.camionRepository = camionRepository;
         this.http = restClientBuilder
@@ -34,6 +41,10 @@ public class PlanificacionExternaServiceImpl implements PlanificacionExternaServ
 
     @Value("${planificacion_uri}")
     private String URI_PLANIFICACION;
+    // apiKey del grupo (POST /api/v1/groups). Va en el .env, nunca en el repo
+    @Value("${planificacion_api_key:}")
+    private String API_KEY;
+
     @Value("${planificacion_callback}")
     private String LINK_CALLBACK;
     @Value("${deposito_direccion}")
@@ -53,6 +64,12 @@ public class PlanificacionExternaServiceImpl implements PlanificacionExternaServ
     @Override
     public void planificarEntregas(List<String> idsEntregas) {
         PlanificacionRutaRequest request = this.armarRequestPlanificacion(idsEntregas);
+        if (API_KEY == null || API_KEY.isBlank()) {
+            LOGGER.warn("Falta PLANIFICACION_API_KEY: el planificador va a rechazar el pedido (401)");
+        }
+        // Se guarda antes de enviar: el callback puede llegar antes de que termine el POST,
+        // y si el callback no llega nunca, el polling consulta este pedido
+        SolicitudPlanificacion solicitud = solicitudes.save(new SolicitudPlanificacion(request.planificacionId(), idsEntregas.size()));
         try {
             http.post()
                 .uri(uriBuilder ->
@@ -60,6 +77,7 @@ public class PlanificacionExternaServiceImpl implements PlanificacionExternaServ
                         .queryParam("callbackUrl", LINK_CALLBACK)
                         .build())
                 .contentType(MediaType.APPLICATION_JSON)
+                .headers(h -> { if (API_KEY != null && !API_KEY.isBlank()) h.setBearerAuth(API_KEY); })
                 .body(request)
                 .retrieve()
                 .onStatus(status -> status.is4xxClientError() || status.is5xxServerError(),
@@ -67,9 +85,26 @@ public class PlanificacionExternaServiceImpl implements PlanificacionExternaServ
                         throw new ErrorAPIException("La API de Planificacion tuvo un error: " + res.getStatusCode());
                     })
                 .toBodilessEntity();
-        } catch (RestClientException e) {
+            LOGGER.info("Planificación {} pedida al planificador externo ({} entregas)", request.planificacionId(), idsEntregas.size());
+        } catch (RuntimeException e) {
+            solicitud.resolver(SolicitudPlanificacion.FALLIDA, e.getMessage());
+            solicitudes.save(solicitud);
+            if (e instanceof ErrorAPIException) throw e;
             // API caída, timeout o respuesta ilegible
             throw new ErrorAPIException("No se pudo contactar a la API de Planificacion: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public EstadoPlanificacionResponse consultarEstado(String idPlanificacion) {
+        try {
+            return http.get()
+                    .uri(URI_PLANIFICACION + "/{id}", idPlanificacion)
+                    .headers(h -> { if (API_KEY != null && !API_KEY.isBlank()) h.setBearerAuth(API_KEY); })
+                    .retrieve()
+                    .body(EstadoPlanificacionResponse.class);
+        } catch (RestClientException e) {
+            throw new ErrorAPIException("No se pudo consultar la planificación " + idPlanificacion + ": " + e.getMessage());
         }
     }
 
@@ -79,7 +114,8 @@ public class PlanificacionExternaServiceImpl implements PlanificacionExternaServ
         List<CamionRequest> camiones = this.armarDataCamiones();
         DepositoRequest deposito = this.armarDataDeposito();
         VentanaTiempoRequest ventanaTiempo = this.armarVentanaTiempo();
-        String requestId = java.util.UUID.randomUUID().toString().substring(0, 8);
+        // UUID completo: la API lo exige para consultar el estado (GET /plan-route/{id})
+        String requestId = java.util.UUID.randomUUID().toString();
         return new PlanificacionRutaRequest(
                 requestId,
                 ventanaTiempo,

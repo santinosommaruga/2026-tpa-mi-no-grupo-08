@@ -84,7 +84,8 @@ import java.nio.charset.StandardCharsets;
         "deposito_latitud=-34.3556",
         "deposito_longitud=-58.42015",
         "spring.rabbitmq.listener.simple.auto-startup=false",
-        "logistica.datos-prueba.habilitados=false"
+        "logistica.datos-prueba.habilitados=false",
+        "planificacion_polling_habilitado=false"
 })
 public class PlanificacionRutasIntegracionTests {
 
@@ -212,7 +213,7 @@ public class PlanificacionRutasIntegracionTests {
         mockMvc.perform(post("/logisticas-service/rutas/planificacion")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(jsonCallback))
-                .andExpect(status().isAccepted());
+                .andExpect(status().isOk());
         Entrega entregaActualizada = entregaRepository.findByCodigo("DEL-001");
         assertNotNull(entregaActualizada, "La entrega debería seguir existiendo en la memoria");
         // Planificar no es iniciar el recorrido: sigue PENDIENTE hasta que el chofer inicia la ruta
@@ -230,7 +231,7 @@ public class PlanificacionRutasIntegracionTests {
         mockMvc.perform(post("/logisticas-service/rutas/planificacion")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(jsonCallback))
-                .andExpect(status().isAccepted());
+                .andExpect(status().isOk());
         assertEquals(1, rutaRepositorySpringData.count());
     }
 
@@ -261,7 +262,7 @@ public class PlanificacionRutasIntegracionTests {
         mockMvc.perform(post("/logisticas-service/rutas/planificacion")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(jsonCallback))
-                .andExpect(status().isAccepted());
+                .andExpect(status().isOk());
 
         Entrega entrega = entregaRepository.findByCodigo("DEL-001");
         assertEquals(EstadoEntrega.PENDIENTE, entrega.getEstadoEntrega());

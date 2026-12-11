@@ -3,6 +3,9 @@ package ar.edu.utn.frba.ddsi.Controllers;
 import ar.edu.utn.frba.ddsi.DTOs.RutaDTO;
 import ar.edu.utn.frba.ddsi.DTOs.planificacionRutas.response.PlanificacionRutaResponse;
 import ar.edu.utn.frba.ddsi.Services.RutaService;
+import ar.edu.utn.frba.ddsi.Services.impl.FirmaWebhookPlanificacion;
+import ar.edu.utn.frba.ddsi.Services.impl.SeguimientoPlanificacionService;
+import tools.jackson.databind.json.JsonMapper;
 import ar.edu.utn.frba.ddsi.models.entities.Ruta.Ruta;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,9 +21,16 @@ public class RutaController {
     private static final Logger LOGGER = LoggerFactory.getLogger(RutaController.class);
 
     private final RutaService rutaService;
+    private final SeguimientoPlanificacionService seguimientoPlanificacion;
+    private final FirmaWebhookPlanificacion firmaWebhook;
+    private final JsonMapper jsonMapper;
 
-    public RutaController(RutaService rutaService){
+    public RutaController(RutaService rutaService, SeguimientoPlanificacionService seguimientoPlanificacion,
+                          FirmaWebhookPlanificacion firmaWebhook, JsonMapper jsonMapper){
         this.rutaService = rutaService;
+        this.seguimientoPlanificacion = seguimientoPlanificacion;
+        this.firmaWebhook = firmaWebhook;
+        this.jsonMapper = jsonMapper;
     }
 
     @GetMapping("")
@@ -52,12 +62,20 @@ public class RutaController {
         return ResponseEntity.status(HttpStatus.ACCEPTED).build();
     }
 
-    // URL de callback del planificador externo
+    // URL de callback (webhook) del planificador externo.
+    // Se recibe el cuerpo crudo para verificar la firma X-Signature antes de interpretarlo.
+    // El planificador espera un 200 en menos de 5 segundos.
     @PostMapping("/planificacion")
-    public ResponseEntity<Void> recibirPlanificacion(@RequestBody PlanificacionRutaResponse response) {
+    public ResponseEntity<Void> recibirPlanificacion(@RequestBody byte[] cuerpo,
+                                                     @RequestHeader(value = "X-Signature", required = false) String firma) {
+        if (!firmaWebhook.esValida(cuerpo, firma)) {
+            LOGGER.warn("Callback de planificación rechazado: firma X-Signature inválida o ausente");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        PlanificacionRutaResponse response = jsonMapper.readValue(cuerpo, PlanificacionRutaResponse.class);
         LOGGER.info("Callback de planificación {} ({})", response.planificacionID(), response.tipoEvento());
-        rutaService.planificar(response);
-        return ResponseEntity.status(HttpStatus.ACCEPTED).build();
+        seguimientoPlanificacion.procesar(response, "callback");
+        return ResponseEntity.ok().build();
     }
 
     private RutaDTO toDTO(Ruta ruta){
