@@ -187,9 +187,11 @@ CREATE TABLE necesidad (
                            id BIGINT AUTO_INCREMENT PRIMARY KEY,
                            descripcion VARCHAR(255),
                            cantidad DOUBLE,
+                           cantidad_cubierta DOUBLE DEFAULT 0.0,
                            unidad VARCHAR(50),
-                           tipo_estado_necesidad VARCHAR(50),
+                           estado_actual VARCHAR(50),
                            fecha_registro DATE,
+                           fecha_inicio_periodo DATE,
                            subcategoria_id BIGINT,
                            solicitud_id BIGINT,
                            CONSTRAINT fk_necesidad_subcategoria FOREIGN KEY (subcategoria_id) REFERENCES subcategoria (id),
@@ -305,4 +307,42 @@ INSERT INTO estado_donacion_segmentada (id, estado, timestamp, descripcion, dona
                                                                                                         (504, 'ASIGNADA', NOW() - INTERVAL 1 DAY, 'Asignada al Hogar de Niños San Martín', 502),
                                                                                                         (505, 'EN_DEPOSITO', NOW() - INTERVAL 2 DAY, 'Donación recibida en el depósito', 503),
                                                                                                         (506, 'ASIGNADA', NOW() - INTERVAL 1 DAY, 'Asignada al Centro Comunitario Esperanza Barrial', 503);
+
+-- 12. Datos de prueba para matchmaking: necesidades activas y donaciones en depósito
+INSERT INTO solicitud (id, fecha_registro, entidad_beneficiaria_id, tipo_solicitud, tipo_estado_solicitud, tipo_plazo_solicitud) VALUES
+                                                                         (601, CURDATE(), 1, 'EXTRAORDINARIO', 'PENDIENTE', 'SEMANAL'),
+                                                                         (602, CURDATE(), 2, 'RECURRENTE', 'PENDIENTE', 'MENSUAL'),
+                                                                         (603, CURDATE(), 3, 'EXTRAORDINARIO', 'PENDIENTE', 'SEMANAL'),
+                                                                         (604, CURDATE(), 4, 'RECURRENTE', 'PENDIENTE', 'QUINCENAL');
+
+INSERT INTO necesidad (id, descripcion, cantidad, cantidad_cubierta, unidad, estado_actual, fecha_registro, fecha_inicio_periodo, subcategoria_id, solicitud_id) VALUES
+                                                                  (601, 'Fideos secos para comedor comunitario', 150, 0.0, 'UNIDADES', 'NO_CUBIERTA', CURDATE(), NULL, 1, 601),
+                                                                  (602, 'Paquetes de tallarines para el hogar', 80, 20.0, 'UNIDADES', 'PARCIALMENTE_CUBIERTA', CURDATE(), CURDATE(), 1, 602),
+                                                                  (603, 'Camperas de abrigo para niños', 25, 0.0, 'UNIDADES', 'NO_CUBIERTA', CURDATE(), NULL, 2, 603),
+                                                                  (604, 'Kits de higiene para familias', 40, 0.0, 'UNIDADES', 'NO_CUBIERTA', CURDATE(), CURDATE(), 5, 604);
+
+INSERT INTO donacion (id, donante_id, fecha_registro, descripcion) VALUES
+                                                                       (601, 1, CURDATE(), 'Donación de fideos secos para asignación'),
+                                                                       (602, 2, CURDATE(), 'Donación de camperas para asignación'),
+                                                                       (603, 5, CURDATE(), 'Donación de kits de higiene para asignación');
+
+INSERT INTO item_donacion (id, bien_id, cantidad, usado, fecha_vencimiento, path_foto, donacion_id) VALUES
+                                                                                                        (601, 1, 100.0, 0, DATE_ADD(CURDATE(), INTERVAL 1 YEAR), '/img/donaciones/fideos-matchmaking.jpg', 601),
+                                                                                                        (602, 2, 20.0, 1, NULL, '/img/donaciones/camperas-matchmaking.jpg', 602),
+                                                                                                        (603, 5, 30.0, 0, NULL, '/img/donaciones/higiene-matchmaking.jpg', 603);
+
+INSERT INTO donacion_segmentada (id, donacion_id, subcategoria_id, donante_id, estado_actual, unidad, cantidad, peso, alto_m, ancho_m, profundidad_m, fecha_registro) VALUES
+                                                                                                                                                                          (601, 601, 1, 1, 'EN_DEPOSITO', 'UNIDADES', 100.0, 12.0, 0.5, 0.4, 0.3, CURDATE()),
+                                                                                                                                                                          (602, 602, 2, 2, 'EN_DEPOSITO', 'UNIDADES', 20.0, 18.0, 0.8, 0.6, 0.4, CURDATE()),
+                                                                                                                                                                          (603, 603, 5, 5, 'EN_DEPOSITO', 'UNIDADES', 30.0, 8.0, 0.3, 0.3, 0.2, CURDATE());
+
+INSERT INTO donacion_segmentada_item_donacion (donacion_segmentada_id, item_donacion_id) VALUES
+                                                                                             (601, 601),
+                                                                                             (602, 602),
+                                                                                             (603, 603);
+
+INSERT INTO estado_donacion_segmentada (id, estado, timestamp, descripcion, donacion_segmentada_id) VALUES
+                                                                                                        (601, 'EN_DEPOSITO', NOW(), 'Donación de fideos disponible para asignación', 601),
+                                                                                                        (602, 'EN_DEPOSITO', NOW(), 'Donación de camperas disponible para asignación', 602),
+                                                                                                        (603, 'EN_DEPOSITO', NOW(), 'Donación de kits de higiene disponible para asignación', 603);
 SET FOREIGN_KEY_CHECKS = 1;

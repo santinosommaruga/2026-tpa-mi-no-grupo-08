@@ -37,6 +37,12 @@ public class RateLimitingFilter extends OncePerRequestFilter {
                                   FilterChain filterChain)
       throws ServletException, IOException {
 
+    String method = request.getMethod();
+    if ("GET".equals(method) || "HEAD".equals(method) || "OPTIONS".equals(method)) {
+      filterChain.doFilter(request, response);
+      return;
+    }
+
     String ip = request.getRemoteAddr();
     Bucket bucket = getBucket(ip);
 
