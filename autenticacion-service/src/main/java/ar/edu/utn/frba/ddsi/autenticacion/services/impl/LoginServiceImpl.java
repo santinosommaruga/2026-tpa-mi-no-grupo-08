@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.autenticacion.services.impl;
 
+import ar.edu.utn.frba.ddsi.autenticacion.exceptions.UsuarioYaExisteException;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.AuthResponse;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.RegisterRequest;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.usuarios.UserRolesPermissionsDTO;
@@ -69,6 +70,10 @@ public class LoginServiceImpl implements LoginService {
     }
 
     Usuario usuario = usuarioRepository.findByMail(mail);
+
+    if (usuario != null && Boolean.TRUE.equals(request.getSoloSiNoExiste())) {
+      throw new UsuarioYaExisteException(mail);
+    }
 
     if (usuario == null) {
       usuario = new Usuario();

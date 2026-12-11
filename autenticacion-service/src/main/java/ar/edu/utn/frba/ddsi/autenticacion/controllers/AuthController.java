@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.autenticacion.controllers;
 
+import ar.edu.utn.frba.ddsi.autenticacion.exceptions.UsuarioYaExisteException;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.AuthResponse;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.GoogleLoginRequest;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.LoginRequest;
@@ -73,6 +74,9 @@ public class AuthController {
       log.info("Registro de usuario exitoso en autenticacion-service para {}",
               registerRequest.getMail() != null ? registerRequest.getMail() : registerRequest.getUsername());
       return ResponseEntity.ok(response);
+    } catch (UsuarioYaExisteException e) {
+      log.info("Registro omitido: {}", e.getMessage());
+      return ResponseEntity.status(HttpStatus.CONFLICT).build();
     } catch (Exception e) {
       log.error("Error al registrar usuario en autenticacion-service", e);
       return ResponseEntity.badRequest().build();

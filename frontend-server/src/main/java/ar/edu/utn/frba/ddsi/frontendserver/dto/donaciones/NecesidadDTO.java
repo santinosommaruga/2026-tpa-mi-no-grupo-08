@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones;
 
 import java.time.LocalDate;
 
+@com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
 public record NecesidadDTO(
     Long idNecesidad,
     String descripcion,
@@ -10,5 +11,6 @@ public record NecesidadDTO(
     String unidad,
     String estado,
     LocalDate fechaRegistro,
-    SolicitudNecesidadDTO solicitudResponse
+    SolicitudNecesidadDTO solicitudResponse,
+    SubcategoriaDTO subcategoriaResponse
 ) {}

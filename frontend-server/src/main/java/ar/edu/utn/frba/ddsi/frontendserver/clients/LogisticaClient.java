@@ -64,8 +64,16 @@ public class LogisticaClient extends ApiClient {
     }
 
     // Planifica ya las entregas pendientes, sin esperar al proceso de la noche
-    public void planificarPendientes() {
-        ejecutar(() -> http.post().uri(BASE + "/rutas/planificar").retrieve().toBodilessEntity());
+    // Devuelve cuántas entregas se mandaron al planificador (0 si no había pendientes sin ruta)
+    public int planificarPendientes() {
+        java.util.Map<?, ?> r = llamar(() -> http.post().uri(BASE + "/rutas/planificar").retrieve().body(java.util.Map.class));
+        return r != null && r.get("entregas") instanceof Number n ? n.intValue() : 0;
+    }
+
+    // Pedidos al planificador que todavía no tienen resultado
+    public int planificacionesEnCurso() {
+        java.util.Map<?, ?> r = llamar(() -> http.get().uri(BASE + "/rutas/planificaciones/en-curso").retrieve().body(java.util.Map.class));
+        return r != null && r.get("cantidad") instanceof Number n ? n.intValue() : 0;
     }
 
 

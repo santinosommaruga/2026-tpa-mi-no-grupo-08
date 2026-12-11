@@ -426,9 +426,15 @@ public class AdminController {
     @PostMapping("/camiones/planificar")
     public String planificarEntregas(RedirectAttributes redirectAttributes) {
         try {
-            flotaService.planificarPendientes();
-            redirectAttributes.addFlashAttribute("mensaje", "Se pidió la planificación de las entregas pendientes. Las rutas aparecen cuando responde el planificador.");
-            redirectAttributes.addFlashAttribute("tipoMensaje", "info");
+            int entregas = flotaService.planificarPendientes();
+            if (entregas == 0) {
+                redirectAttributes.addFlashAttribute("mensaje", "No hay entregas pendientes sin ruta para planificar.");
+                redirectAttributes.addFlashAttribute("tipoMensaje", "info");
+            } else {
+                redirectAttributes.addFlashAttribute("mensaje", "Se mandaron " + entregas + (entregas == 1 ? " entrega" : " entregas")
+                    + " al planificador externo. La ruta aparece acá en menos de un minuto.");
+                redirectAttributes.addFlashAttribute("tipoMensaje", "success");
+            }
         } catch (ApiException | ServicioNoDisponibleException e) {
             redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
             redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
@@ -445,6 +451,7 @@ public class AdminController {
             model.addAttribute("rutasEnCurso", flotaService.rutasEnCurso(rutas));
             model.addAttribute("entregasPendientes", flotaService.obtenerEntregasPendientes());
             model.addAttribute("entregasFallidas", flotaService.obtenerEntregasFallidas());
+            model.addAttribute("planificacionesEnCurso", flotaService.planificacionesEnCurso());
         } catch (ApiException | ServicioNoDisponibleException e) {
             model.addAttribute("errorServicio", e.getMessage());
             model.addAttribute("flota", List.of());

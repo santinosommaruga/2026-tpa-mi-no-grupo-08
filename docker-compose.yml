@@ -99,6 +99,9 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       SPRING_RABBITMQ_HOST: donatrack-rabbitmq
       NOTIFICACIONES_URL: http://donatrack-notificaciones:8085
+      # Flujo 1: crea el usuario de cada donante importado y el link del mail de bienvenida apunta al front
+      AUTENTICACION_SERVICE_URL: http://donatrack-autenticacion:8082
+      DONATRACK_FRONT_URL: ${DONATRACK_FRONT_URL:-http://localhost:8081}
       MANAGEMENT__ENDPOINTS__WEB__EXPOSURE__INCLUDE: "health,info,metrics,prometheus"
       MANAGEMENT__ENDPOINT__PROMETHEUS__ENABLED: "true"
       MANAGEMENT__TRACING__SAMPLING__PROBABILITY: "1.0"
@@ -146,6 +149,8 @@ services:
       SPRING_RABBITMQ_HOST: donatrack-rabbitmq
       DONACIONES_SERVICE_URL: http://donatrack-donaciones:8080
       NOTIFICACIONES_URL: http://donatrack-notificaciones:8085
+      # Sin esto incentivos manda métricas y trazas a localhost:4318, que dentro del contenedor no existe
+      OTEL_ENDPOINT: http://donatrack-otel-collector:4318
       INCENTIVOS_N8N_BASEURL: http://donatrack-n8n:5678
       SPRING_HTTP_CLIENTS_IMPERATIVE_FACTORY: simple
       MANAGEMENT__ENDPOINTS__WEB__EXPOSURE__INCLUDE: "health,info,metrics,prometheus"
@@ -173,6 +178,9 @@ services:
       DONACIONES_SERVICE_URL: http://donatrack-donaciones:8080
       INCENTIVOS_BASE_URL: http://donatrack-incentivos:8084
       MQTT_BROKER_URL: tcp://donatrack-mosquitto:1883
+      PLANIFICACION_API_KEY: ${PLANIFICACION_API_KEY:-}
+      PLANIFICACION_CLIENT_SECRET: ${PLANIFICACION_CLIENT_SECRET:-}
+      PLANIFICACION_CALLBACK: ${PLANIFICACION_CALLBACK:-http://localhost:8083/logisticas-service/rutas/planificacion}
       MANAGEMENT__ENDPOINTS__WEB__EXPOSURE__INCLUDE: "health,info,metrics,prometheus"
       MANAGEMENT__ENDPOINT__PROMETHEUS__ENABLED: "true"
       MANAGEMENT__TRACING__SAMPLING__PROBABILITY: "1.0"
@@ -239,6 +247,7 @@ services:
     volumes:
       - grafana-data:/var/lib/grafana
       - ./observabilidad/dashboards.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml
+      - ./observabilidad/datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml
       - ./observabilidad/dashboards:/var/lib/grafana/dashboards
     depends_on:
       - prometheus

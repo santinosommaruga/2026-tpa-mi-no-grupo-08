@@ -68,6 +68,8 @@ public class DonanteServiceImpl implements DonanteService {
     private final List<ImportacionTareaInternal> historialTareas = new CopyOnWriteArrayList<>();
     private final AtomicReference<ImportacionTareaInternal> tareaActivaRef = new AtomicReference<>(null);
     private final ExecutorService queueExecutor = Executors.newSingleThreadExecutor();
+    // Flujo 1: usuario y mail con credenciales para cada donante nuevo de la carga masiva
+    private final CredencialesDonanteService credencialesDonanteService;
 
     private final NotificacionPublisher notificacionPublisher;
 
@@ -174,7 +176,10 @@ public class DonanteServiceImpl implements DonanteService {
         }
 
         donante.setDireccion(request.direccion());
-        donante.setContactos(contactoHandler.getContactosOrThrow(request.tipoContactoPreferido(), request.mail(), request.telefono(), request.whatsapp()));
+        // Se reemplaza el contenido de la misma lista: con orphanRemoval, cambiar la lista entera
+        // hace que Hibernate falle ("collection ... was no longer referenced")
+        donante.getContactos().clear();
+        donante.getContactos().addAll(contactoHandler.getContactosOrThrow(request.tipoContactoPreferido(), request.mail(), request.telefono(), request.whatsapp()));
 
         donante = donanteRepository.save(donante);
         return toResponse(donante);
@@ -259,10 +264,10 @@ public class DonanteServiceImpl implements DonanteService {
                             }
                             donanteRepository.save(existente);
                         } else {
-                            donanteRepository.save(nuevo);
+                            credencialesDonanteService.crearUsuarioYEnviarCredenciales(donanteRepository.save(nuevo));
                         }
                     } else {
-                        donanteRepository.save(nuevo);
+                        credencialesDonanteService.crearUsuarioYEnviarCredenciales(donanteRepository.save(nuevo));
                     }
                 }
 

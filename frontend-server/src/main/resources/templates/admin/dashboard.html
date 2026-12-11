@@ -13,7 +13,7 @@
     <span><strong th:text="${resumen.entregasPendientesSinRuta == 1} ? '1 entrega pendiente no tiene ruta.' : ${resumen.entregasPendientesSinRuta} + ' entregas pendientes no tienen ruta.'">2 entregas pendientes no tienen ruta.</strong>
           Se planifican automáticamente en horarios de baja carga, o podés pedirlo ahora.</span>
     <span class="b-actions">
-          <form th:action="@{/admin/camiones/planificar}" method="post">
+          <form th:action="@{/admin/camiones/planificar}" method="post" data-cargando="Enviando al planificador…">
             <button class="btn btn-primary btn-sm" type="submit">Planificar ahora</button>
           </form>
         </span>

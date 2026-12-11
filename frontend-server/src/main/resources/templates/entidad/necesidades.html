@@ -10,7 +10,7 @@
     <p style="margin:0 0 24px 0; color:var(--color-text-muted, #64748b); font-size:15px;">Detallá los bienes que tu entidad necesita recibir.</p>
 
     <!-- Fragmento de Snackbar Reutilizable para Mensajes/Alertas -->
-    <div th:replace="~{fragments/snackbar :: snackbar}"></div>
+    <!--/* La snackbar ahora la incluye el layout del panel */-->
 
     <!-- REQ 10: registro de necesidades materiales concretas -->
     <form class="card card-pad" novalidate th:action="@{/entidad/necesidades}" method="post">
@@ -159,7 +159,7 @@
       <p class="hint" id="adj-out" aria-live="polite" style="margin-top:var(--space-4);"></p>
 
       <div class="form-actions">
-        <a class="btn btn-outline left" href="dashboard.html"><span aria-hidden="true">✕</span> Cancelar</a>
+        <a class="btn btn-outline left" th:href="@{/entidad/dashboard}" href="/entidad/dashboard"><span aria-hidden="true">✕</span> Cancelar</a>
 
         <button class="btn btn-primary" type="button" id="btn-registrar-necesidad"><span class="spinner" aria-hidden="true"></span> Registrar necesidad</button>
       </div>

@@ -36,7 +36,9 @@ import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.NecesidadReposito
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.PropuestaAsignacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.*;
 import ar.edu.utn.frba.ddsi.donaciones.utils.EnumHandler;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Lazy;
+import ar.edu.utn.frba.ddsi.donaciones.dto.logistica.DonacionAsignadaEvent;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -75,6 +77,7 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
     private final PropuestaAsignacionRepository propuestaAsignacionRepository;
     private final List<AlgoritmoMatchmaking> algoritmosMatchmaking;
     private final NotificacionAsignacionService notificacionAsignacionService;
+    private final ApplicationEventPublisher eventPublisher;
 
     private String mensaje_donacion = "La donacion segmentada se encuentra en deposito";
 
@@ -88,7 +91,8 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
                                          NecesidadRepository necesidadRepository,
                                          PropuestaAsignacionRepository propuestaAsignacionRepository,
                                          List<AlgoritmoMatchmaking> algoritmosMatchmaking,
-                                         NotificacionAsignacionService notificacionAsignacionService) {
+                                         NotificacionAsignacionService notificacionAsignacionService,
+                                         ApplicationEventPublisher eventPublisher) {
         this.donanteService = donanteService;
         this.subcategoriaService = subcategoriaService;
         this.donacionService = donacionService;
@@ -100,6 +104,7 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
         this.propuestaAsignacionRepository = propuestaAsignacionRepository;
         this.algoritmosMatchmaking = algoritmosMatchmaking;
         this.notificacionAsignacionService = notificacionAsignacionService;
+        this.eventPublisher = eventPublisher;
     }
 
     private TipoEstadoDonacion getEstado(String estado) {
@@ -449,6 +454,7 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
 
     @Override
     public DonacionSegmentadaResponse toResponse(DonacionSegmentada donacionSegmentada) {
+        var entidad = entidadAsignada(donacionSegmentada);
         return new DonacionSegmentadaResponse(
                 donacionSegmentada.getId(),
                 donacionSegmentada.getDonacion().getId(),
@@ -462,8 +468,19 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
                 donacionSegmentada.getEstadoActual().name(),
                 donacionSegmentada.getFechaRegistro(),
                 this.getHistorialEstadosResponse(donacionSegmentada.getId(), donacionSegmentada.getHistorialEstados()),
-                (donacionSegmentada.getHistorialEntregas() != null && !donacionSegmentada.getHistorialEntregas().isEmpty()) ? this.getHistorialEstadosEntregaResponse(donacionSegmentada.getId(), donacionSegmentada.getHistorialEntregas()) : null
+                (donacionSegmentada.getHistorialEntregas() != null && !donacionSegmentada.getHistorialEntregas().isEmpty()) ? this.getHistorialEstadosEntregaResponse(donacionSegmentada.getId(), donacionSegmentada.getHistorialEntregas()) : null,
+                donacionSegmentada.getSubcategoria().getCategoria() == null ? null : donacionSegmentada.getSubcategoria().getCategoria().getNombre(),
+                donacionSegmentada.getSubcategoria().getNombre(),
+                entidad == null ? null : entidad.getId(),
+                entidad == null ? null : entidad.getRazonSocial()
         );
+    }
+
+    // Entidad de la propuesta que se confirmó para esta donación (null si todavía no se asignó)
+    private ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadBeneficiaria.EntidadBeneficiaria entidadAsignada(DonacionSegmentada donacion) {
+        PropuestaAsignacion asignada = propuestaAsignacionRepository.findByDonacionAsignada(donacion.getId());
+        if (asignada == null || asignada.getNecesidad() == null || asignada.getNecesidad().getSolicitud() == null) return null;
+        return asignada.getNecesidad().getSolicitud().getEntidadSolicitante();
     }
 
     private HistorialEstadoDonacionSegmentadaResponse getHistorialEstadosResponse(Long idDonacion, List<EstadoDonacionSegmentada> historialEstados) {
@@ -575,6 +592,10 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
         propuestaAsignacionRepository.save(asignacion);
         donacionSegmentadaRepository.save(donacion);
         necesidadRepository.save(necesidad);
+
+        // Aviso a logística (RabbitMQ) para que cree la entrega. DonacionAsignadaPublisher lo publica
+        // recién cuando la transacción hace commit, así no se crea una entrega de una asignación revertida
+        eventPublisher.publishEvent(DonacionAsignadaEvent.de(donacion, necesidad.getSolicitud().getEntidadSolicitante()));
 
         notificacionAsignacionService.notificarEntidad(donacion, necesidad.getSolicitud().getEntidadSolicitante());
 

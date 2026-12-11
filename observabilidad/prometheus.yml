@@ -32,6 +32,9 @@ scrape_configs:
     static_configs:
       - targets: ['donatrack-frontend:8081']
 
+  # honor_labels: las métricas que llegan por OpenTelemetry conservan el job de su servicio
+  # (si no, quedan todas con job="otel-collector" y el dashboard no puede filtrar por servicio)
   - job_name: 'otel-collector'
+    honor_labels: true
     static_configs:
       - targets: ['donatrack-otel-collector:8889']

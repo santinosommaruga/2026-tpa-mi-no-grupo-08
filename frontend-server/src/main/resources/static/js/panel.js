@@ -295,4 +295,69 @@
     DonaTrackImportQueue.updateWidgetUI();
     DonaTrackImportQueue.checkAndProcess();
   });
+  // Formularios con data-cargando="Texto…": al enviar se bloquea el botón y muestra un spinner,
+  // así el usuario no lo aprieta dos veces mientras espera la respuesta del servidor
+  document.addEventListener("submit", function (e) {
+    var form = e.target;
+    if (!form.hasAttribute || !form.hasAttribute("data-cargando")) return;
+    if (form.dataset.enviando === "1") { e.preventDefault(); return; }
+    form.dataset.enviando = "1";
+    var boton = e.submitter || form.querySelector("button[type=submit], button:not([type])");
+    if (!boton) return;
+    boton.dataset.htmlOriginal = boton.innerHTML;
+    boton.classList.add("is-loading");
+    boton.setAttribute("aria-busy", "true");
+    if (!boton.querySelector(".spinner")) {
+      var sp = document.createElement("span");
+      sp.className = "spinner";
+      sp.setAttribute("aria-hidden", "true");
+      boton.prepend(sp);
+    }
+    var texto = document.createElement("span");
+    texto.textContent = " " + form.getAttribute("data-cargando");
+    Array.prototype.slice.call(boton.childNodes).forEach(function (n) {
+      if (!(n.classList && n.classList.contains("spinner"))) boton.removeChild(n);
+    });
+    boton.appendChild(texto);
+    // Se deshabilita después del envío para que el valor del botón viaje con el formulario
+    setTimeout(function () { boton.disabled = true; }, 0);
+  });
+
+  // Skeleton de carga: oculta el contenido de la sección y muestra su .skeleton mientras llega la página nueva
+  function mostrarSkeleton(selector) {
+    var seccion = selector && document.querySelector(selector);
+    if (!seccion) return;
+    var sk = seccion.querySelector(".skeleton");
+    var contenido = seccion.querySelector(".lazy-content");
+    if (sk) sk.hidden = false;
+    if (contenido) contenido.style.display = "none";
+    seccion.setAttribute("aria-busy", "true");
+  }
+  document.addEventListener("submit", function (e) {
+    if (e.target.hasAttribute && e.target.hasAttribute("data-skeleton")) mostrarSkeleton(e.target.getAttribute("data-skeleton"));
+  });
+  document.addEventListener("click", function (e) {
+    var link = e.target.closest && e.target.closest("a[data-skeleton-link]");
+    if (link && !e.ctrlKey && !e.metaKey && !e.shiftKey) mostrarSkeleton(link.getAttribute("data-skeleton-link"));
+  });
+  // Al volver con el botón "atrás" el navegador puede restaurar la página con el skeleton visible
+  window.addEventListener("pageshow", function (e) {
+    if (!e.persisted) return;
+    document.querySelectorAll("[aria-busy=true]").forEach(function (s) {
+      var sk = s.querySelector(".skeleton"), c = s.querySelector(".lazy-content");
+      if (sk) sk.hidden = true;
+      if (c) c.style.display = "";
+      s.removeAttribute("aria-busy");
+    });
+    document.querySelectorAll("form[data-cargando]").forEach(function (f) { f.dataset.enviando = ""; });
+    document.querySelectorAll("button.is-loading").forEach(function (b) { b.classList.remove("is-loading"); b.disabled = false; if (b.dataset.htmlOriginal) b.innerHTML = b.dataset.htmlOriginal; });
+  });
+
+  // [data-recargar-cada="10"]: recarga la página cada N segundos (por ejemplo, mientras el planificador calcula)
+  document.addEventListener("DOMContentLoaded", function () {
+    var el = document.querySelector("[data-recargar-cada]");
+    if (!el) return;
+    var segundos = parseInt(el.getAttribute("data-recargar-cada"), 10) || 10;
+    setTimeout(function () { window.location.reload(); }, segundos * 1000);
+  });
 })();
