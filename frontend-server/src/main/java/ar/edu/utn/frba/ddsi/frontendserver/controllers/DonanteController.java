@@ -157,7 +157,9 @@ public class DonanteController {
     }
 
     @PostMapping("/incentivos/insignias")
-    public String cambiarVisibilidadInsignias(@RequestParam boolean visibles, Model model, RedirectAttributes redirectAttributes) {
+    public String cambiarVisibilidadInsignias(@RequestParam boolean visibles,
+                                              @RequestParam(required = false) String volver,
+                                              Model model, RedirectAttributes redirectAttributes) {
         Long idDonante = idDonante(model);
         if (idDonante != null) {
             try {
@@ -171,7 +173,8 @@ public class DonanteController {
                 redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
             }
         }
-        return "redirect:/donante/incentivos";
+        // Se puede cambiar desde Incentivos o desde el Perfil: vuelve a la pantalla de origen
+        return "perfil".equals(volver) ? "redirect:/donante/perfil" : "redirect:/donante/incentivos";
     }
 
     @GetMapping("/perfil")
@@ -185,6 +188,11 @@ public class DonanteController {
             model.addAttribute("donante", donante);
         } catch (ApiException | ServicioNoDisponibleException e) {
             model.addAttribute("errorServicio", e.getMessage());
+        }
+        // Insignias obtenidas y si son públicas (para el control de visibilidad del perfil)
+        try {
+            model.addAttribute("panelIncentivos", incentivosService.obtenerPanel(idDonante));
+        } catch (ApiException | ServicioNoDisponibleException ignorada) {
         }
         // Por separado: si incentivos no responde, los datos personales se muestran igual
         try {

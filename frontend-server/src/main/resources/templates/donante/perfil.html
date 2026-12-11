@@ -128,13 +128,24 @@
 
           <div class="card card-pad" style="margin-top:var(--space-4)">
             <h2 style="font-size:var(--text-lg)">Insignias visibles en mi perfil</h2>
-            <p class="text-small text-muted">Elegí qué insignias se muestran públicamente junto a tu nombre.</p>
-            <label class="check"><input type="checkbox" checked> 🎖️ Donante Inicial</label>
-            <label class="check"><input type="checkbox" checked> 🔥 Racha Solidaria</label>
-            <label class="check"><input type="checkbox"> 💜 Donante Versátil</label>
-            <div class="form-actions" style="margin-top:var(--space-3)">
-              <button class="btn btn-primary" type="button" data-toast="Preferencias de insignias guardadas.">Guardar preferencias</button>
-            </div>
+            <p th:if="${panelIncentivos == null}" class="text-small text-muted">Cuando estés en el programa de incentivos vas a poder elegir si tus insignias se ven públicamente.</p>
+            <th:block th:if="${panelIncentivos != null}" th:with="conInsignia=${panelIncentivos.misionesCompletadas.?[insignia != null]}">
+              <p th:if="${#lists.isEmpty(conInsignia)}" class="text-small text-muted">Todavía no obtuviste insignias. Completá tu misión actual para ganar la primera.</p>
+              <th:block th:unless="${#lists.isEmpty(conInsignia)}">
+                <p class="text-small text-muted">Se muestran todas juntas o ninguna, junto a tu nombre en el ranking y en tu perfil público.</p>
+                <ul style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--space-2)">
+                  <li class="chip" th:each="c : ${conInsignia}" th:title="${c.insignia.textoDescriptivo}">🎖️ <span th:text="${c.insignia.nombre}">Donante Inicial</span></li>
+                </ul>
+                <form th:action="@{/donante/incentivos/insignias}" method="post" data-cargando="Guardando…"
+                      style="display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap;margin-top:var(--space-3)">
+                  <input type="hidden" name="visibles" th:value="${!panelIncentivos.insigniasVisibles}">
+                  <input type="hidden" name="volver" value="perfil">
+                  <span class="badge" th:classappend="${panelIncentivos.insigniasVisibles} ? 'badge-success' : 'badge-info'"
+                        th:text="${panelIncentivos.insigniasVisibles} ? 'Públicas' : 'Privadas'">Privadas</span>
+                  <button class="btn btn-primary btn-sm" type="submit" th:text="${panelIncentivos.insigniasVisibles} ? 'Ocultar mis insignias' : 'Mostrar mis insignias'">Mostrar mis insignias</button>
+                </form>
+              </th:block>
+            </th:block>
           </div>
         </section>
       </div>
