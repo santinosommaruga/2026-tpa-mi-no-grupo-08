@@ -78,8 +78,13 @@ public class CredencialesDonanteService {
 
         notificacionPublisher.publicar(new NotificacionRequest(
                 mail.get(),
-                String.format("¡Te damos la bienvenida a DonaTrack, %s! Ya podés seguir tus donaciones en %s/login. "
-                        + "Usuario: %s. Contraseña temporal: %s. Te recomendamos cambiarla después de ingresar.",
+                // El saludo va acá porque donaciones conoce el nombre; notificaciones solo conoce el mail
+                String.format("¡Hola, %s!%n%n"
+                        + "Te damos la bienvenida a DonaTrack. Ya podés seguir tus donaciones ingresando en:%n"
+                        + "%s/login%n%n"
+                        + "Usuario: %s%n"
+                        + "Contraseña temporal: %s%n%n"
+                        + "Te recomendamos cambiarla después de ingresar.",
                         nombre(donante), urlFront, mail.get(), clave),
                 MedioNotificacion.EMAIL,
                 // GENERICO y no BIENVENIDA: la plantilla de BIENVENIDA en notificaciones no incluye {mensaje} y se perderían las credenciales
