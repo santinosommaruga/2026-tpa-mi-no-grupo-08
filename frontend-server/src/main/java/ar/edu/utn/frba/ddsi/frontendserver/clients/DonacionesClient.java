@@ -58,6 +58,15 @@ public class DonacionesClient extends ApiClient {
             .body(new ParameterizedTypeReference<List<DonanteDTO>>() {}));
   }
 
+  // Varios donantes por id en un solo pedido (los del depósito), en vez de traerlos a todos
+  public List<DonanteDTO> donantesPorIds(List<Long> ids) {
+    if (ids == null || ids.isEmpty()) return List.of();
+    String idsSeparadosPorComa = ids.stream().map(String::valueOf).collect(java.util.stream.Collectors.joining(","));
+    return llamar(() -> http.get().uri("/donantes/por-ids?ids={ids}", idsSeparadosPorComa)
+        .headers(this::auth).retrieve()
+        .body(new ParameterizedTypeReference<List<DonanteDTO>>() {}));
+  }
+
   public DonanteDTO crearDonante(Object request) {
     return llamar(() -> http.post().uri("/donantes")
         .headers(this::auth).contentType(MediaType.APPLICATION_JSON)

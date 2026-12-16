@@ -582,4 +582,13 @@ public class DonanteServiceImpl implements DonanteService {
                 .map(this::toResponse)
                 .toList();
     }
+
+    // Solo los donantes pedidos (por ejemplo, los que tienen donaciones en el depósito), en una sola consulta
+    @Override
+    public List<DonanteResponse> findByIds(List<Long> ids) {
+        return donanteRepository.findByID(ids)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
 }

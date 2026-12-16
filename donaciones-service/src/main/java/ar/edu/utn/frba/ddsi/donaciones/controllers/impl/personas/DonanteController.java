@@ -81,6 +81,12 @@ public class DonanteController{
         return service.buscar(texto);
     }
 
+    // Varios donantes por id en un solo pedido: GET /donantes/por-ids?ids=1,2,3
+    @GetMapping("/por-ids")
+    public List<DonanteResponse> findByIds(@RequestParam List<Long> ids) {
+        return service.findByIds(ids);
+    }
+
     @GetMapping("/{idDonante}")
     public DonanteResponse findByID(@PathVariable Long idDonante) {
         return service.findByID(idDonante);

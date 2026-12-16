@@ -196,7 +196,13 @@ public class AdminController {
         model.addAttribute("donanteBuscado", donante);
         try {
             List<DonacionSegmentadaDTO> todasLasDonaciones = donacionesService.donacionesEnDeposito();
-            List<DonanteDTO> donantes = donacionesService.listarDonantes();
+            // Solo los donantes que tienen donaciones en el depósito, no los miles registrados
+            List<Long> idsDonantes = todasLasDonaciones.stream()
+                .map(DonacionSegmentadaDTO::idDonante)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+            List<DonanteDTO> donantes = donacionesService.donantesPorIds(idsDonantes);
             List<SubcategoriaDTO> subcategorias = donacionesService.todasLasSubcategorias();
             Map<Long, DonanteDTO> donantesPorId = donantes.stream().collect(
                 Collectors.toMap(DonanteDTO::idDonante, Function.identity()));
