@@ -67,6 +67,21 @@ public class LandingController {
         return "index"; // Renderiza src/main/resources/templates/index.html
     }
 
+    // Solo el bloque del carrusel (fragmento "destacadas" de index.html).
+    // Lo pide app.js cada 60 s para actualizar las donaciones sin recargar la página.
+    @GetMapping("/landing/donaciones-destacadas")
+    public String donacionesDestacadas(Model model) {
+        List<DonacionDestacadaDTO> destacadas;
+        try {
+            destacadas = webApiCallerService.getList("/metricas/donaciones-destacadas", DonacionDestacadaDTO.class);
+        } catch (Exception e) {
+            log.warn("No se pudieron actualizar las donaciones destacadas: {}", e.getMessage());
+            destacadas = null;
+        }
+        model.addAttribute("donacionesDestacadas", destacadas != null ? destacadas : List.of());
+        return "index :: destacadas";
+    }
+
     private boolean isUserAuthenticated(Authentication authentication, HttpSession session) {
         if (authentication != null && authentication.isAuthenticated() &&
                 !(authentication instanceof AnonymousAuthenticationToken) &&
