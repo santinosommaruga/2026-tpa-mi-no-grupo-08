@@ -59,6 +59,10 @@ public class DonacionesService {
     return donacionesClient.listarDonantes();
   }
 
+  public List<DonanteDTO> buscarDonantes(String texto) {
+    return donacionesClient.buscarDonantes(texto);
+  }
+
   public DonanteDTO registrarDonante(DonanteForm form) {
     boolean esHumano = "HUMANO".equalsIgnoreCase(form.getTipoDonante());
 

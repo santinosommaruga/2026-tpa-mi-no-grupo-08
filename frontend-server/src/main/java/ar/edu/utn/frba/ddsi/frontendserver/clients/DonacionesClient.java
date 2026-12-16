@@ -51,6 +51,13 @@ public class DonacionesClient extends ApiClient {
         .body(ColeccionDonantesListDTO.class)).donantes();
   }
 
+  // Búsqueda por nombre o documento (donaciones devuelve como máximo 10)
+  public List<DonanteDTO> buscarDonantes(String texto) {
+    return llamar(() -> http.get().uri("/donantes/buscar?texto={texto}", texto)
+            .headers(this::auth).retrieve()
+            .body(new ParameterizedTypeReference<List<DonanteDTO>>() {}));
+  }
+
   public DonanteDTO crearDonante(Object request) {
     return llamar(() -> http.post().uri("/donantes")
         .headers(this::auth).contentType(MediaType.APPLICATION_JSON)

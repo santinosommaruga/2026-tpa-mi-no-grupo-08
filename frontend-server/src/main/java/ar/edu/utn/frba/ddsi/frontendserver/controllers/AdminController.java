@@ -19,6 +19,7 @@ import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ValidationException;
 import ar.edu.utn.frba.ddsi.frontendserver.services.DonacionesService;
 import ar.edu.utn.frba.ddsi.frontendserver.services.FlotaService;
 import ar.edu.utn.frba.ddsi.frontendserver.services.RankingService;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.OpcionDonanteDTO;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -29,6 +30,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.time.LocalDate;
 import java.util.Comparator;
@@ -110,6 +114,26 @@ public class AdminController {
             model.addAttribute("errorDonantes", e.getMessage());
         }
         return "admin/registrar-donacion";
+    }
+
+
+    // La usa el buscador de "Registrar donación" (JavaScript): devuelve datos en JSON, no una pantalla
+    @GetMapping("/donantes/buscar")
+    @ResponseBody
+    public ResponseEntity<List<OpcionDonanteDTO>> buscarDonantes(@RequestParam String texto) {
+        String buscado = texto.trim();
+        if (buscado.length() < 3) {
+            return ResponseEntity.ok(List.of());
+        }
+        try {
+            List<OpcionDonanteDTO> opciones = donacionesService.buscarDonantes(buscado).stream()
+                    .map(OpcionDonanteDTO::de)
+                    .toList();
+            return ResponseEntity.ok(opciones);
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            // 503: la pantalla muestra "no se pudo buscar" en vez de "no hay resultados"
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
+        }
     }
 
     @PostMapping("/donantes")
