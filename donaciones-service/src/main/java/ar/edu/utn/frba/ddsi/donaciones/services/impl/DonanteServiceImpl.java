@@ -570,4 +570,16 @@ public class DonanteServiceImpl implements DonanteService {
         donacionService.deleteByDonante(idDonante);
         donanteRepository.delete(idDonante);
     }
+
+    // Cuántos donantes devuelve como máximo la búsqueda del selector del admin
+    private static final int LIMITE_BUSQUEDA = 10;
+
+    @Override
+    public List<DonanteResponse> buscar(String texto) {
+        if (texto == null || texto.isBlank()) return List.of();
+        return donanteRepository.buscar(texto.trim(), LIMITE_BUSQUEDA)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
 }

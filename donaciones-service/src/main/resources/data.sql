@@ -61,7 +61,9 @@ CREATE TABLE donante (
                          genero CHAR(1),
                          direccion VARCHAR(255),
                          tipo_juridico VARCHAR(50),
-                         rubro VARCHAR(255)
+                         rubro VARCHAR(255),
+                         INDEX idx_donante_documento (documento_o_cuil),
+                         FULLTEXT INDEX idx_donante_nombre (nombre_o_razon_social)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE entidad_beneficiaria (

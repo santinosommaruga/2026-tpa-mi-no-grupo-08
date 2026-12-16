@@ -18,6 +18,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
 
 import java.time.LocalDate;
 
@@ -73,6 +74,13 @@ public class DonanteController{
                                              @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin) {
         return service.findAll(fechaInicio, fechaFin);
     }
+
+    // Búsqueda por nombre o documento para el selector del admin (máximo 10 resultados)
+    @GetMapping("/buscar")
+    public List<DonanteResponse> buscar(@RequestParam String texto) {
+        return service.buscar(texto);
+    }
+
     @GetMapping("/{idDonante}")
     public DonanteResponse findByID(@PathVariable Long idDonante) {
         return service.findByID(idDonante);

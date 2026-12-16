@@ -15,6 +15,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.representantes.RepresentantesSegunDon
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
 
 import java.time.LocalDate;
+import java.util.List;
 
 public interface DonanteService{
     DonanteResponse create(DonanteRequest request);
@@ -28,6 +29,8 @@ public interface DonanteService{
 
     ColeccionDonantesResponse findAll(LocalDate fechaInicio, LocalDate fechaFin);
     DonanteResponse findByID(Long idDonante);
+
+    List<DonanteResponse> buscar(String texto);
 
     DonanteResponse findOrCreate(DonanteRequest donanteRequest);
 
