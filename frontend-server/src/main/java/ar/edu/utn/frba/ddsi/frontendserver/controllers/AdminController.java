@@ -107,11 +107,15 @@ public class AdminController {
             model.addAttribute("bienesCatalogo", List.of());
             model.addAttribute("errorBienes", e.getMessage());
         }
-        try {
-            model.addAttribute("donantes", donacionesService.listarDonantes());
-        } catch (ApiException | ServicioNoDisponibleException e) {
-            model.addAttribute("donantes", List.of());
-            model.addAttribute("errorDonantes", e.getMessage());
+        // Si la pantalla vuelve por un error al registrar, mostramos el donante que ya se había elegido
+        DonacionForm donacionForm = (DonacionForm) model.getAttribute("donacionForm");
+        if (donacionForm != null && donacionForm.getIdDonante() != null) {
+            try {
+                model.addAttribute("donanteSeleccionado",
+                        OpcionDonanteDTO.de(donacionesService.donante(donacionForm.getIdDonante())).texto());
+            } catch (ApiException | ServicioNoDisponibleException e) {
+                // Sin nombre: el admin lo vuelve a buscar
+            }
         }
         return "admin/registrar-donacion";
     }

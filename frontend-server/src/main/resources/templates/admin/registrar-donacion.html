@@ -149,14 +149,16 @@
 
         <div class="form-grid">
           <div class="field">
-            <label for="don-persona">Persona donante <span class="req" aria-hidden="true">*</span></label>
-            <select class="input" id="don-persona" th:field="*{idDonante}" required>
-              <option value="">— Seleccioná un donante —</option>
-              <option th:each="d : ${donantes}"
-                      th:value="${d.idDonante}"
-                      th:text="${d.nombreORazonSocial + ' — ' + (d.numeroDocumentoOCuil != null ? d.numeroDocumentoOCuil : '')}">
-              </option>
-            </select>
+            <label for="don-buscar">Persona donante <span class="req" aria-hidden="true">*</span></label>
+            <!-- El admin escribe; el JavaScript de abajo busca y llena el campo oculto con el id elegido -->
+            <input class="input" id="don-buscar" type="search" autocomplete="off"
+                   placeholder="Nombre, apellido o DNI/CUIT (mínimo 3 caracteres)"
+                   th:value="${donanteSeleccionado}"
+                   aria-controls="don-resultados" aria-describedby="don-buscar-estado">
+            <input type="hidden" id="don-persona" th:field="*{idDonante}">
+            <ul id="don-resultados" hidden
+                style="list-style:none;margin:var(--space-2) 0 0;padding:0;display:flex;flex-direction:column;gap:var(--space-1)"></ul>
+            <p id="don-buscar-estado" class="hint" aria-live="polite"></p>
           </div>
           <div class="field">
             <label for="don-desc">Descripción general</label>
@@ -352,6 +354,74 @@
         if (hide) hide.hidden = true;
       });
     });
+
+    // Buscador de donante: mientras el admin escribe, pide al front /admin/donantes/buscar
+    (function () {
+      var campo = document.getElementById('don-buscar');
+      var oculto = document.getElementById('don-persona');
+      var lista = document.getElementById('don-resultados');
+      var estado = document.getElementById('don-buscar-estado');
+      var espera = null;
+
+      function mostrar(opciones) {
+        lista.innerHTML = '';
+        opciones.forEach(function (opcion) {
+          var item = document.createElement('li');
+          var boton = document.createElement('button');
+          boton.type = 'button';
+          boton.className = 'btn btn-outline btn-sm';
+          boton.style.width = '100%';
+          boton.style.justifyContent = 'flex-start';
+          boton.textContent = opcion.texto; // textContent: el nombre nunca se interpreta como HTML
+          boton.addEventListener('click', function () {
+            oculto.value = opcion.idDonante;
+            campo.value = opcion.texto;
+            lista.hidden = true;
+            estado.textContent = 'Donante seleccionado.';
+          });
+          item.appendChild(boton);
+          lista.appendChild(item);
+        });
+        lista.hidden = opciones.length === 0;
+      }
+
+      campo.addEventListener('input', function () {
+        oculto.value = ''; // si cambia el texto, la selección anterior deja de valer
+        clearTimeout(espera);
+        var texto = campo.value.trim();
+        if (texto.length < 3) {
+          mostrar([]);
+          estado.textContent = 'Escribí al menos 3 caracteres.';
+          return;
+        }
+        // Espera 300 ms sin teclear antes de buscar: una consulta por palabra, no por letra
+        espera = setTimeout(function () {
+          estado.textContent = 'Buscando…';
+          fetch('/admin/donantes/buscar?texto=' + encodeURIComponent(texto))
+            .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+            .then(function (opciones) {
+              if (campo.value.trim() !== texto) return; // llegó tarde: el admin ya escribió otra cosa
+              mostrar(opciones);
+              estado.textContent = opciones.length
+                ? opciones.length + ' resultado(s). Elegí uno.'
+                : 'No hay donantes con ese nombre o documento.';
+            })
+            .catch(function () {
+              mostrar([]);
+              estado.textContent = 'No se pudo buscar. Probá de nuevo en unos segundos.';
+            });
+        }, 300);
+      });
+
+      // El campo oculto no se puede marcar como obligatorio: lo controlamos al enviar
+      campo.form.addEventListener('submit', function (e) {
+        if (!oculto.value) {
+          e.preventDefault();
+          estado.textContent = 'Elegí un donante de la lista.';
+          campo.focus();
+        }
+      });
+    })();
   </script>
 </th:block>
 </html>
