@@ -19,9 +19,6 @@ import java.security.SecureRandom;
 import java.util.Map;
 import java.util.Optional;
 
-// Flujo 1, puntos 3 y 4: a cada donante nuevo de la carga masiva se le crea su usuario en autenticación
-// (rol DONANTE) y se le manda un mail de bienvenida con las credenciales. Si falla, la importación sigue:
-// el donante queda cargado y se puede crear el usuario a mano.
 @Service
 public class CredencialesDonanteService {
     private static final Logger LOGGER = LoggerFactory.getLogger(CredencialesDonanteService.class);
@@ -33,6 +30,19 @@ public class CredencialesDonanteService {
     private final String urlFront;
     private final SecureRandom random = new SecureRandom();
 
+    public static class AuthResponseDTO {
+        private String accessToken;
+        private String refreshToken;
+        private String nombre;
+
+        public String getAccessToken() { return accessToken; }
+        public void setAccessToken(String accessToken) { this.accessToken = accessToken; }
+        public String getRefreshToken() { return refreshToken; }
+        public void setRefreshToken(String refreshToken) { this.refreshToken = refreshToken; }
+        public String getNombre() { return nombre; }
+        public void setNombre(String nombre) { this.nombre = nombre; }
+    }
+
     public CredencialesDonanteService(@Value("${autenticacion.service.url:http://localhost:8082}") String urlAutenticacion,
                                       @Value("${donatrack.front.url:http://localhost:8081}") String urlFront,
                                       NotificacionPublisher notificacionPublisher) {
@@ -41,7 +51,6 @@ public class CredencialesDonanteService {
         this.notificacionPublisher = notificacionPublisher;
     }
 
-    // Devuelve true si se creó el usuario y se publicó el mail
     public boolean crearUsuarioYEnviarCredenciales(Donante donante) {
         Optional<String> mail = mailDe(donante);
         if (donante.getId() == null || mail.isEmpty()) {
@@ -49,8 +58,10 @@ public class CredencialesDonanteService {
             return false;
         }
         String clave = generarClave();
+        String tokenAcceso = null;
+
         try {
-            autenticacion.post().uri("/api/auth/registrar")
+            AuthResponseDTO response = autenticacion.post().uri("/api/auth/registrar")
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(Map.of(
                             "mail", mail.get(),
@@ -58,10 +69,12 @@ public class CredencialesDonanteService {
                             "nombre", nombre(donante),
                             "rol", "DONANTE",
                             "idDonante", donante.getId(),
-                            // Si el mail ya tiene usuario (otro donante, una entidad o un admin) no se lo toca
                             "soloSiNoExiste", true))
                     .retrieve()
-                    .toBodilessEntity();
+                    .body(AuthResponseDTO.class);
+            if (response != null) {
+                tokenAcceso = response.getAccessToken();
+            }
         } catch (RestClientResponseException e) {
             if (e.getStatusCode().value() == 409) {
                 LOGGER.info("El mail {} del donante {} ya tiene usuario: no se crea otro ni se mandan credenciales",
@@ -76,20 +89,24 @@ public class CredencialesDonanteService {
             return false;
         }
 
+        // Enlace autogenerado con token JWT que autologuea al usuario y lo redirige al flujo de seteo de contraseña
+        String linkAutoLogin = (tokenAcceso != null && !tokenAcceso.isBlank())
+                ? String.format("%s/login/token?token=%s", urlFront, tokenAcceso)
+                : String.format("%s/login", urlFront);
+
         notificacionPublisher.publicar(new NotificacionRequest(
                 mail.get(),
-                // El saludo va acá porque donaciones conoce el nombre; notificaciones solo conoce el mail
                 String.format("¡Hola, %s!%n%n"
-                        + "Te damos la bienvenida a DonaTrack. Ya podés seguir tus donaciones ingresando en:%n"
-                        + "%s/login%n%n"
-                        + "Usuario: %s%n"
-                        + "Contraseña temporal: %s%n%n"
-                        + "Te recomendamos cambiarla después de ingresar.",
-                        nombre(donante), urlFront, mail.get(), clave),
+                                + "Te damos la bienvenida a DonaTrack. Tu cuenta ha sido creada exitosamente.%n%n"
+                                + "Para ingresar automáticamente y definir tu contraseña personal, hacé clic en el siguiente enlace:%n"
+                                + "%s%n%n"
+                                + "Datos de acceso alternativos:%n"
+                                + " - Usuario: %s%n"
+                                + " - Contraseña temporal: %s",
+                        nombre(donante), linkAutoLogin, mail.get(), clave),
                 MedioNotificacion.EMAIL,
-                // GENERICO y no BIENVENIDA: la plantilla de BIENVENIDA en notificaciones no incluye {mensaje} y se perderían las credenciales
                 TipoNotificacion.GENERICO));
-        LOGGER.info("Usuario creado para el donante {} y credenciales enviadas a {}", donante.getId(), mail.get());
+        LOGGER.info("Usuario creado para el donante {} y correo enviado a {}", donante.getId(), mail.get());
         return true;
     }
 

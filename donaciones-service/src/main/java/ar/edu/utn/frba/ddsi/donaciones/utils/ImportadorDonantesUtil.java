@@ -1,4 +1,5 @@
 package ar.edu.utn.frba.ddsi.donaciones.utils;
+
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.factory.DonanteFactory;
 import lombok.NoArgsConstructor;
@@ -36,9 +37,16 @@ public class ImportadorDonantesUtil {
             lineas.forEach(linea -> {
                 if (linea != null && !linea.isBlank()) {
                     // Remover caracteres especiales de codificacion si existieran
-                    String limpia = linea.replace("\uFEFF", "").trim();
+                    String limpia = linea.replace("﻿", "").trim();
                     String[] datos = limpia.split(",");
                     try {
+                        // RESTRICCIÓN: Si no tiene mail o la columna viene vacía/blank, omitir el registro y continuar con la siguiente fila
+                        if (datos.length <= EstructuraArchivoDonantesEnum.MAIL.ordinal()
+                                || datos[EstructuraArchivoDonantesEnum.MAIL.ordinal()] == null
+                                || datos[EstructuraArchivoDonantesEnum.MAIL.ordinal()].trim().isBlank()) {
+                            return;
+                        }
+
                         Donante donante = donanteFactory.importarPersonaCSV(datos);
                         if (donante != null) {
                             if (donante.getFechaRegistro() == null) {
@@ -57,4 +65,3 @@ public class ImportadorDonantesUtil {
         return donantes;
     }
 }
-

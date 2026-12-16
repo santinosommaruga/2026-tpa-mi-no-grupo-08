@@ -33,7 +33,11 @@ public class JwtUtil {
   private final Key key;
 
   public JwtUtil(@Value("${jwt.secret:EstaEsUnaClaveSecretaMuyLargaYSeguraParaFirmarLosTokensJWT123456}") String secret) {
-    this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+    String claveSegura = "EstaEsUnaClaveSecretaMuyLargaYSeguraParaFirmarLosTokensJWT123456";
+    if (secret != null && !secret.trim().isEmpty() && secret.getBytes(StandardCharsets.UTF_8).length >= 32) {
+      claveSegura = secret.trim();
+    }
+    this.key = Keys.hmacShaKeyFor(claveSegura.getBytes(StandardCharsets.UTF_8));
   }
 
   public String generarAccessToken(Usuario usuario) {

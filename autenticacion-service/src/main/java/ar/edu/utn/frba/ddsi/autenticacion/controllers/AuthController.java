@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.autenticacion.controllers;
 
-import ar.edu.utn.frba.ddsi.autenticacion.exceptions.UsuarioYaExisteException;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.AuthResponse;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.GoogleLoginRequest;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.LoginRequest;
@@ -9,11 +8,11 @@ import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.RegisterRequest;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.TokenResponse;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.usuarios.UserRolesPermissionsDTO;
 import ar.edu.utn.frba.ddsi.autenticacion.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.ddsi.autenticacion.exceptions.UsuarioYaExisteException;
 import ar.edu.utn.frba.ddsi.autenticacion.models.entities.usuarios.Usuario;
 import ar.edu.utn.frba.ddsi.autenticacion.services.interfaces.LoginService;
 import ar.edu.utn.frba.ddsi.autenticacion.utils.JwtUtil;
 import io.jsonwebtoken.Claims;
-import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -25,12 +24,16 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
-@RequiredArgsConstructor
 public class AuthController {
 
   private static final Logger log = LoggerFactory.getLogger(AuthController.class);
   private final LoginService loginService;
   private final JwtUtil jwtUtil;
+
+  public AuthController(LoginService loginService, JwtUtil jwtUtil) {
+    this.loginService = loginService;
+    this.jwtUtil = jwtUtil;
+  }
 
   @PostMapping
   public ResponseEntity<AuthResponse> loginApi(@RequestBody LoginRequest loginRequest) {
@@ -133,6 +136,24 @@ public class AuthController {
     } catch (Exception e) {
       log.error("Error al obtener roles y permisos del usuario", e);
       return ResponseEntity.badRequest().build();
+    }
+  }
+
+  @PostMapping("/cambiar-password")
+  public ResponseEntity<?> cambiarPassword(@RequestBody Map<String, String> body) {
+    String mail = body.get("mail");
+    String password = body.get("password");
+
+    if (mail == null || mail.isBlank() || password == null || password.isBlank()) {
+      return ResponseEntity.badRequest().body(Map.of("error", "El correo y la nueva contraseña son obligatorios"));
+    }
+
+    boolean exito = loginService.cambiarPassword(mail, password);
+    if (exito) {
+      log.info("Contraseña actualizada correctamente para el usuario {}", mail);
+      return ResponseEntity.ok(Map.of("mensaje", "Contraseña actualizada exitosamente"));
+    } else {
+      return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Usuario no encontrado"));
     }
   }
 }

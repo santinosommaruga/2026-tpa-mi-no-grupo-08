@@ -13,4 +13,5 @@ public interface LoginService {
   String generarRefreshToken(String username);
   String generarAccessTokenPorUsername(String username);
   UserRolesPermissionsDTO obtenerRolesYPermisosUsuario(String username);
+  boolean cambiarPassword(String mail, String nuevaPassword);
 }

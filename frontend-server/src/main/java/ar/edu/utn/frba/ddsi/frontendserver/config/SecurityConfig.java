@@ -10,14 +10,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
-import org.springframework.security.web.savedrequest.SavedRequest;
 
-/**
- * Configuración de Seguridad para el Frontend Server (DonaTrack).
- * - Autenticación con CustomAuthProvider y soporte para Social Login (Google).
- * - Redirección inteligente post-login según el rol del usuario.
- */
 @Configuration
 @EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfig {
@@ -43,18 +36,17 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.ignoringRequestMatchers(
                         "/auth/google", "/donantes/importacion/**",
-                        "/entidad/**", "/donante/**", "/admin/**", "/registro/**"
+                        "/entidad/**", "/donante/**", "/admin/**", "/registro/**", "/set-password"
                 ))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/", "/index", "/index.html",
-                                "/mapa-donaciones.html", "/mapa-donaciones",
+                                "/mapa-donaciones.html",
                                 "/registro.html", "/registro", "/registro/**", "/templates/registro.html",
                                 "/registro-google.html", "/registro-google", "/templates/registro-google.html",
-                                "/legal.html", "/legal", "/privacidad", "/terminos",
-                                "/landing/**"
+                                "/legal.html"
                         ).permitAll()
-                        .requestMatchers("/login", "/auth/google", "/error", "/404", "/403").permitAll()
+                        .requestMatchers("/login", "/login/token", "/set-password", "/auth/google", "/error", "/404", "/403").permitAll()
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/img/**", "/favicon.ico", "/webjars/**", "/fotos/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/actuator/**").permitAll()
@@ -64,11 +56,6 @@ public class SecurityConfig {
                 .formLogin(form -> form
                         .loginPage("/login")
                         .successHandler((request, response, authentication) -> {
-                            SavedRequest pedidoGuardado = new HttpSessionRequestCache().getRequest(request, response);
-                            if (pedidoGuardado != null && pedidoGuardado.getRedirectUrl().contains("/mapa/")) {
-                                response.sendRedirect(pedidoGuardado.getRedirectUrl());
-                                return;
-                            }
                             boolean isAdmin = authentication.getAuthorities().stream()
                                     .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
                             if (isAdmin) {
@@ -81,8 +68,8 @@ public class SecurityConfig {
                                     response.sendRedirect("/entidad/dashboard");
                                 } else if ("REPARTIDOR".equalsIgnoreCase(rol)) {
                                     response.sendRedirect("/chofer/ruta");
-                                }else {
-                                    response.sendRedirect("/mapa-donaciones");
+                                } else {
+                                    response.sendRedirect("/mapa-donaciones.html");
                                 }
                             }
                         })
@@ -109,6 +96,7 @@ public class SecurityConfig {
                                 response.sendRedirect("/403")
                         )
                 );
-    return http.build();
-  }
+
+        return http.build();
+    }
 }

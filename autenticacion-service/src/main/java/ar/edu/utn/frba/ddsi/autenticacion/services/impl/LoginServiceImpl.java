@@ -1,11 +1,12 @@
 package ar.edu.utn.frba.ddsi.autenticacion.services.impl;
 
-import ar.edu.utn.frba.ddsi.autenticacion.exceptions.UsuarioYaExisteException;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.AuthResponse;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.RegisterRequest;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.usuarios.UserRolesPermissionsDTO;
 import ar.edu.utn.frba.ddsi.autenticacion.exceptions.InvalidPasswordException;
 import ar.edu.utn.frba.ddsi.autenticacion.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.ddsi.autenticacion.exceptions.UsuarioYaExisteException;
+import ar.edu.utn.frba.ddsi.autenticacion.models.entities.usuarios.Permiso;
 import ar.edu.utn.frba.ddsi.autenticacion.models.entities.usuarios.Rol;
 import ar.edu.utn.frba.ddsi.autenticacion.models.entities.usuarios.Usuario;
 import ar.edu.utn.frba.ddsi.autenticacion.repositories.interfaces.RolRepository;
@@ -17,6 +18,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -102,24 +104,15 @@ public class LoginServiceImpl implements LoginService {
     }
     usuario.setRol(rol);
 
-    // Asignar IDs de perfil específicos si fueron provistos
-    if (request.getIdDonante() != null) {
-      usuario.setDonanteId(request.getIdDonante());
-    }
-    Long entidadId = request.getIdEntidadBeneficiaria() != null
-            ? request.getIdEntidadBeneficiaria()
-            : request.getIdEntidad();
-    if (entidadId != null) {
-      usuario.setEntidadId(entidadId);
-    }
-    if (request.getIdRepartidor() != null) {
-      usuario.setRepartidorId(request.getIdRepartidor());
-    }
-    if (request.getIdAdmin() != null) {
-      usuario.setAdminId(request.getIdAdmin());
-    }
+    if (request.getIdDonante() != null) usuario.setDonanteId(request.getIdDonante());
+    if (request.getIdEntidadBeneficiaria() != null) usuario.setEntidadId(request.getIdEntidadBeneficiaria());
 
     usuario = usuarioRepository.save(usuario);
+
+    if (request.getIdDonante() == null && request.getIdEntidadBeneficiaria() == null) {
+      asignarPerfilIdUnico(usuario, nombreRol);
+      usuario = usuarioRepository.save(usuario);
+    }
 
     String accessToken = jwtUtil.generarAccessToken(usuario);
     String refreshToken = jwtUtil.generarRefreshToken(usuario.getMail());
@@ -133,6 +126,17 @@ public class LoginServiceImpl implements LoginService {
 
   @Override
   @Transactional
+  public boolean cambiarPassword(String mail, String nuevaPassword) {
+    Usuario usuario = usuarioRepository.findByMail(mail);
+    if (usuario == null) {
+      throw new ResourceNotFoundException("Usuario", mail);
+    }
+    usuario.setContrasenia(passwordEncoder.encode(nuevaPassword));
+    usuarioRepository.save(usuario);
+    return true;
+  }
+
+  @Override
   public AuthResponse autenticarConGoogle(String idToken, String perfil) throws Exception {
     GoogleIdToken.Payload payload = googleAuthService.verificarToken(idToken);
     String email = payload.getEmail();
@@ -223,10 +227,15 @@ public class LoginServiceImpl implements LoginService {
       throw new ResourceNotFoundException("Usuario", username);
     }
 
+    Rol rol = usuario.getRol();
+    List<Permiso> permisos = (rol != null && rol.getPermisos() != null)
+            ? rol.getPermisos().stream().toList()
+            : List.of();
+
     return UserRolesPermissionsDTO.builder()
             .username(usuario.getMail())
-            .rol(usuario.getRol())
-            .permisos(usuario.getRol().getPermisos().stream().toList())
+            .rol(rol)
+            .permisos(permisos)
             .build();
   }
 }

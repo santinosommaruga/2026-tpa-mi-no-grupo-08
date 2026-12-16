@@ -3,15 +3,24 @@ package ar.edu.utn.frba.ddsi.frontendserver.services.impl;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.AuthResponse;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.GoogleLoginRequest;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.LoginRequest;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.UserRolesPermissionsDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ServicioNoDisponibleException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Cliente HTTP del Frontend Server para comunicarse con autenticacion-service.
+ * Incluye login tradicional, registro, autenticación con Google, consulta de roles/permisos
+ * y cambio/seteo inicial de contraseña.
+ */
 @Service
 public class AutenticacionApiService {
 
@@ -19,26 +28,31 @@ public class AutenticacionApiService {
     private final WebClient webClient;
     private final String backendBaseUrl;
 
-    public AutenticacionApiService(@Value("${autenticacion.service.url:http://localhost:8080}") String backendBaseUrl) {
+    public AutenticacionApiService(@Value("${autenticacion.service.url:http://localhost:8082}") String backendBaseUrl) {
         this.webClient = WebClient.builder().build();
         this.backendBaseUrl = backendBaseUrl;
     }
 
     /**
-     * Autenticación tradicional por usuario y contraseña contra el servicio de autenticación
+     * Autenticación tradicional por usuario y contraseña (POST /api/auth)
      */
     public AuthResponse login(String username, String password) {
-        LoginRequest request = new LoginRequest(username, password);
-        return webClient.post()
-                .uri(backendBaseUrl + "/api/auth")
-                .bodyValue(request)
-                .retrieve()
-                .bodyToMono(AuthResponse.class)
-                .block();
+        try {
+            LoginRequest request = new LoginRequest(username, password);
+            return webClient.post()
+                    .uri(backendBaseUrl + "/api/auth")
+                    .bodyValue(request)
+                    .retrieve()
+                    .bodyToMono(AuthResponse.class)
+                    .block();
+        } catch (Exception e) {
+            log.error("Error en login contra autenticacion-service: {}", e.getMessage());
+            return null;
+        }
     }
 
     /**
-     * Registro de nuevo usuario en la base de datos de autenticación (donatrack_auth -> tabla usuario)
+     * Registro de nuevo usuario en la base de datos de autenticación (POST /api/auth/registrar)
      */
     public AuthResponse registrar(String username, String password, String rol, Long idDonante, Long idEntidadBeneficiaria) {
         try {
@@ -51,27 +65,79 @@ public class AutenticacionApiService {
             if (idEntidadBeneficiaria != null) request.put("idEntidadBeneficiaria", idEntidadBeneficiaria);
 
             return webClient.post()
-                    .uri(backendBaseUrl + "/api/auth/register")
+                    .uri(backendBaseUrl + "/api/auth/registrar")
                     .bodyValue(request)
                     .retrieve()
                     .bodyToMono(AuthResponse.class)
                     .block();
         } catch (Exception e) {
-            log.info("Aviso: El servicio de autenticación no requiere/expone registro REST directo (/api/auth/register). Se continúa con sesión web local.");
+            log.error("Error al registrar usuario en autenticacion-service: {}", e.getMessage());
             return null;
         }
     }
 
     /**
-     * Autenticación y Registro Social con Google (Google ID Token + Perfil Opcional)
+     * Autenticación y Registro Social con Google (POST /api/auth/google).
+     * Proporciona tanto loginGoogle como loginConGoogle para compatibilidad total con GoogleAuthController.
      */
     public AuthResponse loginGoogle(String idToken, String perfil) {
-        GoogleLoginRequest request = new GoogleLoginRequest(idToken, perfil);
-        return webClient.post()
-                .uri(backendBaseUrl + "/api/auth/google")
-                .bodyValue(request)
-                .retrieve()
-                .bodyToMono(AuthResponse.class)
-                .block();
+        return loginConGoogle(idToken, perfil);
+    }
+
+    public AuthResponse loginConGoogle(String idToken, String perfil) {
+        try {
+            GoogleLoginRequest request = new GoogleLoginRequest(idToken, perfil);
+            return webClient.post()
+                    .uri(backendBaseUrl + "/api/auth/google")
+                    .bodyValue(request)
+                    .retrieve()
+                    .bodyToMono(AuthResponse.class)
+                    .block();
+        } catch (Exception e) {
+            log.error("Error al autenticar con Google en autenticacion-service: {}", e.getMessage());
+            throw new ServicioNoDisponibleException("No se pudo conectar con el servicio de autenticación para Google Login");
+        }
+    }
+
+    /**
+     * Consulta de roles y permisos de un usuario autenticado (GET /api/auth/user/roles-permisos)
+     * Soporta tanto obtenerRolesYPermisos como obtenerRolesYPermisosUsuario.
+     */
+    public UserRolesPermissionsDTO obtenerRolesYPermisos(String token) {
+        return obtenerRolesYPermisosUsuario(token);
+    }
+
+    public UserRolesPermissionsDTO obtenerRolesYPermisosUsuario(String token) {
+        try {
+            return webClient.get()
+                    .uri(backendBaseUrl + "/api/auth/user/roles-permisos")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                    .retrieve()
+                    .bodyToMono(UserRolesPermissionsDTO.class)
+                    .block();
+        } catch (Exception e) {
+            log.error("Error al obtener roles y permisos en autenticacion-service: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Cambio / Seteo inicial de contraseña (POST /api/auth/cambiar-password)
+     */
+    public boolean cambiarPassword(String mail, String nuevaPassword) {
+        try {
+            Map<String, String> request = Map.of("mail", mail, "password", nuevaPassword);
+            webClient.post()
+                    .uri(backendBaseUrl + "/api/auth/cambiar-password")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(request)
+                    .retrieve()
+                    .toBodilessEntity()
+                    .block();
+            return true;
+        } catch (Exception e) {
+            log.error("Error al actualizar la contraseña en autenticacion-service para {}: {}", mail, e.getMessage());
+            return false;
+        }
     }
 }
