@@ -14,12 +14,12 @@
                 <a href="/" th:href="@{/}" class="topbar-nav-link" style="margin-right:8px" data-i18n="login_back_home">← Volver al inicio</a>
             </li>
             <li th:if="${page == null or page != 'registro'}">
-                <a class="btn-nav-outline" href="registro.html" th:href="@{/registro.html}" data-i18n="nav_register">
+                <a class="btn-nav-outline" href="/registro" th:href="@{/registro}" data-i18n="nav_register">
                     Registrarse
                 </a>
             </li>
             <li th:if="${page == null or page != 'login'}">
-                <a class="cta btn-nav-primary" href="login.html" th:href="@{/login}" data-i18n="nav_login">
+                <a class="cta btn-nav-primary" href="/login" th:href="@{/login}" data-i18n="nav_login">
                     Iniciar sesión
                 </a>
             </li>

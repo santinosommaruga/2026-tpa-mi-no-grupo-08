@@ -102,7 +102,7 @@ public class GoogleAuthController {
             log.info("Social Login/Register con Google exitoso para usuario: {} (Rol: {})", username, rol);
 
             // 5. Determinar la URL de redirección según el rol
-            String redirectUrl = "/mapa-donaciones.html";
+            String redirectUrl = "/mapa-donaciones";
             if ("ADMIN".equalsIgnoreCase(rol)) {
                 redirectUrl = "/admin/dashboard";
             } else if ("DONANTE".equalsIgnoreCase(rol)) {

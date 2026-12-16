@@ -81,6 +81,6 @@ public class LoginController {
             if ("ENTIDAD".equalsIgnoreCase(rol)) return "redirect:/entidad/dashboard";
             if ("REPARTIDOR".equalsIgnoreCase(rol)) return "redirect:/chofer/ruta";
         }
-        return "redirect:/mapa-donaciones.html";
+        return "redirect:/mapa-donaciones";
     }
 }

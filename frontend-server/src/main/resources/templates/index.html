@@ -31,9 +31,9 @@
         <p data-i18n="hero_desc">DonaTrack es la plataforma de UTN Solidaria para gestionar, rastrear y dar transparencia a cada donación, desde el depósito hasta la entidad beneficiaria.</p>
       </div>
       <div class="hero-ctas">
-        <a class="btn btn-primary" href="registro.html" th:href="@{/registro.html}"><span aria-hidden="true">＋</span> <span data-i18n="hero_btn_donor">Registrarme como donante</span></a>
-        <a class="btn btn-hero-secondary" href="registro.html#entidad" th:href="@{/registro.html#entidad}"><span aria-hidden="true">🏢</span> <span data-i18n="hero_btn_entity">Soy una entidad beneficiaria</span></a>
-        <a class="btn btn-primary" href="mapa-donaciones.html" th:href="@{/mapa-donaciones.html}"><span aria-hidden="true">📦</span> <span data-i18n="hero_btn_map">Ver donaciones en camino</span></a>
+        <a class="btn btn-primary" href="/registro" th:href="@{/registro}"><span aria-hidden="true">＋</span> <span data-i18n="hero_btn_donor">Registrarme como donante</span></a>
+        <a class="btn btn-hero-secondary" href="/registro#entidad" th:href="@{/registro#entidad}"><span aria-hidden="true">🏢</span> <span data-i18n="hero_btn_entity">Soy una entidad beneficiaria</span></a>
+        <a class="btn btn-primary" href="/mapa-donaciones" th:href="@{/mapa-donaciones}"><span aria-hidden="true">📦</span> <span data-i18n="hero_btn_map">Ver donaciones en camino</span></a>
       </div>
     </div>
   </section>
@@ -118,7 +118,7 @@
         <div class="empty-state-icon" aria-hidden="true">🤝</div>
         <h3 class="empty-state-title" data-i18n="destacadas_empty_title">Aún no se han realizado donaciones</h3>
         <p class="empty-state-desc" data-i18n="destacadas_empty_desc">Sé el primero en colaborar para que las donaciones comiencen a llegar a quienes más lo necesitan.</p>
-        <a class="btn btn-primary" href="registro.html" th:href="@{/registro.html}" data-i18n="destacadas_empty_btn">Registrarme como donante</a>
+        <a class="btn btn-primary" href="/registro" th:href="@{/registro}" data-i18n="destacadas_empty_btn">Registrarme como donante</a>
       </div>
 
     </div>
@@ -167,7 +167,7 @@
 
         <!-- Enlace 'Ver mapa completo' centrado -->
         <div class="map-footer-bar">
-          <a href="mapa-donaciones.html" th:href="@{/mapa-donaciones.html}" aria-label="Ver mapa completo" data-i18n-aria="aria_map_link">
+          <a href="/mapa-donaciones" th:href="@{/mapa-donaciones}" aria-label="Ver mapa completo" data-i18n-aria="aria_map_link">
             <span aria-hidden="true">🔍</span>
             <span data-i18n="map_full">Ver mapa completo</span>
             <span aria-hidden="true">→</span>
@@ -188,19 +188,19 @@
           <p style="font-size:2rem;margin-bottom:var(--space-2)" aria-hidden="true">🙌</p>
           <h3>Soy donante</h3>
           <p class="text-small text-muted">Registrate para hacer donaciones, seguir su estado y ver tu impacto en la comunidad.</p>
-          <a class="btn btn-primary btn-block" href="registro.html">Registrarme como donante</a>
+          <a class="btn btn-primary btn-block" href="/registro">Registrarme como donante</a>
         </article>
         <article class="card card-pad" style="text-align:center">
           <p style="font-size:2rem;margin-bottom:var(--space-2)" aria-hidden="true">🏢</p>
           <h3>Soy entidad beneficiaria</h3>
           <p class="text-small text-muted">Registrá tu organización para recibir donaciones y declarar tus necesidades materiales.</p>
-          <a class="btn btn-primary btn-block" href="registro.html#entidad">Registrar mi organización</a>
+          <a class="btn btn-primary btn-block" href="/registro#entidad">Registrar mi organización</a>
         </article>
         <article class="card card-pad" style="text-align:center">
           <p style="font-size:2rem;margin-bottom:var(--space-2)" aria-hidden="true">🔑</p>
           <h3>Ya tengo cuenta</h3>
           <p class="text-small text-muted">Iniciá sesión como donante, entidad beneficiaria o administrador del sistema.</p>
-          <a class="btn btn-primary btn-block" href="login.html" data-i18n="role_account_btn">Iniciar sesión</a>
+          <a class="btn btn-primary btn-block" href="/login" data-i18n="role_account_btn">Iniciar sesión</a>
         </article>
       </div>
     </div>

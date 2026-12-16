@@ -124,7 +124,7 @@
 
       <!-- Pie de página simplificado -->
       <p style="text-align:center;margin:var(--space-4) 0 0" class="text-small text-muted">
-        ¿No tenés cuenta? <a href="registro.html" th:href="@{/registro.html}" style="font-weight:var(--weight-semibold);color:var(--color-primary)" data-i18n="login_register_link">Registrate</a>
+        ¿No tenés cuenta? <a href="/registro" th:href="@{/registro}" style="font-weight:var(--weight-semibold);color:var(--color-primary)" data-i18n="login_register_link">Registrate</a>
       </p>
     </div>
   </main>
@@ -163,7 +163,7 @@
                 return res.json();
               } else if (res.status === 404) {
                 sessionStorage.setItem('google_id_token', response.credential);
-                window.location.href = '/registro-google.html';
+                window.location.href = '/registro-google';
                 return null;
               } else {
                 throw new Error('Error en la autenticación con Google');

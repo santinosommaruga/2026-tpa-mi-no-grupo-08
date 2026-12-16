@@ -29,7 +29,7 @@ public class LandingController {
         this.webApiCallerService = webApiCallerService;
     }
 
-    @GetMapping({"/", "/index", "/index.html"})
+    @GetMapping({"/", "/index"})
     public String landing(Model model, Authentication authentication, HttpSession session) {
         // 1. El home solo se debe mostrar cuando el usuario NO está logueado.
         // Si está logueado, redirige a su panel correspondiente (ej: admin a /admin/dashboard).
@@ -96,6 +96,6 @@ public class LandingController {
             if ("DONANTE".equalsIgnoreCase(rol)) return "redirect:/donante/dashboard";
             if ("ENTIDAD".equalsIgnoreCase(rol)) return "redirect:/entidad/dashboard";
         }
-        return "redirect:/mapa-donaciones.html";
+        return "redirect:/mapa-donaciones";
     }
 }

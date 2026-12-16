@@ -36,12 +36,12 @@ public class HomeController {
         this.autenticacionApiService = autenticacionApiService;
     }
 
-    @GetMapping({"/registro", "/registro.html", "/templates/registro.html"})
+    @GetMapping({"/registro", "/templates/registro.html"})
     public String registro() {
         return "registro";
     }
 
-    @GetMapping({"/registro-google", "/registro-google.html"})
+    @GetMapping("/registro-google")
     public String registroGoogle() {
         return "registro-google";
     }
@@ -63,14 +63,15 @@ public class HomeController {
         return "redirect:/legal#terminos";
     }
 
-    // El link viejo sigue funcionando
-    @GetMapping("/legal.html")
-    public String legalHtml() {
-        return "redirect:/legal";
+    // Direcciones viejas con .html: redirigen a la misma sin la extensión (/legal.html -> /legal)
+    @GetMapping({"/index.html", "/registro.html", "/registro-google.html", "/legal.html", "/mapa-donaciones.html"})
+    public String sinExtensionHtml(HttpServletRequest request) {
+        String ruta = request.getRequestURI();
+        return "redirect:" + ruta.substring(0, ruta.length() - ".html".length());
     }
 
     // Mapa público de donaciones (botón "Ver donaciones en camino" de la landing)
-    @GetMapping({"/mapa-donaciones", "/mapa-donaciones.html"})
+    @GetMapping("/mapa-donaciones")
     public String mapaDonaciones() {
         return "mapa-donaciones";
     }

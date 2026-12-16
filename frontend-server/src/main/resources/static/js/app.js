@@ -484,7 +484,7 @@
       marker.className = 'truck-marker-pin';
       marker.style.pointerEvents = 'auto';
       marker.onclick = function () {
-        window.location.href = 'mapa-donaciones.html';
+        window.location.href = '/mapa-donaciones';
       };
       marker.innerHTML = '<span aria-hidden="true" style="font-size:1.25rem;">🚚</span> <span id="truck-marker-text">' +
           (textoOpcional || 'Camión en camino') + '</span>';

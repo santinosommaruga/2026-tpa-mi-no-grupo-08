@@ -81,7 +81,7 @@ public class SecurityConfig {
                                 } else if ("REPARTIDOR".equalsIgnoreCase(rol)) {
                                     response.sendRedirect("/chofer/ruta");
                                 }else {
-                                    response.sendRedirect("/mapa-donaciones.html");
+                                    response.sendRedirect("/mapa-donaciones");
                                 }
                             }
                         })
