@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -63,4 +64,13 @@ public interface DonacionSegmentadaRepositorySpringData extends JpaRepository<Do
     List<DonacionSegmentada> findByEstadoEntregaAndRangoFechas(@Param("estado") TipoEstadoDonacion estado,
                                                                @Param("fechaInicio") LocalDate fechaInicio,
                                                                @Param("fechaFin") LocalDate fechaFin);
+
+    // Carrusel de la landing: las entregadas con más cantidad. MySQL ordena y limita; solo viajan esas filas
+    @Query("SELECT d FROM DonacionSegmentada d " +
+            "WHERE d.estadoActual = :estado " +
+            "AND (:fechaInicio IS NULL OR d.fechaRegistro >= :fechaInicio) " +
+            "ORDER BY d.cantidad DESC, d.fechaRegistro DESC")
+    List<DonacionSegmentada> findDestacadas(@Param("estado") TipoEstadoDonacion estado,
+                                            @Param("fechaInicio") LocalDate fechaInicio,
+                                            Pageable pageable);
 }

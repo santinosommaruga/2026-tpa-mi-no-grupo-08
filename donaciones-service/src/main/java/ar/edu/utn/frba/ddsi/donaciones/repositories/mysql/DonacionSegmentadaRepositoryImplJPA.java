@@ -10,6 +10,7 @@ import jakarta.persistence.EntityManager;
 import lombok.AllArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
+import org.springframework.data.domain.PageRequest;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -71,6 +72,11 @@ public class DonacionSegmentadaRepositoryImplJPA implements DonacionSegmentadaRe
     @Override
     public List<DonacionSegmentada> findByEstadoEntrega(TipoEstadoDonacion estado, LocalDate fechaInicio, LocalDate fechaFin) {
         return springDataRepository.findByEstadoEntregaAndRangoFechas(estado, fechaInicio, fechaFin);
+    }
+
+    @Override
+    public List<DonacionSegmentada> findDestacadas(TipoEstadoDonacion estado, LocalDate desde, int limite) {
+        return springDataRepository.findDestacadas(estado, desde, PageRequest.of(0, limite));
     }
 
     @Override

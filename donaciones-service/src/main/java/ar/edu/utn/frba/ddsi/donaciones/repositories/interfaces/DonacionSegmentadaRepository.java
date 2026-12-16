@@ -23,6 +23,7 @@ public interface DonacionSegmentadaRepository {
 
     List<DonacionSegmentada> findByEstado(TipoEstadoDonacion estado, LocalDate fechaInicio, LocalDate fechaFin);
     List<DonacionSegmentada> findByEstadoEntrega(TipoEstadoDonacion estado, LocalDate fechaInicio, LocalDate fechaFin);
+    List<DonacionSegmentada> findDestacadas(TipoEstadoDonacion estado, LocalDate desde, int limite);
     List<DonacionSegmentada> findByTipoEstadoDonacion(TipoEstadoDonacion estado);
 
     EstadoDonacionSegmentada actualizarEstado(EstadoDonacionSegmentada nuevoEstado);

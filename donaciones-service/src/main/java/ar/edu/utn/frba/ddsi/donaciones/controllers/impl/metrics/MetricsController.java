@@ -114,15 +114,13 @@ public class MetricsController {
             LocalDate inicioUltimoMes = hoy.minusDays(30);
 
             // 1. Buscar donaciones segmentadas entregadas en el último mes
-            List<DonacionSegmentada> entregadas = donacionSegmentadaRepository.findByEstado(
-                    TipoEstadoDonacion.ENTREGADA,
-                    inicioUltimoMes,
-                    hoy
-            );
+            // MySQL devuelve como máximo 10, ya ordenadas: no se cargan todas las entregadas en memoria
+            List<DonacionSegmentada> entregadas = donacionSegmentadaRepository.findDestacadas(
+                    TipoEstadoDonacion.ENTREGADA, inicioUltimoMes, 10);
 
             // Si no hay en los últimos 30 días (por ejemplo en ambiente local de pruebas), buscar todas las entregadas
             if (entregadas == null || entregadas.isEmpty()) {
-                entregadas = donacionSegmentadaRepository.findByEstado(TipoEstadoDonacion.ENTREGADA, null, null);
+                entregadas = donacionSegmentadaRepository.findDestacadas(TipoEstadoDonacion.ENTREGADA, null, 10);
             }
 
             if (entregadas == null || entregadas.isEmpty()) {
