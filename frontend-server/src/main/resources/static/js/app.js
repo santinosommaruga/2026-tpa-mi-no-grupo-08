@@ -572,6 +572,9 @@
   // 5. CARRUSEL DE DONACIONES DESTACADAS (Dinámico y Responsivo)
   // ============================================================
   var currentCarouselPositions = [];
+  // Función que recalcula flechas y puntitos del carrusel que está en pantalla (cambia al actualizarlo)
+  var reconstruirCarrusel = null;
+  var escuchandoTamanio = false;
 
   function getCarouselPositions(track, slides) {
     if (!track || !slides || slides.length === 0) return [];
@@ -711,17 +714,68 @@
 
     track.addEventListener('scroll', updateActiveDot, { passive: true });
 
-    // Recalcular dinámicamente si el usuario cambia el tamaño de pantalla o rota el móvil
-    var resizeTimer;
-    window.addEventListener('resize', function () {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(buildDotsAndState, 150);
-    }, { passive: true });
+       // Siempre se recalcula el carrusel que está en pantalla (el polling lo puede reemplazar)
+       reconstruirCarrusel = buildDotsAndState;
 
-    // Recalcular cuando todas las imágenes y fuentes terminen de cargar
-    window.addEventListener('load', buildDotsAndState);
-    buildDotsAndState();
+       // Los escuchadores de la ventana se registran una sola vez, aunque el carrusel se rearme
+       if (!escuchandoTamanio) {
+         escuchandoTamanio = true;
+         var resizeTimer;
+         // Recalcular dinámicamente si el usuario cambia el tamaño de pantalla o rota el móvil
+         window.addEventListener('resize', function () {
+           clearTimeout(resizeTimer);
+           resizeTimer = setTimeout(function () { if (reconstruirCarrusel) reconstruirCarrusel(); }, 150);
+         }, { passive: true });
+         // Recalcular cuando todas las imágenes y fuentes terminen de cargar
+         window.addEventListener('load', function () { if (reconstruirCarrusel) reconstruirCarrusel(); });
+       }
+       buildDotsAndState();
   }
+    // ============================================================
+    // 5a. ACTUALIZACIÓN PERIÓDICA DEL CARRUSEL (polling)
+    // ============================================================
+    var INTERVALO_CARRUSEL_MS = 60000; // cada 60 segundos
+
+    // "Huella" del carrusel: el texto de sus tarjetas. Si es igual, no hay nada nuevo que mostrar
+    function huellaCarrusel(contenedor) {
+      var track = contenedor.querySelector('#featured-carousel-track');
+      return track ? track.textContent.replace(/\s+/g, ' ').trim() : '';
+    }
+
+    // Si el mouse está encima o el foco está adentro, no lo cambiamos: esperamos al próximo ciclo
+    function alguienUsaElCarrusel(contenedor) {
+      return contenedor.matches(':hover') || contenedor.contains(document.activeElement);
+    }
+
+    function actualizarCarrusel() {
+      var actual = document.getElementById('destacadas-contenido');
+      // Pestaña en segundo plano o alguien usándolo: no se consulta
+      if (!actual || document.hidden || alguienUsaElCarrusel(actual)) return;
+
+      fetch('/landing/donaciones-destacadas')
+        .then(function (respuesta) {
+          if (!respuesta.ok) throw new Error('HTTP ' + respuesta.status);
+          return respuesta.text();
+        })
+        .then(function (html) {
+          // Convertimos el HTML recibido en elementos, sin meterlo todavía en la página
+          var molde = document.createElement('template');
+          molde.innerHTML = html.trim();
+          var nuevo = molde.content.querySelector('#destacadas-contenido');
+
+          if (!nuevo || !nuevo.querySelector('.carousel-slide')) return; // vino vacío: dejamos el que está
+          if (huellaCarrusel(nuevo) === huellaCarrusel(actual)) return;   // no cambió nada
+          if (alguienUsaElCarrusel(actual)) return;                       // empezó a usarlo mientras esperábamos
+
+          actual.replaceWith(nuevo);
+          applyLanguage(currentLang); // si la página está en inglés, traduce los textos nuevos
+          initFeaturedCarousel();     // rearma flechas y puntitos para las tarjetas nuevas
+        })
+        .catch(function () {
+          // Sin conexión o servidor caído: el carrusel queda como estaba y se reintenta en el próximo ciclo
+        });
+    }
+
 
 
   // ============================================================
@@ -814,6 +868,11 @@
     applyLanguage(currentLang);
     initFeaturedCarousel();
     initRegisterPage();
+
+    // Solo en la landing (la única página con el carrusel)
+    if (document.getElementById('destacadas-contenido')) {
+      setInterval(actualizarCarrusel, INTERVALO_CARRUSEL_MS);
+    }
 
     // Desactivar control del mapa al salir el cursor (restaurar scroll libre de página)
     var mapContainer = document.getElementById('map-frame-container');
