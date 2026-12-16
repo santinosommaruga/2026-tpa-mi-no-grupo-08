@@ -46,6 +46,29 @@ public class HomeController {
         return "registro-google";
     }
 
+    // Información legal, privacidad y términos: una sola página con tres secciones
+    @GetMapping("/legal")
+    public String legal() {
+        return "legal";
+    }
+
+    // Accesos directos a cada sección (los usan el pie de página y las páginas de error)
+    @GetMapping("/privacidad")
+    public String privacidad() {
+        return "redirect:/legal#privacidad";
+    }
+
+    @GetMapping("/terminos")
+    public String terminos() {
+        return "redirect:/legal#terminos";
+    }
+
+    // El link viejo sigue funcionando
+    @GetMapping("/legal.html")
+    public String legalHtml() {
+        return "redirect:/legal";
+    }
+
     @PostMapping("/registro/donante")
     public String registrarDonante(@ModelAttribute DonanteForm form, HttpServletRequest request, HttpSession session) {
         String username = form.getMail() != null && !form.getMail().isBlank() ? form.getMail() : "donante@donatrack.org";

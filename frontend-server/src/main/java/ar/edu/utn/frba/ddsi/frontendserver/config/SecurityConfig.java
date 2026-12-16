@@ -51,7 +51,7 @@ public class SecurityConfig {
                                 "/mapa-donaciones.html",
                                 "/registro.html", "/registro", "/registro/**", "/templates/registro.html",
                                 "/registro-google.html", "/registro-google", "/templates/registro-google.html",
-                                "/legal.html"
+                                "/legal.html", "/legal", "/privacidad", "/terminos"
                         ).permitAll()
                         .requestMatchers("/login", "/auth/google", "/error", "/404", "/403").permitAll()
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/img/**", "/favicon.ico", "/webjars/**", "/fotos/**").permitAll()
