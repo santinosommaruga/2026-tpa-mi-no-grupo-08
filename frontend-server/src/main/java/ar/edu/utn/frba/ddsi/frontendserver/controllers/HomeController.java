@@ -69,6 +69,12 @@ public class HomeController {
         return "redirect:/legal";
     }
 
+    // Mapa público de donaciones (botón "Ver donaciones en camino" de la landing)
+    @GetMapping({"/mapa-donaciones", "/mapa-donaciones.html"})
+    public String mapaDonaciones() {
+        return "mapa-donaciones";
+    }
+
     @PostMapping("/registro/donante")
     public String registrarDonante(@ModelAttribute DonanteForm form, HttpServletRequest request, HttpSession session) {
         String username = form.getMail() != null && !form.getMail().isBlank() ? form.getMail() : "donante@donatrack.org";
