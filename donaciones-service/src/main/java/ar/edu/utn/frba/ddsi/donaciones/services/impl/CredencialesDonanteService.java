@@ -30,17 +30,13 @@ public class CredencialesDonanteService {
     private final String urlFront;
     private final SecureRandom random = new SecureRandom();
 
+    // De la respuesta del registro solo nos interesa el token del link de bienvenida.
+    // Los tokens de login del usuario no tienen por qué pasar por donaciones
     public static class AuthResponseDTO {
-        private String accessToken;
-        private String refreshToken;
-        private String nombre;
+        private String tokenActivacion;
 
-        public String getAccessToken() { return accessToken; }
-        public void setAccessToken(String accessToken) { this.accessToken = accessToken; }
-        public String getRefreshToken() { return refreshToken; }
-        public void setRefreshToken(String refreshToken) { this.refreshToken = refreshToken; }
-        public String getNombre() { return nombre; }
-        public void setNombre(String nombre) { this.nombre = nombre; }
+        public String getTokenActivacion() { return tokenActivacion; }
+        public void setTokenActivacion(String tokenActivacion) { this.tokenActivacion = tokenActivacion; }
     }
 
     public CredencialesDonanteService(@Value("${autenticacion.service.url:http://localhost:8082}") String urlAutenticacion,
@@ -58,7 +54,7 @@ public class CredencialesDonanteService {
             return false;
         }
         String clave = generarClave();
-        String tokenAcceso = null;
+        String tokenActivacion = null;
 
         try {
             AuthResponseDTO response = autenticacion.post().uri("/api/auth/registrar")
@@ -73,7 +69,7 @@ public class CredencialesDonanteService {
                     .retrieve()
                     .body(AuthResponseDTO.class);
             if (response != null) {
-                tokenAcceso = response.getAccessToken();
+                tokenActivacion = response.getTokenActivacion();
             }
         } catch (RestClientResponseException e) {
             if (e.getStatusCode().value() == 409) {
@@ -89,21 +85,22 @@ public class CredencialesDonanteService {
             return false;
         }
 
-        // Enlace autogenerado con token JWT que autologuea al usuario y lo redirige al flujo de seteo de contraseña
-        String linkAutoLogin = (tokenAcceso != null && !tokenAcceso.isBlank())
-                ? String.format("%s/login/token?token=%s", urlFront, tokenAcceso)
+        // Link de bienvenida: token de un solo uso que vence a las 24 h (lo genera autenticación).
+        // Si por algún motivo no vino, el mail lleva al login común y la clave temporal sigue sirviendo
+        String link = (tokenActivacion != null && !tokenActivacion.isBlank())
+                ? String.format("%s/activar?token=%s", urlFront, tokenActivacion)
                 : String.format("%s/login", urlFront);
 
         notificacionPublisher.publicar(new NotificacionRequest(
                 mail.get(),
                 String.format("¡Hola, %s!%n%n"
-                                + "Te damos la bienvenida a DonaTrack. Tu cuenta ha sido creada exitosamente.%n%n"
-                                + "Para ingresar automáticamente y definir tu contraseña personal, hacé clic en el siguiente enlace:%n"
+                                + "Te damos la bienvenida a DonaTrack. Tu cuenta ya fue creada.%n%n"
+                                + "Para definir tu contraseña e ingresar, hacé clic en este enlace (vence en 24 horas):%n"
                                 + "%s%n%n"
-                                + "Datos de acceso alternativos:%n"
+                                + "Si el enlace venció, podés ingresar con estos datos y cambiar la contraseña después:%n"
                                 + " - Usuario: %s%n"
                                 + " - Contraseña temporal: %s",
-                        nombre(donante), linkAutoLogin, mail.get(), clave),
+                        nombre(donante), link, mail.get(), clave),
                 MedioNotificacion.EMAIL,
                 TipoNotificacion.GENERICO));
         LOGGER.info("Usuario creado para el donante {} y correo enviado a {}", donante.getId(), mail.get());
