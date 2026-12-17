@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.Services.impl;
 
+import ar.edu.utn.frba.ddsi.Clients.AutenticacionClient;
 import ar.edu.utn.frba.ddsi.DTOs.NotificacionRequest;
 import ar.edu.utn.frba.ddsi.Services.NotificacionLogisticaService;
 import ar.edu.utn.frba.ddsi.events.NotificacionPublisher;
@@ -27,13 +28,20 @@ public class NotificacionLogisticaServiceImpl implements NotificacionLogisticaSe
 
   private final NotificacionPublisher notificacionPublisher;
   private final String mapaUrl;
+  // Respaldo: se usa solo si autenticación no responde
   private final List<String> mailsAdmins;
+  private final AutenticacionClient autenticacionClient;
+  private final String apiKey;
 
   public NotificacionLogisticaServiceImpl(NotificacionPublisher notificacionPublisher,
+                                          AutenticacionClient autenticacionClient,
                                           @Value("${logistica.mapa-url}") String mapaUrl,
-                                          @Value("${logistica.admins.emails:}") String mailsAdmins) {
+                                          @Value("${logistica.admins.emails:}") String mailsAdmins,
+                                          @Value("${internos.api-key:}") String apiKey) {
     this.notificacionPublisher = notificacionPublisher;
+    this.autenticacionClient = autenticacionClient;
     this.mapaUrl = mapaUrl;
+    this.apiKey = apiKey;
     this.mailsAdmins = Arrays.stream(mailsAdmins.split(",")).map(String::trim).filter(mail -> !mail.isEmpty()).toList();
   }
 
@@ -64,7 +72,19 @@ public class NotificacionLogisticaServiceImpl implements NotificacionLogisticaSe
         + ". La donación vuelve al depósito y se va a replanificar.";
 
     notificarInvolucrados(entrega, mensaje);
-    mailsAdmins.forEach(mail -> publicar(new NotificacionRequest(mail, mensaje, TipoContacto.EMAIL.name(), TIPO_NOTIFICACION)));
+    mailsDeAdmins().forEach(mail -> publicar(new NotificacionRequest(mail, mensaje, TipoContacto.EMAIL.name(), TIPO_NOTIFICACION)));
+  }
+
+  // Los admins salen de autenticación, que es la dueña de los usuarios y roles.
+  // Si no responde, se usa la lista configurada para que el aviso no se pierda
+  private List<String> mailsDeAdmins() {
+    try {
+      List<String> mails = autenticacionClient.mailsDeAdmins(apiKey);
+      if (mails != null && !mails.isEmpty()) return mails;
+    } catch (Exception e) {
+      LOGGER.warn("No se pudieron obtener los administradores de autenticación: {}", e.getMessage());
+    }
+    return mailsAdmins;
   }
 
   // Notifica a la entidad beneficiaria y al donante por su contacto preferido

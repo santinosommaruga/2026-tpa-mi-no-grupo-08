@@ -40,4 +40,12 @@ public interface DonanteRepositorySpringData extends JpaRepository<Donante, Long
             "ORDER BY nombre_o_razon_social",
             nativeQuery = true)
     List<Donante> buscarPorPalabras(@Param("palabras") String palabras, Pageable pageable);
+
+    // Contención en el número: "2834" encuentra 20283456789. LIKE '%x%' no usa índice,
+    // pero sobre unas decenas de miles de filas es un recorrido de pocos milisegundos
+    @Query(value = "SELECT * FROM donante " +
+            "WHERE CAST(documento_o_cuil AS CHAR) LIKE CONCAT('%', :digitos, '%') " +
+            "ORDER BY nombre_o_razon_social",
+            nativeQuery = true)
+    List<Donante> buscarPorDocumento(@Param("digitos") String digitos, Pageable pageable);
 }

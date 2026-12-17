@@ -19,8 +19,10 @@ import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ServicioNoDisponibleExcept
 import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ValidationException;
 import ar.edu.utn.frba.ddsi.frontendserver.services.DonacionesService;
 import ar.edu.utn.frba.ddsi.frontendserver.services.FlotaService;
+import ar.edu.utn.frba.ddsi.frontendserver.services.NotificacionesService;
 import ar.edu.utn.frba.ddsi.frontendserver.services.RankingService;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.OpcionDonanteDTO;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -51,12 +53,27 @@ public class AdminController {
     private final FlotaService flotaService;
     private final RankingService rankingService;
     private final DonacionesService donacionesService;
+    private final NotificacionesService notificacionesService;
 
     public AdminController(FlotaService flotaService, RankingService rankingService,
-                           DonacionesService donacionesService) {
+                           DonacionesService donacionesService, NotificacionesService notificacionesService) {
         this.flotaService = flotaService;
         this.rankingService = rankingService;
         this.donacionesService = donacionesService;
+        this.notificacionesService = notificacionesService;
+    }
+
+    // Las notificaciones que recibió el administrador logueado: se buscan por su mail, igual que en donante y entidad
+    @GetMapping("/notificaciones")
+    public String notificaciones(Model model, Authentication authentication) {
+        model.addAttribute("titulo", "Notificaciones");
+        model.addAttribute("paginaActiva", "notificaciones");
+        try {
+            model.addAttribute("notificaciones", notificacionesService.notificacionesDelUsuario(authentication.getName()));
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            model.addAttribute("errorServicio", e.getMessage());
+        }
+        return "admin/notificaciones";
     }
 
     @ModelAttribute("rol")
