@@ -10,7 +10,7 @@
 /* ---------- Reset y base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--topbar-h) + var(--space-3)); }
 
 body {
   margin: 0;
@@ -1358,6 +1358,7 @@ fieldset legend { font-size: var(--text-sm); font-weight: var(--weight-medium); 
 }
 
 @media (max-width: 720px) {
+  html { scroll-padding-top: 120px; } /* en celular la barra pública ocupa dos renglones */
   .topbar { padding: 0 var(--space-2); gap: var(--space-1); }
   .topbar .brand { font-size: var(--text-base); padding: 0 var(--space-1); }
   .topbar .role-chip { display: none; }
