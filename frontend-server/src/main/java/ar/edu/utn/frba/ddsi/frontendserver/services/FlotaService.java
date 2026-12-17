@@ -32,9 +32,13 @@ public class FlotaService {
                 .filter(RutaDTO::ocupaAlCamion)
                 .map(RutaDTO::patenteCamion)
                 .collect(Collectors.toSet());
+        Set<String> patentesEnRuta = rutasEnCurso(rutas).stream()
+                .map(RutaDTO::patenteCamion)
+                .collect(Collectors.toSet());
         return logisticaClient.listarCamiones().stream()
                 .sorted(Comparator.comparing(CamionDTO::patente, Comparator.nullsLast(String::compareTo)))
-                .map(c -> new CamionVistaDTO(c, patentesOcupadas.contains(c.patente())))
+                .map(c -> new CamionVistaDTO(c, patentesOcupadas.contains(c.patente()),
+                        patentesEnRuta.contains(c.patente())))
                 .toList();
     }
 
@@ -46,6 +50,7 @@ public class FlotaService {
         YearMonth mesActual = YearMonth.now();
 
         int ocupados = (int) flota.stream().filter(CamionVistaDTO::ocupado).count();
+        int enRuta = (int) flota.stream().filter(CamionVistaDTO::enRuta).count();
         List<EntregaDTO> pendientes = entregas.stream().filter(EntregaDTO::pendiente).toList();
         int realizadasEsteMes = (int) entregas.stream()
                 .filter(e -> "ENTREGADA".equals(e.estado()) && e.fechaEntrega() != null)
@@ -54,7 +59,7 @@ public class FlotaService {
 
         return new ResumenLogisticaDTO(
                 flota.size() - ocupados,
-                ocupados,
+                enRuta,
                 pendientes.size(),
                 (int) pendientes.stream().filter(e -> e.rutaId() == null).count(),
                 realizadasEsteMes);

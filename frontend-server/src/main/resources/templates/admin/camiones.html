@@ -26,7 +26,8 @@
           <article class="card truck-card" th:each="item : ${flota}" th:with="c=${item.camion}">
             <div class="t-head">
               <span class="t-ico" aria-hidden="true">🚚</span> <span th:text="${c.patente}">AB 123 CD</span>
-              <span th:if="${item.ocupado}" class="badge badge-traslado" style="margin-left:auto">En ruta</span>
+              <span th:if="${item.enRuta}" class="badge badge-traslado" style="margin-left:auto">En ruta</span>
+              <span th:if="${item.ocupado and !item.enRuta}" class="badge badge-lista" style="margin-left:auto">Ruta planificada</span>
               <span th:unless="${item.ocupado}" class="badge badge-success" style="margin-left:auto">Disponible</span>
             </div>
             <dl>
