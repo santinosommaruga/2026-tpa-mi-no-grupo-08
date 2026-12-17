@@ -17,6 +17,14 @@ import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.Base64;
+import java.util.HexFormat;
 
 import java.util.List;
 import java.util.UUID;
@@ -29,6 +37,8 @@ public class LoginServiceImpl implements LoginService {
   private final BCryptPasswordEncoder passwordEncoder;
   private final JwtUtil jwtUtil;
   private final GoogleAuthServiceImpl googleAuthService;
+  private static final Duration VIGENCIA_ACTIVACION = Duration.ofHours(24);
+  private final SecureRandom random = new SecureRandom();
 
   public LoginServiceImpl(UsuarioRepository usuarioRepository,
                           RolRepository rolRepository,
@@ -107,6 +117,8 @@ public class LoginServiceImpl implements LoginService {
     if (request.getIdDonante() != null) usuario.setDonanteId(request.getIdDonante());
     if (request.getIdEntidadBeneficiaria() != null) usuario.setEntidadId(request.getIdEntidadBeneficiaria());
 
+    String tokenActivacion = generarTokenActivacion(usuario);
+
     usuario = usuarioRepository.save(usuario);
 
     if (request.getIdDonante() == null && request.getIdEntidadBeneficiaria() == null) {
@@ -132,6 +144,10 @@ public class LoginServiceImpl implements LoginService {
       throw new ResourceNotFoundException("Usuario", mail);
     }
     usuario.setContrasenia(passwordEncoder.encode(nuevaPassword));
+
+    usuario.setTokenActivacion(null);
+    usuario.setTokenActivacionVence(null);
+
     usuarioRepository.save(usuario);
     return true;
   }
@@ -237,5 +253,44 @@ public class LoginServiceImpl implements LoginService {
             .rol(rol)
             .permisos(permisos)
             .build();
+  }
+  @Override
+  @Transactional
+  public AuthResponse activarCuenta(String token, String nuevaPassword) {
+    Usuario usuario = usuarioRepository.findByTokenActivacion(hash(token));
+    if (usuario == null || usuario.getTokenActivacionVence() == null
+            || usuario.getTokenActivacionVence().isBefore(LocalDateTime.now())) {
+      throw new IllegalArgumentException("El link es inválido o ya venció");
+    }
+    usuario.setContrasenia(passwordEncoder.encode(nuevaPassword));
+    // Un solo uso: al usarlo se borra, así el mismo link no sirve dos veces
+    usuario.setTokenActivacion(null);
+    usuario.setTokenActivacionVence(null);
+    usuarioRepository.save(usuario);
+
+    return AuthResponse.builder()
+            .accessToken(jwtUtil.generarAccessToken(usuario))
+            .refreshToken(jwtUtil.generarRefreshToken(usuario.getMail()))
+            .nombre(usuario.getNombre())
+            .build();
+  }
+
+  // Token aleatorio para el link del mail. Al usuario le va el token; en la base solo guardamos su hash
+  private String generarTokenActivacion(Usuario usuario) {
+    byte[] bytes = new byte[32];
+    random.nextBytes(bytes);
+    String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    usuario.setTokenActivacion(hash(token));
+    usuario.setTokenActivacionVence(LocalDateTime.now().plus(VIGENCIA_ACTIVACION));
+    return token;
+  }
+
+  private static String hash(String token) {
+    try {
+      byte[] digest = MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));
+      return HexFormat.of().formatHex(digest);
+    } catch (NoSuchAlgorithmException e) {
+      throw new IllegalStateException("SHA-256 no disponible", e);
+    }
   }
 }

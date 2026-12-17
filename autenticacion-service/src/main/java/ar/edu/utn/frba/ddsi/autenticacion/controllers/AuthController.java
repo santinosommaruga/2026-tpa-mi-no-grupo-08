@@ -138,5 +138,20 @@ public class AuthController {
       return ResponseEntity.badRequest().build();
     }
   }
-
+  // Público a propósito: quien llega desde el mail todavía no tiene sesión.
+  // Lo que lo autoriza es el token del link, que vence a las 48 h y se borra al usarlo
+  @PostMapping("/activar")
+  public ResponseEntity<?> activarCuenta(@RequestBody Map<String, String> body) {
+    String token = body.get("token");
+    String password = body.get("password");
+    if (token == null || token.isBlank() || password == null || password.length() < 6) {
+      return ResponseEntity.badRequest()
+              .body(Map.of("error", "Falta el token o la contraseña tiene menos de 6 caracteres"));
+    }
+    try {
+      return ResponseEntity.ok(loginService.activarCuenta(token, password));
+    } catch (IllegalArgumentException e) {
+      return ResponseEntity.status(HttpStatus.GONE).body(Map.of("error", e.getMessage()));
+    }
+  }
 }
