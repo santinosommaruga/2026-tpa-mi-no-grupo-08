@@ -38,14 +38,10 @@ public class ImportadorDonantesUtil {
                 if (linea != null && !linea.isBlank()) {
                     // Remover caracteres especiales de codificacion si existieran
                     String limpia = linea.replace("﻿", "").trim();
-                    String[] datos = limpia.split(",");
+                    // -1: conserva las columnas vacías del final (mail y teléfono sin cargar),
+                    // si no, la fila queda más corta y se pierde al leer el teléfono
+                    String[] datos = limpia.split(",", -1);
                     try {
-                        // RESTRICCIÓN: Si no tiene mail o la columna viene vacía/blank, omitir el registro y continuar con la siguiente fila
-                        if (datos.length <= EstructuraArchivoDonantesEnum.MAIL.ordinal()
-                                || datos[EstructuraArchivoDonantesEnum.MAIL.ordinal()] == null
-                                || datos[EstructuraArchivoDonantesEnum.MAIL.ordinal()].trim().isBlank()) {
-                            return;
-                        }
 
                         Donante donante = donanteFactory.importarPersonaCSV(datos);
                         if (donante != null) {
