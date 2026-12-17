@@ -706,7 +706,7 @@ fieldset legend { font-size: var(--text-sm); font-weight: var(--weight-medium); 
 /* ============================================================
    TABLAS (responsive: scroll horizontal contenido)
    ============================================================ */
-.table-wrap { overflow-x: auto; border-radius: var(--radius-lg); }
+.table-wrap { position: relative; overflow-x: auto; border-radius: var(--radius-lg); }
 .table {
   width: 100%;
   border-collapse: collapse;
@@ -1322,7 +1322,7 @@ fieldset legend { font-size: var(--text-sm); font-weight: var(--weight-medium); 
 }
 
 @media (max-width: 1024px) {
-  .menu-toggle { display: inline-flex; }
+  body:has(.sidebar) .menu-toggle { display: inline-flex; font-size: 1.3rem; }
   .icon-btn:where(.menu-toggle):hover { background: rgba(255,255,255,0.16); }
 
   .app-body { display: block; }
@@ -1332,11 +1332,12 @@ fieldset legend { font-size: var(--text-sm); font-weight: var(--weight-medium); 
     top: 0; bottom: 0; left: 0;
     width: min(300px, 84vw);
     transform: translateX(-105%);
-    transition: transform var(--dur-med) var(--ease);
+    visibility: hidden; /* cerrado no se puede enfocar con el teclado */
+    transition: transform var(--dur-med) var(--ease), visibility var(--dur-med);
     box-shadow: var(--shadow-lg);
     overflow-y: auto;
   }
-  .sidebar.is-open { transform: none; }
+  .sidebar.is-open { transform: none; visibility: visible; }
   .sidebar-scrim {
     position: fixed; inset: 0; z-index: 50;
     background: rgba(32,27,61,0.5);
@@ -1360,6 +1361,12 @@ fieldset legend { font-size: var(--text-sm); font-weight: var(--weight-medium); 
   .topbar { padding: 0 var(--space-2); gap: var(--space-1); }
   .topbar .brand { font-size: var(--text-base); padding: 0 var(--space-1); }
   .topbar .role-chip { display: none; }
+  /* Panel: ☰, marca y botones en un solo renglón */
+  body:has(.sidebar) .topbar { flex-wrap: nowrap; }
+  body:has(.sidebar) .topbar-center,
+  body:has(.sidebar) #current-lang-code { display: none; }
+  body:has(.sidebar) .topbar-left { flex: 1 1 auto; width: auto; justify-content: flex-start; }
+  body:has(.sidebar) .topbar-right { flex: 0 0 auto; width: auto; gap: 2px !important; }
   .topbar-actions { gap: 0; }
   .content { padding: var(--space-4) var(--space-3) var(--space-7); }
   .grid-2, .grid-3, .grid-4, .form-grid, .filters, .info-tiles,

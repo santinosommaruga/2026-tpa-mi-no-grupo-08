@@ -296,6 +296,11 @@ a:hover {
   position: relative;
 }
 
+/* Botón ☰ del menú lateral: app.css lo muestra en pantallas chicas, solo en las páginas que tienen menú */
+.icon-btn.menu-toggle {
+  display: none;
+}
+
 /* Separa los idiomas: el elegido y el que tiene el mouse encima no se pegan en un solo bloque */
 .lang-dropdown .dropdown-item + .dropdown-item {
   margin-top: var(--space-1);
