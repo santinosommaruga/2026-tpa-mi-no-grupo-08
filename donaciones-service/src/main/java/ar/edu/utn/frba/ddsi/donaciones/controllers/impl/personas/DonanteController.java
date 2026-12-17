@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.controllers.impl.personas;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionesSegunDonanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.DonacionesSegmentadasSegunDonanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.ColeccionDonantesResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteBusquedaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.EstadoColaImportacionResponse;
@@ -20,6 +21,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @RestController
 @RequestMapping("/donantes")
@@ -34,6 +36,15 @@ public class DonanteController{
     public DonanteResponse create(@RequestBody DonanteRequest request) {
         return service.create(request);
     }
+
+    @PostMapping("/administracion")
+    @PreAuthorize("hasRole('ADMIN')")
+    public DonanteResponse createFromAdministration(@RequestBody DonanteRequest request) {
+        DonanteResponse donante = service.create(request);
+        service.crearCredencialesDonante(donante.idDonante());
+        return donante;
+    }
+
     /**
      * POST /donantes/importacion
      * Encola un archivo CSV para su importación secuencial.
@@ -73,6 +84,12 @@ public class DonanteController{
                                              @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin) {
         return service.findAll(fechaInicio, fechaFin);
     }
+
+    @GetMapping("/buscar")
+    public List<DonanteBusquedaResponse> search(@RequestParam String termino) {
+        return service.searchByName(termino);
+    }
+
     @GetMapping("/{idDonante}")
     public DonanteResponse findByID(@PathVariable Long idDonante) {
         return service.findByID(idDonante);

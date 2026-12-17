@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionesSegunDonanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.DonacionesSegmentadasSegunDonanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.ColeccionDonantesResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteBusquedaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.*;
@@ -51,6 +52,8 @@ import java.util.concurrent.atomic.AtomicReference;
 @Service
 @AllArgsConstructor
 public class DonanteServiceImpl implements DonanteService {
+
+    private static final int MAX_SEARCH_RESULTS = 20;
 
     private final ContactoHandler contactoHandler;
     private final ImportadorDonantesUtil importadorDonantesUtil;
@@ -143,6 +146,11 @@ public class DonanteServiceImpl implements DonanteService {
         donante = donanteRepository.save(donante);
 
         return toResponse(donante);
+    }
+
+    @Override
+    public boolean crearCredencialesDonante(Long idDonante) {
+        return credencialesDonanteService.crearUsuarioYEnviarCredenciales(getDonante(idDonante));
     }
 
     @Override
@@ -463,6 +471,20 @@ public class DonanteServiceImpl implements DonanteService {
                 .map(this::toResponse)
                 .toList();
         return new ColeccionDonantesResponse(fechaInicio, fechaFin, donantes);
+    }
+
+    @Override
+    public List<DonanteBusquedaResponse> searchByName(String termino) {
+        if (termino == null || termino.isBlank() || termino.trim().length() < 2) {
+            return List.of();
+        }
+        return donanteRepository.searchByName(termino, MAX_SEARCH_RESULTS)
+                .stream()
+                .map(donante -> new DonanteBusquedaResponse(
+                        donante.getId(),
+                        donante.getNombreORazonSocial(),
+                        donante.getDocumentoOCuil()))
+                .toList();
     }
 
     @Override

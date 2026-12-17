@@ -11,7 +11,10 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 @Repository
@@ -32,6 +35,22 @@ public class DonanteRepositoryImplMemory implements DonanteRepository {
             if (fechaFin != null) return !f.isAfter(fechaFin);
             return true;
         }).toList();
+    }
+
+    @Override
+    public List<Donante> searchByName(String search, int maxResults) {
+        String[] palabras = search.trim().toLowerCase(Locale.ROOT).split("\\s+");
+        return entidades.stream()
+                .filter(d -> d.getNombreORazonSocial() != null)
+                .filter(d -> {
+                    String nombre = d.getNombreORazonSocial().toLowerCase(Locale.ROOT);
+                    return Arrays.stream(palabras).allMatch(nombre::contains);
+                })
+                .sorted(Comparator.comparing(
+                        Donante::getNombreORazonSocial,
+                        Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)))
+                .limit(maxResults)
+                .toList();
     }
 
     @Override

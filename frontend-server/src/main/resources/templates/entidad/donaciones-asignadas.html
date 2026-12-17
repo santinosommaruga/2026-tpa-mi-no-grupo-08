@@ -27,8 +27,19 @@
 
       <!-- REQ 11: estado de las entregas asignadas -->
       <section th:unless="${sinVincular}" aria-label="Listado de entregas asignadas" style="display:grid;gap:var(--space-3)">
-        <p th:if="${errorServicio == null and #lists.isEmpty(entregas)}" class="card card-pad text-muted"
+        <p th:if="${errorServicio == null and #lists.isEmpty(entregas) and #lists.isEmpty(donacionesSinEntrega)}" class="card card-pad text-muted"
            th:text="${estadoFiltro == null} ? 'Todavía no hay donaciones asignadas a tu organización.' : 'No hay entregas en ese estado.'">Todavía no hay donaciones asignadas.</p>
+
+        <article class="card card-pad" style="display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap" th:each="d : ${donacionesSinEntrega}">
+          <div style="flex:1;min-width:220px">
+            <h2 style="font-size:var(--text-base);margin-bottom:2px" th:text="'Donación #' + ${d.idDonacionSegmentada}">Donación #8</h2>
+            <p class="text-small text-muted" style="margin:0">
+              <span th:text="${d.bienes}">Bienes donados</span>
+              <span th:if="${d.cantidad != null}" th:text="' · ' + ${d.cantidad} + ' ' + ${d.unidad}"> · cantidad</span>
+            </p>
+          </div>
+          <span class="badge badge-asignada">Asignada · entrega pendiente de registro</span>
+        </article>
 
         <article class="card card-pad" style="display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap" th:each="e : ${entregas}">
           <div style="flex:1;min-width:220px">

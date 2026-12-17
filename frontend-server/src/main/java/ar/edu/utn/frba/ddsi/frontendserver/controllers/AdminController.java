@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionForm;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionPendienteAsignacionDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionSegmentadaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteBusquedaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteForm;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.PropuestaAsignacionResponseDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.PropuestasDashboardResponseDTO;
@@ -28,6 +29,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
@@ -83,8 +85,10 @@ public class AdminController {
         if (!model.containsAttribute("donanteForm")) {
             model.addAttribute("donanteForm", new DonanteForm());
         }
-        if (!model.containsAttribute("donacionForm")) {
-            model.addAttribute("donacionForm", new DonacionForm());
+        DonacionForm donacionForm = (DonacionForm) model.asMap().get("donacionForm");
+        if (donacionForm == null) {
+            donacionForm = new DonacionForm();
+            model.addAttribute("donacionForm", donacionForm);
         }
         try {
             model.addAttribute("categorias", donacionesService.categorias());
@@ -103,20 +107,27 @@ public class AdminController {
             model.addAttribute("bienesCatalogo", List.of());
             model.addAttribute("errorBienes", e.getMessage());
         }
-        try {
-            model.addAttribute("donantes", donacionesService.listarDonantes());
-        } catch (ApiException | ServicioNoDisponibleException e) {
-            model.addAttribute("donantes", List.of());
-            model.addAttribute("errorDonantes", e.getMessage());
+        if (donacionForm.getIdDonante() != null) {
+            try {
+                model.addAttribute("selectedDonante", donacionesService.donante(donacionForm.getIdDonante()));
+            } catch (ApiException | ServicioNoDisponibleException e) {
+                model.addAttribute("errorDonantes", e.getMessage());
+            }
         }
         return "admin/registrar-donacion";
+    }
+
+    @GetMapping("/donantes/buscar")
+    @ResponseBody
+    public List<DonanteBusquedaDTO> buscarDonantes(@RequestParam String termino) {
+        return donacionesService.buscarDonantes(termino);
     }
 
     @PostMapping("/donantes")
     public String registrarDonante(@ModelAttribute("donanteForm") DonanteForm form,
                                    RedirectAttributes redirectAttributes) {
         try {
-            var donante = donacionesService.registrarDonante(form);
+            var donante = donacionesService.registrarDonanteDesdeAdministracion(form);
             redirectAttributes.addFlashAttribute("mensaje",
                 "Donante registrado correctamente (ID: " + donante.idDonante() + ").");
             redirectAttributes.addFlashAttribute("tipoMensaje", "success");
