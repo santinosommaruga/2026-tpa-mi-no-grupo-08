@@ -12,6 +12,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ApiException;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -88,11 +90,13 @@ public class AutenticacionApiService {
         try {
             GoogleLoginRequest request = new GoogleLoginRequest(idToken, perfil);
             return webClient.post()
-                    .uri(backendBaseUrl + "/api/auth/google")
-                    .bodyValue(request)
-                    .retrieve()
-                    .bodyToMono(AuthResponse.class)
-                    .block();
+                .uri(backendBaseUrl + "/api/auth/google")
+                .bodyValue(request)
+                .retrieve()
+                .bodyToMono(AuthResponse.class)
+                .block();
+        } catch (WebClientResponseException.NotFound e) {
+            throw new ApiException(404, "Usuario no registrado");
         } catch (Exception e) {
             log.error("Error al autenticar con Google en autenticacion-service: {}", e.getMessage());
             throw new ServicioNoDisponibleException("No se pudo conectar con el servicio de autenticación para Google Login");
