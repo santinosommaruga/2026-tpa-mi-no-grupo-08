@@ -296,6 +296,11 @@ a:hover {
   position: relative;
 }
 
+/* Separa los idiomas: el elegido y el que tiene el mouse encima no se pegan en un solo bloque */
+.lang-dropdown .dropdown-item + .dropdown-item {
+  margin-top: var(--space-1);
+}
+
 .dropdown-menu {
   display: none;
   position: absolute;
