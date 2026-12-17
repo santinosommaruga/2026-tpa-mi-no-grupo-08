@@ -115,8 +115,21 @@
       </section>
 
       <!-- REQ 18: entregas pendientes -->
-      <section aria-labelledby="pend-title" style="margin-top:var(--space-6)">
+      <section aria-labelledby="pend-title" style="margin-top:var(--space-6)"
+               th:with="hayParaPlanificar=${!#lists.isEmpty(entregasPendientes.?[rutaId == null])}">
         <h2 id="pend-title">Entregas pendientes</h2>
+
+        <!-- El botón aparece solo si hay entregas sin ruta -->
+        <div class="banner banner-info" style="margin-bottom:var(--space-4)">
+          <span aria-hidden="true">🕑</span>
+          <span>Las rutas del día siguiente se generan automáticamente en horarios de baja carga con el planificador externo.
+            <th:block th:if="${hayParaPlanificar}">Si hace falta, podés pedir la planificación ahora.</th:block></span>
+          <form th:if="${hayParaPlanificar}" th:action="@{/admin/camiones/planificar}" method="post" style="margin-left:auto" data-cargando="Enviando al planificador…">
+            <button class="btn btn-outline btn-sm" type="submit" style="white-space:nowrap"
+                    th:disabled="${planificacionesEnCurso != null and planificacionesEnCurso > 0}"
+                    th:title="${planificacionesEnCurso != null and planificacionesEnCurso > 0} ? 'Ya hay una planificación en curso' : 'Manda las entregas sin ruta al planificador externo'">Planificar ahora</button>
+          </form>
+        </div>
 
         <!-- Mientras el planificador externo calcula: aviso, skeleton y recarga automática cada 10 s -->
         <div th:if="${planificacionesEnCurso != null and planificacionesEnCurso > 0}" data-recargar-cada="10" aria-live="polite">
@@ -156,15 +169,6 @@
               </tr>
             </tbody>
           </table>
-        </div>
-        <div class="banner banner-info" style="margin-top:var(--space-4)">
-          <span aria-hidden="true">🕑</span>
-          <span>Las rutas del día siguiente se generan automáticamente en horarios de baja carga con el planificador externo. Si hace falta, podés pedir la planificación ahora.</span>
-          <form th:action="@{/admin/camiones/planificar}" method="post" style="margin-left:auto" data-cargando="Enviando al planificador…">
-            <button class="btn btn-outline btn-sm" type="submit"
-                    th:disabled="${planificacionesEnCurso != null and planificacionesEnCurso > 0}"
-                    th:title="${planificacionesEnCurso != null and planificacionesEnCurso > 0} ? 'Ya hay una planificación en curso' : 'Manda las entregas sin ruta al planificador externo'">Planificar ahora</button>
-          </form>
         </div>
       </section>
 
