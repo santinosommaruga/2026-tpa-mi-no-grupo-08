@@ -19,7 +19,7 @@
 <body style="display:flex;flex-direction:column;min-height:100vh">
 <a class="skip-link" href="#main">Saltar al contenido principal</a>
 
-<header th:replace="~{fragments/topbar :: topbar}"></header>
+<header th:replace="~{fragments/topbar :: topbar(page='landing')}"></header>
 
 <main id="main">
 
@@ -32,8 +32,9 @@
         <p data-i18n="hero_desc">DonaTrack es la plataforma de UTN Solidaria para gestionar, rastrear y dar transparencia a cada donación, desde el depósito hasta la entidad beneficiaria.</p>
       </div>
       <div class="hero-ctas">
-        <a class="btn btn-primary" href="/registro" th:href="@{/registro}"><span aria-hidden="true">＋</span> <span data-i18n="hero_btn_donor">Registrarme como donante</span></a>
-        <a class="btn btn-hero-secondary" href="/registro#entidad" th:href="@{/registro#entidad}"><span aria-hidden="true">🏢</span> <span data-i18n="hero_btn_entity">Soy una entidad beneficiaria</span></a>
+        <a th:if="${logueado}" class="btn btn-primary" href="/panel" th:href="@{/panel}"><span data-i18n="nav_panel">Ir a mi panel</span></a>
+        <a th:unless="${logueado}" class="btn btn-primary" href="/registro" th:href="@{/registro}"><span aria-hidden="true">＋</span> <span data-i18n="hero_btn_donor">Registrarme como donante</span></a>
+        <a th:unless="${logueado}" class="btn btn-hero-secondary" href="/registro#entidad" th:href="@{/registro#entidad}"><span aria-hidden="true">🏢</span> <span data-i18n="hero_btn_entity">Soy una entidad beneficiaria</span></a>
         <a class="btn btn-primary" href="/mapa-donaciones" th:href="@{/mapa-donaciones}"><span aria-hidden="true">📦</span> <span data-i18n="hero_btn_map">Ver donaciones en camino</span></a>
       </div>
     </div>
@@ -119,7 +120,7 @@
         <div class="empty-state-icon" aria-hidden="true">🤝</div>
         <h3 class="empty-state-title" data-i18n="destacadas_empty_title">Aún no se han realizado donaciones</h3>
         <p class="empty-state-desc" data-i18n="destacadas_empty_desc">Sé el primero en colaborar para que las donaciones comiencen a llegar a quienes más lo necesitan.</p>
-        <a class="btn btn-primary" href="/registro" th:href="@{/registro}" data-i18n="destacadas_empty_btn">Registrarme como donante</a>
+        <a th:unless="${logueado}" class="btn btn-primary" href="/registro" th:href="@{/registro}" data-i18n="destacadas_empty_btn">Registrarme como donante</a>
       </div>
 
     </div>
@@ -179,7 +180,7 @@
   </section>
 
   <!-- REQ 1: enlaces de acceso según rol (onboarding hint) -->
-  <section class="landing-section" style="padding-top:0" aria-labelledby="participar-title">
+  <section th:unless="${logueado}" class="landing-section" style="padding-top:0" aria-labelledby="participar-title">
     <div class="landing-inner">
       <h2 id="participar-title" class="section-title">¿Cómo querés participar?</h2>
       <p class="section-sub">Accedé según tu rol en la plataforma.</p>

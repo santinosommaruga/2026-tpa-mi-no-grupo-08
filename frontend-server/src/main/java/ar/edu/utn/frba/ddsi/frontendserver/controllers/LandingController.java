@@ -31,11 +31,8 @@ public class LandingController {
 
     @GetMapping({"/", "/index"})
     public String landing(Model model, Authentication authentication, HttpSession session) {
-        // 1. El home solo se debe mostrar cuando el usuario NO está logueado.
-        // Si está logueado, redirige a su panel correspondiente (ej: admin a /admin/dashboard).
-        if (isUserAuthenticated(authentication, session)) {
-            return getRedirectForLoggedInUser(authentication, session);
-        }
+        // 1. La landing la ven todos. Si hay sesión, cambia los botones de registro por "Ir a mi panel".
+        model.addAttribute("logueado", isUserAuthenticated(authentication, session));
 
         // 2. Cargar datos públicos de métricas y donaciones destacadas
         try {
@@ -67,10 +64,17 @@ public class LandingController {
         return "index"; // Renderiza src/main/resources/templates/index.html
     }
 
+    // Botón "Ir a mi panel": lleva al panel que corresponde según el rol
+    @GetMapping("/panel")
+    public String panel(Authentication authentication, HttpSession session) {
+        return getRedirectForLoggedInUser(authentication, session);
+    }
+
     // Solo el bloque del carrusel (fragmento "destacadas" de index.html).
     // Lo pide app.js cada 60 s para actualizar las donaciones sin recargar la página.
     @GetMapping("/landing/donaciones-destacadas")
-    public String donacionesDestacadas(Model model) {
+    public String donacionesDestacadas(Model model, Authentication authentication, HttpSession session) {
+        model.addAttribute("logueado", isUserAuthenticated(authentication, session));
         List<DonacionDestacadaDTO> destacadas;
         try {
             destacadas = webApiCallerService.getList("/metricas/donaciones-destacadas", DonacionDestacadaDTO.class);
@@ -110,6 +114,7 @@ public class LandingController {
             String rol = (String) session.getAttribute("rol");
             if ("DONANTE".equalsIgnoreCase(rol)) return "redirect:/donante/dashboard";
             if ("ENTIDAD".equalsIgnoreCase(rol)) return "redirect:/entidad/dashboard";
+            if ("REPARTIDOR".equalsIgnoreCase(rol)) return "redirect:/chofer/ruta";
         }
         return "redirect:/mapa-donaciones";
     }

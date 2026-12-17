@@ -5,7 +5,7 @@
     <div class="topbar-left">
         <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Abrir menú de navegación" style="margin-right:4px;">☰</button>
         <a class="brand" href="/" th:href="@{/}"><span aria-hidden="true">🤝</span> DonaTrack</a>
-        <span th:if="${session.rol != null}" class="role-chip" style="margin-left:12px;" th:text="${session.rol == 'ADMIN' ? 'Administración' : (session.rol == 'ENTIDAD' ? 'Entidad beneficiaria' : (session.rol == 'REPARTIDOR' ? 'Chofer' : 'Donante'))}">Administración</span>    </div>
+        <span th:if="${page == null and session.rol != null}" class="role-chip" style="margin-left:12px;" th:text="${session.rol == 'ADMIN' ? 'Administración' : (session.rol == 'ENTIDAD' ? 'Entidad beneficiaria' : (session.rol == 'REPARTIDOR' ? 'Chofer' : 'Donante'))}">Administración</span>    </div>
 
     <nav class="topbar-center" aria-label="Navegación principal" data-i18n-aria="nav_main_aria">
         <!-- Si el usuario NO está logueado: botones Registrarse e Iniciar sesión centrados en el medio -->
@@ -22,6 +22,12 @@
                 <a class="cta btn-nav-primary" href="/login" th:href="@{/login}" data-i18n="nav_login">
                     Iniciar sesión
                 </a>
+            </li>
+        </ul>
+        <!-- Si está logueado y mira una página de afuera del panel (ej: la landing): botón para volver -->
+        <ul th:if="${page != null and (session.username != null or (#authentication != null and #authentication.name != 'anonymousUser'))}" class="topbar-center-guest-nav">
+            <li>
+                <a class="cta btn-nav-primary" href="/panel" th:href="@{/panel}" data-i18n="nav_panel">Ir a mi panel</a>
             </li>
         </ul>
     </nav>
