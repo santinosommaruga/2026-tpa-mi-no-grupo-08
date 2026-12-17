@@ -109,10 +109,11 @@ public class DonanteRepositoryImplJPA implements DonanteRepository {
 
     @Override
     public List<Donante> buscar(String texto, int limite) {
-        // Solo números: DNI/CUIT exacto (usa idx_donante_documento)
-        if (texto.matches("\\d{1,18}")) {
-            Donante donante = findByDocumentoOCuil(Long.valueOf(texto));
-            return donante == null ? List.of() : List.of(donante);
+        // Número con o sin puntos, guiones o espacios: se busca por contención en el DNI/CUIT.
+        // Desde 3 dígitos: con menos coincidiría casi toda la tabla
+        String digitos = texto.replaceAll("[.\\-\\s]", "");
+        if (digitos.matches("\\d{3,18}")) {
+            return springDataRepository.buscarPorDocumento(digitos, PageRequest.of(0, limite));
         }
         // Texto: "valen rí" -> "+valen* +rí*" (cada palabra tiene que ser el comienzo de una palabra del nombre)
         String palabras = Arrays.stream(texto.replaceAll("[^\\p{L}\\p{N}\\s]", " ").trim().split("\\s+"))

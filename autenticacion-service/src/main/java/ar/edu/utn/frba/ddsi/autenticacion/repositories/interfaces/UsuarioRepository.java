@@ -10,6 +10,7 @@ public interface UsuarioRepository {
   List<Usuario> findByID(List<Long> idsUsuarios);
   Usuario findByMail(String mail);
   Usuario findByTokenActivacion(String hashToken);
+  List<Usuario> findByRol(String nombreRol);
   Usuario save(Usuario usuario);
   List<Usuario> saveAll(List<Usuario> usuarios);
   void delete(Long idUsuario);

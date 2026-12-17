@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/panel :: html}">
+<th:block th:fragment="contenido">
+  <div class="content-inner" style="max-width:980px">
+    <nav th:replace="~{fragments/ui :: migas}"></nav>
+
+    <div th:replace="~{fragments/ui :: encabezado(icono='🔔', subtitulo='Avisos del sistema para la administración, como las entregas que no se pudieron concretar.')}"></div>
+
+    <p th:if="${errorServicio}" class="banner banner-info" role="status"><span aria-hidden="true">ℹ️</span> <span th:text="${errorServicio}">Notificaciones no disponible</span></p>
+
+    <!--/* Mismo fragmento que donante y entidad: se buscan por el mail del administrador logueado */-->
+    <div class="card card-pad">
+      <th:block th:replace="~{fragments/notificaciones :: lista(${notificaciones})}"></th:block>
+    </div>
+  </div>
+</th:block>
+</html>

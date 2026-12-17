@@ -11,5 +11,6 @@ import java.util.Optional;
 public interface UsuarioRepositorySpringData extends JpaRepository<Usuario, Long> {
   Optional<Usuario> findByMail(String mail);
   Optional<Usuario> findByTokenActivacion(String tokenActivacion);
+  List<Usuario> findByRol_Nombre(String nombre);
   List<Usuario> findByIdIn(List<Long> ids);
 }

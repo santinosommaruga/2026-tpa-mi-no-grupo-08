@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionPendienteAsign
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.PropuestaAsignacionResponseDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.PropuestasDashboardResponseDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.services.DonacionesService;
+import ar.edu.utn.frba.ddsi.frontendserver.services.NotificacionesService;
 import ar.edu.utn.frba.ddsi.frontendserver.services.FlotaService;
 import ar.edu.utn.frba.ddsi.frontendserver.services.RankingService;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,12 +32,14 @@ class AdminControllerAsignacionTest {
     private RankingService rankingService;
     @Mock
     private DonacionesService donacionesService;
+    @Mock
+    private NotificacionesService notificacionesService;
 
     private AdminController controller;
 
     @BeforeEach
     void setUp() {
-        controller = new AdminController(flotaService, rankingService, donacionesService);
+        controller = new AdminController(flotaService, rankingService, donacionesService, notificacionesService);
     }
 
     @Test
