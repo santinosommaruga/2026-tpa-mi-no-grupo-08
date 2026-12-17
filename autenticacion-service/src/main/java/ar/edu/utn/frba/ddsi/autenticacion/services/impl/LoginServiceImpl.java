@@ -133,6 +133,7 @@ public class LoginServiceImpl implements LoginService {
             .accessToken(accessToken)
             .refreshToken(refreshToken)
             .nombre(usuario.getNombre())
+            .tokenActivacion(tokenActivacion)
             .build();
   }
 
