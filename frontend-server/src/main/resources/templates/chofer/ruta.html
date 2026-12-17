@@ -41,7 +41,11 @@
                   onsubmit="return confirm('¿Iniciar el recorrido? Las entregas pasan a En traslado y se avisa a las entidades y a los donantes.')">
                 <button class="btn btn-primary btn-block" type="submit"><span aria-hidden="true">▶</span> Iniciar recorrido</button>
             </form>
-            <p th:if="${hoja.enCurso()}" class="banner banner-info" style="margin:0"><span aria-hidden="true">🛰️</span> Recorrido en curso. La ubicación del camión se informa sola por GPS.</p>
+            <th:block th:if="${hoja.enCurso()}">
+                <p id="estado-gps" class="banner banner-info" role="status" style="margin:0">🛰️ Recorrido en curso. Activando el GPS…</p>
+                <form id="form-ubicacion" th:action="@{/chofer/ubicacion}" method="post" hidden></form>
+                <script src="/js/gps-chofer.js" th:src="@{/js/gps-chofer.js}" defer></script>
+            </th:block>
         </section>
 
         <section aria-labelledby="paradas-title" style="margin-top:var(--space-6)">

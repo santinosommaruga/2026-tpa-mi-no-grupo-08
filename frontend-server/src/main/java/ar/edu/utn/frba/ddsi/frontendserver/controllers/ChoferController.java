@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.HojaDeRutaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ApiException;
 import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ServicioNoDisponibleException;
 import ar.edu.utn.frba.ddsi.frontendserver.services.HojaDeRutaService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -65,6 +66,22 @@ public class ChoferController {
             redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
         }
         return "redirect:/chofer/ruta";
+    }
+
+    @PostMapping("/ubicacion")
+    public ResponseEntity<String> informarUbicacion(@RequestParam double latitud, @RequestParam double longitud, Model model) {
+        Long idChofer = idChofer(model);
+        if (idChofer == null) {
+            return ResponseEntity.status(403).body("Tu usuario no está vinculado a un chofer");
+        }
+        try {
+            hojaDeRutaService.informarUbicacion(idChofer, latitud, longitud);
+            return ResponseEntity.noContent().build();
+        } catch (ApiException e) {
+            return ResponseEntity.status(e.getStatus()).body(e.getMessage());
+        } catch (ServicioNoDisponibleException e) {
+            return ResponseEntity.status(503).body(e.getMessage());
+        }
     }
 
     // Flujo de error 3: el chofer está en el destino y la entrega no se pudo concretar

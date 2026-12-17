@@ -1,13 +1,5 @@
-/* ============================================================
-   DonaTrack · Diccionario español -> inglés (lo usa traductor.js)
-   - textos: el texto tal cual aparece en la pantalla, sin los íconos de los costados.
-   - frases: textos con partes que cambian. {n} es un número y {} cualquier texto;
-     en la traducción se ponen con {1}, {2}... según el orden en que aparecen.
-   Si cambia un texto en español, hay que cambiarlo también acá.
-   ============================================================ */
 window.TRADUCCIONES = {
   textos: {
-    // ---------- Menú, barra y textos comunes ----------
     "Saltar al contenido principal": "Skip to main content",
     "Navegación principal": "Main navigation",
     "Abrir menú de navegación": "Open navigation menu",
@@ -146,7 +138,6 @@ window.TRADUCCIONES = {
     "Política de privacidad": "Privacy policy",
     "Términos de uso": "Terms of use",
 
-    // ---------- Subtítulos de las pantallas del panel ----------
     "Panel de administración": "Administration dashboard",
     "Resumen operativo de la logística y accesos a las tareas frecuentes.": "Operational logistics summary and shortcuts to common tasks.",
     "Completá los datos para registrar un nuevo donante y su donación en el depósito.": "Fill in the details to register a new donor and their donation at the warehouse.",
@@ -171,7 +162,6 @@ window.TRADUCCIONES = {
     "Gestioná las personas de contacto de tu entidad beneficiaria.": "Manage your beneficiary entity's contact people.",
     "Seguí en el mapa los camiones con las donaciones que debe recibir tu entidad, con su ubicación y última actualización.": "Track on the map the trucks with the donations your entity should receive, with their location and last update.",
 
-    // ---------- Estados ----------
     "En depósito": "In warehouse",
     "Asignada": "Assigned",
     "Lista para entregar": "Ready for delivery",
@@ -202,7 +192,6 @@ window.TRADUCCIONES = {
     "El camión salió hacia la entidad beneficiaria": "The truck left for the beneficiary entity",
     "Marcada como vencida desde el depósito.": "Marked as expired from the warehouse.",
 
-    // ---------- Categorías y subcategorías ----------
     "Alimentos": "Food",
     "Alimentos no perecederos": "Non-perishable food",
     "Ropa y Calzado": "Clothing and Footwear",
@@ -217,7 +206,6 @@ window.TRADUCCIONES = {
     "Mobiliario": "Furniture",
     "Vestimenta": "Clothing",
 
-    // ---------- Landing ----------
     "Conectamos donaciones con quienes más lo necesitan": "Connecting donations with those who need them most",
     "DonaTrack · Conectamos donaciones con quienes más lo necesitan": "DonaTrack · Connecting donations with those who need them most",
     "DonaTrack es la plataforma de UTN Solidaria para gestionar, rastrear y dar transparencia a cada donación, desde el depósito hasta la entidad beneficiaria.": "DonaTrack is UTN Solidaria's platform to manage, track, and bring transparency to every donation, from warehouse to beneficiary organization.",
@@ -253,7 +241,6 @@ window.TRADUCCIONES = {
     "Ya tengo cuenta": "I already have an account",
     "Iniciá sesión como donante, entidad beneficiaria o administrador del sistema.": "Log in as a donor, beneficiary organization, or system administrator.",
 
-    // ---------- Login y contraseña ----------
     "Bienvenida": "Welcome",
     "Inicio de sesión": "Log in",
     "Tu participación hace la diferencia. Iniciá sesión para ver el estado de tus donaciones, seguir las entregas en el mapa y mucho más.": "Your involvement makes a difference. Log in to track your donations, follow deliveries on the map, and more.",
@@ -289,7 +276,6 @@ window.TRADUCCIONES = {
     "Repetí la contraseña": "Repeat the password",
     "Guardar y continuar": "Save and continue",
 
-    // ---------- Registro ----------
     "Sumate a DonaTrack": "Join DonaTrack",
     "Registrate y empezá a hacer la diferencia. Tu donación puede cambiar la realidad de muchas familias.": "Sign up and start making a difference. Your donation can change the reality of many families.",
     "Beneficios de registrarte": "Benefits of signing up",
@@ -332,7 +318,6 @@ window.TRADUCCIONES = {
     "Acceso de gestión general, administración de la plataforma y logística.": "General management access, platform administration and logistics.",
     "No se pudo completar el registro. Intentalo de nuevo.": "The registration could not be completed. Please try again.",
 
-    // ---------- Páginas de error ----------
     "Error inesperado": "Unexpected error",
     "¡Uy! Ocurrió un inconveniente": "Oops! Something went wrong",
     "No pudimos procesar tu solicitud.": "We could not process your request.",
@@ -344,7 +329,6 @@ window.TRADUCCIONES = {
     "Página no encontrada": "Page not found",
     "La página que estás buscando no existe, fue eliminada o cambió de dirección.": "The page you are looking for does not exist, was removed or has moved.",
 
-    // ---------- Legales ----------
     "Información legal y de privacidad": "Legal and privacy information",
     "Secciones de esta página": "Sections on this page",
     "Marco legal de la plataforma DonaTrack de UTN Solidaria.": "Legal framework of UTN Solidaria's DonaTrack platform.",
@@ -367,7 +351,6 @@ window.TRADUCCIONES = {
     "Las entidades beneficiarias se comprometen a confirmar la recepción de las entregas y a adjuntar evidencia fotográfica.": "Beneficiary entities commit to confirming the reception of deliveries and attaching photographic evidence.",
     "El uso indebido de la plataforma puede derivar en la baja de la cuenta.": "Misuse of the platform may result in the account being closed.",
 
-    // ---------- Mapa público ----------
     "Mapa de donaciones entregadas (representación del maquetado)": "Map of delivered donations (mockup)",
     "Hacé clic en un marcador para ver los detalles de la entrega.": "Click on a marker to see the delivery details.",
     "Ver detalle de la entrega": "View delivery details",
@@ -389,7 +372,6 @@ window.TRADUCCIONES = {
     "Arroz": "Rice",
     "Imágenes ilustrativas del maquetado. Las fotos reales las carga la entidad beneficiaria al confirmar la recepción de la donación.": "Sample images. The real photos are uploaded by the beneficiary entity when confirming reception of the donation.",
 
-    // ---------- Admin: dashboard ----------
     "1 entrega pendiente no tiene ruta.": "1 pending delivery has no route.",
     "Se planifican automáticamente en horarios de baja carga, o podés pedirlo ahora.": "They are planned automatically during off-peak hours, or you can request it now.",
     "Planificar ahora": "Plan now",
@@ -411,7 +393,6 @@ window.TRADUCCIONES = {
     "Migrá donantes históricos desde un archivo CSV de gran volumen.": "Migrate historical donors from a large CSV file.",
     "Importar": "Import",
 
-    // ---------- Admin: registrar donación ----------
     "Registrar donante": "Register donor",
     "Completá los datos para registrar un nuevo donante.": "Fill in the details to register a new donor.",
     "Tipo de persona donante": "Donor type",
@@ -467,7 +448,6 @@ window.TRADUCCIONES = {
     "La fecha de vencimiento es obligatoria para los bienes perecederos.": "The expiration date is required for perishable items.",
     "Elegí si querés reutilizar un bien existente o crear uno nuevo.": "Choose whether to reuse an existing item or create a new one.",
 
-    // ---------- Admin: depósito ----------
     "Filtros de donaciones en depósito": "Filters for donations in warehouse",
     "Filtrá las donaciones para encontrar las que necesitan revisión.": "Filter donations to find the ones that need review.",
     "Todas las categorías": "All categories",
@@ -484,7 +464,6 @@ window.TRADUCCIONES = {
     "? Esta acción no se puede deshacer y la retirará del proceso de asignación.": "? This action cannot be undone and will remove it from the assignment process.",
     "Confirmar vencimiento": "Confirm expiration",
 
-    // ---------- Admin: asignación ----------
     "No hay donaciones pendientes de asignación en este momento.": "There are no donations pending assignment at the moment.",
     "Ir a Donaciones en Depósito": "Go to Donations in Warehouse",
     "Revisá las propuestas de a una y confirmá la entidad beneficiaria.": "Review the proposals one at a time and confirm the beneficiary entity.",
@@ -519,7 +498,6 @@ window.TRADUCCIONES = {
     "Asignación confirmada correctamente. Se notificó al donante y a la entidad beneficiaria.": "Assignment confirmed successfully. The donor and the beneficiary entity were notified.",
     "Matchmaking ejecutado, pero no se encontraron propuestas. Verificá que haya donaciones EN_DEPOSITO y necesidades NO_CUBIERTA o PARCIALMENTE_CUBIERTA de la misma subcategoría.": "Matchmaking was run, but no proposals were found. Check that there are donations in warehouse and uncovered or partially covered needs in the same subcategory.",
 
-    // ---------- Admin: camiones ----------
     "Agregar camión": "Add truck",
     "Flota": "Fleet",
     "Todavía no hay camiones cargados.": "No trucks have been added yet.",
@@ -574,7 +552,6 @@ window.TRADUCCIONES = {
     "La altura debe ser mayor a 0": "The height must be greater than 0",
     "El número de chofer debe ser mayor a 0": "The driver number must be greater than 0",
 
-    // ---------- Admin: ranking ----------
     "Elegí el mes del ranking": "Choose the ranking month",
     "Mes del ranking": "Ranking month",
     "Calcular ranking": "Calculate ranking",
@@ -594,7 +571,6 @@ window.TRADUCCIONES = {
     "Ver completo": "View full ranking",
     "No hay ranking para ese mes; se muestra el más reciente.": "There is no ranking for that month; showing the most recent one.",
 
-    // ---------- Admin: importar CSV ----------
     "1. Seleccionar archivo CSV": "1. Select CSV file",
     "Seleccionar archivo CSV de donantes": "Select donor CSV file",
     "Cada línea representa una persona donante (humana o jurídica). Podés encolar varios archivos secuencialmente.": "Each line represents a donor (individual or legal entity). You can queue several files one after another.",
@@ -629,7 +605,6 @@ window.TRADUCCIONES = {
     "Seleccionado": "Selected",
     "filas detectadas": "rows detected",
 
-    // ---------- Chofer ----------
     "Volver a cargar la hoja de ruta": "Reload the route sheet",
     "Tu usuario todavía no está vinculado a un chofer.": "Your user is not linked to a driver yet.",
     "Pedile al administrador que revise tu cuenta.": "Ask the administrator to check your account.",
@@ -656,8 +631,18 @@ window.TRADUCCIONES = {
     "No tenés una ruta asignada para iniciar": "You do not have an assigned route to start",
     "Este recorrido ya fue iniciado": "This route has already been started",
     "Contanos por qué no se pudo entregar": "Tell us why it could not be delivered",
+    "Recorrido en curso. Activando el GPS…": "Route in progress. Turning on GPS…",
+    "Buscando señal de GPS…": "Looking for GPS signal…",
+    "Tu sesión venció: volvé a iniciar sesión para seguir informando la ubicación.": "Your session expired: log in again to keep reporting the location.",
+    "El recorrido ya no está en curso: dejamos de enviar la ubicación.": "The route is no longer in progress: we stopped sending the location.",
+    "No se pudo enviar la ubicación. Se vuelve a intentar sola.": "The location could not be sent. It will retry on its own.",
+    "Sin conexión: la ubicación se envía cuando vuelva la señal.": "No connection: the location will be sent when the signal returns.",
+    "Activá el permiso de ubicación del navegador para que el camión se vea en el mapa.": "Allow location access in your browser so the truck shows on the map.",
+    "Este dispositivo no permite obtener la ubicación.": "This device cannot provide its location.",
+    "El GPS solo funciona si entrás al sitio por https.": "GPS only works if you open the site over https.",
+    "No tenés un recorrido en curso": "You do not have a route in progress",
+    "La ubicación no es válida": "The location is not valid",
 
-    // ---------- Donante: dashboard ----------
     "Tu categoría actual dentro del programa de incentivos": "Your current level in the incentives program",
     "Colaborador": "Contributor",
     "Sostenedor": "Supporter",
@@ -675,7 +660,6 @@ window.TRADUCCIONES = {
     "Tu usuario todavía no está vinculado a un donante.": "Your user is not linked to a donor yet.",
     "Cuando lo esté vas a ver acá tus propios datos.": "Once it is, you will see your own data here.",
 
-    // ---------- Donante: mis donaciones ----------
     "Filtros de donaciones": "Donation filters",
     "Todos los estados": "All statuses",
     "Filtrá por el estado actual de la donación": "Filter by the donation's current status",
@@ -696,7 +680,6 @@ window.TRADUCCIONES = {
     "Sin cambios de estado registrados.": "No status changes recorded.",
     "Ver seguimiento": "View tracking",
 
-    // ---------- Donante: entidades ----------
     "Búsqueda y filtros de entidades": "Entity search and filters",
     "Buscar entidades": "Search entities",
     "Buscar por nombre o dirección": "Search by name or address",
@@ -717,7 +700,6 @@ window.TRADUCCIONES = {
     "Paginación de entidades": "Entity pagination",
     "¿Querés ayudar? Acercá tu donación al depósito de UTN Solidaria: el sistema la vincula automáticamente con las necesidades compatibles por subcategoría.": "Want to help? Bring your donation to the UTN Solidaria warehouse: the system automatically matches it with compatible needs by subcategory.",
 
-    // ---------- Donante: incentivos ----------
     "Tu categoría actual": "Your current level",
     "¡Llegaste a la categoría más alta del programa!": "You reached the highest level of the program!",
     "¡Seguí así para convertirte en": "Keep it up to become a",
@@ -746,7 +728,6 @@ window.TRADUCCIONES = {
     "Todavía no estás registrado en el programa de incentivos. Se te da de alta con tu primera donación.": "You are not registered in the incentives program yet. You are signed up with your first donation.",
     "Todavía no estás registrado en el programa de incentivos. Tu impacto aparece con tu primera donación.": "You are not registered in the incentives program yet. Your impact appears with your first donation.",
 
-    // ---------- Donante: perfil ----------
     "Categoría visible públicamente junto a tu nombre": "Level shown publicly next to your name",
     "Donaciones históricas": "All-time donations",
     "Organizaciones ayudadas": "Organizations helped",
@@ -775,7 +756,6 @@ window.TRADUCCIONES = {
     "Ingresá un WhatsApp válido (solo números, espacios, + y -).": "Enter a valid WhatsApp number (only numbers, spaces, + and -).",
     "Elegí un medio de contacto preferido.": "Choose a preferred contact method.",
 
-    // ---------- Notificaciones ----------
     "Filtrar notificaciones por tipo": "Filter notifications by type",
     "No hay notificaciones para el filtro seleccionado.": "There are no notifications for the selected filter.",
     "Todavía no tenés notificaciones.": "You do not have any notifications yet.",
@@ -784,7 +764,6 @@ window.TRADUCCIONES = {
     "Reintentando envío": "Retrying",
     "El servicio de envío falló: el sistema lo vuelve a intentar solo": "The sending service failed: the system retries on its own",
 
-    // ---------- Seguimiento en el mapa ----------
     "Volver a cargar las entregas en camino": "Reload the deliveries on the way",
     "Mapa con la posición de los camiones": "Map with the trucks' position",
     "Entregas en camino": "Deliveries on the way",
@@ -798,7 +777,6 @@ window.TRADUCCIONES = {
     "Recibiendo posiciones en tiempo real": "Receiving live positions",
     "Sin conexión en tiempo real: se muestra la última posición conocida": "No live connection: showing the last known position",
 
-    // ---------- Entidad: dashboard ----------
     "Tu usuario todavía no está vinculado a una entidad beneficiaria.": "Your user is not linked to a beneficiary entity yet.",
     "Cuando lo esté vas a ver acá las entregas que recibe tu organización.": "Once it is, you will see the deliveries your organization receives here.",
     "Tenés una entrega en camino.": "You have a delivery on the way.",
@@ -812,7 +790,6 @@ window.TRADUCCIONES = {
     "Confirmar una recepción": "Confirm a reception",
     "Seguí en el mapa los camiones que traen las donaciones a tu sede.": "Track on the map the trucks bringing donations to your location.",
 
-    // ---------- Entidad: donaciones asignadas y recepción ----------
     "Filtrar por estado": "Filter by status",
     "Filtrá las entregas por su estado": "Filter deliveries by status",
     "Listado de entregas asignadas": "List of assigned deliveries",
@@ -847,7 +824,6 @@ window.TRADUCCIONES = {
     "Solo se puede confirmar o rechazar una entrega que está en traslado": "Only a delivery in transit can be confirmed or rejected",
     "No se pudieron guardar las fotos": "The photos could not be saved",
 
-    // ---------- Entidad: necesidades ----------
     "Mis necesidades": "My needs",
     "Período": "Period",
     "Cobertura": "Coverage",
@@ -904,7 +880,6 @@ window.TRADUCCIONES = {
     "¡Necesidad registrada correctamente!": "Need registered successfully!",
     "Necesidad registrada correctamente.": "Need registered successfully.",
 
-    // ---------- Entidad: contactos ----------
     "Personas de contacto": "Contact people",
     "Todavía no tenés contactos agregados.": "You have not added any contacts yet.",
     "Agregar Contacto": "Add Contact",
@@ -932,7 +907,6 @@ window.TRADUCCIONES = {
     "Ocurrió un problema al eliminar en el servidor.": "There was a problem deleting on the server.",
     "Representante eliminado con éxito.": "Contact deleted successfully.",
 
-    // ---------- Meses (gráfico del perfil) ----------
     "Ene": "Jan",
     "Abr": "Apr",
     "Ago": "Aug",
@@ -944,7 +918,6 @@ window.TRADUCCIONES = {
     "Dashboard · {}": "Dashboard · {1}",
     "¡Hola, {}!": "Hello, {1}!",
 
-    // Meses: "Septiembre 2026"
     "Enero {n}": "January {1}",
     "Febrero {n}": "February {1}",
     "Marzo {n}": "March {1}",
@@ -958,7 +931,6 @@ window.TRADUCCIONES = {
     "Noviembre {n}": "November {1}",
     "Diciembre {n}": "December {1}",
 
-    // Cantidades y paginación
     "{n} unidades": "{1} units",
     "{} · {n} unid.": "{1} · {2} units",
     "{} · {n} kg": "{1} · {2} kg",
@@ -975,7 +947,6 @@ window.TRADUCCIONES = {
     "Mostrando {n} notificación": "Showing {1} notification",
     "Mostrando {n} a {n} de {n} filas.": "Showing {1} to {2} of {3} rows.",
 
-    // Donaciones y entregas
     "Donante #{n}": "Donor #{1}",
     "Entidad #{n}": "Entity #{1}",
     "Necesidad #{n}": "Need #{1}",
@@ -996,7 +967,6 @@ window.TRADUCCIONES = {
     "Detalle de la entrega en {}": "Delivery details at {1}",
     "{n} entregas este mes": "{1} deliveries this month",
 
-    // Admin
     "{n} entregas pendientes no tienen ruta.": "{1} pending deliveries have no route.",
     "Podio de {}": "{1} podium",
     "{n} misiones": "{1} missions",
@@ -1035,12 +1005,10 @@ window.TRADUCCIONES = {
     "{n} en cola": "{1} in queue",
     "Importación completada: Se procesaron {n} filas del archivo {}": "Import completed: {1} rows of file {2} were processed",
 
-    // Chofer
     "Tu número de chofer es {n}: es el que el administrador le asigna a tu camión.": "Your driver number is {1}: it is the one the administrator assigns to your truck.",
     "{n}:{n} a {n}:{n}": "{1}:{2} to {3}:{4}",
     "Recorrido iniciado. Las entregas del camión {} pasaron a «En traslado».": "Route started. The deliveries of truck {1} changed to \"In transit\".",
 
-    // Donante
     "{n} necesidades abiertas": "{1} open needs",
     "{} ({n} de {n} cubiertas)": "{1} ({2} of {3} covered)",
     "Categoría: {}": "Level: {1}",
@@ -1049,6 +1017,7 @@ window.TRADUCCIONES = {
     "{} ({n} filas)": "{1} ({2} rows)",
     "{} · {n} filas · {}": "{1} · {2} rows · {3}",
     "#DON-{n} · {} · {} UNIDADES": "#DON-{1} · {2} · {3} UNITS",
+    "Enviando la ubicación del camión. Última: {}": "Sending the truck's location. Last: {1}",
     "Misión actual: {}": "Current mission: {1}",
     "Progreso de la misión {}": "Progress of mission {1}",
     "Empezaste el {}": "Started on {1}",
@@ -1062,7 +1031,6 @@ window.TRADUCCIONES = {
     "Este mes donaste un {n}% menos que el anterior. ¡Todavía estás a tiempo!": "This month you donated {1}% less than the previous one. There is still time!",
     "No se pudieron guardar tus datos: {}": "Your details could not be saved: {1}",
 
-    // Entidad
     "Tenés {n} entregas en camino.": "You have {1} deliveries on the way.",
     "El camión {} está en traslado hacia tu sede con la entrega {}.": "Truck {1} is on its way to your location with delivery {2}.",
     "¿Estás seguro que querés eliminar al contacto {}?": "Are you sure you want to delete the contact {1}?",
@@ -1071,7 +1039,6 @@ window.TRADUCCIONES = {
     "{} no es una imagen JPG o PNG": "{1} is not a JPG or PNG image",
     "{} supera los 5 MB": "{1} exceeds 5 MB",
 
-    // Mensajes de error de los servicios y notificaciones que mandan
     "El servicio de {} no está disponible en este momento. Probá de nuevo en unos minutos.": "The {1} service is not available right now. Try again in a few minutes.",
     "El servicio de {} respondió con un error ({})": "The {1} service responded with an error ({2})",
     "No se pudo iniciar sesión con Google. {}": "Could not log in with Google. {1}",
@@ -1080,7 +1047,6 @@ window.TRADUCCIONES = {
     "Tu donación está en camino. Seguí la entrega en: {}": "Your donation is on the way. Track the delivery at: {1}",
     "La donación fue entregada exitosamente. Camión: {}. Fecha: {}. Hora: {}. Comprobante de entrega N°: {}": "The donation was delivered successfully. Truck: {1}. Date: {2}. Time: {3}. Delivery receipt No.: {4}",
 
-    // Ejemplos dentro de los campos: "Ej: Av. Corrientes 1234"
     "Ej: {}": "E.g.: {1}"
   }
 };

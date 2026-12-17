@@ -467,7 +467,6 @@ public class AdminController {
         return "redirect:/admin/camiones";
     }
 
-    // Dos filas de 3 tarjetas por página del carrusel
     private static final int CAMIONES_POR_PAGINA = 6;
 
     private String vistaCamiones(Model model) {

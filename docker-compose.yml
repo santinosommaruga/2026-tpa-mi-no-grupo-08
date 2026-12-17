@@ -215,6 +215,7 @@ services:
       LOGISTICAS_SERVICE_URL: http://donatrack-logisticas:8083
       INCENTIVOS_SERVICE_URL: http://donatrack-incentivos:8084
       NOTIFICACIONES_SERVICE_URL: http://donatrack-notificaciones:8085
+      MQTT_BROKER_URL: tcp://donatrack-mosquitto:1883
       LOGISTICAS_WS_URL: ${DONATRACK_LOGISTICA_WS_URL:-http://localhost:8083/ws-logistica}
       MANAGEMENT__ENDPOINTS__WEB__EXPOSURE__INCLUDE: "health,info,metrics,prometheus"
       MANAGEMENT__ENDPOINT__PROMETHEUS__ENABLED: "true"
@@ -225,6 +226,7 @@ services:
       - donaciones-service
       - logisticas-service
       - incentivos-service
+      - mosquitto
     restart: on-failure
 
   otel-collector:
