@@ -9,21 +9,15 @@
 <script src="/js/tema.js" th:src="@{/js/tema.js}"></script>
 <link rel="stylesheet" href="/css/tokens.css"
       th:href="@{/css/tokens.css}">
+<link rel="stylesheet" href="/css/styles.css"
+      th:href="@{/css/styles.css}">
 <link rel="stylesheet" href="/css/app.css"
       th:href="@{/css/app.css}">
 </head>
 <body style="display:flex;flex-direction:column;min-height:100vh">
 <a class="skip-link" href="#main">Saltar al contenido principal</a>
 
-<header class="public-topbar">
-  <a class="brand" href="/"><span aria-hidden="true">🤝</span> DonaTrack</a>
-  <nav aria-label="Navegación principal">
-    <ul>
-      <li><a href="/">← Volver al inicio</a></li>
-      <li><a class="cta" href="/login">Iniciar sesión</a></li>
-    </ul>
-  </nav>
-</header>
+<header th:replace="~{fragments/topbar :: topbar(page='info')}"></header>
 
 <main id="main" class="content">
   <div class="content-inner" style="max-width:860px">
@@ -80,16 +74,10 @@
 <footer class="public-footer">
   <div class="landing-inner">
     <p style="margin:0">© 2026 DonaTrack · UTN Solidaria · FRBA</p>
-    <nav aria-label="Información legal">
-      <ul>
-        <li><a href="/legal#legal">Información legal</a></li>
-        <li><a href="/privacidad">Política de privacidad</a></li>
-        <li><a href="/terminos">Términos de uso</a></li>
-      </ul>
-    </nav>
   </div>
 </footer>
 
+<script src="/js/app.js" th:src="@{/js/app.js}"></script>
 <script src="/js/panel.js" th:src="@{/js/panel.js}"></script>
 </body>
 </html>

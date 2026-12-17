@@ -10,10 +10,10 @@
     <nav class="topbar-center" aria-label="Navegación principal" data-i18n-aria="nav_main_aria">
         <!-- Si el usuario NO está logueado: botones Registrarse e Iniciar sesión centrados en el medio -->
         <ul th:if="${session.username == null and (#authentication == null or #authentication.name == 'anonymousUser')}" class="topbar-center-guest-nav">
-            <li th:if="${page == 'login' or page == 'registro'}">
+            <li th:if="${page == 'login' or page == 'registro' or page == 'info'}">
                 <a href="/" th:href="@{/}" class="topbar-nav-link" style="margin-right:8px" data-i18n="login_back_home">← Volver al inicio</a>
             </li>
-            <li th:if="${page == null or page != 'registro'}">
+            <li th:if="${page == null or (page != 'registro' and page != 'info')}">
                 <a class="btn-nav-outline" href="/registro" th:href="@{/registro}" data-i18n="nav_register">
                     Registrarse
                 </a>
