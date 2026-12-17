@@ -1,20 +1,11 @@
-/* ============================================================
-   DonaTrack · Traductor por texto
-   El servidor manda la página siempre en español. Si el idioma elegido es inglés, este
-   script busca cada texto en el diccionario (traducciones.js) y lo reemplaza en el navegador.
-   Va en el <head>: traduce mientras la página se va armando, para que no se vea el español.
-   ============================================================ */
 (function (window, document) {
   'use strict';
 
   var TEXTOS = window.TRADUCCIONES.textos;
   var ATRIBUTOS = ['placeholder', 'title', 'aria-label', 'alt'];
-  // Acá no se traduce: código, lo que escribe el usuario y los datos de los contactos (se editan desde la tabla)
   var EXCLUIDOS = 'script, style, textarea, [translate="no"], .user-menu-name, .user-menu-username, ' +
     '.cell-nombre, .cell-telefono, .cell-mail, .cell-whatsapp';
 
-  // "Página {n} de {n}" -> expresión regular. {n} es un número y {} cualquier texto.
-  // Se prueban de la más larga a la más corta, para que una general como "{} ({n})" no le gane a una específica
   var FRASES = Object.keys(window.TRADUCCIONES.frases).sort(function (a, b) { return b.length - a.length; }).map(function (clave) {
     var patron = clave.replace(/[.*+?^$()|[\]\\]/g, '\\$&')
       .replace(/\{n\}/g, '([\\d.,]+)')
@@ -22,11 +13,8 @@
     return { patron: new RegExp('^' + patron + '$', 'i'), traduccion: window.TRADUCCIONES.frases[clave] };
   });
 
-  // Para encontrar un texto aunque cambien las mayúsculas ("EN PROCESO", "En proceso")
   var EN_MINUSCULA = {};
   Object.keys(TEXTOS).forEach(function (clave) { EN_MINUSCULA[clave.toLowerCase()] = TEXTOS[clave]; });
-
-  // ---------- Traducir un texto ----------
 
   function buscarTexto(texto) {
     if (Object.prototype.hasOwnProperty.call(TEXTOS, texto)) return TEXTOS[texto];
@@ -42,22 +30,18 @@
     for (var i = 0; i < FRASES.length; i++) {
       var partes = FRASES[i].patron.exec(texto);
       if (!partes) continue;
-      // {1}, {2}... son las partes variables. También se traducen: pueden ser un estado o un mes
       var traduccion = FRASES[i].traduccion.replace(/\{(\d)\}/g, function (_, n) { return traducir(partes[n]); });
-      if (traduccion !== texto) return traduccion; // si no cambió nada, se prueba con la siguiente frase
+      if (traduccion !== texto) return traduccion;
     }
     return null;
   }
 
-  // Busca sin los íconos y signos de los costados y después los vuelve a poner:
-  // "＋ Agregar camión" se busca como "Agregar camión" y "(opcional)" como "opcional"
   function buscarSinCostados(texto, separador) {
     var partes = separador.exec(texto);
     var centro = partes[2] && partes[2] !== texto && (buscarTexto(partes[2]) || buscarFrase(partes[2]));
     return centro ? partes[1] + centro + partes[3] : null;
   }
 
-  // Devuelve el texto en inglés, o el mismo texto si no está en el diccionario
   function traducir(original) {
     var texto = original.replace(/\s+/g, ' ').trim();
     if (!/[a-záéíóúñ]/i.test(texto)) return original;
@@ -71,19 +55,17 @@
     return /^\s*/.exec(original)[0] + traduccion + /\s*$/.exec(original)[0];
   }
 
-  // ---------- Recorrer la página ----------
-
   var idioma = 'es';
   try { idioma = localStorage.getItem('dt-lang') || 'es'; } catch (e) {}
 
-  var originales = new WeakMap(); // nodo -> { texto o atributo: { es, en } }, para poder volver al español
+  var originales = new WeakMap();
 
   function cambiar(nodo, clave, leer, escribir) {
     var guardado = originales.get(nodo) || {};
     var actual = leer();
     if (actual == null) return;
     if (idioma === 'en') {
-      if (guardado[clave] && guardado[clave].en === actual) return; // ya está traducido
+      if (guardado[clave] && guardado[clave].en === actual) return;
       var ingles = traducir(actual);
       if (ingles === actual) return;
       guardado[clave] = { es: actual, en: ingles };
@@ -116,7 +98,6 @@
     }
   }
 
-  // Avisa cada vez que aparece o cambia un texto: cuando se carga la página y cuando lo escribe otro script
   var observador = new MutationObserver(function (cambios) {
     cambios.forEach(function (cambio) {
       if (cambio.type === 'childList') cambio.addedNodes.forEach(procesar);
@@ -131,7 +112,6 @@
     });
   }
 
-  // Lo llama app.js cuando se elige un idioma
   function cambiarIdioma(nuevo) {
     if (nuevo === idioma) return;
     idioma = nuevo;
@@ -146,7 +126,6 @@
     observar();
   }
 
-  // Los carteles del navegador no son parte de la página: se traducen antes de mostrarlos
   ['alert', 'confirm'].forEach(function (nombre) {
     var nativo = window[nombre].bind(window);
     window[nombre] = function (mensaje) {

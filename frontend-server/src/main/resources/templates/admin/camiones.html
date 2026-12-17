@@ -38,10 +38,8 @@
                   <div><dt>Altura</dt><dd th:text="${#numbers.formatDecimal(c.altura, 1, 'POINT', 1, 'COMMA')} + ' m'">2,2 m</dd></div>
                   <div><dt>Chofer</dt><dd th:text="${c.idChofer != null} ? 'N° ' + ${c.idChofer} : 'Sin asignar'">N° 900</dd></div>
                 </dl>
-                <!--/* data-fill-* precarga el modal de edición con los datos de este camión (panel.js) */-->
                 <button class="btn btn-outline btn-block" type="button" data-modal-open="#modal-editar-camion"
                         th:attr="data-fill-id=${c.id},data-fill-titulo=${c.patente},data-fill-patente=${c.patente},data-fill-carga=${c.capacidadCarga},data-fill-volumen=${c.capacidadVolumen},data-fill-altura=${c.altura},data-fill-chofer=${c.idChofer} ?: ''">✏️ Editar datos</button>
-                <!--/* Thymeleaf no permite texto dinámico en onsubmit: el mensaje va en data-confirmar */-->
                 <form th:action="@{/admin/camiones/{id}/eliminar(id=${c.id})}" method="post"
                       th:attr="data-confirmar=|¿Eliminar el camión ${c.patente} de la flota?|" onsubmit="return confirm(this.dataset.confirmar)">
                   <button class="btn btn-ghost btn-sm btn-block" type="submit" th:disabled="${item.ocupado}"
@@ -119,7 +117,6 @@
                th:with="hayParaPlanificar=${!#lists.isEmpty(entregasPendientes.?[rutaId == null])}">
         <h2 id="pend-title">Entregas pendientes</h2>
 
-        <!-- El botón aparece solo si hay entregas sin ruta -->
         <div class="banner banner-info" style="margin-bottom:var(--space-4)">
           <span aria-hidden="true">🕑</span>
           <span>Las rutas del día siguiente se generan automáticamente en horarios de baja carga con el planificador externo.

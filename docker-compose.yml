@@ -27,6 +27,7 @@ services:
       - "3306:3306"
     environment:
       MYSQL_ROOT_PASSWORD: "1234"
+      TZ: America/Argentina/Buenos_Aires
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
@@ -80,6 +81,7 @@ services:
       MANAGEMENT__ENDPOINTS__WEB__EXPOSURE__INCLUDE: "health,info,metrics,prometheus"
       MANAGEMENT__ENDPOINT__PROMETHEUS__ENABLED: "true"
       MANAGEMENT__TRACING__SAMPLING__PROBABILITY: "1.0"
+      TZ: America/Argentina/Buenos_Aires
     depends_on:
       mysql:
         condition: service_healthy
@@ -105,6 +107,7 @@ services:
       MANAGEMENT__ENDPOINTS__WEB__EXPOSURE__INCLUDE: "health,info,metrics,prometheus"
       MANAGEMENT__ENDPOINT__PROMETHEUS__ENABLED: "true"
       MANAGEMENT__TRACING__SAMPLING__PROBABILITY: "1.0"
+      TZ: America/Argentina/Buenos_Aires
     depends_on:
       mysql:
         condition: service_healthy
@@ -129,6 +132,7 @@ services:
       SENDGRID_API_KEY: ${SENDGRID_API_KEY}
       TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID}
       TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN}
+      TZ: America/Argentina/Buenos_Aires
     depends_on:
       mysql:
         condition: service_healthy
@@ -156,6 +160,7 @@ services:
       MANAGEMENT__ENDPOINTS__WEB__EXPOSURE__INCLUDE: "health,info,metrics,prometheus"
       MANAGEMENT__ENDPOINT__PROMETHEUS__ENABLED: "true"
       MANAGEMENT__TRACING__SAMPLING__PROBABILITY: "1.0"
+      TZ: America/Argentina/Buenos_Aires
     depends_on:
       mysql:
         condition: service_healthy
@@ -185,6 +190,7 @@ services:
       MANAGEMENT__ENDPOINTS__WEB__EXPOSURE__INCLUDE: "health,info,metrics,prometheus"
       MANAGEMENT__ENDPOINT__PROMETHEUS__ENABLED: "true"
       MANAGEMENT__TRACING__SAMPLING__PROBABILITY: "1.0"
+      TZ: America/Argentina/Buenos_Aires
     depends_on:
       mongo:
         condition: service_healthy
@@ -209,15 +215,18 @@ services:
       LOGISTICAS_SERVICE_URL: http://donatrack-logisticas:8083
       INCENTIVOS_SERVICE_URL: http://donatrack-incentivos:8084
       NOTIFICACIONES_SERVICE_URL: http://donatrack-notificaciones:8085
+      MQTT_BROKER_URL: tcp://donatrack-mosquitto:1883
       LOGISTICAS_WS_URL: ${DONATRACK_LOGISTICA_WS_URL:-http://localhost:8083/ws-logistica}
       MANAGEMENT__ENDPOINTS__WEB__EXPOSURE__INCLUDE: "health,info,metrics,prometheus"
       MANAGEMENT__ENDPOINT__PROMETHEUS__ENABLED: "true"
       MANAGEMENT__TRACING__SAMPLING__PROBABILITY: "1.0"
+      TZ: America/Argentina/Buenos_Aires
     depends_on:
       - autenticacion-service
       - donaciones-service
       - logisticas-service
       - incentivos-service
+      - mosquitto
     restart: on-failure
 
   otel-collector:

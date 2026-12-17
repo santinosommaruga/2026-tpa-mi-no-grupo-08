@@ -353,8 +353,6 @@
     document.querySelectorAll("button.is-loading").forEach(function (b) { b.classList.remove("is-loading"); b.disabled = false; if (b.dataset.htmlOriginal) b.innerHTML = b.dataset.htmlOriginal; });
   });
 
-  // [data-carrusel="nombre"]: páginas de tarjetas que se pasan con las flechas.
-  // La página elegida se recuerda en la pestaña, así no se pierde al editar un camión o al recargarse la pantalla
   document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll("[data-carrusel]").forEach(function (carrusel) {
       var pista = carrusel.querySelector(".carrusel-pista");
@@ -367,7 +365,6 @@
 
       function marcar(n) {
         actual = Math.max(0, Math.min(n, paginas.length - 1));
-        // Las páginas que no se ven quedan fuera del teclado y del lector de pantalla
         paginas.forEach(function (p, i) { p.inert = i !== actual; });
         flechas.forEach(function (f) {
           var destino = actual + Number(f.getAttribute("data-carrusel-mover"));
@@ -385,7 +382,6 @@
       flechas.forEach(function (f) {
         f.addEventListener("click", function () { ir(actual + Number(f.getAttribute("data-carrusel-mover")), true); });
       });
-      // Deslizando con el dedo: se actualiza cuando la pista se queda quieta
       var espera;
       pista.addEventListener("scroll", function () {
         clearTimeout(espera);

@@ -232,4 +232,20 @@ public class DonacionSegmentadaRepositoryImplMemory implements DonacionSegmentad
                 .limit(limite)
                 .toList();
     }
+
+  @Override
+  public List<DonacionSegmentada> findByTipoEstadoDonacion(TipoEstadoDonacion estado, int pagina, int tamanio) {
+    return findByTipoEstadoDonacion(estado).stream()
+        .sorted(java.util.Comparator
+            .comparing(DonacionSegmentada::getFechaRegistro, java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder()))
+            .thenComparing(DonacionSegmentada::getId, java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())))
+        .skip((long) pagina * tamanio)
+        .limit(tamanio)
+        .toList();
+  }
+
+  @Override
+  public long countByTipoEstadoDonacion(TipoEstadoDonacion estado) {
+    return findByTipoEstadoDonacion(estado).size();
+  }
 }

@@ -66,4 +66,10 @@ public class PropuestaAsignacionRepositoryImplJPA implements PropuestaAsignacion
     public PropuestaAsignacion findByDonacionAsignada(Long idDonacionSegmentada) {
         return springDataRepository.findFirstByDonacionIdAndAsignadaTrueOrderByIdDesc(idDonacionSegmentada).orElse(null);
     }
+
+    @Override
+    public List<PropuestaAsignacion> findVigentesByDonaciones(List<Long> idsDonaciones) {
+        if (idsDonaciones == null || idsDonaciones.isEmpty()) return List.of();
+        return springDataRepository.findByVigenteTrueAndDonacionIdIn(idsDonaciones);
+    }
 }

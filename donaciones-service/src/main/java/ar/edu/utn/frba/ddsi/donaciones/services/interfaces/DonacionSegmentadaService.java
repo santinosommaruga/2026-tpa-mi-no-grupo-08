@@ -57,4 +57,5 @@ public interface DonacionSegmentadaService {
     void procesoMatchmaking();
     void asignarDonacionDePropuesta(Long idPropuesta);
     PropuestasDashboardResponse obtenerPropuestasParaDashboard();
+    PropuestasDashboardResponse obtenerPropuestasParaDashboard(int pagina, int tamanio);
 }

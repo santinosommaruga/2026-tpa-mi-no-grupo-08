@@ -281,46 +281,38 @@ public class AdminController {
     }
 
     @GetMapping("/asignacion")
-    public String asignacion(@RequestParam(required = false) Long idDonacion,
-                             @RequestParam(defaultValue = "0") int indice,
+    public String asignacion(@RequestParam(defaultValue = "0") int indice,
                              Model model) {
         model.addAttribute("titulo", "Asignación de Donaciones");
         model.addAttribute("paginaActiva", "asignacion");
         try {
-            PropuestasDashboardResponseDTO dashboard = donacionesService.donacionesPendientesAsignacion();
+            // Se pide de a una donación por vez (una "página" de tamaño 1): el servidor devuelve solo esa
+            // donación y el total, en lugar de todas las pendientes
+            PropuestasDashboardResponseDTO dashboard =
+                donacionesService.donacionesPendientesAsignacion(Math.max(0, indice), 1);
             List<DonacionPendienteAsignacionDTO> pendientes =
                 (dashboard != null && dashboard.donacionesPendientes() != null)
                     ? dashboard.donacionesPendientes()
                     : List.of();
+            long totalPendientes = dashboard != null ? dashboard.totalDonacionesPendientes() : 0;
 
-            model.addAttribute("pendientes", pendientes);
-            model.addAttribute("totalPendientes", pendientes.size());
+            model.addAttribute("totalPendientes", totalPendientes);
 
             if (!pendientes.isEmpty()) {
-                int indiceActual = Math.max(0, Math.min(indice, pendientes.size() - 1));
-                if (idDonacion != null) {
-                    for (int i = 0; i < pendientes.size(); i++) {
-                        if (idDonacion.equals(pendientes.get(i).idDonacionSegmentada())) {
-                            indiceActual = i;
-                            break;
-                        }
-                    }
-                }
-                DonacionPendienteAsignacionDTO donacionActual = pendientes.get(indiceActual);
+                DonacionPendienteAsignacionDTO donacionActual = pendientes.get(0);
                 model.addAttribute("donacionActual", donacionActual);
-                model.addAttribute("indiceActual", indiceActual);
+                model.addAttribute("indiceActual", dashboard.pagina());
                 model.addAttribute("propuestaSeleccionada", primeraPropuesta(donacionActual));
             }
         } catch (ApiException | ServicioNoDisponibleException e) {
             model.addAttribute("errorServicio", e.getMessage());
-            model.addAttribute("pendientes", List.of());
             model.addAttribute("totalPendientes", 0);
         }
         return "admin/asignacion";
     }
 
     @PostMapping("/asignacion/generar")
-    public String generarAsignacion(@RequestParam(required = false) Long idDonacion,
+    public String generarAsignacion(@RequestParam(defaultValue = "0") int indice,
                                     RedirectAttributes redirectAttributes) {
         try {
             PropuestasDashboardResponseDTO resultado = donacionesService.generarAsignacion();
@@ -338,9 +330,7 @@ public class AdminController {
             redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
             redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
         }
-        return idDonacion != null
-            ? "redirect:/admin/asignacion?idDonacion=" + idDonacion
-            : "redirect:/admin/asignacion";
+        return "redirect:/admin/asignacion?indice=" + Math.max(0, indice);
     }
 
     private long contarPropuestas(PropuestasDashboardResponseDTO resultado) {
@@ -477,7 +467,6 @@ public class AdminController {
         return "redirect:/admin/camiones";
     }
 
-    // Dos filas de 3 tarjetas por página del carrusel
     private static final int CAMIONES_POR_PAGINA = 6;
 
     private String vistaCamiones(Model model) {

@@ -31,7 +31,6 @@ public class LandingController {
 
     @GetMapping({"/", "/index"})
     public String landing(Model model, Authentication authentication, HttpSession session) {
-        // 1. La landing la ven todos. Si hay sesión, cambia los botones de registro por "Ir a mi panel".
         model.addAttribute("logueado", isUserAuthenticated(authentication, session));
 
         // 2. Cargar datos públicos de métricas y donaciones destacadas
@@ -64,7 +63,6 @@ public class LandingController {
         return "index"; // Renderiza src/main/resources/templates/index.html
     }
 
-    // Botón "Ir a mi panel": lleva al panel que corresponde según el rol
     @GetMapping("/panel")
     public String panel(Authentication authentication, HttpSession session) {
         return getRedirectForLoggedInUser(authentication, session);

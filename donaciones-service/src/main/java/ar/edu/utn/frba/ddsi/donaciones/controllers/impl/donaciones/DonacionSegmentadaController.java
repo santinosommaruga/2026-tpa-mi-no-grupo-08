@@ -68,9 +68,14 @@ public class DonacionSegmentadaController {
         return service.findByEstadoEntrega(estado, fechaInicio, fechaFin);
     }
 
+    // Sin parámetros devuelve todas las pendientes (compatibilidad). Con pagina/tamanio devuelve solo esa página
     @GetMapping("/propuestas-asignacion")
-    public PropuestasDashboardResponse findPropuestasDeAsignacion() {
-        return service.obtenerPropuestasParaDashboard();
+    public PropuestasDashboardResponse findPropuestasDeAsignacion(@RequestParam(required = false) Integer pagina,
+                                                                  @RequestParam(required = false) Integer tamanio) {
+        if (pagina == null && tamanio == null) {
+            return service.obtenerPropuestasParaDashboard();
+        }
+        return service.obtenerPropuestasParaDashboard(pagina != null ? pagina : 0, tamanio != null ? tamanio : 10);
     }
 
     @PatchMapping("/propuestas-asignacion/{idPropuesta}")

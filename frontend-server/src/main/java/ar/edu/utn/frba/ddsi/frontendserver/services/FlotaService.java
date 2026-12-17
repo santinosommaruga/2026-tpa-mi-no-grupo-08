@@ -74,7 +74,6 @@ public class FlotaService {
         return rutas.stream().filter(RutaDTO::enCurso).toList();
     }
 
-    // Parte una lista en páginas para el carrusel de la flota
     public <T> List<List<T>> enPaginas(List<T> lista, int porPagina) {
         List<List<T>> paginas = new ArrayList<>();
         for (int desde = 0; desde < lista.size(); desde += porPagina) {

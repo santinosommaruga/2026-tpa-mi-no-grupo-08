@@ -10,11 +10,10 @@ html, body {
 }
 
 html {
-  scroll-padding-top: calc(var(--topbar-h) + var(--space-3)); /* los links a secciones no quedan tapados por la barra */
+  scroll-padding-top: calc(var(--topbar-h) + var(--space-3));
 }
 
 body {
-  /* Evita desbordamiento horizontal en mobile. Solo en body: si también está en html, la barra superior no queda fija */
   overflow-x: hidden;
   font-family: var(--font-sans);
   background-color: var(--color-bg);
@@ -301,12 +300,10 @@ a:hover {
   position: relative;
 }
 
-/* Botón ☰ del menú lateral: app.css lo muestra en pantallas chicas, solo en las páginas que tienen menú */
 .icon-btn.menu-toggle {
   display: none;
 }
 
-/* Separa los idiomas: el elegido y el que tiene el mouse encima no se pegan en un solo bloque */
 .lang-dropdown .dropdown-item + .dropdown-item {
   margin-top: var(--space-1);
 }
@@ -1030,7 +1027,6 @@ a:hover {
 }
 
 @media (max-width: 480px) {
-  /* La barra queda fija: los botones van en un renglón para que no tape tanta pantalla */
   .public-topbar {
     padding: 6px var(--space-4);
     gap: 4px;

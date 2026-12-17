@@ -100,4 +100,12 @@ public class PropuestaAsignacionRepositoryImplMemory implements PropuestaAsignac
     public PropuestaAsignacion findByDonacionAsignada(Long idDonacionSegmentada) {
         return null;
     }
+
+    @Override
+    public List<PropuestaAsignacion> findVigentesByDonaciones(List<Long> idsDonaciones) {
+        if (idsDonaciones == null || idsDonaciones.isEmpty()) return List.of();
+        return findByVigenteTrue().stream()
+            .filter(p -> p.getDonacion() != null && idsDonaciones.contains(p.getDonacion().getId()))
+            .toList();
+    }
 }

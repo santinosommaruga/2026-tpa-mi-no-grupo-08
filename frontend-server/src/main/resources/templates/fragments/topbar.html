@@ -24,7 +24,6 @@
                 </a>
             </li>
         </ul>
-        <!-- Si está logueado y mira una página de afuera del panel (ej: la landing): botón para volver -->
         <ul th:if="${page != null and (session.username != null or (#authentication != null and #authentication.name != 'anonymousUser'))}" class="topbar-center-guest-nav">
             <li>
                 <a class="cta btn-nav-primary" href="/panel" th:href="@{/panel}" data-i18n="nav_panel">Ir a mi panel</a>

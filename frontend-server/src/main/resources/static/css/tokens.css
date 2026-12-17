@@ -186,7 +186,6 @@
   --color-info-bg:      #082f49;
   --color-info-text:    #7dd3fc;
 
-  /* Etiquetas de estado con colores propios (el resto ya sale de los de arriba) */
   --state-lista-bg:      #500724;
   --state-lista-text:    #f9a8d4;
   --state-traslado-bg:   #431407;

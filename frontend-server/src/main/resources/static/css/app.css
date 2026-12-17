@@ -1112,13 +1112,11 @@ fieldset legend { font-size: var(--text-sm); font-weight: var(--weight-medium); 
 .truck-card dt { color: var(--color-text-2); }
 .truck-card dd { margin: 0; font-weight: var(--weight-medium); }
 
-/* Carrusel por páginas (flota): se desliza con las flechas o con el dedo */
 .carrusel-pista {
   display: flex;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  /* aire para que no se corten las sombras de las tarjetas */
   margin: calc(-1 * var(--space-2));
 }
 .carrusel-pista::-webkit-scrollbar { display: none; }
@@ -1320,7 +1318,7 @@ fieldset legend { font-size: var(--text-sm); font-weight: var(--weight-medium); 
     top: 0; bottom: 0; left: 0;
     width: min(300px, 84vw);
     transform: translateX(-105%);
-    visibility: hidden; /* cerrado no se puede enfocar con el teclado */
+    visibility: hidden;
     transition: transform var(--dur-med) var(--ease), visibility var(--dur-med);
     box-shadow: var(--shadow-lg);
     overflow-y: auto;
@@ -1346,11 +1344,10 @@ fieldset legend { font-size: var(--text-sm); font-weight: var(--weight-medium); 
 }
 
 @media (max-width: 720px) {
-  html { scroll-padding-top: 120px; } /* en celular la barra pública ocupa dos renglones */
+  html { scroll-padding-top: 120px; }
   .topbar { padding: 0 var(--space-2); gap: var(--space-1); }
   .topbar .brand { font-size: var(--text-base); padding: 0 var(--space-1); }
   .topbar .role-chip { display: none; }
-  /* Panel: ☰, marca y botones en un solo renglón */
   body:has(.sidebar) .topbar { flex-wrap: nowrap; }
   body:has(.sidebar) .topbar-center,
   body:has(.sidebar) #current-lang-code { display: none; }

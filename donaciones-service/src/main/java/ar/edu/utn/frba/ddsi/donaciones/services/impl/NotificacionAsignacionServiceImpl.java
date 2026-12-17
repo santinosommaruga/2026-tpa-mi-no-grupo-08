@@ -15,6 +15,8 @@ import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.RepresentanteRepo
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.NotificacionAsignacionService;
 import org.springframework.stereotype.Service;
 import java.util.stream.Collectors;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
+import java.util.List;
 
 @Service
 public class NotificacionAsignacionServiceImpl implements NotificacionAsignacionService {
@@ -32,23 +34,14 @@ public class NotificacionAsignacionServiceImpl implements NotificacionAsignacion
   }
 
   @Override
-  public void notificarEntidad(DonacionSegmentada donacion, EntidadBeneficiaria entidad) {
-    Long representanteId = entidad.getRepresentantes().stream()
-        .map(Representante::getId)
-        .findFirst()
-        .orElseThrow(() -> new RuntimeException("La entidad no tiene representantes"));
-    Representante representante = representanteRepository.findByID(representanteId);
-    // TODO: Dejá esta versión con el stream, porque ahora es un List<Contacto> y sino no lo puedo meter en el ORM
-    Contacto contacto = representante.getContactos()
-        .stream()
-        .filter(c -> c != null && c.isPreferido())
-        .findFirst()
-        .orElseGet(() -> representante.getContactos()
-            .stream()
-            .filter(c -> c != null)
-            .findFirst()
-            .orElseThrow(() -> new RuntimeException("El representante no tiene contactos")));
+  public void validarContactos(DonacionSegmentada donacion, EntidadBeneficiaria entidad) {
+    elegirContactoEntidad(entidad);
+    elegirContactoDonante(donacion);
+  }
 
+  @Override
+  public void notificarEntidad(DonacionSegmentada donacion, EntidadBeneficiaria entidad) {
+    Contacto contacto = elegirContactoEntidad(entidad);
     String detalleBienes = construirDetalleBienes(donacion);
 
     String mensaje = String.format("Se le asignó una donación con los siguientes ítems: %s.", detalleBienes);
@@ -63,23 +56,51 @@ public class NotificacionAsignacionServiceImpl implements NotificacionAsignacion
 
   @Override
   public void notificarDonante(DonacionSegmentada donacion, EntidadBeneficiaria entidad) {
-    Donante donante = donanteRepository.findByID(donacion.getDonante().getId());
-    // TODO: Dejá esta versión con el stream, porque ahora es un List<Contacto> y sino no lo puedo meter en el ORM
-    Contacto contacto = donante.getContactos()
-        .stream()
-        .filter(c -> c != null && c.isPreferido())
-        .findFirst()
-        .orElseGet(() -> donante.getContactos()
-            .stream()
-            .filter(c -> c != null)
-            .findFirst()
-            .orElseThrow(() -> new RuntimeException("El donante no tiene contactos")));
+    Contacto contacto = elegirContactoDonante(donacion);
     notificacionPublisher.publicar(new NotificacionRequest(
         contacto.getContacto(),
         "Tu donación fue asignada a " + entidad.getRazonSocial(),
         obtenerMedio(contacto),
         TipoNotificacion.DONACION_RECIBIDA
     ));
+  }
+
+  /**
+   * Contacto al que se avisa a la entidad: el del primer representante que tenga alguno
+   * (prefiriendo el marcado como preferido). Si la entidad no tiene representantes o ninguno
+   * tiene contactos, no se puede asignar la donación y se informa con un error de negocio (400).
+   */
+  private Contacto elegirContactoEntidad(EntidadBeneficiaria entidad) {
+    String nombreEntidad = entidad != null ? entidad.getRazonSocial() : "la entidad";
+    if (entidad == null || entidad.getRepresentantes() == null || entidad.getRepresentantes().isEmpty()) {
+      throw new BusinessException("No se puede asignar la donación: la entidad " + nombreEntidad
+          + " no tiene representantes cargados. Cargá un representante con al menos un contacto.");
+    }
+    List<Contacto> contactos = entidad.getRepresentantes().stream()
+        .map(Representante::getId)
+        .map(id -> representanteRepository.findByID(id))
+        .filter(representante -> representante != null && representante.getContactos() != null)
+        .flatMap(representante -> representante.getContactos().stream())
+        .filter(c -> c != null)
+        .toList();
+    return elegirPreferido(contactos, "No se puede asignar la donación: la entidad " + nombreEntidad
+        + " no tiene contactos cargados. Cargá al menos un contacto para poder avisarle.");
+  }
+
+  private Contacto elegirContactoDonante(DonacionSegmentada donacion) {
+    Donante donante = donacion.getDonante() != null ? donanteRepository.findByID(donacion.getDonante().getId()) : null;
+    if (donante == null || donante.getContactos() == null) {
+      throw new BusinessException("No se puede asignar la donación: el donante no tiene contactos cargados.");
+    }
+    List<Contacto> contactos = donante.getContactos().stream().filter(c -> c != null).toList();
+    return elegirPreferido(contactos, "No se puede asignar la donación: el donante no tiene contactos cargados.");
+  }
+
+  private Contacto elegirPreferido(List<Contacto> contactos, String mensajeSiVacio) {
+    if (contactos.isEmpty()) {
+      throw new BusinessException(mensajeSiVacio);
+    }
+    return contactos.stream().filter(Contacto::isPreferido).findFirst().orElse(contactos.get(0));
   }
 
   private MedioNotificacion obtenerMedio(Contacto contacto) {

@@ -16,6 +16,9 @@ public interface PropuestaAsignacionRepository {
 
     List<PropuestaAsignacion> findByVigenteTrue();
 
+    // Solo las vigentes de las donaciones indicadas (para armar una página del dashboard sin traer todas)
+    List<PropuestaAsignacion> findVigentesByDonaciones(List<Long> idsDonaciones);
+
     PropuestaAsignacion save(PropuestaAsignacion propuesta);
 
     List<PropuestaAsignacion> saveAll(List<PropuestaAsignacion> propuestasAPersistir);

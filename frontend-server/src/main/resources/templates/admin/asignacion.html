@@ -89,7 +89,7 @@
             </p>
           </div>
           <form th:action="@{/admin/asignacion/generar}" method="post">
-            <input type="hidden" name="idDonacion" th:value="${donacionActual.idDonacionSegmentada}">
+            <input type="hidden" name="indice" th:value="${indiceActual}">
             <button class="btn btn-outline" type="submit" title="Vuelve a ejecutar los algoritmos de matchmaking">
               <span aria-hidden="true">↻</span> Volver a ejecutar
             </button>

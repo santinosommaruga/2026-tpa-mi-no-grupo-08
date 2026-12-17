@@ -227,6 +227,13 @@ public class DonacionesClient extends ApiClient {
         .body(PropuestasDashboardResponseDTO.class));
   }
 
+  // Una página de donaciones pendientes de asignación (pagina base 0), sin traer todas
+  public PropuestasDashboardResponseDTO propuestasDeAsignacion(int pagina, int tamanio) {
+    return llamar(() -> http.get().uri("/donaciones/segmentadas/propuestas-asignacion?pagina={p}&tamanio={t}", pagina, tamanio)
+        .headers(this::auth).retrieve()
+        .body(PropuestasDashboardResponseDTO.class));
+  }
+
   // ---- Necesidades ----
 
   public List<NecesidadDTO> necesidades() {

@@ -59,7 +59,6 @@ public class SecurityConfig {
                 .formLogin(form -> form
                         .loginPage("/login")
                         .successHandler((request, response, authentication) -> {
-                            // Entró desde el link al mapa del mail: después del login vuelve a ese mapa
                             SavedRequest pedidoGuardado = new HttpSessionRequestCache().getRequest(request, response);
                             if (pedidoGuardado != null && pedidoGuardado.getRedirectUrl().contains("/mapa/")) {
                                 response.sendRedirect(pedidoGuardado.getRedirectUrl());
