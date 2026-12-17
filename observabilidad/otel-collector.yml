@@ -9,8 +9,15 @@ receivers:
 exporters:
   prometheus:
     endpoint: "0.0.0.0:8889"
-  debug:
-    verbosity: basic
+  # Trazas a Tempo, por OTLP gRPC dentro de la red de Docker (sin TLS: no sale de la VM)
+  otlp_grpc/tempo:
+    endpoint: donatrack-tempo:4317
+    tls:
+      insecure: true
+  # Logs a Loki, que acepta OTLP nativo: service.name queda como etiqueta service_name
+  # y el trace_id como structured metadata
+  otlp_http/loki:
+    endpoint: http://donatrack-loki:3100/otlp
 
 processors:
   batch:
@@ -24,8 +31,8 @@ service:
     traces:
       receivers: [otlp]
       processors: [batch]
-      exporters: [debug]
+      exporters: [otlp_grpc/tempo]
     logs:
       receivers: [otlp]
       processors: [batch]
-      exporters: [debug]
+      exporters: [otlp_http/loki]

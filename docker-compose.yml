@@ -221,7 +221,7 @@ services:
     restart: on-failure
 
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:latest
+    image: otel/opentelemetry-collector-contrib:0.166.0
     container_name: donatrack-otel-collector
     volumes:
       - ./observabilidad/otel-collector.yml:/etc/otelcol-contrib/config.yaml
@@ -256,7 +256,29 @@ services:
       - prometheus
     restart: unless-stopped
 
+  # Loki (logs) y Tempo (trazas): los alimenta el otel-collector y los consulta Grafana.
+  # Sin "ports" a propósito: solo se usan dentro de la red de Docker, no quedan expuestos a internet
+  loki:
+    image: grafana/loki:3.5.0
+    container_name: donatrack-loki
+    command: -config.file=/etc/loki/loki.yml
+    volumes:
+      - ./observabilidad/loki.yml:/etc/loki/loki.yml
+      - loki-data:/loki
+    restart: unless-stopped
+
+  tempo:
+    image: grafana/tempo:2.8.1
+    container_name: donatrack-tempo
+    command: -config.file=/etc/tempo/tempo.yml
+    volumes:
+      - ./observabilidad/tempo.yml:/etc/tempo/tempo.yml
+      - tempo-data:/var/tempo
+    restart: unless-stopped
+
 volumes:
   mysql-data:
   mongo-data:
   grafana-data:
+  loki-data:
+  tempo-data:

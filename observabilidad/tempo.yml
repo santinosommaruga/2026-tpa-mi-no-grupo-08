@@ -1,0 +1,28 @@
+# Tempo: guarda las trazas que le manda el OpenTelemetry Collector y se las da a Grafana.
+# Un solo proceso con almacenamiento en disco local (alcanza para el TP; en producción iría a un bucket S3/GCS)
+stream_over_http_enabled: true
+
+server:
+  http_listen_port: 3200   # API que consulta Grafana
+
+distributor:
+  receivers:
+    otlp:
+      protocols:
+        grpc:
+          endpoint: 0.0.0.0:4317   # acá escribe el collector (solo red interna de Docker)
+
+ingester:
+  max_block_duration: 5m   # cada 5 minutos baja a disco las trazas que tiene en memoria
+
+compactor:
+  compaction:
+    block_retention: 72h   # se borran las trazas de más de 3 días: la VM es compartida y el disco es chico
+
+storage:
+  trace:
+    backend: local
+    wal:
+      path: /var/tempo/wal
+    local:
+      path: /var/tempo/blocks
