@@ -37,19 +37,20 @@
         </fieldset>
 
         <!-- Persona Humana -->
-        <div id="adm-humana">
+        <div id="adm-humana" th:hidden="${donanteForm.tipoDonante == 'JURIDICO'}">
           <div class="form-grid">
             <div class="field">
               <label for="rd-nombre">Nombre <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="rd-nombre" type="text" th:field="*{nombre}" placeholder="Ej: Ana">
+              <input class="input" id="rd-nombre" type="text" th:field="*{nombre}" placeholder="Ej: Ana" maxlength="100">
             </div>
             <div class="field">
               <label for="rd-apellido">Apellido <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="rd-apellido" type="text" th:field="*{apellido}" placeholder="Ej: García">
+              <input class="input" id="rd-apellido" type="text" th:field="*{apellido}" placeholder="Ej: García" maxlength="100">
             </div>
             <div class="field">
               <label for="rd-doc">Nro. Documento <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="rd-doc" type="text" inputmode="numeric" th:field="*{documento}" placeholder="Ej: 12345678">
+              <input class="input" id="rd-doc" type="text" inputmode="numeric" th:field="*{documento}" placeholder="Ej: 12345678"
+                     required minlength="7" maxlength="8" pattern="[0-9]{7,8}" title="Ingresá un DNI de 7 u 8 números, sin puntos." autocomplete="off">
             </div>
             <div class="field">
               <label for="rd-genero">Género</label>
@@ -61,16 +62,15 @@
               </select>
             </div>
             <div class="field">
-              <label for="rd-dir">Dirección</label>
-              <input class="input" id="rd-dir" type="text" th:field="*{direccion}" placeholder="Ej: Av. Corrientes 1234">
-            </div>
-            <div class="field">
               <label for="rd-email">Correo electrónico <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="rd-email" type="email" th:field="*{mail}" placeholder="Ej: ana@email.com">
+              <input class="input" id="rd-email" type="email" th:field="*{mail}" placeholder="Ej: ana@email.com"
+                     required minlength="6" maxlength="254" aria-describedby="rd-email-error">
+              <p class="error-msg" id="rd-email-error" aria-live="polite"></p>
             </div>
             <div class="field">
               <label for="rd-tel">Teléfono <span class="text-muted">(Opcional)</span></label>
-              <input class="input" id="rd-tel" type="tel" th:field="*{telefono}" placeholder="Ej: +54 9 11 1234-5678">
+              <input class="input" id="rd-tel" type="tel" inputmode="numeric" th:field="*{telefono}" placeholder="Ej: 1155551234"
+                     minlength="10" maxlength="10" pattern="[0-9]{10}" title="Ingresá exactamente 10 dígitos, sin símbolos." autocomplete="off">
             </div>
           </div>
         </div>
@@ -85,7 +85,8 @@
             <div class="field">
               <label for="rj-cuit">CUIT <span class="req" aria-hidden="true">*</span></label>
               <input class="input" id="rj-cuit" type="text" inputmode="numeric" name="documento"
-                     th:value="*{documento}" placeholder="Ej: 30123456789">
+                     th:value="*{documento}" placeholder="Ej: 30123456789" required minlength="11" maxlength="11"
+                     pattern="[0-9]{11}" title="Ingresá un CUIT de 11 números, sin guiones." autocomplete="off">
             </div>
             <div class="field">
               <label for="rj-tipo">Tipo</label>
@@ -103,13 +104,30 @@
             </div>
             <div class="field">
               <label for="rj-email">Correo electrónico <span class="req" aria-hidden="true">*</span></label>
-              <input class="input" id="rj-email" type="email" th:field="*{mail}" placeholder="Ej: contacto@empresa.com">
+              <input class="input" id="rj-email" type="email" th:field="*{mail}" placeholder="Ej: contacto@empresa.com"
+                     required minlength="6" maxlength="254" aria-describedby="rj-email-error">
+              <p class="error-msg" id="rj-email-error" aria-live="polite"></p>
             </div>
             <div class="field">
               <label for="rj-tel">Teléfono <span class="text-muted">(Opcional)</span></label>
-              <input class="input" id="rj-tel" type="tel" th:field="*{telefono}" placeholder="Ej: +54 11 5555-5555">
+              <input class="input" id="rj-tel" type="tel" inputmode="numeric" th:field="*{telefono}" placeholder="Ej: 1155551234"
+                     minlength="10" maxlength="10" pattern="[0-9]{10}" title="Ingresá exactamente 10 dígitos, sin símbolos." autocomplete="off">
             </div>
           </div>
+        </div>
+
+        <div class="field full" id="direccion-donante-wrap">
+          <label for="rd-dir">Dirección</label>
+        <div style="display:flex;gap:var(--space-2)">
+          <input class="input" id="rd-dir" type="text" th:field="*{direccion}" placeholder="Ej: Medrano 951, CABA"
+                 autocomplete="street-address" maxlength="200" aria-controls="rd-dir-sugerencias" style="flex:1">
+          <button class="btn btn-outline" type="button" id="rd-buscar-dir">🔍 Buscar en el mapa</button>
+        </div>
+          <div id="rd-dir-sugerencias" role="listbox" aria-label="Direcciones sugeridas" hidden
+               style="max-height:180px;overflow-y:auto;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);"></div>
+          <p class="hint" id="rd-dir-estado" aria-live="polite">Elegí una sugerencia o mové el marcador en el mapa.</p>
+          <div id="rd-mapa-ubicacion" class="map-frame" style="min-height:320px;border-radius:var(--radius-md);z-index:1"
+               role="region" aria-label="Vista previa e interacción de la dirección del donante"></div>
         </div>
 
         <!-- Medio de contacto preferido -->
@@ -138,6 +156,318 @@
           <button class="btn btn-primary" type="submit">＋ Registrar donante</button>
         </div>
       </form>
+
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+      <script>
+        (function () {
+          var addressInput = document.getElementById('rd-dir');
+          var suggestions = document.getElementById('rd-dir-sugerencias');
+          var status = document.getElementById('rd-dir-estado');
+          var mapElement = document.getElementById('rd-mapa-ubicacion');
+          if (!addressInput || !suggestions || !mapElement || typeof L === 'undefined') return;
+
+          var map = L.map(mapElement).setView([-34.6037, -58.3816], 12);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          }).addTo(map);
+          var marker = L.marker([-34.6037, -58.3816], { draggable: true }).addTo(map);
+          var searchTimer;
+          var requestController;
+
+          function getShortAddress(result, fallback) {
+            var address = result.address || {};
+            var street = address.road || address.pedestrian || address.residential || address.street || '';
+            var fallbackNumber = (fallback || '').match(/\b\d+[a-zA-Z]?\b/);
+            var number = address.house_number || (fallbackNumber ? fallbackNumber[0] : '');
+            var city = address.city || address.town || address.village || address.municipality || '';
+            var normalizedCity = city.toLowerCase();
+            var locality = normalizedCity === 'buenos aires' || normalizedCity === 'ciudad autónoma de buenos aires' ? 'CABA'
+              : city || address.city_district || address.suburb || address.county || '';
+            var streetAndNumber = [street, number].filter(Boolean).join(' ');
+            if (streetAndNumber && locality) return streetAndNumber + ', ' + locality;
+            return streetAndNumber || fallback || result.name || result.display_name || '';
+          }
+
+          function setLocation(result, query) {
+            var lat = Number(result.lat);
+            var lon = Number(result.lon);
+            if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+            marker.setLatLng([lat, lon]);
+            map.setView([lat, lon], 16);
+            addressInput.value = getShortAddress(result, query || addressInput.value);
+            suggestions.hidden = true;
+            suggestions.replaceChildren();
+            status.textContent = 'Ubicación seleccionada. Podés ajustar el marcador en el mapa.';
+          }
+
+          function searchAddress(query, selectFirstResult) {
+            if (requestController) requestController.abort();
+            if (query.trim().length < 3) {
+              suggestions.hidden = true;
+              status.textContent = 'Ingresá al menos 3 caracteres para buscar.';
+              return;
+            }
+            requestController = new AbortController();
+            status.textContent = 'Buscando direcciones…';
+            var params = new URLSearchParams({
+              format: 'jsonv2',
+              addressdetails: '1',
+              limit: '5',
+              countrycodes: 'ar',
+              q: query + ', Argentina'
+            });
+            fetch('https://nominatim.openstreetmap.org/search?' + params.toString(), {
+              signal: requestController.signal,
+              headers: { 'Accept': 'application/json' }
+            }).then(function (response) {
+              if (!response.ok) throw new Error('No se pudo consultar el servicio de direcciones.');
+              return response.json();
+            }).then(function (results) {
+              suggestions.replaceChildren();
+              if (!results.length) {
+                suggestions.hidden = true;
+                status.textContent = 'No se encontraron direcciones. Probá con calle y altura.';
+                return;
+              }
+              if (selectFirstResult) {
+                setLocation(results[0], query);
+                return;
+              }
+              results.forEach(function (result) {
+                var option = document.createElement('button');
+                option.type = 'button';
+                option.setAttribute('role', 'option');
+                option.className = 'btn btn-outline';
+                option.style.cssText = 'display:block;width:100%;text-align:left;border:0;border-radius:0;';
+                option.textContent = getShortAddress(result, query);
+                option.addEventListener('click', function () { setLocation(result, query); });
+                suggestions.appendChild(option);
+              });
+              suggestions.hidden = false;
+              status.textContent = 'Seleccioná una de las direcciones sugeridas.';
+            }).catch(function (error) {
+              if (error.name !== 'AbortError') {
+                console.error('Error al buscar direcciones:', error);
+                status.textContent = 'No se pudieron cargar las sugerencias. Verificá la conexión e intentá nuevamente.';
+              }
+            });
+          }
+
+          addressInput.addEventListener('input', function () {
+            window.clearTimeout(searchTimer);
+            searchTimer = window.setTimeout(function () { searchAddress(addressInput.value); }, 1000);
+          });
+          var searchButton = document.getElementById('rd-buscar-dir');
+          if (searchButton) {
+            searchButton.addEventListener('click', function () {
+              searchAddress(addressInput.value, true);
+            });
+          }
+          if (addressInput.value.trim()) searchAddress(addressInput.value, true);
+          addressInput.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') suggestions.hidden = true;
+            if (event.key === 'Enter' && !suggestions.hidden) {
+              event.preventDefault();
+              var firstOption = suggestions.querySelector('[role="option"]');
+              if (firstOption) firstOption.click();
+            }
+          });
+          document.addEventListener('click', function (event) {
+            if (event.target !== addressInput && !suggestions.contains(event.target)) suggestions.hidden = true;
+          });
+          function updateAddressFromMap(lat, lon) {
+            fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + lat +
+              '&lon=' + lon + '&zoom=18&addressdetails=1')
+              .then(function (response) {
+                if (!response.ok) throw new Error('No se pudo resolver la dirección del marcador.');
+                return response.json();
+              })
+              .then(function (result) {
+                var shortAddress = getShortAddress(result);
+                if (shortAddress) {
+                  addressInput.value = shortAddress;
+                  status.textContent = 'Dirección actualizada desde el marcador.';
+                } else {
+                  status.textContent = 'No se encontró una dirección para esa ubicación.';
+                }
+              })
+              .catch(function (error) {
+                console.error('Error al obtener la dirección del mapa:', error);
+                status.textContent = 'No se pudo obtener la dirección del mapa. Podés ingresarla manualmente.';
+              });
+          }
+
+          marker.on('dragend', function () {
+            var position = marker.getLatLng();
+            updateAddressFromMap(position.lat, position.lng);
+          });
+          map.on('click', function (event) {
+            marker.setLatLng(event.latlng);
+            map.setView(event.latlng, 16);
+            updateAddressFromMap(event.latlng.lat, event.latlng.lng);
+          });
+        })();
+
+        (function () {
+          function restrictInput(input, isAllowed, filterValue) {
+            input.addEventListener('beforeinput', function (event) {
+              if (event.data && !isAllowed(event.data)) event.preventDefault();
+            });
+            input.addEventListener('input', function () {
+              input.value = filterValue(input.value);
+            });
+            input.value = filterValue(input.value);
+          }
+
+          var phoneInputs = [document.getElementById('rd-tel'), document.getElementById('rj-tel')].filter(Boolean);
+          phoneInputs.forEach(function (input) {
+            restrictInput(input, function (value) { return /^\d+$/.test(value); }, function (value) {
+              return value.replace(/\D/g, '').slice(0, 10);
+            });
+          });
+
+          var nameInputs = [document.getElementById('rd-nombre'), document.getElementById('rd-apellido')].filter(Boolean);
+          nameInputs.forEach(function (input) {
+            restrictInput(input, function (value) { return /^[\p{L}\p{M}\s'-]+$/u.test(value); }, function (value) {
+              return value.replace(/[^\p{L}\p{M}\s'-]/gu, '');
+            });
+          });
+
+          var documentInputs = [document.getElementById('rd-doc'), document.getElementById('rj-cuit')].filter(Boolean);
+          documentInputs.forEach(function (input) {
+            restrictInput(input, function (value) { return /^\d+$/.test(value); }, function (value) {
+              var maxLength = input.id === 'rj-cuit' ? 11 : 8;
+              return value.replace(/\D/g, '').slice(0, maxLength);
+            });
+          });
+
+          var donorSections = [document.getElementById('adm-humana'), document.getElementById('adm-juridica')].filter(Boolean);
+          var donorEmailInputs = [document.getElementById('rd-email'), document.getElementById('rj-email')].filter(Boolean);
+          function updateEmailValidation(input, force) {
+            var field = input.closest('.field');
+            var error = field.querySelector('.error-msg');
+            if (input.disabled) {
+              field.classList.remove('has-error');
+              input.removeAttribute('aria-invalid');
+              error.textContent = '';
+              return;
+            }
+
+            var touched = force || input.dataset.emailTouched === 'true';
+            var message = '';
+            if (touched && input.required && !input.value.trim()) {
+              message = 'Ingresá un correo electrónico.';
+            } else if (touched && input.value && (input.validity.typeMismatch || input.validity.tooShort)) {
+              message = 'Ingresá un correo válido (ej.: nombre@dominio.com), sin espacios ni comas.';
+            }
+            field.classList.toggle('has-error', Boolean(message));
+            if (message) {
+              input.setAttribute('aria-invalid', 'true');
+            } else {
+              input.removeAttribute('aria-invalid');
+            }
+            error.textContent = message;
+          }
+
+          donorEmailInputs.forEach(function (input) {
+            input.addEventListener('input', function () {
+              input.dataset.emailTouched = 'true';
+              updateEmailValidation(input, false);
+            });
+            input.addEventListener('blur', function () {
+              input.dataset.emailTouched = 'true';
+              updateEmailValidation(input, false);
+            });
+          });
+
+          function updateRequiredDonorFields() {
+            donorSections.forEach(function (section) {
+              var isVisible = !section.hidden && window.getComputedStyle(section).display !== 'none';
+              section.querySelectorAll('#rd-doc, #rd-email, #rj-cuit, #rj-email').forEach(function (input) {
+                input.required = isVisible;
+              });
+            });
+            donorEmailInputs.forEach(function (input) {
+              updateEmailValidation(input, false);
+            });
+          }
+          updateRequiredDonorFields();
+          document.addEventListener('change', updateRequiredDonorFields);
+          if (window.MutationObserver) {
+            var observer = new MutationObserver(updateRequiredDonorFields);
+            donorSections.forEach(function (section) {
+              observer.observe(section, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+            });
+          }
+
+          var donorForm = document.querySelector('form[action*="/admin/donantes"]');
+          if (donorForm) {
+            donorForm.addEventListener('submit', function (event) {
+              donorEmailInputs.forEach(function (input) {
+                updateEmailValidation(input, true);
+              });
+              if (!donorForm.checkValidity()) {
+                event.preventDefault();
+                donorForm.reportValidity();
+              }
+            });
+          }
+
+          document.addEventListener('DOMContentLoaded', function () {
+            var donationForm = Array.prototype.find.call(document.querySelectorAll('form'), function (form) {
+              return /registrar donaci[oó]n/i.test(form.textContent || '');
+            });
+            if (!donationForm) return;
+            donationForm.querySelectorAll('input[type="number"]').forEach(function (input) {
+              input.type = 'text';
+              input.inputMode = 'decimal';
+              input.pattern = '[0-9]+(,[0-9]+)?';
+              input.required = true;
+              input.title = 'Ingresá una cantidad mayor que cero. Para decimales usá coma.';
+              input.value = input.value.replace('.', ',');
+            });
+            function isAmountInput(element) {
+              return element instanceof HTMLInputElement && element.name.endsWith('.cantidad');
+            }
+            function sanitizeAmount(input) {
+              var cleaned = input.value.replace(/[^0-9,]/g, '');
+              var commaIndex = cleaned.indexOf(',');
+              if (commaIndex !== -1) {
+                cleaned = cleaned.slice(0, commaIndex + 1) + cleaned.slice(commaIndex + 1).replace(/,/g, '');
+              }
+              input.value = cleaned;
+              input.setCustomValidity('');
+            }
+            donationForm.addEventListener('beforeinput', function (event) {
+              if (!isAmountInput(event.target) || !event.data) return;
+              var input = event.target;
+              var proposedValue = input.value.slice(0, input.selectionStart) + event.data + input.value.slice(input.selectionEnd);
+              if (!/^[0-9,]+$/.test(event.data) || (proposedValue.match(/,/g) || []).length > 1) {
+                event.preventDefault();
+              }
+            });
+            donationForm.addEventListener('input', function (event) {
+              if (isAmountInput(event.target)) sanitizeAmount(event.target);
+            });
+            donationForm.addEventListener('submit', function (event) {
+              var amountInputs = donationForm.querySelectorAll('[name$=".cantidad"]');
+              var invalidAmount = Array.prototype.find.call(amountInputs, function (input) {
+                var value = input.value.replace(',', '.');
+                return input.value !== '' && (!/^[0-9]+(?:,[0-9]+)?$/.test(input.value) || !Number.isFinite(Number(value)) || Number(value) <= 0);
+              });
+              if (invalidAmount) {
+                event.preventDefault();
+                invalidAmount.setCustomValidity('Ingresá una cantidad mayor que cero. Para decimales usá coma.');
+                invalidAmount.reportValidity();
+                return;
+              }
+              amountInputs.forEach(function (input) { input.value = input.value.replace(',', '.'); });
+            });
+          });
+        })();
+      </script>
     </section>
 
     <!-- REQ 15 (parte 2): registrar la donación -->
@@ -161,8 +491,8 @@
             <p id="don-buscar-estado" class="hint" aria-live="polite"></p>
           </div>
           <div class="field">
-            <label for="don-desc">Descripción general</label>
-            <input class="input" id="don-desc" type="text" th:field="*{descripcion}"
+            <label for="don-desc">Descripción general <span class="req" aria-hidden="true">*</span></label>
+            <input class="input" id="don-desc" type="text" th:field="*{descripcion}" required
                    placeholder="Ej: 10 kg de arroz, 5 pares de zapatillas…">
           </div>
         </div>
@@ -200,8 +530,8 @@
                        placeholder="Ej: Fideos Don Vicente 500 g">
               </div>
               <div class="field bien-nuevo">
-                <label for="b1-cat">Categoría</label>
-                <select class="input" id="b1-cat">
+                <label for="b1-cat">Categoría <span class="req" aria-hidden="true">*</span></label>
+                <select class="input bien-categoria" id="b1-cat" required>
                   <option value="">No seleccionado</option>
                   <option th:each="cat : ${categorias}"
                           th:value="${cat.idCategoria}"
@@ -211,10 +541,11 @@
               </div>
               <div class="field bien-nuevo">
                 <label for="b1-sub">Subcategoría <span class="req" aria-hidden="true">*</span></label>
-                <select class="input" id="b1-sub" th:field="*{bienes[0].idSubcategoria}" required>
+                <select class="input bien-subcategoria" id="b1-sub" th:field="*{bienes[0].idSubcategoria}" required disabled>
                   <option value="">No seleccionado</option>
                   <option th:each="sub : ${subcategorias}"
                           th:value="${sub.idSubcategoria}"
+                          th:attr="data-categoria=${sub.categoriaResponse != null ? sub.categoriaResponse.idCategoria : ''}"
                           th:text="${sub.nombre + (sub.unidad != null ? ' (' + sub.unidad + ')' : '')}">
                   </option>
                 </select>
@@ -278,19 +609,31 @@
       var existente = bloque.querySelector('.bien-existente');
       var selectorExistente = bloque.querySelector('[name$=".idBien"]');
       var camposNuevos = bloque.querySelectorAll('.bien-nuevo');
+      var categoria = bloque.querySelector('.bien-categoria');
+      var subcategoria = bloque.querySelector('.bien-subcategoria');
       var esExistente = modo.value === 'EXISTENTE';
 
       existente.hidden = !esExistente;
       selectorExistente.required = esExistente;
+      categoria.required = !esExistente;
+      categoria.disabled = esExistente;
+      subcategoria.required = !esExistente;
+      subcategoria.disabled = esExistente || !categoria.value;
       camposNuevos.forEach(function (campo) {
         campo.hidden = esExistente;
         var control = campo.querySelector('input, select');
         if (control) {
           control.required = !esExistente && (control.name.endsWith('.descripcionBien')
             || control.name.endsWith('.idSubcategoria')
-            || control.name.endsWith('.tipoBien'));
+            || control.name.endsWith('.tipoBien')
+            || control.classList.contains('bien-categoria'));
         }
       });
+      if (esExistente) {
+        categoria.value = '';
+        subcategoria.value = '';
+      }
+      filtrarSubcategorias(bloque);
 
       var tipoNuevo = bloque.querySelector('[name$=".tipoBien"]');
       var opcionExistente = selectorExistente.options[selectorExistente.selectedIndex];
@@ -302,9 +645,36 @@
       fechaVencimiento.min = new Date().toISOString().slice(0, 10);
     }
 
+    function filtrarSubcategorias(bloque) {
+      var categoria = bloque.querySelector('.bien-categoria');
+      var subcategoria = bloque.querySelector('.bien-subcategoria');
+      if (!categoria || !subcategoria) return;
+
+      var categoriaId = categoria.value;
+      Array.from(subcategoria.options).forEach(function (opcion) {
+        if (!opcion.value) {
+          opcion.hidden = false;
+          opcion.disabled = false;
+          return;
+        }
+        var pertenece = opcion.getAttribute('data-categoria') === categoriaId;
+        opcion.hidden = !pertenece;
+        opcion.disabled = !pertenece;
+      });
+      if (!categoriaId || !subcategoria.options[subcategoria.selectedIndex] ||
+          subcategoria.options[subcategoria.selectedIndex].disabled) {
+        subcategoria.value = '';
+      }
+      subcategoria.disabled = !categoriaId || bloque.querySelector('[name$=".modoBien"]').value === 'EXISTENTE';
+    }
+
     function configurarBloqueBien(bloque) {
       bloque.querySelector('[name$=".modoBien"]').addEventListener('change', function () {
         actualizarBloqueBien(bloque);
+      });
+      bloque.querySelector('.bien-categoria').addEventListener('change', function () {
+        bloque.querySelector('.bien-subcategoria').value = '';
+        filtrarSubcategorias(bloque);
       });
       bloque.querySelector('[name$=".idBien"]').addEventListener('change', function () {
         actualizarBloqueBien(bloque);
@@ -313,6 +683,22 @@
         actualizarBloqueBien(bloque);
       });
       actualizarBloqueBien(bloque);
+    }
+
+    function actualizarIndicesBienes() {
+      Array.from(contenedorBienes.children).forEach(function (bloque, index) {
+        var titulo = bloque.querySelector('h3');
+        if (titulo) titulo.textContent = 'Bien ' + (index + 1);
+        bloque.querySelectorAll('[name]').forEach(function (campo) {
+          campo.name = campo.name.replace(/bienes\[\d+\]/, 'bienes[' + index + ']');
+        });
+        bloque.querySelectorAll('[id]').forEach(function (elemento) {
+          elemento.id = elemento.id.replace(/^b\d+-/, 'b' + (index + 1) + '-');
+        });
+        bloque.querySelectorAll('label[for]').forEach(function (label) {
+          label.htmlFor = label.htmlFor.replace(/^b\d+-/, 'b' + (index + 1) + '-');
+        });
+      });
     }
 
     configurarBloqueBien(contenedorBienes.firstElementChild);
@@ -342,16 +728,42 @@
       bloque.querySelectorAll('label[for]').forEach(function (label) {
         label.htmlFor = label.htmlFor.replace(/^b1-/, 'b' + (index + 1) + '-');
       });
+      var botonQuitarBien = document.createElement('button');
+      botonQuitarBien.type = 'button';
+      botonQuitarBien.className = 'btn btn-outline btn-sm btn-quitar-bien';
+      botonQuitarBien.innerHTML = '🗑️ Quitar';
+      botonQuitarBien.style.color = 'var(--color-danger, #dc2626)';
+      botonQuitarBien.style.borderColor = 'var(--color-danger, #dc2626)';
+      botonQuitarBien.addEventListener('click', function () {
+        bloque.remove();
+        actualizarIndicesBienes();
+      });
+      bloque.querySelector('.bien-head').appendChild(botonQuitarBien);
+
       contenedorBienes.appendChild(bloque);
       configurarBloqueBien(bloque);
     });
 
-    document.querySelectorAll('input[name="tipoDonante"]').forEach(function (radio) {
+    var donorSectionsByType = {
+      HUMANO: document.getElementById('adm-humana'),
+      JURIDICO: document.getElementById('adm-juridica')
+    };
+    function actualizarSeccionDonante(tipoDonante) {
+      Object.keys(donorSectionsByType).forEach(function (tipo) {
+        var section = donorSectionsByType[tipo];
+        if (!section) return;
+        var activa = tipo === tipoDonante;
+        section.hidden = !activa;
+        section.querySelectorAll('input, select, textarea, button').forEach(function (control) {
+          control.disabled = !activa;
+        });
+      });
+    }
+
+    var radiosTipoDonante = document.querySelectorAll('input[name="tipoDonante"]');
+    radiosTipoDonante.forEach(function (radio) {
       radio.addEventListener('change', function () {
-        var show = document.querySelector(radio.getAttribute('data-show'));
-        var hide = document.querySelector(radio.getAttribute('data-hide'));
-        if (show) show.hidden = false;
-        if (hide) hide.hidden = true;
+        if (radio.checked) actualizarSeccionDonante(radio.value);
       });
     });
 
@@ -422,6 +834,8 @@
         }
       });
     })();
+    var tipoDonanteSeleccionado = document.querySelector('input[name="tipoDonante"]:checked');
+    actualizarSeccionDonante(tipoDonanteSeleccionado ? tipoDonanteSeleccionado.value : 'HUMANO');
   </script>
 </th:block>
 </html>

@@ -9,6 +9,7 @@ import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.CambioEstadoDonacionSe
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionForm;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionSegmentadaDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.MiDonacionDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteForm;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.EntidadBeneficiariaDTO;
@@ -26,6 +27,7 @@ import java.util.Iterator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 @Service
@@ -68,6 +70,14 @@ public class DonacionesService {
   }
 
   public DonanteDTO registrarDonante(DonanteForm form) {
+    return registrarDonante(form, false);
+  }
+
+  public DonanteDTO registrarDonanteDesdeAdministracion(DonanteForm form) {
+    return registrarDonante(form, true);
+  }
+
+  private DonanteDTO registrarDonante(DonanteForm form, boolean desdeAdministracion) {
     boolean esHumano = "HUMANO".equalsIgnoreCase(form.getTipoDonante());
 
     String nombreORazonSocial = esHumano
@@ -94,15 +104,18 @@ public class DonacionesService {
     request.put("tipoDonante", esHumano ? "HUMANO" : "JURIDICO");
     request.put("nombreORazonSocial", nombreORazonSocial);
     request.put("numeroDocumentoOCuil", numeroDoc != null ? numeroDoc : 0L);
-    request.put("tipoJuridico", form.getTipoJuridico() != null ? form.getTipoJuridico() : "");
-    request.put("rubro", form.getRubro() != null ? form.getRubro() : "");
-    request.put("genero", form.getGenero() != null && !form.getGenero().isBlank() ? form.getGenero().charAt(0) : "X");
+    request.put("tipoJuridico", !esHumano && form.getTipoJuridico() != null ? form.getTipoJuridico().trim() : "");
+    request.put("rubro", !esHumano && form.getRubro() != null ? form.getRubro().trim() : "");
+    request.put("genero", esHumano && form.getGenero() != null && !form.getGenero().isBlank()
+        ? form.getGenero().charAt(0) : "X");
     request.put("direccion", form.getDireccion() != null && !form.getDireccion().isBlank() ? form.getDireccion() : "Sin direccion especificada");
     request.put("tipoContactoPreferido", tipoContacto);
-    request.put("mail", form.getMail() != null ? form.getMail() : "");
-    request.put("telefono", form.getTelefono() != null ? form.getTelefono() : "");
+    request.put("mail", form.getMail() != null ? form.getMail().trim() : "");
+    request.put("telefono", form.getTelefono() != null ? form.getTelefono().trim() : "");
 
-    return donacionesClient.crearDonante(request);
+    return desdeAdministracion
+        ? donacionesClient.crearDonanteDesdeAdministracion(request)
+        : donacionesClient.crearDonante(request);
   }
 
   // ---- Donaciones ----
@@ -211,6 +224,16 @@ public class DonacionesService {
   public List<DonacionSegmentadaDTO> donacionesEnDeposito() {
     return donacionesClient.donacionesSegmentadas().donacionesSegmentadas().stream()
         .filter(donacion -> "EN_DEPOSITO".equals(donacion.estado()))
+        .toList();
+  }
+
+  public List<MiDonacionDTO> donacionesAsignadasAEntidad(Long idEntidad) {
+    var respuesta = donacionesClient.donacionesSegmentadasPorEstado("ASIGNADA");
+    if (respuesta == null || respuesta.donacionesSegmentadas() == null) {
+      return List.of();
+    }
+    return respuesta.donacionesSegmentadas().stream()
+        .filter(donacion -> Objects.equals(donacion.idEntidadBeneficiaria(), idEntidad))
         .toList();
   }
 

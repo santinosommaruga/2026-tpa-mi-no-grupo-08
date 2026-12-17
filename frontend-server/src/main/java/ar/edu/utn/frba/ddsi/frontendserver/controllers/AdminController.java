@@ -162,7 +162,7 @@ public class AdminController {
     public String registrarDonante(@ModelAttribute("donanteForm") DonanteForm form,
                                    RedirectAttributes redirectAttributes) {
         try {
-            var donante = donacionesService.registrarDonante(form);
+            var donante = donacionesService.registrarDonanteDesdeAdministracion(form);
             redirectAttributes.addFlashAttribute("mensaje",
                 "Donante registrado correctamente (ID: " + donante.idDonante() + ").");
             redirectAttributes.addFlashAttribute("tipoMensaje", "success");

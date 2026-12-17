@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.services.interfaces;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.DonacionesSegunDonanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donacion.segmentada.data.DonacionesSegmentadasSegunDonanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.ColeccionDonantesResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteBusquedaResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteRequest;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.DonanteResponse;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donante.importacion.EstadoColaImportacionResponse;
@@ -19,6 +20,7 @@ import java.util.List;
 
 public interface DonanteService{
     DonanteResponse create(DonanteRequest request);
+    boolean crearCredencialesDonante(Long idDonante);
 
     DonanteResponse update(Long idDonante, DonanteRequest request);
 
@@ -28,6 +30,7 @@ public interface DonanteService{
     ImportacionDonantesResponse toResponse(String pathArchivo, Long cantidadImportada);
 
     ColeccionDonantesResponse findAll(LocalDate fechaInicio, LocalDate fechaFin);
+    List<DonanteBusquedaResponse> searchByName(String termino);
     DonanteResponse findByID(Long idDonante);
 
     List<DonanteResponse> buscar(String texto);

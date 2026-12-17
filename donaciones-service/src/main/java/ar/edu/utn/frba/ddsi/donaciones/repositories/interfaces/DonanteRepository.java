@@ -10,6 +10,7 @@ import java.util.List;
 public interface DonanteRepository {
 
     List<Donante> findAll(LocalDate fechaInicio, LocalDate fechaFin);
+    List<Donante> searchByName(String search, int maxResults);
 
     Donante findByID(Long idDonante);
     List<Donante> findByID(List<Long> idsDonantes);

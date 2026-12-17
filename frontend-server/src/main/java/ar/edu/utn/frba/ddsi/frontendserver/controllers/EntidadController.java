@@ -2,9 +2,11 @@ package ar.edu.utn.frba.ddsi.frontendserver.controllers;
 
 import ar.edu.utn.frba.ddsi.frontendserver.dto.UsuarioActualDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.EntidadBeneficiariaDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.MiDonacionDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.NecesidadDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.NecesidadForm;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.RepresentanteDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.EntregaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.RecepcionForm;
 import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ApiException;
 import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ServicioNoDisponibleException;
@@ -35,7 +37,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/entidad")
@@ -300,11 +304,29 @@ public class EntidadController {
         model.addAttribute("estadoFiltro", filtro);
         Long idEntidad = idEntidad(model);
         if (idEntidad == null) return "entidad/donaciones-asignadas";
+        List<EntregaDTO> entregas = List.of();
         try {
-            model.addAttribute("entregas", recepcionService.entregasDeLaEntidad(idEntidad, filtro));
+            entregas = recepcionService.entregasDeLaEntidad(idEntidad, filtro);
         } catch (ApiException | ServicioNoDisponibleException e) {
             model.addAttribute("errorServicio", e.getMessage());
         }
+        model.addAttribute("entregas", entregas);
+
+        List<MiDonacionDTO> donacionesSinEntrega = List.of();
+        if (filtro == null || "PENDIENTE".equals(filtro)) {
+            try {
+                Set<Long> idsDonacionesConEntrega = entregas.stream()
+                        .map(EntregaDTO::idDonacion)
+                        .filter(Objects::nonNull)
+                        .collect(Collectors.toSet());
+                donacionesSinEntrega = donacionesService.donacionesAsignadasAEntidad(idEntidad).stream()
+                        .filter(donacion -> !idsDonacionesConEntrega.contains(donacion.idDonacionSegmentada()))
+                        .toList();
+            } catch (ApiException | ServicioNoDisponibleException e) {
+                model.addAttribute("errorServicio", e.getMessage());
+            }
+        }
+        model.addAttribute("donacionesSinEntrega", donacionesSinEntrega);
         return "entidad/donaciones-asignadas";
     }
 
