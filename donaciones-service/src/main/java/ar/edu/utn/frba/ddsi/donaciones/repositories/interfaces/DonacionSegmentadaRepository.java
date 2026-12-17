@@ -26,6 +26,10 @@ public interface DonacionSegmentadaRepository {
     List<DonacionSegmentada> findDestacadas(TipoEstadoDonacion estado, LocalDate desde, int limite);
     List<DonacionSegmentada> findByTipoEstadoDonacion(TipoEstadoDonacion estado);
 
+    // Paginado (pagina base 0), de la más antigua a la más nueva. MySQL ordena y limita: solo viajan esas filas
+    List<DonacionSegmentada> findByTipoEstadoDonacion(TipoEstadoDonacion estado, int pagina, int tamanio);
+    long countByTipoEstadoDonacion(TipoEstadoDonacion estado);
+
     EstadoDonacionSegmentada actualizarEstado(EstadoDonacionSegmentada nuevoEstado);
     EstadoEntregaDonacionSegmentada actualizarEstadoEntrega(EstadoEntregaDonacionSegmentada nuevoEstado);
 

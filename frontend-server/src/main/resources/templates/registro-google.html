@@ -31,7 +31,7 @@
                 No se encontró el token de Google. Por favor, iniciá sesión nuevamente desde la página de login.
             </div>
 
-            <!-- 3 Viñetas: Donante, Entidad u Admin -->
+            <!-- 2 Viñetas: Donante o Entidad (el rol Administrador no se puede elegir en el registro público) -->
             <div style="display:flex;flex-direction:column;gap:var(--space-3);margin-bottom:var(--space-5)">
 
                 <!-- Opción 1: Persona donante -->
@@ -59,20 +59,6 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- Opción 3: Administrador (Prueba) -->
-                <div id="option-admin" class="google-profile-card" onclick="selectGoogleProfile('ADMIN')">
-                    <div style="display:flex;align-items:flex-start;gap:var(--space-3)">
-                        <input type="radio" name="google-perfil-radio" id="radio-admin" value="ADMIN" style="margin-top:4px">
-                        <div>
-                            <label for="radio-admin" class="card-title" style="cursor:pointer">
-                                <span aria-hidden="true">⚙️</span> Administrador
-                            </label>
-                            <p class="card-desc">Acceso de gestión general, administración de la plataforma y logística.</p>
-                        </div>
-                    </div>
-                </div>
-
             </div>
 
             <!-- Botones de Acción -->
@@ -91,7 +77,7 @@
 
     function selectGoogleProfile(perfil) {
         selectedPerfil = perfil;
-        const profiles = ['DONANTE', 'ENTIDAD', 'ADMIN'];
+        const profiles = ['DONANTE', 'ENTIDAD'];
 
         profiles.forEach(function(p) {
             const opt = document.getElementById('option-' + p.toLowerCase());

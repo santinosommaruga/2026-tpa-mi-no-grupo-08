@@ -8,6 +8,7 @@ import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.RegisterRequest;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.TokenResponse;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.usuarios.UserRolesPermissionsDTO;
 import ar.edu.utn.frba.ddsi.autenticacion.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.ddsi.autenticacion.exceptions.PerfilNoPermitidoException;
 import ar.edu.utn.frba.ddsi.autenticacion.exceptions.UsuarioYaExisteException;
 import ar.edu.utn.frba.ddsi.autenticacion.models.entities.usuarios.Usuario;
 import ar.edu.utn.frba.ddsi.autenticacion.services.interfaces.LoginService;
@@ -99,6 +100,9 @@ public class AuthController {
     } catch (ResourceNotFoundException e) {
       log.warn("Usuario de Google no registrado: {}", e.getMessage());
       return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
+    } catch (PerfilNoPermitidoException e) {
+      log.warn("Registro con Google rechazado: {}", e.getMessage());
+      return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", e.getMessage()));
     } catch (Exception e) {
       log.error("Error en autenticación con Google", e);
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();

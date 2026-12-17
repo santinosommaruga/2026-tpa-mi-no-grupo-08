@@ -227,6 +227,10 @@ public class DonacionesService {
     return donacionesClient.propuestasDeAsignacion();
   }
 
+  public PropuestasDashboardResponseDTO donacionesPendientesAsignacion(int pagina, int tamanio) {
+    return donacionesClient.propuestasDeAsignacion(pagina, tamanio);
+  }
+
   public PropuestasDashboardResponseDTO generarAsignacion() {
     return donacionesClient.generarPropuestasAsignacion();
   }

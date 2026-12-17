@@ -65,6 +65,14 @@ public interface DonacionSegmentadaRepositorySpringData extends JpaRepository<Do
                                                                @Param("fechaInicio") LocalDate fechaInicio,
                                                                @Param("fechaFin") LocalDate fechaFin);
 
+    // Donaciones en un estado, de la más antigua a la más nueva (las sin fecha al final), paginadas
+    @Query("SELECT d FROM DonacionSegmentada d " +
+        "WHERE d.estadoActual = :estado " +
+        "ORDER BY CASE WHEN d.fechaRegistro IS NULL THEN 1 ELSE 0 END, d.fechaRegistro ASC, d.id ASC")
+    List<DonacionSegmentada> findByEstadoOrdenadas(@Param("estado") TipoEstadoDonacion estado, Pageable pageable);
+
+    long countByEstadoActual(TipoEstadoDonacion estado);
+
     // Carrusel de la landing: las entregadas con más cantidad. MySQL ordena y limita; solo viajan esas filas
     @Query("SELECT d FROM DonacionSegmentada d " +
             "WHERE d.estadoActual = :estado " +

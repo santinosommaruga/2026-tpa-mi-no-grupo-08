@@ -98,4 +98,14 @@ public class DonacionSegmentadaRepositoryImplJPA implements DonacionSegmentadaRe
     public void delete(Long idDonacionSegmentada) {
         springDataRepository.deleteById(idDonacionSegmentada);
     }
+
+    @Override
+    public List<DonacionSegmentada> findByTipoEstadoDonacion(TipoEstadoDonacion estado, int pagina, int tamanio) {
+        return springDataRepository.findByEstadoOrdenadas(estado, PageRequest.of(pagina, tamanio));
+    }
+
+    @Override
+    public long countByTipoEstadoDonacion(TipoEstadoDonacion estado) {
+        return springDataRepository.countByEstadoActual(estado);
+    }
 }

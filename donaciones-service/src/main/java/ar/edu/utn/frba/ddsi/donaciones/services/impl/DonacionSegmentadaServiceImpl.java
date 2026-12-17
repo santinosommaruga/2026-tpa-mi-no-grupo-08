@@ -584,6 +584,9 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
             throw new ConflictException("La donación segmentada ya no se encuentra pendiente de asignación");
         }
 
+        // Antes de tocar nada: si la entidad o el donante no tienen a quién avisar, se rechaza con un 400 claro
+        notificacionAsignacionService.validarContactos(donacion, necesidad.getSolicitud().getEntidadSolicitante());
+
         List<PropuestaAsignacion> propuestasDeLaDonacion = propuestaAsignacionRepository.findByDonacion(donacion.getId());
         if (propuestasDeLaDonacion != null && !propuestasDeLaDonacion.isEmpty()) {
             propuestasDeLaDonacion.forEach(PropuestaAsignacion::marcarComoNoVigente);
@@ -677,18 +680,50 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
             .toList();
 
         List<PropuestaAsignacion> vigentes = propuestaAsignacionRepository.findByVigenteTrue();
+        return new PropuestasDashboardResponse(armarDonacionesPendientes(donacionesPendientes, vigentes));
+    }
+
+    // Tope de donaciones por página, para que nadie pida "todas" por este camino
+    private static final int TAMANIO_MAXIMO_PAGINA = 50;
+
+    @Override
+    @Transactional(readOnly = true)
+    public PropuestasDashboardResponse obtenerPropuestasParaDashboard(int pagina, int tamanio) {
+        int tamanioSeguro = Math.max(1, Math.min(tamanio, TAMANIO_MAXIMO_PAGINA));
+        long total = donacionSegmentadaRepository.countByTipoEstadoDonacion(TipoEstadoDonacion.EN_DEPOSITO);
+        int totalPaginas = (int) Math.ceil(total / (double) tamanioSeguro);
+
+        // Una página inexistente devuelve la última, en vez de una lista vacía
+        int paginaSegura = Math.max(0, pagina);
+        if (totalPaginas > 0 && paginaSegura >= totalPaginas) {
+            paginaSegura = totalPaginas - 1;
+        }
+
+        List<DonacionSegmentada> pendientes = donacionSegmentadaRepository
+            .findByTipoEstadoDonacion(TipoEstadoDonacion.EN_DEPOSITO, paginaSegura, tamanioSeguro);
+
+        // Solo las propuestas de las donaciones de esta página, no todas las vigentes
+        List<Long> idsDePagina = pendientes.stream().map(DonacionSegmentada::getId).toList();
+        List<PropuestaAsignacion> vigentes = propuestaAsignacionRepository.findVigentesByDonaciones(idsDePagina);
+
+        return new PropuestasDashboardResponse(
+            armarDonacionesPendientes(pendientes, vigentes), total, paginaSegura, tamanioSeguro, totalPaginas);
+    }
+
+    private List<DonacionPendienteAsignacionResponse> armarDonacionesPendientes(
+        List<DonacionSegmentada> donacionesPendientes,
+        List<PropuestaAsignacion> vigentes
+    ) {
         Map<Long, List<PropuestaAsignacion>> propuestasPorDonacion = vigentes.stream()
             .filter(p -> p != null && p.getDonacion() != null && p.getDonacion().getId() != null)
             .collect(Collectors.groupingBy(p -> p.getDonacion().getId()));
 
-        List<DonacionPendienteAsignacionResponse> resultado = donacionesPendientes.stream()
+        return donacionesPendientes.stream()
             .map(donacion -> construirDonacionPendienteResponse(
                 donacion,
                 propuestasPorDonacion.getOrDefault(donacion.getId(), List.of())
             ))
             .toList();
-
-        return new PropuestasDashboardResponse(resultado);
     }
 
     private DonacionPendienteAsignacionResponse construirDonacionPendienteResponse(

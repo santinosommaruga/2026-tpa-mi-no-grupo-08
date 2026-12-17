@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.AuthResponse;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.RegisterRequest;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.usuarios.UserRolesPermissionsDTO;
 import ar.edu.utn.frba.ddsi.autenticacion.exceptions.InvalidPasswordException;
+import ar.edu.utn.frba.ddsi.autenticacion.exceptions.PerfilNoPermitidoException;
 import ar.edu.utn.frba.ddsi.autenticacion.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.autenticacion.exceptions.UsuarioYaExisteException;
 import ar.edu.utn.frba.ddsi.autenticacion.models.entities.usuarios.Permiso;
@@ -27,11 +28,13 @@ import java.util.Base64;
 import java.util.HexFormat;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 public class LoginServiceImpl implements LoginService {
 
+  private static final Set<String> PERFILES_PERMITIDOS_REGISTRO_GOOGLE = Set.of("DONANTE", "ENTIDAD");
   private final UsuarioRepository usuarioRepository;
   private final RolRepository rolRepository;
   private final BCryptPasswordEncoder passwordEncoder;
@@ -171,7 +174,12 @@ public class LoginServiceImpl implements LoginService {
       usuario.setMail(email);
       usuario.setContrasenia(passwordEncoder.encode(UUID.randomUUID().toString()));
 
-      String nombreRol = perfil.toUpperCase();
+      // En el registro público solo se pueden elegir estos perfiles.
+      // Los administradores (y repartidores) no se autoregistran con Google.
+      String nombreRol = perfil.trim().toUpperCase();
+      if (!PERFILES_PERMITIDOS_REGISTRO_GOOGLE.contains(nombreRol)) {
+        throw new PerfilNoPermitidoException("Perfil no permitido para el registro con Google: " + perfil);
+      }
       Rol rol = rolRepository.findByNombre(nombreRol);
       if (rol == null) {
         rol = rolRepository.findByNombre("DONANTE");
