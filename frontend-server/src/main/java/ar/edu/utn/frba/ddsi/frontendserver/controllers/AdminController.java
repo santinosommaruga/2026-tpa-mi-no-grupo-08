@@ -12,6 +12,7 @@ import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.SubcategoriaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.incentivos.MesRankingDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.CamionDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.CamionForm;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.CamionVistaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.RutaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ApiException;
 import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ServicioNoDisponibleException;
@@ -476,12 +477,17 @@ public class AdminController {
         return "redirect:/admin/camiones";
     }
 
+    // Dos filas de 3 tarjetas por página del carrusel
+    private static final int CAMIONES_POR_PAGINA = 6;
+
     private String vistaCamiones(Model model) {
         model.addAttribute("titulo", "Administración de Entregas");
         model.addAttribute("paginaActiva", "camiones");
         try {
             List<RutaDTO> rutas = flotaService.obtenerRutas();
-            model.addAttribute("flota", flotaService.obtenerFlota(rutas));
+            List<CamionVistaDTO> flota = flotaService.obtenerFlota(rutas);
+            model.addAttribute("flota", flota);
+            model.addAttribute("flotaPaginas", flotaService.enPaginas(flota, CAMIONES_POR_PAGINA));
             model.addAttribute("rutasEnCurso", flotaService.rutasEnCurso(rutas));
             model.addAttribute("entregasPendientes", flotaService.obtenerEntregasPendientes());
             model.addAttribute("entregasFallidas", flotaService.obtenerEntregasFallidas());

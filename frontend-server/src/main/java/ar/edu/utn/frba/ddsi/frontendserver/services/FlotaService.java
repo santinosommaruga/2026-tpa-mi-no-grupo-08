@@ -12,6 +12,7 @@ import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ValidationException;
 import org.springframework.stereotype.Service;
 
 import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
@@ -71,6 +72,15 @@ public class FlotaService {
 
     public List<RutaDTO> rutasEnCurso(List<RutaDTO> rutas) {
         return rutas.stream().filter(RutaDTO::enCurso).toList();
+    }
+
+    // Parte una lista en páginas para el carrusel de la flota
+    public <T> List<List<T>> enPaginas(List<T> lista, int porPagina) {
+        List<List<T>> paginas = new ArrayList<>();
+        for (int desde = 0; desde < lista.size(); desde += porPagina) {
+            paginas.add(lista.subList(desde, Math.min(desde + porPagina, lista.size())));
+        }
+        return paginas;
     }
 
     public List<EntregaDTO> obtenerEntregasPendientes() {

@@ -353,6 +353,52 @@
     document.querySelectorAll("button.is-loading").forEach(function (b) { b.classList.remove("is-loading"); b.disabled = false; if (b.dataset.htmlOriginal) b.innerHTML = b.dataset.htmlOriginal; });
   });
 
+  // [data-carrusel="nombre"]: páginas de tarjetas que se pasan con las flechas.
+  // La página elegida se recuerda en la pestaña, así no se pierde al editar un camión o al recargarse la pantalla
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("[data-carrusel]").forEach(function (carrusel) {
+      var pista = carrusel.querySelector(".carrusel-pista");
+      var paginas = carrusel.querySelectorAll(".carrusel-pagina");
+      var estado = carrusel.querySelector("[data-carrusel-estado]");
+      var flechas = carrusel.querySelectorAll("[data-carrusel-mover]");
+      var clave = "dt-carrusel-" + carrusel.getAttribute("data-carrusel");
+      var actual = 0;
+      if (paginas.length < 2) return;
+
+      function marcar(n) {
+        actual = Math.max(0, Math.min(n, paginas.length - 1));
+        // Las páginas que no se ven quedan fuera del teclado y del lector de pantalla
+        paginas.forEach(function (p, i) { p.inert = i !== actual; });
+        flechas.forEach(function (f) {
+          var destino = actual + Number(f.getAttribute("data-carrusel-mover"));
+          f.disabled = destino < 0 || destino >= paginas.length;
+        });
+        estado.textContent = "Página " + (actual + 1) + " de " + paginas.length;
+        try { sessionStorage.setItem(clave, actual); } catch (e) {}
+      }
+      function ir(n, animado) {
+        marcar(n);
+        var suave = animado && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        pista.scrollTo({ left: actual * pista.clientWidth, behavior: suave ? "smooth" : "auto" });
+      }
+
+      flechas.forEach(function (f) {
+        f.addEventListener("click", function () { ir(actual + Number(f.getAttribute("data-carrusel-mover")), true); });
+      });
+      // Deslizando con el dedo: se actualiza cuando la pista se queda quieta
+      var espera;
+      pista.addEventListener("scroll", function () {
+        clearTimeout(espera);
+        espera = setTimeout(function () { marcar(Math.round(pista.scrollLeft / pista.clientWidth)); }, 120);
+      });
+      window.addEventListener("resize", function () { ir(actual, false); });
+
+      var guardada = 0;
+      try { guardada = parseInt(sessionStorage.getItem(clave), 10) || 0; } catch (e) {}
+      ir(guardada, false);
+    });
+  });
+
   // [data-recargar-cada="10"]: recarga la página cada N segundos (por ejemplo, mientras el planificador calcula)
   document.addEventListener("DOMContentLoaded", function () {
     var el = document.querySelector("[data-recargar-cada]");
