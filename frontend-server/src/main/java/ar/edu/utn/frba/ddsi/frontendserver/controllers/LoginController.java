@@ -20,6 +20,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.AuthResponse;
+import org.springframework.security.core.context.SecurityContext;
+import java.util.ArrayList;
 
 import java.util.List;
 
@@ -67,58 +70,20 @@ public class LoginController {
     }
 
     /**
-     * Enlace de acceso autogenerado por token JWT.
-     * Autentica automáticamente al usuario en la sesión de Spring Security
-     * y lo redirige al flujo único de seteo de contraseña.
+     * Link del mail de bienvenida. Guarda el token en la sesión y redirige,
+     * así el token deja de verse en la barra de direcciones y en el historial.
+     * Todavía no loguea a nadie: eso pasa recién cuando autenticación acepta el token.
      */
-    @GetMapping("/login/token")
-    public String autologinConToken(@RequestParam("token") String token,
-                                    HttpServletRequest request,
-                                    HttpSession session) {
-        try {
-            Claims claims = jwtClaimsReader.leerClaims(token);
-            String username = claims.getSubject();
-            String rol = jwtClaimsReader.obtenerRol(claims);
-            Long idDonante = jwtClaimsReader.obtenerDonanteId(claims);
-            Long idEntidad = jwtClaimsReader.obtenerEntidadId(claims);
-
-            if (username == null || username.isBlank()) {
-                return "redirect:/login?error=token_invalido";
-            }
-
-            if (rol == null || rol.isBlank()) rol = "DONANTE";
-
-            String nombre = username.contains("@") ? username.substring(0, username.indexOf("@")) : username;
-
-            // Establecer sesión HTTP
-            session.setAttribute("accessToken", token);
-            session.setAttribute("username", username);
-            session.setAttribute("mail", username);
-            session.setAttribute("nombre", nombre);
-            session.setAttribute("rol", rol.toUpperCase());
-            if (idDonante != null) session.setAttribute("idDonante", idDonante);
-            if (idEntidad != null) session.setAttribute("idEntidadBeneficiaria", idEntidad);
-
-            // Autenticación automática en el contexto de Spring Security
-            List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_" + rol.toUpperCase()));
-            UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(username, null, authorities);
-            SecurityContextHolder.getContext().setAuthentication(authToken);
-            session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
-
-            log.info("Autologin exitoso vía enlace de token para usuario: {}", username);
-
-            // Redireccionar al flujo de seteo de contraseña
-            return "redirect:/set-password";
-        } catch (Exception e) {
-            log.error("Error al autenticar token de acceso directo: {}", e.getMessage());
-            return "redirect:/login?error=token_invalido";
-        }
+    @GetMapping("/activar")
+    public String activar(@RequestParam("token") String token, HttpSession session) {
+        session.setAttribute("tokenActivacion", token);
+        return "redirect:/set-password";
     }
 
     @GetMapping("/set-password")
     public String setPasswordForm(Model model, HttpSession session) {
         String username = (String) session.getAttribute("username");
-        if (username == null) {
+        if (username == null && session.getAttribute("tokenActivacion") == null) {
             return "redirect:/login?unauthorized";
         }
         model.addAttribute("username", username);
@@ -129,42 +94,85 @@ public class LoginController {
     @PostMapping("/set-password")
     public String setPasswordSubmit(@RequestParam("password") String password,
                                     @RequestParam("confirmPassword") String confirmPassword,
+                                    HttpServletRequest request,
                                     HttpSession session,
                                     Model model) {
+        String tokenActivacion = (String) session.getAttribute("tokenActivacion");
         String username = (String) session.getAttribute("username");
-        if (username == null) {
+        if (tokenActivacion == null && username == null) {
             return "redirect:/login?unauthorized";
         }
 
+        String error = null;
         if (password == null || password.isBlank() || !password.equals(confirmPassword)) {
-            model.addAttribute("error", "Las contraseñas no coinciden o están vacías.");
-            model.addAttribute("username", username);
-            model.addAttribute("nombre", session.getAttribute("nombre"));
-            return "set-password";
+            error = "Las contraseñas no coinciden o están vacías.";
+        } else if (password.length() < 6) {
+            error = "La contraseña debe contener al menos 6 caracteres.";
+        }
+        if (error != null) {
+            return volverAlFormulario(model, session, error);
         }
 
-        if (password.length() < 6) {
-            model.addAttribute("error", "La contraseña debe contener al menos 6 caracteres.");
-            model.addAttribute("username", username);
-            model.addAttribute("nombre", session.getAttribute("nombre"));
-            return "set-password";
-        }
-
-        String accessToken = (String) session.getAttribute("accessToken");
-        boolean ok = accessToken != null && autenticacionApiService.cambiarPassword(accessToken, password);
-
-        if (ok) {
-            log.info("Contraseña establecida correctamente para {}", username);
-            String rol = (String) session.getAttribute("rol");
-            if ("ENTIDAD".equalsIgnoreCase(rol)) return "redirect:/entidad/dashboard?password_updated=true";
-            if ("ADMIN".equalsIgnoreCase(rol)) return "redirect:/admin/dashboard?password_updated=true";
-            return "redirect:/donante/dashboard?password_updated=true";
+        String rol;
+        if (tokenActivacion != null) {
+            // Viene del mail: autenticación valida el token (24 h, un solo uso) y devuelve los tokens de login
+            AuthResponse auth = autenticacionApiService.activarCuenta(tokenActivacion, password);
+            session.removeAttribute("tokenActivacion");
+            if (auth == null || auth.getAccessToken() == null) {
+                model.addAttribute("error", "El link venció o ya se usó. Ingresá con la contraseña temporal que vino en el mail.");
+                return "set-password";
+            }
+            rol = iniciarSesion(auth, request);
         } else {
-            model.addAttribute("error", "No se pudo actualizar la contraseña en el servidor de autenticación.");
-            model.addAttribute("username", username);
-            model.addAttribute("nombre", session.getAttribute("nombre"));
-            return "set-password";
+            // Ya estaba logueado: cambia la clave del usuario de su token
+            String accessToken = (String) session.getAttribute("accessToken");
+            if (accessToken == null || !autenticacionApiService.cambiarPassword(accessToken, password)) {
+                return volverAlFormulario(model, session, "No se pudo actualizar la contraseña en el servidor de autenticación.");
+            }
+            rol = (String) session.getAttribute("rol");
         }
+
+        log.info("Contraseña definida para {}", request.getSession().getAttribute("username"));
+        if ("ENTIDAD".equalsIgnoreCase(rol)) return "redirect:/entidad/dashboard?password_updated=true";
+        if ("ADMIN".equalsIgnoreCase(rol)) return "redirect:/admin/dashboard?password_updated=true";
+        return "redirect:/donante/dashboard?password_updated=true";
+    }
+
+    private String volverAlFormulario(Model model, HttpSession session, String error) {
+        model.addAttribute("error", error);
+        model.addAttribute("username", session.getAttribute("username"));
+        model.addAttribute("nombre", session.getAttribute("nombre"));
+        return "set-password";
+    }
+
+    // Arma la sesión del front con los tokens que devolvió autenticación, igual que el login con clave
+    private String iniciarSesion(AuthResponse auth, HttpServletRequest request) {
+        request.changeSessionId(); // id de sesión nuevo al loguearse: evita la fijación de sesión
+        HttpSession session = request.getSession();
+        Claims claims = jwtClaimsReader.leerClaims(auth.getAccessToken());
+        String mail = claims.getSubject();
+        String rol = jwtClaimsReader.obtenerRol(claims);
+        List<String> permisos = jwtClaimsReader.obtenerPermisos(claims);
+
+        session.setAttribute("accessToken", auth.getAccessToken());
+        session.setAttribute("refreshToken", auth.getRefreshToken());
+        session.setAttribute("username", mail);
+        session.setAttribute("mail", mail);
+        session.setAttribute("nombre", auth.getNombre());
+        session.setAttribute("rol", rol);
+        session.setAttribute("permisos", permisos);
+        session.setAttribute("idDonante", jwtClaimsReader.obtenerDonanteId(claims));
+        session.setAttribute("idEntidadBeneficiaria", jwtClaimsReader.obtenerEntidadId(claims));
+        session.setAttribute("idRepartidor", jwtClaimsReader.obtenerRepartidorId(claims));
+
+        List<GrantedAuthority> authorities = new ArrayList<>();
+        if (rol != null && !rol.isBlank()) authorities.add(new SimpleGrantedAuthority("ROLE_" + rol));
+        if (permisos != null) permisos.forEach(p -> authorities.add(new SimpleGrantedAuthority(p)));
+        SecurityContext contexto = SecurityContextHolder.createEmptyContext();
+        contexto.setAuthentication(new UsernamePasswordAuthenticationToken(mail, null, authorities));
+        SecurityContextHolder.setContext(contexto);
+        session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, contexto);
+        return rol;
     }
 
     private boolean isUserAuthenticated(Authentication authentication, HttpSession session) {

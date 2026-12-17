@@ -141,4 +141,22 @@ public class AutenticacionApiService {
             return false;
         }
     }
+    /**
+     * Define la contraseña con el token del mail de bienvenida (POST /api/auth/activar).
+     * Devuelve los tokens de login, o null si el link venció o ya se usó.
+     */
+    public AuthResponse activarCuenta(String tokenActivacion, String nuevaPassword) {
+        try {
+            return webClient.post()
+                    .uri(backendBaseUrl + "/api/auth/activar")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(Map.of("token", tokenActivacion, "password", nuevaPassword))
+                    .retrieve()
+                    .bodyToMono(AuthResponse.class)
+                    .block();
+        } catch (Exception e) {
+            log.warn("No se pudo activar la cuenta: {}", e.getMessage());
+            return null;
+        }
+    }
 }

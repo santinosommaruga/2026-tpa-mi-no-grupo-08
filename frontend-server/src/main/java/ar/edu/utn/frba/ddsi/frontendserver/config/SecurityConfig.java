@@ -49,7 +49,7 @@ public class SecurityConfig {
                                 "/legal.html", "/legal", "/privacidad", "/terminos",
                                 "/landing/**"
                         ).permitAll()
-                        .requestMatchers("/login", "/login/token", "/set-password", "/auth/google", "/error", "/404", "/403").permitAll()
+                        .requestMatchers("/login", "/activar", "/set-password", "/auth/google", "/error", "/404", "/403").permitAll()
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/img/**", "/favicon.ico", "/webjars/**", "/fotos/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/actuator/**").permitAll()
