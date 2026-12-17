@@ -10,6 +10,8 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
+import org.springframework.security.web.savedrequest.SavedRequest;
 
 @Configuration
 @EnableMethodSecurity(prePostEnabled = true)
@@ -41,10 +43,11 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/", "/index", "/index.html",
-                                "/mapa-donaciones.html",
+                                "/mapa-donaciones.html", "/mapa-donaciones",
                                 "/registro.html", "/registro", "/registro/**", "/templates/registro.html",
                                 "/registro-google.html", "/registro-google", "/templates/registro-google.html",
-                                "/legal.html"
+                                "/legal.html", "/legal", "/privacidad", "/terminos",
+                                "/landing/**"
                         ).permitAll()
                         .requestMatchers("/login", "/login/token", "/set-password", "/auth/google", "/error", "/404", "/403").permitAll()
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/img/**", "/favicon.ico", "/webjars/**", "/fotos/**").permitAll()
@@ -56,6 +59,12 @@ public class SecurityConfig {
                 .formLogin(form -> form
                         .loginPage("/login")
                         .successHandler((request, response, authentication) -> {
+                            // Entró desde el link al mapa del mail: después del login vuelve a ese mapa
+                            SavedRequest pedidoGuardado = new HttpSessionRequestCache().getRequest(request, response);
+                            if (pedidoGuardado != null && pedidoGuardado.getRedirectUrl().contains("/mapa/")) {
+                                response.sendRedirect(pedidoGuardado.getRedirectUrl());
+                                return;
+                            }
                             boolean isAdmin = authentication.getAuthorities().stream()
                                     .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
                             if (isAdmin) {
@@ -69,7 +78,7 @@ public class SecurityConfig {
                                 } else if ("REPARTIDOR".equalsIgnoreCase(rol)) {
                                     response.sendRedirect("/chofer/ruta");
                                 } else {
-                                    response.sendRedirect("/mapa-donaciones.html");
+                                    response.sendRedirect("/mapa-donaciones");
                                 }
                             }
                         })
