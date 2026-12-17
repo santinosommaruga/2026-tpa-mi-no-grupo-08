@@ -270,6 +270,9 @@
 
     document.documentElement.lang = lang;
 
+    // El resto de la página (todo lo que no tiene data-i18n) lo traduce traductor.js buscando cada texto
+    if (window.Traductor) window.Traductor.cambiarIdioma(lang);
+
     // Traducir textos con data-i18n
     var i18nElements = document.querySelectorAll('[data-i18n]');
     i18nElements.forEach(function (el) {
@@ -766,6 +769,7 @@
           var nuevo = molde.content.querySelector('#destacadas-contenido');
 
           if (!nuevo || !nuevo.querySelector('.carousel-slide')) return; // vino vacío: dejamos el que está
+          if (window.Traductor) window.Traductor.procesar(nuevo); // en inglés, para compararlo con lo que se ve
           if (huellaCarrusel(nuevo) === huellaCarrusel(actual)) return;   // no cambió nada
           if (alguienUsaElCarrusel(actual)) return;                       // empezó a usarlo mientras esperábamos
 
