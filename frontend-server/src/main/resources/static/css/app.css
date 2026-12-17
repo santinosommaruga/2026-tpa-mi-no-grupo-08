@@ -1040,6 +1040,9 @@ fieldset legend { font-size: var(--text-sm); font-weight: var(--weight-medium); 
   background-size: 200% 100%;
   animation: shimmer 1.1s linear infinite;
 }
+[data-theme="dark"] .sk-line {
+  background-image: linear-gradient(90deg, var(--color-surface-2) 25%, var(--color-border-strong) 50%, var(--color-surface-2) 75%);
+}
 .sk-line.lg { height: 44px; border-radius: var(--radius-md); }
 .sk-line.w-60 { width: 60%; }
 .sk-line.w-40 { width: 40%; }
