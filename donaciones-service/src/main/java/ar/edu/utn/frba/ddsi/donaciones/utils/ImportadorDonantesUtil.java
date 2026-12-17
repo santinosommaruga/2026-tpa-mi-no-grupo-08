@@ -1,4 +1,5 @@
 package ar.edu.utn.frba.ddsi.donaciones.utils;
+
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.factory.DonanteFactory;
 import lombok.NoArgsConstructor;
@@ -36,9 +37,12 @@ public class ImportadorDonantesUtil {
             lineas.forEach(linea -> {
                 if (linea != null && !linea.isBlank()) {
                     // Remover caracteres especiales de codificacion si existieran
-                    String limpia = linea.replace("\uFEFF", "").trim();
-                    String[] datos = limpia.split(",");
+                    String limpia = linea.replace("﻿", "").trim();
+                    // -1: conserva las columnas vacías del final (mail y teléfono sin cargar),
+                    // si no, la fila queda más corta y se pierde al leer el teléfono
+                    String[] datos = limpia.split(",", -1);
                     try {
+
                         Donante donante = donanteFactory.importarPersonaCSV(datos);
                         if (donante != null) {
                             if (donante.getFechaRegistro() == null) {
@@ -57,4 +61,3 @@ public class ImportadorDonantesUtil {
         return donantes;
     }
 }
-

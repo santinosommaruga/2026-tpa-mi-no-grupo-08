@@ -24,4 +24,6 @@ public interface DonanteRepository {
     List<Donante> saveAll(List<Donante> donantes);
 
     void delete(Long idDonante);
-}
+
+    List<Donante> buscar(String texto, int limite);
+    }

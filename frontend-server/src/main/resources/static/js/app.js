@@ -16,6 +16,7 @@
       nav_donations_on_way: "Ver donaciones en camino",
       nav_register: "Registrarse",
       nav_login: "Iniciar sesión",
+      nav_panel: "Ir a mi panel",
       nav_main_aria: "Navegación principal",
       aria_main_nav: "Navegación principal",
       lang_btn_aria: "Seleccionar idioma de la aplicación",
@@ -131,6 +132,7 @@
       nav_donations_on_way: "View donations on the way",
       nav_register: "Register",
       nav_login: "Log in",
+      nav_panel: "Go to my dashboard",
       nav_main_aria: "Main navigation",
       aria_main_nav: "Main navigation",
       lang_btn_aria: "Select application language",
@@ -267,6 +269,9 @@
     } catch (e) {}
 
     document.documentElement.lang = lang;
+
+    // El resto de la página (todo lo que no tiene data-i18n) lo traduce traductor.js buscando cada texto
+    if (window.Traductor) window.Traductor.cambiarIdioma(lang);
 
     // Traducir textos con data-i18n
     var i18nElements = document.querySelectorAll('[data-i18n]');
@@ -484,7 +489,7 @@
       marker.className = 'truck-marker-pin';
       marker.style.pointerEvents = 'auto';
       marker.onclick = function () {
-        window.location.href = 'mapa-donaciones.html';
+        window.location.href = '/mapa-donaciones';
       };
       marker.innerHTML = '<span aria-hidden="true" style="font-size:1.25rem;">🚚</span> <span id="truck-marker-text">' +
           (textoOpcional || 'Camión en camino') + '</span>';
@@ -572,6 +577,9 @@
   // 5. CARRUSEL DE DONACIONES DESTACADAS (Dinámico y Responsivo)
   // ============================================================
   var currentCarouselPositions = [];
+  // Función que recalcula flechas y puntitos del carrusel que está en pantalla (cambia al actualizarlo)
+  var reconstruirCarrusel = null;
+  var escuchandoTamanio = false;
 
   function getCarouselPositions(track, slides) {
     if (!track || !slides || slides.length === 0) return [];
@@ -711,17 +719,69 @@
 
     track.addEventListener('scroll', updateActiveDot, { passive: true });
 
-    // Recalcular dinámicamente si el usuario cambia el tamaño de pantalla o rota el móvil
-    var resizeTimer;
-    window.addEventListener('resize', function () {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(buildDotsAndState, 150);
-    }, { passive: true });
+       // Siempre se recalcula el carrusel que está en pantalla (el polling lo puede reemplazar)
+       reconstruirCarrusel = buildDotsAndState;
 
-    // Recalcular cuando todas las imágenes y fuentes terminen de cargar
-    window.addEventListener('load', buildDotsAndState);
-    buildDotsAndState();
+       // Los escuchadores de la ventana se registran una sola vez, aunque el carrusel se rearme
+       if (!escuchandoTamanio) {
+         escuchandoTamanio = true;
+         var resizeTimer;
+         // Recalcular dinámicamente si el usuario cambia el tamaño de pantalla o rota el móvil
+         window.addEventListener('resize', function () {
+           clearTimeout(resizeTimer);
+           resizeTimer = setTimeout(function () { if (reconstruirCarrusel) reconstruirCarrusel(); }, 150);
+         }, { passive: true });
+         // Recalcular cuando todas las imágenes y fuentes terminen de cargar
+         window.addEventListener('load', function () { if (reconstruirCarrusel) reconstruirCarrusel(); });
+       }
+       buildDotsAndState();
   }
+    // ============================================================
+    // 5a. ACTUALIZACIÓN PERIÓDICA DEL CARRUSEL (polling)
+    // ============================================================
+    var INTERVALO_CARRUSEL_MS = 60000; // cada 60 segundos
+
+    // "Huella" del carrusel: el texto de sus tarjetas. Si es igual, no hay nada nuevo que mostrar
+    function huellaCarrusel(contenedor) {
+      var track = contenedor.querySelector('#featured-carousel-track');
+      return track ? track.textContent.replace(/\s+/g, ' ').trim() : '';
+    }
+
+    // Si el mouse está encima o el foco está adentro, no lo cambiamos: esperamos al próximo ciclo
+    function alguienUsaElCarrusel(contenedor) {
+      return contenedor.matches(':hover') || contenedor.contains(document.activeElement);
+    }
+
+    function actualizarCarrusel() {
+      var actual = document.getElementById('destacadas-contenido');
+      // Pestaña en segundo plano o alguien usándolo: no se consulta
+      if (!actual || document.hidden || alguienUsaElCarrusel(actual)) return;
+
+      fetch('/landing/donaciones-destacadas')
+        .then(function (respuesta) {
+          if (!respuesta.ok) throw new Error('HTTP ' + respuesta.status);
+          return respuesta.text();
+        })
+        .then(function (html) {
+          // Convertimos el HTML recibido en elementos, sin meterlo todavía en la página
+          var molde = document.createElement('template');
+          molde.innerHTML = html.trim();
+          var nuevo = molde.content.querySelector('#destacadas-contenido');
+
+          if (!nuevo || !nuevo.querySelector('.carousel-slide')) return; // vino vacío: dejamos el que está
+          if (window.Traductor) window.Traductor.procesar(nuevo); // en inglés, para compararlo con lo que se ve
+          if (huellaCarrusel(nuevo) === huellaCarrusel(actual)) return;   // no cambió nada
+          if (alguienUsaElCarrusel(actual)) return;                       // empezó a usarlo mientras esperábamos
+
+          actual.replaceWith(nuevo);
+          applyLanguage(currentLang); // si la página está en inglés, traduce los textos nuevos
+          initFeaturedCarousel();     // rearma flechas y puntitos para las tarjetas nuevas
+        })
+        .catch(function () {
+          // Sin conexión o servidor caído: el carrusel queda como estaba y se reintenta en el próximo ciclo
+        });
+    }
+
 
 
   // ============================================================
@@ -814,6 +874,11 @@
     applyLanguage(currentLang);
     initFeaturedCarousel();
     initRegisterPage();
+
+    // Solo en la landing (la única página con el carrusel)
+    if (document.getElementById('destacadas-contenido')) {
+      setInterval(actualizarCarrusel, INTERVALO_CARRUSEL_MS);
+    }
 
     // Desactivar control del mapa al salir el cursor (restaurar scroll libre de página)
     var mapContainer = document.getElementById('map-frame-container');

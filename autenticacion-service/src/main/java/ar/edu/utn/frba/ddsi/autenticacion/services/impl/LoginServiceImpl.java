@@ -1,11 +1,12 @@
 package ar.edu.utn.frba.ddsi.autenticacion.services.impl;
 
-import ar.edu.utn.frba.ddsi.autenticacion.exceptions.UsuarioYaExisteException;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.AuthResponse;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.RegisterRequest;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.usuarios.UserRolesPermissionsDTO;
 import ar.edu.utn.frba.ddsi.autenticacion.exceptions.InvalidPasswordException;
 import ar.edu.utn.frba.ddsi.autenticacion.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.ddsi.autenticacion.exceptions.UsuarioYaExisteException;
+import ar.edu.utn.frba.ddsi.autenticacion.models.entities.usuarios.Permiso;
 import ar.edu.utn.frba.ddsi.autenticacion.models.entities.usuarios.Rol;
 import ar.edu.utn.frba.ddsi.autenticacion.models.entities.usuarios.Usuario;
 import ar.edu.utn.frba.ddsi.autenticacion.repositories.interfaces.RolRepository;
@@ -16,7 +17,16 @@ import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.Base64;
+import java.util.HexFormat;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -27,6 +37,8 @@ public class LoginServiceImpl implements LoginService {
   private final BCryptPasswordEncoder passwordEncoder;
   private final JwtUtil jwtUtil;
   private final GoogleAuthServiceImpl googleAuthService;
+  private static final Duration VIGENCIA_ACTIVACION = Duration.ofHours(24);
+  private final SecureRandom random = new SecureRandom();
 
   public LoginServiceImpl(UsuarioRepository usuarioRepository,
                           RolRepository rolRepository,
@@ -102,24 +114,17 @@ public class LoginServiceImpl implements LoginService {
     }
     usuario.setRol(rol);
 
-    // Asignar IDs de perfil específicos si fueron provistos
-    if (request.getIdDonante() != null) {
-      usuario.setDonanteId(request.getIdDonante());
-    }
-    Long entidadId = request.getIdEntidadBeneficiaria() != null
-            ? request.getIdEntidadBeneficiaria()
-            : request.getIdEntidad();
-    if (entidadId != null) {
-      usuario.setEntidadId(entidadId);
-    }
-    if (request.getIdRepartidor() != null) {
-      usuario.setRepartidorId(request.getIdRepartidor());
-    }
-    if (request.getIdAdmin() != null) {
-      usuario.setAdminId(request.getIdAdmin());
-    }
+    if (request.getIdDonante() != null) usuario.setDonanteId(request.getIdDonante());
+    if (request.getIdEntidadBeneficiaria() != null) usuario.setEntidadId(request.getIdEntidadBeneficiaria());
+
+    String tokenActivacion = generarTokenActivacion(usuario);
 
     usuario = usuarioRepository.save(usuario);
+
+    if (request.getIdDonante() == null && request.getIdEntidadBeneficiaria() == null) {
+      asignarPerfilIdUnico(usuario, nombreRol);
+      usuario = usuarioRepository.save(usuario);
+    }
 
     String accessToken = jwtUtil.generarAccessToken(usuario);
     String refreshToken = jwtUtil.generarRefreshToken(usuario.getMail());
@@ -128,11 +133,27 @@ public class LoginServiceImpl implements LoginService {
             .accessToken(accessToken)
             .refreshToken(refreshToken)
             .nombre(usuario.getNombre())
+            .tokenActivacion(tokenActivacion)
             .build();
   }
 
   @Override
   @Transactional
+  public boolean cambiarPassword(String mail, String nuevaPassword) {
+    Usuario usuario = usuarioRepository.findByMail(mail);
+    if (usuario == null) {
+      throw new ResourceNotFoundException("Usuario", mail);
+    }
+    usuario.setContrasenia(passwordEncoder.encode(nuevaPassword));
+
+    usuario.setTokenActivacion(null);
+    usuario.setTokenActivacionVence(null);
+
+    usuarioRepository.save(usuario);
+    return true;
+  }
+
+  @Override
   public AuthResponse autenticarConGoogle(String idToken, String perfil) throws Exception {
     GoogleIdToken.Payload payload = googleAuthService.verificarToken(idToken);
     String email = payload.getEmail();
@@ -223,10 +244,54 @@ public class LoginServiceImpl implements LoginService {
       throw new ResourceNotFoundException("Usuario", username);
     }
 
+    Rol rol = usuario.getRol();
+    List<Permiso> permisos = (rol != null && rol.getPermisos() != null)
+            ? rol.getPermisos().stream().toList()
+            : List.of();
+
     return UserRolesPermissionsDTO.builder()
             .username(usuario.getMail())
-            .rol(usuario.getRol())
-            .permisos(usuario.getRol().getPermisos().stream().toList())
+            .rol(rol)
+            .permisos(permisos)
             .build();
+  }
+  @Override
+  @Transactional
+  public AuthResponse activarCuenta(String token, String nuevaPassword) {
+    Usuario usuario = usuarioRepository.findByTokenActivacion(hash(token));
+    if (usuario == null || usuario.getTokenActivacionVence() == null
+            || usuario.getTokenActivacionVence().isBefore(LocalDateTime.now())) {
+      throw new IllegalArgumentException("El link es inválido o ya venció");
+    }
+    usuario.setContrasenia(passwordEncoder.encode(nuevaPassword));
+    // Un solo uso: al usarlo se borra, así el mismo link no sirve dos veces
+    usuario.setTokenActivacion(null);
+    usuario.setTokenActivacionVence(null);
+    usuarioRepository.save(usuario);
+
+    return AuthResponse.builder()
+            .accessToken(jwtUtil.generarAccessToken(usuario))
+            .refreshToken(jwtUtil.generarRefreshToken(usuario.getMail()))
+            .nombre(usuario.getNombre())
+            .build();
+  }
+
+  // Token aleatorio para el link del mail. Al usuario le va el token; en la base solo guardamos su hash
+  private String generarTokenActivacion(Usuario usuario) {
+    byte[] bytes = new byte[32];
+    random.nextBytes(bytes);
+    String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    usuario.setTokenActivacion(hash(token));
+    usuario.setTokenActivacionVence(LocalDateTime.now().plus(VIGENCIA_ACTIVACION));
+    return token;
+  }
+
+  private static String hash(String token) {
+    try {
+      byte[] digest = MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));
+      return HexFormat.of().formatHex(digest);
+    } catch (NoSuchAlgorithmException e) {
+      throw new IllegalStateException("SHA-256 no disponible", e);
+    }
   }
 }

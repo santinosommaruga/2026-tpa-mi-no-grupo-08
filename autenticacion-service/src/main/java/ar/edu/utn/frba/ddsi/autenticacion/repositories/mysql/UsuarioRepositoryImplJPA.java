@@ -38,6 +38,11 @@ public class UsuarioRepositoryImplJPA implements UsuarioRepository {
   }
 
   @Override
+  public Usuario findByTokenActivacion(String hashToken) {
+    return springDataRepository.findByTokenActivacion(hashToken).orElse(null);
+  }
+
+  @Override
   public Usuario save(Usuario usuario) {
     return springDataRepository.save(usuario);
   }

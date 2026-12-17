@@ -85,9 +85,16 @@ public class DonanteController{
         return service.findAll(fechaInicio, fechaFin);
     }
 
+    // Búsqueda por nombre o documento para el selector del admin (máximo 10 resultados)
     @GetMapping("/buscar")
-    public List<DonanteBusquedaResponse> search(@RequestParam String termino) {
-        return service.searchByName(termino);
+    public List<DonanteResponse> buscar(@RequestParam String texto) {
+        return service.buscar(texto);
+    }
+
+    // Varios donantes por id en un solo pedido: GET /donantes/por-ids?ids=1,2,3
+    @GetMapping("/por-ids")
+    public List<DonanteResponse> findByIds(@RequestParam List<Long> ids) {
+        return service.findByIds(ids);
     }
 
     @GetMapping("/{idDonante}")

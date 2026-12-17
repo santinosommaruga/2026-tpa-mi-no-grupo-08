@@ -61,7 +61,9 @@ CREATE TABLE donante (
                          genero CHAR(1),
                          direccion VARCHAR(255),
                          tipo_juridico VARCHAR(50),
-                         rubro VARCHAR(255)
+                         rubro VARCHAR(255),
+                         INDEX idx_donante_documento (documento_o_cuil),
+                         FULLTEXT INDEX idx_donante_nombre (nombre_o_razon_social)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE entidad_beneficiaria (
@@ -322,8 +324,7 @@ INSERT INTO solicitud (id, fecha_registro, entidad_beneficiaria_id, tipo_solicit
 INSERT INTO necesidad (id, descripcion, cantidad, unidad, estado_actual, cantidad_cubierta, fecha_inicio_periodo, fecha_registro, subcategoria_id, solicitud_id) VALUES
     (502, 'Fideos secos semanales para el comedor', 100, 'UNIDADES', 'CUBIERTA', 100, CURDATE() - INTERVAL 10 DAY, CURDATE() - INTERVAL 10 DAY, 1, 502);
 
--- propuesta_asignacion no se recrea en cada arranque, por eso se borra antes de insertar
-DELETE FROM propuesta_asignacion WHERE id = 501;
+DELETE FROM propuesta_asignacion;
 INSERT INTO propuesta_asignacion (id, donacion_segmentada_id, necesidad_id, score, nombre_algoritmo, coincide_con_todos, asignada, vigente, fecha_creacion) VALUES
     (501, 501, 501, 1.0, 'MATCHMAKING', 1, 1, 1, CURDATE());
 

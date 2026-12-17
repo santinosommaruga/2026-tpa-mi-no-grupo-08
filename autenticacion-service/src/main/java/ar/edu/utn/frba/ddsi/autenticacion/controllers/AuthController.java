@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.autenticacion.controllers;
 
-import ar.edu.utn.frba.ddsi.autenticacion.exceptions.UsuarioYaExisteException;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.AuthResponse;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.GoogleLoginRequest;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.LoginRequest;
@@ -9,11 +8,11 @@ import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.RegisterRequest;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.auth.TokenResponse;
 import ar.edu.utn.frba.ddsi.autenticacion.dto.usuarios.UserRolesPermissionsDTO;
 import ar.edu.utn.frba.ddsi.autenticacion.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.ddsi.autenticacion.exceptions.UsuarioYaExisteException;
 import ar.edu.utn.frba.ddsi.autenticacion.models.entities.usuarios.Usuario;
 import ar.edu.utn.frba.ddsi.autenticacion.services.interfaces.LoginService;
 import ar.edu.utn.frba.ddsi.autenticacion.utils.JwtUtil;
 import io.jsonwebtoken.Claims;
-import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -25,12 +24,16 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
-@RequiredArgsConstructor
 public class AuthController {
 
   private static final Logger log = LoggerFactory.getLogger(AuthController.class);
   private final LoginService loginService;
   private final JwtUtil jwtUtil;
+
+  public AuthController(LoginService loginService, JwtUtil jwtUtil) {
+    this.loginService = loginService;
+    this.jwtUtil = jwtUtil;
+  }
 
   @PostMapping
   public ResponseEntity<AuthResponse> loginApi(@RequestBody LoginRequest loginRequest) {
@@ -133,6 +136,22 @@ public class AuthController {
     } catch (Exception e) {
       log.error("Error al obtener roles y permisos del usuario", e);
       return ResponseEntity.badRequest().build();
+    }
+  }
+  // Público a propósito: quien llega desde el mail todavía no tiene sesión.
+  // Lo que lo autoriza es el token del link, que vence a las 48 h y se borra al usarlo
+  @PostMapping("/activar")
+  public ResponseEntity<?> activarCuenta(@RequestBody Map<String, String> body) {
+    String token = body.get("token");
+    String password = body.get("password");
+    if (token == null || token.isBlank() || password == null || password.length() < 6) {
+      return ResponseEntity.badRequest()
+              .body(Map.of("error", "Falta el token o la contraseña tiene menos de 6 caracteres"));
+    }
+    try {
+      return ResponseEntity.ok(loginService.activarCuenta(token, password));
+    } catch (IllegalArgumentException e) {
+      return ResponseEntity.status(HttpStatus.GONE).body(Map.of("error", e.getMessage()));
     }
   }
 }

@@ -19,7 +19,11 @@ public class JwtClaimsReader {
     private final Key key;
 
     public JwtClaimsReader(@Value("${jwt.secret:EstaEsUnaClaveSecretaMuyLargaYSeguraParaFirmarLosTokensJWT123456}") String secret) {
-        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        String claveSegura = "EstaEsUnaClaveSecretaMuyLargaYSeguraParaFirmarLosTokensJWT123456";
+        if (secret != null && !secret.trim().isEmpty() && secret.getBytes(StandardCharsets.UTF_8).length >= 32) {
+            claveSegura = secret.trim();
+        }
+        this.key = Keys.hmacShaKeyFor(claveSegura.getBytes(StandardCharsets.UTF_8));
     }
 
     public Claims leerClaims(String token) {
@@ -33,6 +37,15 @@ public class JwtClaimsReader {
     public String obtenerRol(Claims claims) {
         Object rolObj = claims.get(CLAIM_ROL);
         return rolObj != null ? rolObj.toString() : null;
+    }
+
+    @SuppressWarnings("unchecked")
+    public List<String> obtenerPermisos(Claims claims) {
+        Object permisosObj = claims.get(CLAIM_PERMISOS);
+        if (permisosObj instanceof List<?> list) {
+            return list.stream().map(Object::toString).toList();
+        }
+        return List.of();
     }
 
     public Long obtenerDonanteId(Claims claims) {
@@ -60,16 +73,5 @@ public class JwtClaimsReader {
         } catch (NumberFormatException e) {
             return null;
         }
-    }
-
-    @SuppressWarnings("unchecked")
-    public List<String> obtenerPermisos(Claims claims) {
-        Object permisosObj = claims.get(CLAIM_PERMISOS);
-        if (permisosObj instanceof List<?>) {
-            return ((List<?>) permisosObj).stream()
-                    .map(Object::toString)
-                    .toList();
-        }
-        return List.of();
     }
 }

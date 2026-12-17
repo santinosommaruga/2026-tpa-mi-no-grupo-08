@@ -479,17 +479,16 @@
 
         <div class="form-grid">
           <div class="field">
-            <label>Persona donante <span class="req" aria-hidden="true">*</span></label>
-            <div style="display:flex;gap:var(--space-2);align-items:center">
-              <div class="input" id="don-persona-display" role="status" aria-live="polite"
-                   th:text="${selectedDonante != null ? selectedDonante.nombreORazonSocial + ' — ' + (selectedDonante.numeroDocumentoOCuil != null ? selectedDonante.numeroDocumentoOCuil : '') : '— Seleccioná un donante —'}"
-                   style="flex:1;display:flex;align-items:center;cursor:default"></div>
-              <input id="don-persona" type="hidden" th:field="*{idDonante}">
-              <button class="btn btn-outline" type="button" id="btn-buscar-donante"
-                      data-modal-open="#modal-buscar-donante">Buscar donante</button>
-            </div>
-            <p class="hint" id="donante-seleccion-error" role="alert" hidden></p>
-            <p class="hint" th:if="${errorDonantes}" th:text="${errorDonantes}" role="alert"></p>
+            <label for="don-buscar">Persona donante <span class="req" aria-hidden="true">*</span></label>
+            <!-- El admin escribe; el JavaScript de abajo busca y llena el campo oculto con el id elegido -->
+            <input class="input" id="don-buscar" type="search" autocomplete="off"
+                   placeholder="Nombre, apellido o DNI/CUIT (mínimo 3 caracteres)"
+                   th:value="${donanteSeleccionado}"
+                   aria-controls="don-resultados" aria-describedby="don-buscar-estado">
+            <input type="hidden" id="don-persona" th:field="*{idDonante}">
+            <ul id="don-resultados" hidden
+                style="list-style:none;margin:var(--space-2) 0 0;padding:0;display:flex;flex-direction:column;gap:var(--space-1)"></ul>
+            <p id="don-buscar-estado" class="hint" aria-live="polite"></p>
           </div>
           <div class="field">
             <label for="don-desc">Descripción general <span class="req" aria-hidden="true">*</span></label>
@@ -598,140 +597,6 @@
           <button class="btn btn-primary" type="submit">✓ Registrar donación</button>
         </div>
       </form>
-
-      <div class="modal-backdrop" id="modal-buscar-donante"
-           th:attr="data-search-url=@{/admin/donantes/buscar}">
-        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-buscar-donante-title"
-             style="width:min(640px, 100%)">
-          <span class="modal-ico ok" aria-hidden="true">🔎</span>
-          <h2 id="modal-buscar-donante-title">Seleccionar donante</h2>
-          <p class="text-small text-muted">Escribí un nombre o razón social. Podés usar palabras parciales y en cualquier orden.</p>
-          <label for="donante-busqueda">Buscar por nombre o razón social</label>
-          <input class="input" id="donante-busqueda" type="search" maxlength="100" autocomplete="off"
-                 placeholder="Ej: Ana García o Pastas Sur" aria-controls="donante-resultados"
-                 data-autofocus>
-          <p id="donante-busqueda-estado" class="hint" role="status" aria-live="polite">
-            Ingresá al menos 2 caracteres para comenzar la búsqueda.
-          </p>
-          <div id="donante-resultados" role="listbox" aria-label="Donantes encontrados"
-               style="display:grid;gap:var(--space-2);max-height:320px;overflow-y:auto"></div>
-          <div class="modal-actions">
-            <button class="btn btn-outline" type="button" data-modal-close>Cerrar</button>
-          </div>
-        </div>
-      </div>
-
-      <script>
-        (function () {
-          var modal = document.getElementById('modal-buscar-donante');
-          var searchInput = document.getElementById('donante-busqueda');
-          var results = document.getElementById('donante-resultados');
-          var status = document.getElementById('donante-busqueda-estado');
-          var donorIdInput = document.getElementById('don-persona');
-          var donorDisplay = document.getElementById('don-persona-display');
-          var donorError = document.getElementById('donante-seleccion-error');
-          var donorSearchButton = document.getElementById('btn-buscar-donante');
-          var donationForm = document.querySelector('form[action*="/admin/donaciones"]');
-          if (!modal || !searchInput || !results || !status || !donorIdInput || !donorDisplay ||
-              !donorError || !donorSearchButton || !donationForm) return;
-
-          var debounceTimer;
-          var requestController;
-          var requestNumber = 0;
-
-          function renderMessage(message) {
-            results.replaceChildren();
-            status.textContent = message;
-          }
-
-          function buscarDonantes(termino) {
-            var numeroSolicitud = ++requestNumber;
-            requestController = new AbortController();
-            status.textContent = 'Buscando donantes…';
-            var parametros = new URLSearchParams({ termino: termino });
-            fetch(modal.getAttribute('data-search-url') + '?' + parametros.toString(), {
-              signal: requestController.signal,
-              headers: { 'Accept': 'application/json' }
-            }).then(function (response) {
-              if (!response.ok) throw new Error('No se pudo completar la búsqueda de donantes.');
-              return response.json();
-            }).then(function (donantes) {
-              if (numeroSolicitud !== requestNumber || termino !== searchInput.value.trim()) return;
-              if (!Array.isArray(donantes)) throw new Error('La respuesta de búsqueda no tiene un formato válido.');
-              results.replaceChildren();
-              if (donantes.length === 0) {
-                status.textContent = 'No se encontraron donantes con esas palabras.';
-                return;
-              }
-              donantes.forEach(function (donante) {
-                var opcion = document.createElement('button');
-                var nombre = document.createElement('strong');
-                var documento = document.createElement('span');
-                opcion.type = 'button';
-                opcion.className = 'btn btn-outline';
-                opcion.setAttribute('role', 'option');
-                opcion.style.cssText = 'justify-content:flex-start;text-align:left;width:100%;';
-                nombre.textContent = donante.nombreORazonSocial || 'Donante sin nombre';
-                documento.className = 'text-small text-muted';
-                documento.textContent = donante.numeroDocumentoOCuil != null
-                  ? ' — ' + donante.numeroDocumentoOCuil
-                  : '';
-                opcion.appendChild(nombre);
-                opcion.appendChild(documento);
-                opcion.addEventListener('click', function () {
-                  donorIdInput.value = donante.idDonante;
-                  donorDisplay.textContent = (donante.nombreORazonSocial || 'Donante sin nombre') +
-                    (donante.numeroDocumentoOCuil != null ? ' — ' + donante.numeroDocumentoOCuil : '');
-                  donorError.hidden = true;
-                  donorError.textContent = '';
-                  modal.querySelector('[data-modal-close]').click();
-                });
-                results.appendChild(opcion);
-              });
-              status.textContent = 'Seleccioná uno de los ' + donantes.length + ' donantes encontrados.';
-            }).catch(function (error) {
-              if (error.name !== 'AbortError' && numeroSolicitud === requestNumber) {
-                console.error('Error al buscar donantes:', error);
-                renderMessage('No se pudo buscar donantes. Verificá la conexión e intentá nuevamente.');
-              }
-            });
-          }
-
-          searchInput.addEventListener('input', function () {
-            window.clearTimeout(debounceTimer);
-            if (requestController) requestController.abort();
-            requestNumber++;
-            var termino = searchInput.value.trim();
-            if (termino.length < 2) {
-              renderMessage('Ingresá al menos 2 caracteres para comenzar la búsqueda.');
-              return;
-            }
-            results.replaceChildren();
-            status.textContent = 'La búsqueda comenzará en un segundo…';
-            debounceTimer = window.setTimeout(function () { buscarDonantes(termino); }, 1000);
-          });
-
-          var descripcionInput = donationForm.querySelector('#don-desc');
-          descripcionInput.addEventListener('input', function () {
-            descripcionInput.setCustomValidity('');
-          });
-
-          donationForm.addEventListener('submit', function (event) {
-            if (!descripcionInput.value.trim()) {
-              event.preventDefault();
-              descripcionInput.setCustomValidity('Ingresá una descripción general.');
-              descripcionInput.reportValidity();
-              return;
-            }
-            if (!donorIdInput.value) {
-              event.preventDefault();
-              donorError.textContent = 'Seleccioná un donante para registrar la donación.';
-              donorError.hidden = false;
-              donorSearchButton.focus();
-            }
-          });
-        })();
-      </script>
     </section>
   </div>
 
@@ -901,6 +766,74 @@
         if (radio.checked) actualizarSeccionDonante(radio.value);
       });
     });
+
+    // Buscador de donante: mientras el admin escribe, pide al front /admin/donantes/buscar
+    (function () {
+      var campo = document.getElementById('don-buscar');
+      var oculto = document.getElementById('don-persona');
+      var lista = document.getElementById('don-resultados');
+      var estado = document.getElementById('don-buscar-estado');
+      var espera = null;
+
+      function mostrar(opciones) {
+        lista.innerHTML = '';
+        opciones.forEach(function (opcion) {
+          var item = document.createElement('li');
+          var boton = document.createElement('button');
+          boton.type = 'button';
+          boton.className = 'btn btn-outline btn-sm';
+          boton.style.width = '100%';
+          boton.style.justifyContent = 'flex-start';
+          boton.textContent = opcion.texto; // textContent: el nombre nunca se interpreta como HTML
+          boton.addEventListener('click', function () {
+            oculto.value = opcion.idDonante;
+            campo.value = opcion.texto;
+            lista.hidden = true;
+            estado.textContent = 'Donante seleccionado.';
+          });
+          item.appendChild(boton);
+          lista.appendChild(item);
+        });
+        lista.hidden = opciones.length === 0;
+      }
+
+      campo.addEventListener('input', function () {
+        oculto.value = ''; // si cambia el texto, la selección anterior deja de valer
+        clearTimeout(espera);
+        var texto = campo.value.trim();
+        if (texto.length < 3) {
+          mostrar([]);
+          estado.textContent = 'Escribí al menos 3 caracteres.';
+          return;
+        }
+        // Espera 300 ms sin teclear antes de buscar: una consulta por palabra, no por letra
+        espera = setTimeout(function () {
+          estado.textContent = 'Buscando…';
+          fetch('/admin/donantes/buscar?texto=' + encodeURIComponent(texto))
+            .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+            .then(function (opciones) {
+              if (campo.value.trim() !== texto) return; // llegó tarde: el admin ya escribió otra cosa
+              mostrar(opciones);
+              estado.textContent = opciones.length
+                ? opciones.length + ' resultado(s). Elegí uno.'
+                : 'No hay donantes con ese nombre o documento.';
+            })
+            .catch(function () {
+              mostrar([]);
+              estado.textContent = 'No se pudo buscar. Probá de nuevo en unos segundos.';
+            });
+        }, 300);
+      });
+
+      // El campo oculto no se puede marcar como obligatorio: lo controlamos al enviar
+      campo.form.addEventListener('submit', function (e) {
+        if (!oculto.value) {
+          e.preventDefault();
+          estado.textContent = 'Elegí un donante de la lista.';
+          campo.focus();
+        }
+      });
+    })();
     var tipoDonanteSeleccionado = document.querySelector('input[name="tipoDonante"]:checked');
     actualizarSeccionDonante(tipoDonanteSeleccionado ? tipoDonanteSeleccionado.value : 'HUMANO');
   </script>

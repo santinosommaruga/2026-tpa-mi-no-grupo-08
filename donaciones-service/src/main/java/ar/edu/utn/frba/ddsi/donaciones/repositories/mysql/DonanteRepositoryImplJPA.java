@@ -14,6 +14,9 @@ import jakarta.persistence.criteria.Root;
 import lombok.AllArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
+import org.springframework.data.domain.PageRequest;
+import java.util.Arrays;
+import java.util.stream.Collectors;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -102,5 +105,22 @@ public class DonanteRepositoryImplJPA implements DonanteRepository {
     @Override
     public void delete(Long idDonante) {
         springDataRepository.deleteById(idDonante);
+    }
+
+    @Override
+    public List<Donante> buscar(String texto, int limite) {
+        // Solo números: DNI/CUIT exacto (usa idx_donante_documento)
+        if (texto.matches("\\d{1,18}")) {
+            Donante donante = findByDocumentoOCuil(Long.valueOf(texto));
+            return donante == null ? List.of() : List.of(donante);
+        }
+        // Texto: "valen rí" -> "+valen* +rí*" (cada palabra tiene que ser el comienzo de una palabra del nombre)
+        String palabras = Arrays.stream(texto.replaceAll("[^\\p{L}\\p{N}\\s]", " ").trim().split("\\s+"))
+                // Las palabras de menos de 3 letras (de, la, en...) no están en el índice: si se exigen, no encuentra nada
+                .filter(p -> p.length() >= 3)
+                .map(p -> "+" + p + "*")
+                .collect(Collectors.joining(" "));
+        if (palabras.isEmpty()) return List.of();
+        return springDataRepository.buscarPorPalabras(palabras, PageRequest.of(0, limite));
     }
 }

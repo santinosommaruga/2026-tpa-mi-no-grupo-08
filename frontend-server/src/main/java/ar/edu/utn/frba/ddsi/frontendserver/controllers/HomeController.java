@@ -36,14 +36,44 @@ public class HomeController {
         this.autenticacionApiService = autenticacionApiService;
     }
 
-    @GetMapping({"/registro", "/registro.html", "/templates/registro.html"})
+    @GetMapping({"/registro", "/templates/registro.html"})
     public String registro() {
         return "registro";
     }
 
-    @GetMapping({"/registro-google", "/registro-google.html"})
+    @GetMapping("/registro-google")
     public String registroGoogle() {
         return "registro-google";
+    }
+
+    // Información legal, privacidad y términos: una sola página con tres secciones
+    @GetMapping("/legal")
+    public String legal() {
+        return "legal";
+    }
+
+    // Accesos directos a cada sección (los usan el pie de página y las páginas de error)
+    @GetMapping("/privacidad")
+    public String privacidad() {
+        return "redirect:/legal#privacidad";
+    }
+
+    @GetMapping("/terminos")
+    public String terminos() {
+        return "redirect:/legal#terminos";
+    }
+
+    // Direcciones viejas con .html: redirigen a la misma sin la extensión (/legal.html -> /legal)
+    @GetMapping({"/index.html", "/registro.html", "/registro-google.html", "/legal.html", "/mapa-donaciones.html"})
+    public String sinExtensionHtml(HttpServletRequest request) {
+        String ruta = request.getRequestURI();
+        return "redirect:" + ruta.substring(0, ruta.length() - ".html".length());
+    }
+
+    // Mapa público de donaciones (botón "Ver donaciones en camino" de la landing)
+    @GetMapping("/mapa-donaciones")
+    public String mapaDonaciones() {
+        return "mapa-donaciones";
     }
 
     @PostMapping("/registro/donante")

@@ -9,6 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="/js/tema.js" th:src="@{/js/tema.js}"></script>
+  <script src="/js/traducciones.js" th:src="@{/js/traducciones.js}"></script>
+  <script src="/js/traductor.js" th:src="@{/js/traductor.js}"></script>
   <link rel="stylesheet" href="/css/tokens.css" th:href="@{/css/tokens.css}">
   <link rel="stylesheet" href="/css/styles.css" th:href="@{/css/styles.css}">
   <script src="//accounts.google.com/gsi/client" async defer></script>
@@ -177,7 +180,7 @@
       </section>
 
       <p style="text-align:center;margin:var(--space-4) 0 0" class="text-small text-muted">
-        ¿Ya tenés cuenta? <a href="login.html" th:href="@{/login}" style="font-weight:var(--weight-semibold);color:var(--color-primary)">Iniciar sesión</a>
+        ¿Ya tenés cuenta? <a href="/login" th:href="@{/login}" style="font-weight:var(--weight-semibold);color:var(--color-primary)">Iniciar sesión</a>
       </p>
     </div>
   </main>

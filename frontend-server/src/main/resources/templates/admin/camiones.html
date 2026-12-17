@@ -22,29 +22,39 @@
           <button class="btn btn-primary" type="button" data-modal-open="#modal-agregar-camion">＋ Agregar el primer camión</button>
         </div>
 
-        <div class="grid grid-3" th:unless="${#lists.isEmpty(flota)}">
-          <article class="card truck-card" th:each="item : ${flota}" th:with="c=${item.camion}">
-            <div class="t-head">
-              <span class="t-ico" aria-hidden="true">🚚</span> <span th:text="${c.patente}">AB 123 CD</span>
-              <span th:if="${item.ocupado}" class="badge badge-traslado" style="margin-left:auto">En ruta</span>
-              <span th:unless="${item.ocupado}" class="badge badge-success" style="margin-left:auto">Disponible</span>
+        <div class="carrusel" data-carrusel="flota" th:unless="${#lists.isEmpty(flota)}">
+          <div class="carrusel-pista">
+            <div class="grid grid-3 carrusel-pagina" th:each="pagina : ${flotaPaginas}">
+              <article class="card truck-card" th:each="item : ${pagina}" th:with="c=${item.camion}">
+                <div class="t-head">
+                  <span class="t-ico" aria-hidden="true">🚚</span> <span th:text="${c.patente}">AB 123 CD</span>
+                  <span th:if="${item.enRuta}" class="badge badge-traslado" style="margin-left:auto">En ruta</span>
+                  <span th:if="${item.ocupado and !item.enRuta}" class="badge badge-lista" style="margin-left:auto">Ruta planificada</span>
+                  <span th:unless="${item.ocupado}" class="badge badge-success" style="margin-left:auto">Disponible</span>
+                </div>
+                <dl>
+                  <div><dt>Capacidad de carga</dt><dd th:text="${#numbers.formatDecimal(c.capacidadCarga, 1, 'POINT', 0, 'COMMA')} + ' kg'">1.000 kg</dd></div>
+                  <div><dt>Volumen</dt><dd th:text="${#numbers.formatDecimal(c.capacidadVolumen, 1, 'POINT', 1, 'COMMA')} + ' m³'">12,0 m³</dd></div>
+                  <div><dt>Altura</dt><dd th:text="${#numbers.formatDecimal(c.altura, 1, 'POINT', 1, 'COMMA')} + ' m'">2,2 m</dd></div>
+                  <div><dt>Chofer</dt><dd th:text="${c.idChofer != null} ? 'N° ' + ${c.idChofer} : 'Sin asignar'">N° 900</dd></div>
+                </dl>
+                <!--/* data-fill-* precarga el modal de edición con los datos de este camión (panel.js) */-->
+                <button class="btn btn-outline btn-block" type="button" data-modal-open="#modal-editar-camion"
+                        th:attr="data-fill-id=${c.id},data-fill-titulo=${c.patente},data-fill-patente=${c.patente},data-fill-carga=${c.capacidadCarga},data-fill-volumen=${c.capacidadVolumen},data-fill-altura=${c.altura},data-fill-chofer=${c.idChofer} ?: ''">✏️ Editar datos</button>
+                <!--/* Thymeleaf no permite texto dinámico en onsubmit: el mensaje va en data-confirmar */-->
+                <form th:action="@{/admin/camiones/{id}/eliminar(id=${c.id})}" method="post"
+                      th:attr="data-confirmar=|¿Eliminar el camión ${c.patente} de la flota?|" onsubmit="return confirm(this.dataset.confirmar)">
+                  <button class="btn btn-ghost btn-sm btn-block" type="submit" th:disabled="${item.ocupado}"
+                          th:title="${item.ocupado} ? 'No se puede eliminar: tiene una ruta planificada o en curso' : 'Eliminar de la flota'">🗑 Eliminar</button>
+                </form>
+              </article>
             </div>
-            <dl>
-              <div><dt>Capacidad de carga</dt><dd th:text="${#numbers.formatDecimal(c.capacidadCarga, 1, 'POINT', 0, 'COMMA')} + ' kg'">1.000 kg</dd></div>
-              <div><dt>Volumen</dt><dd th:text="${#numbers.formatDecimal(c.capacidadVolumen, 1, 'POINT', 1, 'COMMA')} + ' m³'">12,0 m³</dd></div>
-              <div><dt>Altura</dt><dd th:text="${#numbers.formatDecimal(c.altura, 1, 'POINT', 1, 'COMMA')} + ' m'">2,2 m</dd></div>
-              <div><dt>Chofer</dt><dd th:text="${c.idChofer != null} ? 'N° ' + ${c.idChofer} : 'Sin asignar'">N° 900</dd></div>
-            </dl>
-            <!--/* data-fill-* precarga el modal de edición con los datos de este camión (panel.js) */-->
-            <button class="btn btn-outline btn-block" type="button" data-modal-open="#modal-editar-camion"
-                    th:attr="data-fill-id=${c.id},data-fill-titulo=${c.patente},data-fill-patente=${c.patente},data-fill-carga=${c.capacidadCarga},data-fill-volumen=${c.capacidadVolumen},data-fill-altura=${c.altura},data-fill-chofer=${c.idChofer} ?: ''">✏️ Editar datos</button>
-            <!--/* Thymeleaf no permite texto dinámico en onsubmit: el mensaje va en data-confirmar */-->
-            <form th:action="@{/admin/camiones/{id}/eliminar(id=${c.id})}" method="post"
-                  th:attr="data-confirmar=|¿Eliminar el camión ${c.patente} de la flota?|" onsubmit="return confirm(this.dataset.confirmar)">
-              <button class="btn btn-ghost btn-sm btn-block" type="submit" th:disabled="${item.ocupado}"
-                      th:title="${item.ocupado} ? 'No se puede eliminar: tiene una ruta planificada o en curso' : 'Eliminar de la flota'">🗑 Eliminar</button>
-            </form>
-          </article>
+          </div>
+          <div class="carrusel-controles" th:if="${#lists.size(flotaPaginas) > 1}">
+            <span class="text-small text-muted" data-carrusel-estado aria-live="polite" th:text="'Página 1 de ' + ${#lists.size(flotaPaginas)}">Página 1 de 3</span>
+            <button class="carousel-nav-btn" type="button" data-carrusel-mover="-1" aria-label="Camiones anteriores">←</button>
+            <button class="carousel-nav-btn" type="button" data-carrusel-mover="1" aria-label="Camiones siguientes">→</button>
+          </div>
         </div>
         <p class="hint" style="margin-top:var(--space-3)">Todos los camiones parten desde el depósito central para realizar las entregas del día.</p>
       </section>
@@ -105,8 +115,21 @@
       </section>
 
       <!-- REQ 18: entregas pendientes -->
-      <section aria-labelledby="pend-title" style="margin-top:var(--space-6)">
+      <section aria-labelledby="pend-title" style="margin-top:var(--space-6)"
+               th:with="hayParaPlanificar=${!#lists.isEmpty(entregasPendientes.?[rutaId == null])}">
         <h2 id="pend-title">Entregas pendientes</h2>
+
+        <!-- El botón aparece solo si hay entregas sin ruta -->
+        <div class="banner banner-info" style="margin-bottom:var(--space-4)">
+          <span aria-hidden="true">🕑</span>
+          <span>Las rutas del día siguiente se generan automáticamente en horarios de baja carga con el planificador externo.
+            <th:block th:if="${hayParaPlanificar}">Si hace falta, podés pedir la planificación ahora.</th:block></span>
+          <form th:if="${hayParaPlanificar}" th:action="@{/admin/camiones/planificar}" method="post" style="margin-left:auto" data-cargando="Enviando al planificador…">
+            <button class="btn btn-outline btn-sm" type="submit" style="white-space:nowrap"
+                    th:disabled="${planificacionesEnCurso != null and planificacionesEnCurso > 0}"
+                    th:title="${planificacionesEnCurso != null and planificacionesEnCurso > 0} ? 'Ya hay una planificación en curso' : 'Manda las entregas sin ruta al planificador externo'">Planificar ahora</button>
+          </form>
+        </div>
 
         <!-- Mientras el planificador externo calcula: aviso, skeleton y recarga automática cada 10 s -->
         <div th:if="${planificacionesEnCurso != null and planificacionesEnCurso > 0}" data-recargar-cada="10" aria-live="polite">
@@ -146,15 +169,6 @@
               </tr>
             </tbody>
           </table>
-        </div>
-        <div class="banner banner-info" style="margin-top:var(--space-4)">
-          <span aria-hidden="true">🕑</span>
-          <span>Las rutas del día siguiente se generan automáticamente en horarios de baja carga con el planificador externo. Si hace falta, podés pedir la planificación ahora.</span>
-          <form th:action="@{/admin/camiones/planificar}" method="post" style="margin-left:auto" data-cargando="Enviando al planificador…">
-            <button class="btn btn-outline btn-sm" type="submit"
-                    th:disabled="${planificacionesEnCurso != null and planificacionesEnCurso > 0}"
-                    th:title="${planificacionesEnCurso != null and planificacionesEnCurso > 0} ? 'Ya hay una planificación en curso' : 'Manda las entregas sin ruta al planificador externo'">Planificar ahora</button>
-          </form>
         </div>
       </section>
 

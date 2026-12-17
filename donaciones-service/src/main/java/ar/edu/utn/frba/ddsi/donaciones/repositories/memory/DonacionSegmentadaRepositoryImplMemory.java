@@ -222,4 +222,14 @@ public class DonacionSegmentadaRepositoryImplMemory implements DonacionSegmentad
         .filter(d -> d.getEstadoActual() == estado)
         .toList();
   }
+
+    @Override
+    public List<DonacionSegmentada> findDestacadas(TipoEstadoDonacion estado, LocalDate desde, int limite) {
+        return findByTipoEstadoDonacion(estado).stream()
+                .filter(d -> desde == null || (d.getFechaRegistro() != null && !d.getFechaRegistro().isBefore(desde)))
+                .sorted(java.util.Comparator.comparing(DonacionSegmentada::getCantidad,
+                        java.util.Comparator.nullsLast(java.util.Comparator.reverseOrder())))
+                .limit(limite)
+                .toList();
+    }
 }

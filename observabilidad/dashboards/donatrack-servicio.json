@@ -15,7 +15,7 @@
         "label": "Servicio",
         "type": "query",
         "datasource": { "type": "prometheus", "uid": "prometheus" },
-        "query": "label_values(http_server_requests_milliseconds_count, job)",
+        "query": "label_values(http_server_requests_seconds_count, job)",
         "refresh": 2,
         "current": { "text": "incentivos-service", "value": "incentivos-service" }
       }
@@ -30,7 +30,7 @@
       "gridPos": { "h": 4, "w": 6, "x": 0, "y": 1 },
       "fieldConfig": { "defaults": { "unit": "reqps", "decimals": 2 }, "overrides": [] },
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "graphMode": "area", "colorMode": "value" },
-      "targets": [ { "refId": "A", "expr": "sum(rate(http_server_requests_milliseconds_count{job=\"$servicio\", uri!~\"/actuator.*\"}[$__rate_interval]))" } ]
+      "targets": [ { "refId": "A", "expr": "sum(rate(http_server_requests_seconds_count{job=\"$servicio\", uri!~\"/actuator.*\"}[$__rate_interval]))" } ]
     },
     {
       "id": 2, "type": "stat", "title": "Errores (% de respuestas 5xx)",
@@ -40,17 +40,17 @@
       "fieldConfig": { "defaults": { "unit": "percent", "decimals": 2,
         "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 1 }, { "color": "red", "value": 5 } ] } }, "overrides": [] },
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "graphMode": "area", "colorMode": "background" },
-      "targets": [ { "refId": "A", "expr": "100 * (sum(rate(http_server_requests_milliseconds_count{job=\"$servicio\", uri!~\"/actuator.*\", status=~\"5..\"}[$__rate_interval])) or vector(0)) / sum(rate(http_server_requests_milliseconds_count{job=\"$servicio\", uri!~\"/actuator.*\"}[$__rate_interval]))" } ]
+      "targets": [ { "refId": "A", "expr": "100 * (sum(rate(http_server_requests_seconds_count{job=\"$servicio\", uri!~\"/actuator.*\", status=~\"5..\"}[$__rate_interval])) or vector(0)) / sum(rate(http_server_requests_seconds_count{job=\"$servicio\", uri!~\"/actuator.*\"}[$__rate_interval]))" } ]
     },
     {
       "id": 3, "type": "stat", "title": "Latencia p95",
       "description": "El 95 % de los pedidos tarda menos que esto (el promedio miente)",
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "gridPos": { "h": 4, "w": 6, "x": 12, "y": 1 },
-      "fieldConfig": { "defaults": { "unit": "ms", "decimals": 0,
-        "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 500 }, { "color": "red", "value": 2000 } ] } }, "overrides": [] },
+      "fieldConfig": { "defaults": { "unit": "s", "decimals": 2,
+        "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 0.5 }, { "color": "red", "value": 2 } ] } }, "overrides": [] },
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "graphMode": "area", "colorMode": "background" },
-      "targets": [ { "refId": "A", "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_milliseconds_bucket{job=\"$servicio\", uri!~\"/actuator.*\"}[$__rate_interval])))" } ]
+      "targets": [ { "refId": "A", "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"$servicio\", uri!~\"/actuator.*\"}[$__rate_interval])))" } ]
     },
     {
       "id": 4, "type": "stat", "title": "Saturación (CPU del proceso)",
@@ -66,17 +66,17 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 5 },
       "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
-      "targets": [ { "refId": "A", "legendFormat": "{{method}} {{uri}}", "expr": "sum by (method, uri) (rate(http_server_requests_milliseconds_count{job=\"$servicio\", uri!~\"/actuator.*\"}[$__rate_interval]))" } ]
+      "targets": [ { "refId": "A", "legendFormat": "{{method}} {{uri}}", "expr": "sum by (method, uri) (rate(http_server_requests_seconds_count{job=\"$servicio\", uri!~\"/actuator.*\"}[$__rate_interval]))" } ]
     },
     {
       "id": 6, "type": "timeseries", "title": "Latencia p50 / p95 / p99",
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 5 },
-      "fieldConfig": { "defaults": { "unit": "ms" }, "overrides": [] },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
       "targets": [
-        { "refId": "A", "legendFormat": "p50", "expr": "histogram_quantile(0.50, sum by (le) (rate(http_server_requests_milliseconds_bucket{job=\"$servicio\", uri!~\"/actuator.*\"}[$__rate_interval])))" },
-        { "refId": "B", "legendFormat": "p95", "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_milliseconds_bucket{job=\"$servicio\", uri!~\"/actuator.*\"}[$__rate_interval])))" },
-        { "refId": "C", "legendFormat": "p99", "expr": "histogram_quantile(0.99, sum by (le) (rate(http_server_requests_milliseconds_bucket{job=\"$servicio\", uri!~\"/actuator.*\"}[$__rate_interval])))" }
+        { "refId": "A", "legendFormat": "p50", "expr": "histogram_quantile(0.50, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"$servicio\", uri!~\"/actuator.*\"}[$__rate_interval])))" },
+        { "refId": "B", "legendFormat": "p95", "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"$servicio\", uri!~\"/actuator.*\"}[$__rate_interval])))" },
+        { "refId": "C", "legendFormat": "p99", "expr": "histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"$servicio\", uri!~\"/actuator.*\"}[$__rate_interval])))" }
       ]
     },
     {
@@ -84,7 +84,7 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 13 },
       "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
-      "targets": [ { "refId": "A", "legendFormat": "{{status}}", "expr": "sum by (status) (rate(http_server_requests_milliseconds_count{job=\"$servicio\", uri!~\"/actuator.*\"}[$__rate_interval]))" } ]
+      "targets": [ { "refId": "A", "legendFormat": "{{status}}", "expr": "sum by (status) (rate(http_server_requests_seconds_count{job=\"$servicio\", uri!~\"/actuator.*\"}[$__rate_interval]))" } ]
     },
     {
       "id": 8, "type": "timeseries", "title": "Saturación: memoria heap, pool de conexiones a la base y CPU",
@@ -104,7 +104,7 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "gridPos": { "h": 8, "w": 8, "x": 0, "y": 22 },
       "fieldConfig": { "defaults": { "unit": "short", "decimals": 0 }, "overrides": [] },
-      "targets": [ { "refId": "A", "legendFormat": "{{tipo}}", "expr": "sum by (tipo) (increase(incentivos_misiones_completadas_total[$__range]))" } ]
+      "targets": [ { "refId": "A", "legendFormat": "{{tipo}}", "expr": "sum by (tipo) (increase(incentivos_misiones_completadas_total{job=\"incentivos-service\"}[$__range]))" } ]
     },
     {
       "id": 10, "type": "timeseries", "title": "Ascensos de categoría e insignias difundidas",
@@ -112,16 +112,16 @@
       "gridPos": { "h": 8, "w": 8, "x": 8, "y": 22 },
       "fieldConfig": { "defaults": { "unit": "short", "decimals": 0 }, "overrides": [] },
       "targets": [
-        { "refId": "A", "legendFormat": "Ascensos a {{categoria}}", "expr": "sum by (categoria) (increase(incentivos_categorias_ascensos_total[$__range]))" },
-        { "refId": "B", "legendFormat": "Insignias difundidas ({{resultado}})", "expr": "sum by (resultado) (increase(incentivos_insignias_difundidas_total[$__range]))" }
+        { "refId": "A", "legendFormat": "Ascensos a {{categoria}}", "expr": "sum by (categoria) (increase(incentivos_categorias_ascensos_total{job=\"incentivos-service\"}[$__range]))" },
+        { "refId": "B", "legendFormat": "Insignias difundidas ({{resultado}})", "expr": "sum by (resultado) (increase(incentivos_insignias_difundidas_total{job=\"incentivos-service\"}[$__range]))" }
       ]
     },
     {
       "id": 11, "type": "timeseries", "title": "Cálculo del ranking mensual (duración)",
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "gridPos": { "h": 8, "w": 8, "x": 16, "y": 22 },
-      "fieldConfig": { "defaults": { "unit": "ms" }, "overrides": [] },
-      "targets": [ { "refId": "A", "legendFormat": "{{origen}}", "expr": "sum by (origen) (rate(incentivos_ranking_calculo_milliseconds_sum[$__rate_interval])) / sum by (origen) (rate(incentivos_ranking_calculo_milliseconds_count[$__rate_interval]))" } ]
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [ { "refId": "A", "legendFormat": "{{origen}}", "expr": "sum by (origen) (rate(incentivos_ranking_calculo_seconds_sum{job=\"incentivos-service\"}[$__rate_interval])) / sum by (origen) (rate(incentivos_ranking_calculo_seconds_count{job=\"incentivos-service\"}[$__rate_interval]))" } ]
     },
     { "type": "row", "title": "Mensajería (RabbitMQ)", "gridPos": { "h": 1, "w": 24, "x": 0, "y": 30 }, "collapsed": false, "panels": [] },
     {

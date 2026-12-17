@@ -13,7 +13,7 @@ import java.util.List;
 
 @Entity
 @Data
-@Table(name = "donante")
+@Table(name = "donante", indexes = @Index(name = "idx_donante_documento", columnList = "documento_o_cuil"))
 @AllArgsConstructor
 @NoArgsConstructor
 public class Donante {

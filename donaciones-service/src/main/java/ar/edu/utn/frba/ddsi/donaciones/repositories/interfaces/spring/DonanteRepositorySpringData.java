@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -32,4 +33,11 @@ public interface DonanteRepositorySpringData extends JpaRepository<Donante, Long
     // FETCH ansioso de la colección 'contactos' para evitar LazyInitializationException en hilos asincrónicos
     @Query("SELECT DISTINCT d FROM Donante d LEFT JOIN FETCH d.contactos WHERE d.documentoOCuil = :doc")
     Optional<Donante> findByDocumentoOCuilWithContactos(@Param("doc") Long doc);
+
+    // Búsqueda por palabras del nombre usando el índice FULLTEXT; el Pageable limita la cantidad
+    @Query(value = "SELECT * FROM donante " +
+            "WHERE MATCH(nombre_o_razon_social) AGAINST (:palabras IN BOOLEAN MODE) " +
+            "ORDER BY nombre_o_razon_social",
+            nativeQuery = true)
+    List<Donante> buscarPorPalabras(@Param("palabras") String palabras, Pageable pageable);
 }

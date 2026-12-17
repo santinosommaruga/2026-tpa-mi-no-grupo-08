@@ -105,4 +105,14 @@ public class DonanteRepositoryImplMemory implements DonanteRepository {
         Donante entidad = findByID(idDonante);
         if (entidad != null) entidades.remove(entidad);
     }
+
+    @Override
+    public List<Donante> buscar(String texto, int limite) {
+        String buscado = texto.toLowerCase();
+        return entidades.stream()
+                .filter(d -> (d.getNombreORazonSocial() != null && d.getNombreORazonSocial().toLowerCase().contains(buscado))
+                        || String.valueOf(d.getDocumentoOCuil()).equals(texto))
+                .limit(limite)
+                .toList();
+    }
 }

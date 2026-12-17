@@ -135,7 +135,8 @@ public class DonanteBuilder {
 
 
     public DonanteBuilder conContacto(TipoContactoEnum tipoContacto, String contacto) {
-        if (contacto != null && !contacto.isEmpty()) {
+        // Vacío, espacios o el texto "null" del CSV = sin ese contacto
+        if (contacto != null && !contacto.isBlank() && !"null".equalsIgnoreCase(contacto.trim())) {
             String contactoLimpio = contacto.replace("-", "").replace(" ", "");
             this.contactos.add(new Contacto(tipoContacto, contactoLimpio));
         }

@@ -10,7 +10,6 @@ import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionForm;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionSegmentadaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.MiDonacionDTO;
-import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteBusquedaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteForm;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.EntidadBeneficiariaDTO;
@@ -62,8 +61,12 @@ public class DonacionesService {
     return donacionesClient.listarDonantes();
   }
 
-  public List<DonanteBusquedaDTO> buscarDonantes(String termino) {
-    return donacionesClient.buscarDonantes(termino);
+  public List<DonanteDTO> buscarDonantes(String texto) {
+    return donacionesClient.buscarDonantes(texto);
+  }
+
+  public List<DonanteDTO> donantesPorIds(List<Long> ids) {
+    return donacionesClient.donantesPorIds(ids);
   }
 
   public DonanteDTO registrarDonante(DonanteForm form) {

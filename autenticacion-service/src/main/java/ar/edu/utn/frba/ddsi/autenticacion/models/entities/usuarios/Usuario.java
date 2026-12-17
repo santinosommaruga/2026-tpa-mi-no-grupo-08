@@ -37,6 +37,12 @@ public class Usuario {
   @Column(name = "admin_id")
   private Long adminId;
 
+  // Hash SHA-256 del token del link de bienvenida (nunca el token en sí). Se borra al usarlo
+  @Column(name = "token_activacion", length = 64, unique = true)
+  private String tokenActivacion;
+
+  @Column(name = "token_activacion_vence")
+  private java.time.LocalDateTime tokenActivacionVence;
   /**
    * Evalúa si el usuario cuenta con un permiso específico.
    * Si el usuario tiene asignado el permiso "TODOS", devuelve true automáticamente.

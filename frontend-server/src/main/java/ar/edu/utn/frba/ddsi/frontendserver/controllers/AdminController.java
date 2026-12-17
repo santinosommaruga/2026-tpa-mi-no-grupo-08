@@ -5,7 +5,6 @@ import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionForm;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionPendienteAsignacionDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionSegmentadaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteDTO;
-import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteBusquedaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteForm;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.PropuestaAsignacionResponseDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.PropuestasDashboardResponseDTO;
@@ -13,6 +12,7 @@ import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.SubcategoriaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.incentivos.MesRankingDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.CamionDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.CamionForm;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.CamionVistaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.RutaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ApiException;
 import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ServicioNoDisponibleException;
@@ -20,6 +20,7 @@ import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ValidationException;
 import ar.edu.utn.frba.ddsi.frontendserver.services.DonacionesService;
 import ar.edu.utn.frba.ddsi.frontendserver.services.FlotaService;
 import ar.edu.utn.frba.ddsi.frontendserver.services.RankingService;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.OpcionDonanteDTO;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -29,8 +30,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.time.LocalDate;
 import java.util.Comparator;
@@ -85,10 +88,8 @@ public class AdminController {
         if (!model.containsAttribute("donanteForm")) {
             model.addAttribute("donanteForm", new DonanteForm());
         }
-        DonacionForm donacionForm = (DonacionForm) model.asMap().get("donacionForm");
-        if (donacionForm == null) {
-            donacionForm = new DonacionForm();
-            model.addAttribute("donacionForm", donacionForm);
+        if (!model.containsAttribute("donacionForm")) {
+            model.addAttribute("donacionForm", new DonacionForm());
         }
         try {
             model.addAttribute("categorias", donacionesService.categorias());
@@ -107,20 +108,37 @@ public class AdminController {
             model.addAttribute("bienesCatalogo", List.of());
             model.addAttribute("errorBienes", e.getMessage());
         }
-        if (donacionForm.getIdDonante() != null) {
+        // Si la pantalla vuelve por un error al registrar, mostramos el donante que ya se había elegido
+        DonacionForm donacionForm = (DonacionForm) model.getAttribute("donacionForm");
+        if (donacionForm != null && donacionForm.getIdDonante() != null) {
             try {
-                model.addAttribute("selectedDonante", donacionesService.donante(donacionForm.getIdDonante()));
+                model.addAttribute("donanteSeleccionado",
+                        OpcionDonanteDTO.de(donacionesService.donante(donacionForm.getIdDonante())).texto());
             } catch (ApiException | ServicioNoDisponibleException e) {
-                model.addAttribute("errorDonantes", e.getMessage());
+                // Sin nombre: el admin lo vuelve a buscar
             }
         }
         return "admin/registrar-donacion";
     }
 
+
+    // La usa el buscador de "Registrar donación" (JavaScript): devuelve datos en JSON, no una pantalla
     @GetMapping("/donantes/buscar")
     @ResponseBody
-    public List<DonanteBusquedaDTO> buscarDonantes(@RequestParam String termino) {
-        return donacionesService.buscarDonantes(termino);
+    public ResponseEntity<List<OpcionDonanteDTO>> buscarDonantes(@RequestParam String texto) {
+        String buscado = texto.trim();
+        if (buscado.length() < 3) {
+            return ResponseEntity.ok(List.of());
+        }
+        try {
+            List<OpcionDonanteDTO> opciones = donacionesService.buscarDonantes(buscado).stream()
+                    .map(OpcionDonanteDTO::de)
+                    .toList();
+            return ResponseEntity.ok(opciones);
+        } catch (ApiException | ServicioNoDisponibleException e) {
+            // 503: la pantalla muestra "no se pudo buscar" en vez de "no hay resultados"
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
+        }
     }
 
     @PostMapping("/donantes")
@@ -179,7 +197,13 @@ public class AdminController {
         model.addAttribute("donanteBuscado", donante);
         try {
             List<DonacionSegmentadaDTO> todasLasDonaciones = donacionesService.donacionesEnDeposito();
-            List<DonanteDTO> donantes = donacionesService.listarDonantes();
+            // Solo los donantes que tienen donaciones en el depósito, no los miles registrados
+            List<Long> idsDonantes = todasLasDonaciones.stream()
+                .map(DonacionSegmentadaDTO::idDonante)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+            List<DonanteDTO> donantes = donacionesService.donantesPorIds(idsDonantes);
             List<SubcategoriaDTO> subcategorias = donacionesService.todasLasSubcategorias();
             Map<Long, DonanteDTO> donantesPorId = donantes.stream().collect(
                 Collectors.toMap(DonanteDTO::idDonante, Function.identity()));
@@ -453,12 +477,17 @@ public class AdminController {
         return "redirect:/admin/camiones";
     }
 
+    // Dos filas de 3 tarjetas por página del carrusel
+    private static final int CAMIONES_POR_PAGINA = 6;
+
     private String vistaCamiones(Model model) {
         model.addAttribute("titulo", "Administración de Entregas");
         model.addAttribute("paginaActiva", "camiones");
         try {
             List<RutaDTO> rutas = flotaService.obtenerRutas();
-            model.addAttribute("flota", flotaService.obtenerFlota(rutas));
+            List<CamionVistaDTO> flota = flotaService.obtenerFlota(rutas);
+            model.addAttribute("flota", flota);
+            model.addAttribute("flotaPaginas", flotaService.enPaginas(flota, CAMIONES_POR_PAGINA));
             model.addAttribute("rutasEnCurso", flotaService.rutasEnCurso(rutas));
             model.addAttribute("entregasPendientes", flotaService.obtenerEntregasPendientes());
             model.addAttribute("entregasFallidas", flotaService.obtenerEntregasFallidas());

@@ -1,6 +1,7 @@
 apiVersion: 1
 
-# Fuente de datos que usa el dashboard «DonaTrack · Golden Signals por servicio» (uid fijo: prometheus)
+# Fuentes de datos del dashboard «DonaTrack · Golden Signals por servicio».
+# Los uid son fijos porque el dashboard los referencia: prometheus, loki y tempo
 datasources:
   - name: Prometheus
     uid: prometheus
@@ -9,3 +10,34 @@ datasources:
     url: http://donatrack-prometheus:9090
     isDefault: true
     editable: true
+
+  - name: Loki
+    uid: loki
+    type: loki
+    access: proxy
+    url: http://donatrack-loki:3100
+    editable: true
+    jsonData:
+      # Al desplegar una línea de log aparece el botón «Ver traza», que abre en Tempo
+      # la traza de ese pedido (el trace_id viaja como structured metadata de cada línea)
+      derivedFields:
+        - name: trace_id
+          matcherType: label
+          matcherRegex: trace_id
+          datasourceUid: tempo
+          url: "$${__value.raw}"
+          urlDisplayLabel: Ver traza
+
+  - name: Tempo
+    uid: tempo
+    type: tempo
+    access: proxy
+    url: http://donatrack-tempo:3200
+    editable: true
+    jsonData:
+      # Desde una traza, el botón «Logs for this span» busca en Loki las líneas con ese trace_id
+      tracesToLogsV2:
+        datasourceUid: loki
+        spanStartTimeShift: "-5m"
+        spanEndTimeShift: "5m"
+        filterByTraceID: true

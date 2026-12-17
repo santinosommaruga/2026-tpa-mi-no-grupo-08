@@ -33,6 +33,10 @@ public interface DonanteService{
     List<DonanteBusquedaResponse> searchByName(String termino);
     DonanteResponse findByID(Long idDonante);
 
+    List<DonanteResponse> buscar(String texto);
+
+    List<DonanteResponse> findByIds(List<Long> ids);
+
     DonanteResponse findOrCreate(DonanteRequest donanteRequest);
 
     DonantesSegunTipoResponse findByTipo(String tipo);

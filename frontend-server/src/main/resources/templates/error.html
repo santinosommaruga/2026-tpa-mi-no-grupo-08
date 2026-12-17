@@ -6,21 +6,16 @@
     <meta name="description" content="Ocurrió un error en DonaTrack">
     <title th:text="${status != null ? 'Error ' + status + ' · DonaTrack' : 'Error · DonaTrack'}">Error · DonaTrack</title>
     <link rel="icon" href="data:image/svg+xml,<svg viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+    <script src="/js/tema.js" th:src="@{/js/tema.js}"></script>
+    <script src="/js/traducciones.js" th:src="@{/js/traducciones.js}"></script>
+    <script src="/js/traductor.js" th:src="@{/js/traductor.js}"></script>
     <link rel="stylesheet" href="/css/tokens.css" th:href="@{/css/tokens.css}">
     <link rel="stylesheet" href="/css/styles.css" th:href="@{/css/styles.css}">
 </head>
 <body style="display:flex;flex-direction:column;min-height:100vh">
 <a class="skip-link" href="#main">Saltar al contenido principal</a>
 
-<header class="public-topbar">
-    <a class="brand" href="/" th:href="@{/}"><span aria-hidden="true">🤝</span> DonaTrack</a>
-    <nav aria-label="Navegación principal">
-        <ul>
-            <li><a href="/" th:href="@{/}">← Volver al inicio</a></li>
-            <li><a class="cta" href="/login" th:href="@{/login}">Iniciar sesión</a></li>
-        </ul>
-    </nav>
-</header>
+<header th:replace="~{fragments/topbar :: topbar(page='info')}"></header>
 
 <main id="main" style="flex:1;display:flex;align-items:center;justify-content:center;padding:var(--space-6) var(--space-4)">
     <div class="card card-pad" style="max-width:560px;width:100%;text-align:center">

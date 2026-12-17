@@ -6,23 +6,20 @@
 <meta name="description" content="Información legal, política de privacidad y términos de uso de DonaTrack.">
 <title>Información legal · DonaTrack</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<script src="/js/tema.js" th:src="@{/js/tema.js}"></script>
+<script src="/js/traducciones.js" th:src="@{/js/traducciones.js}"></script>
+<script src="/js/traductor.js" th:src="@{/js/traductor.js}"></script>
 <link rel="stylesheet" href="/css/tokens.css"
       th:href="@{/css/tokens.css}">
+<link rel="stylesheet" href="/css/styles.css"
+      th:href="@{/css/styles.css}">
 <link rel="stylesheet" href="/css/app.css"
       th:href="@{/css/app.css}">
 </head>
 <body style="display:flex;flex-direction:column;min-height:100vh">
 <a class="skip-link" href="#main">Saltar al contenido principal</a>
 
-<header class="public-topbar">
-  <a class="brand" href="index.html"><span aria-hidden="true">🤝</span> DonaTrack</a>
-  <nav aria-label="Navegación principal">
-    <ul>
-      <li><a href="index.html">← Volver al inicio</a></li>
-      <li><a class="cta" href="login.html">Iniciar sesión</a></li>
-    </ul>
-  </nav>
-</header>
+<header th:replace="~{fragments/topbar :: topbar(page='info')}"></header>
 
 <main id="main" class="content">
   <div class="content-inner" style="max-width:860px">
@@ -79,16 +76,10 @@
 <footer class="public-footer">
   <div class="landing-inner">
     <p style="margin:0">© 2026 DonaTrack · UTN Solidaria · FRBA</p>
-    <nav aria-label="Información legal">
-      <ul>
-        <li><a href="legal.html#legal">Información legal</a></li>
-        <li><a href="legal.html#privacidad">Política de privacidad</a></li>
-        <li><a href="legal.html#terminos">Términos de uso</a></li>
-      </ul>
-    </nav>
   </div>
 </footer>
 
+<script src="/js/app.js" th:src="@{/js/app.js}"></script>
 <script src="/js/panel.js" th:src="@{/js/panel.js}"></script>
 </body>
 </html>

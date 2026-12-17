@@ -13,11 +13,6 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 import org.springframework.security.web.savedrequest.SavedRequest;
 
-/**
- * Configuración de Seguridad para el Frontend Server (DonaTrack).
- * - Autenticación con CustomAuthProvider y soporte para Social Login (Google).
- * - Redirección inteligente post-login según el rol del usuario.
- */
 @Configuration
 @EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfig {
@@ -43,17 +38,18 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.ignoringRequestMatchers(
                         "/auth/google", "/donantes/importacion/**",
-                        "/entidad/**", "/donante/**", "/admin/**", "/registro/**"
+                        "/entidad/**", "/donante/**", "/admin/**", "/registro/**", "/set-password"
                 ))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/", "/index", "/index.html",
-                                "/mapa-donaciones.html",
+                                "/mapa-donaciones.html", "/mapa-donaciones",
                                 "/registro.html", "/registro", "/registro/**", "/templates/registro.html",
                                 "/registro-google.html", "/registro-google", "/templates/registro-google.html",
-                                "/legal.html"
+                                "/legal.html", "/legal", "/privacidad", "/terminos",
+                                "/landing/**"
                         ).permitAll()
-                        .requestMatchers("/login", "/auth/google", "/error", "/404", "/403").permitAll()
+                        .requestMatchers("/login", "/activar", "/set-password", "/auth/google", "/error", "/404", "/403").permitAll()
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/img/**", "/favicon.ico", "/webjars/**", "/fotos/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/actuator/**").permitAll()
@@ -63,6 +59,7 @@ public class SecurityConfig {
                 .formLogin(form -> form
                         .loginPage("/login")
                         .successHandler((request, response, authentication) -> {
+                            // Entró desde el link al mapa del mail: después del login vuelve a ese mapa
                             SavedRequest pedidoGuardado = new HttpSessionRequestCache().getRequest(request, response);
                             if (pedidoGuardado != null && pedidoGuardado.getRedirectUrl().contains("/mapa/")) {
                                 response.sendRedirect(pedidoGuardado.getRedirectUrl());
@@ -80,8 +77,8 @@ public class SecurityConfig {
                                     response.sendRedirect("/entidad/dashboard");
                                 } else if ("REPARTIDOR".equalsIgnoreCase(rol)) {
                                     response.sendRedirect("/chofer/ruta");
-                                }else {
-                                    response.sendRedirect("/mapa-donaciones.html");
+                                } else {
+                                    response.sendRedirect("/mapa-donaciones");
                                 }
                             }
                         })
@@ -108,6 +105,7 @@ public class SecurityConfig {
                                 response.sendRedirect("/403")
                         )
                 );
-    return http.build();
-  }
+
+        return http.build();
+    }
 }

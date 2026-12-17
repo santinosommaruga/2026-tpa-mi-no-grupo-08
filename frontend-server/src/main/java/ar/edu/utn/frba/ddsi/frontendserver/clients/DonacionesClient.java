@@ -12,7 +12,6 @@ import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.ColeccionDonantesListD
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.ColeccionEntidadesDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.ColeccionNecesidadesDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.ColeccionSubcategoriasDTO;
-import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteBusquedaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionesDelDonanteDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionesSegmentadasPorEstadoDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteDTO;
@@ -53,10 +52,20 @@ public class DonacionesClient extends ApiClient {
         .body(ColeccionDonantesListDTO.class)).donantes();
   }
 
-  public List<DonanteBusquedaDTO> buscarDonantes(String termino) {
-    return llamar(() -> http.get().uri("/donantes/buscar?termino={termino}", termino)
+  // Búsqueda por nombre o documento (donaciones devuelve como máximo 10)
+  public List<DonanteDTO> buscarDonantes(String texto) {
+    return llamar(() -> http.get().uri("/donantes/buscar?texto={texto}", texto)
+            .headers(this::auth).retrieve()
+            .body(new ParameterizedTypeReference<List<DonanteDTO>>() {}));
+  }
+
+  // Varios donantes por id en un solo pedido (los del depósito), en vez de traerlos a todos
+  public List<DonanteDTO> donantesPorIds(List<Long> ids) {
+    if (ids == null || ids.isEmpty()) return List.of();
+    String idsSeparadosPorComa = ids.stream().map(String::valueOf).collect(java.util.stream.Collectors.joining(","));
+    return llamar(() -> http.get().uri("/donantes/por-ids?ids={ids}", idsSeparadosPorComa)
         .headers(this::auth).retrieve()
-        .body(new ParameterizedTypeReference<List<DonanteBusquedaDTO>>() {}));
+        .body(new ParameterizedTypeReference<List<DonanteDTO>>() {}));
   }
 
   public DonanteDTO crearDonante(Object request) {
