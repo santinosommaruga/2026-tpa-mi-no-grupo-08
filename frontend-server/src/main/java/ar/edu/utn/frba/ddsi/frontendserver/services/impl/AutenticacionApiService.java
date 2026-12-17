@@ -122,21 +122,22 @@ public class AutenticacionApiService {
     }
 
     /**
-     * Cambio / Seteo inicial de contraseña (POST /api/auth/cambiar-password)
+     * Cambio de contraseña del usuario logueado (PUT /api/cuenta/password).
+     * Autenticación toma el usuario del token, no de un mail que mandemos.
      */
-    public boolean cambiarPassword(String mail, String nuevaPassword) {
+    public boolean cambiarPassword(String accessToken, String nuevaPassword) {
         try {
-            Map<String, String> request = Map.of("mail", mail, "password", nuevaPassword);
-            webClient.post()
-                    .uri(backendBaseUrl + "/api/auth/cambiar-password")
+            webClient.put()
+                    .uri(backendBaseUrl + "/api/cuenta/password")
+                    .header("Authorization", "Bearer " + accessToken)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .bodyValue(request)
+                    .bodyValue(Map.of("password", nuevaPassword))
                     .retrieve()
                     .toBodilessEntity()
                     .block();
             return true;
         } catch (Exception e) {
-            log.error("Error al actualizar la contraseña en autenticacion-service para {}: {}", mail, e.getMessage());
+            log.error("No se pudo actualizar la contraseña: {}", e.getMessage());
             return false;
         }
     }

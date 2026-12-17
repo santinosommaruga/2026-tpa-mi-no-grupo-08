@@ -150,7 +150,9 @@ public class LoginController {
             return "set-password";
         }
 
-        boolean ok = autenticacionApiService.cambiarPassword(username, password);
+        String accessToken = (String) session.getAttribute("accessToken");
+        boolean ok = accessToken != null && autenticacionApiService.cambiarPassword(accessToken, password);
+
         if (ok) {
             log.info("Contraseña establecida correctamente para {}", username);
             String rol = (String) session.getAttribute("rol");

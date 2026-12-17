@@ -139,21 +139,4 @@ public class AuthController {
     }
   }
 
-  @PostMapping("/cambiar-password")
-  public ResponseEntity<?> cambiarPassword(@RequestBody Map<String, String> body) {
-    String mail = body.get("mail");
-    String password = body.get("password");
-
-    if (mail == null || mail.isBlank() || password == null || password.isBlank()) {
-      return ResponseEntity.badRequest().body(Map.of("error", "El correo y la nueva contraseña son obligatorios"));
-    }
-
-    boolean exito = loginService.cambiarPassword(mail, password);
-    if (exito) {
-      log.info("Contraseña actualizada correctamente para el usuario {}", mail);
-      return ResponseEntity.ok(Map.of("mensaje", "Contraseña actualizada exitosamente"));
-    } else {
-      return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Usuario no encontrado"));
-    }
-  }
 }
