@@ -13,6 +13,7 @@ import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.ColeccionEntidadesDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.ColeccionNecesidadesDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.ColeccionSubcategoriasDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionesDelDonanteDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonacionesSegmentadasPorEstadoDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.DonanteDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.donaciones.NecesidadDTO;
@@ -69,6 +70,12 @@ public class DonacionesClient extends ApiClient {
 
   public DonanteDTO crearDonante(Object request) {
     return llamar(() -> http.post().uri("/donantes")
+        .headers(this::auth).contentType(MediaType.APPLICATION_JSON)
+        .body(request).retrieve().body(DonanteDTO.class));
+  }
+
+  public DonanteDTO crearDonanteDesdeAdministracion(Object request) {
+    return llamar(() -> http.post().uri("/donantes/administracion")
         .headers(this::auth).contentType(MediaType.APPLICATION_JSON)
         .body(request).retrieve().body(DonanteDTO.class));
   }
@@ -183,6 +190,12 @@ public class DonacionesClient extends ApiClient {
     return llamar(() -> http.get().uri("/donaciones/segmentadas")
         .headers(this::auth).retrieve()
         .body(ColeccionDonacionesSegmentadasDTO.class));
+  }
+
+  public DonacionesSegmentadasPorEstadoDTO donacionesSegmentadasPorEstado(String estado) {
+    return llamar(() -> http.get().uri("/donaciones/segmentadas/estados?estado={estado}", estado)
+        .headers(this::auth).retrieve()
+        .body(DonacionesSegmentadasPorEstadoDTO.class));
   }
 
   // ---- Solicitudes ----

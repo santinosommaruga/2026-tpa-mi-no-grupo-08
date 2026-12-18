@@ -5,6 +5,12 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.TipoDonante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donante.TipoJuridico;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.DonanteRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.spring.DonanteRepositorySpringData;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
 import lombok.AllArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
@@ -13,7 +19,10 @@ import java.util.Arrays;
 import java.util.stream.Collectors;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 @Repository
 @Profile({"dev", "default"})
@@ -21,10 +30,39 @@ import java.util.List;
 public class DonanteRepositoryImplJPA implements DonanteRepository {
 
     private final DonanteRepositorySpringData springDataRepository;
+    @PersistenceContext
+    private EntityManager entityManager;
 
     @Override
     public List<Donante> findAll(LocalDate fechaInicio, LocalDate fechaFin) {
         return springDataRepository.findAllByRangoFechas(fechaInicio, fechaFin);
+    }
+
+    @Override
+    public List<Donante> searchByName(String search, int maxResults) {
+        CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
+        CriteriaQuery<Donante> query = criteriaBuilder.createQuery(Donante.class);
+        Root<Donante> donante = query.from(Donante.class);
+        List<Predicate> palabras = new ArrayList<>();
+
+        Arrays.stream(search.trim().toLowerCase(Locale.ROOT).split("\\s+"))
+                .filter(palabra -> !palabra.isBlank())
+                .forEach(palabra -> {
+                    String patron = "%" + palabra
+                            .replace("\\", "\\\\")
+                            .replace("%", "\\%")
+                            .replace("_", "\\_") + "%";
+                    palabras.add(criteriaBuilder.like(
+                            criteriaBuilder.lower(donante.get("nombreORazonSocial")), patron, '\\'));
+                });
+
+        query.select(donante)
+                .where(criteriaBuilder.and(palabras.toArray(Predicate[]::new)))
+                .orderBy(criteriaBuilder.asc(criteriaBuilder.lower(donante.get("nombreORazonSocial"))));
+
+        return entityManager.createQuery(query)
+                .setMaxResults(maxResults)
+                .getResultList();
     }
 
     @Override
@@ -71,10 +109,11 @@ public class DonanteRepositoryImplJPA implements DonanteRepository {
 
     @Override
     public List<Donante> buscar(String texto, int limite) {
-        // Solo números: DNI/CUIT exacto (usa idx_donante_documento)
-        if (texto.matches("\\d{1,18}")) {
-            Donante donante = findByDocumentoOCuil(Long.valueOf(texto));
-            return donante == null ? List.of() : List.of(donante);
+        // Número con o sin puntos, guiones o espacios: se busca por contención en el DNI/CUIT.
+        // Desde 3 dígitos: con menos coincidiría casi toda la tabla
+        String digitos = texto.replaceAll("[.\\-\\s]", "");
+        if (digitos.matches("\\d{3,18}")) {
+            return springDataRepository.buscarPorDocumento(digitos, PageRequest.of(0, limite));
         }
         // Texto: "valen rí" -> "+valen* +rí*" (cada palabra tiene que ser el comienzo de una palabra del nombre)
         String palabras = Arrays.stream(texto.replaceAll("[^\\p{L}\\p{N}\\s]", " ").trim().split("\\s+"))

@@ -43,6 +43,11 @@ public class UsuarioRepositoryImplJPA implements UsuarioRepository {
   }
 
   @Override
+  public List<Usuario> findByRol(String nombreRol) {
+    return springDataRepository.findByRol_Nombre(nombreRol);
+  }
+
+  @Override
   public Usuario save(Usuario usuario) {
     return springDataRepository.save(usuario);
   }
