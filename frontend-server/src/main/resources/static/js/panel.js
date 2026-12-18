@@ -284,7 +284,7 @@
     },
 
     showCompletionToast: function (fileName, totalRows) {
-      alert("✅ Importación completada: Se procesaron " + totalRows.toLocaleString("es-AR") + " filas del archivo " + fileName);
+      window.DonaTrackDialogo.avisar("Se procesaron " + totalRows.toLocaleString("es-AR") + " filas del archivo " + fileName, { titulo: "Importación completada", icono: "✅" });
     }
   };
 

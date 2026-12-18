@@ -72,6 +72,7 @@
 </div>
 
 <script src="/js/app.js" th:src="@{/js/app.js}"></script>
+<script src="/js/dialogo.js" th:src="@{/js/dialogo.js}"></script>
 <script>
     let selectedPerfil = 'DONANTE';
 
@@ -119,7 +120,7 @@
             .catch(function(err) {
                 btn.disabled = false;
                 btn.textContent = 'Registrarse →';
-                alert(err.message);
+                DonaTrackDialogo.avisar(err.message, { titulo: 'No se pudo completar el registro', icono: '⚠️' });
             });
     }
 

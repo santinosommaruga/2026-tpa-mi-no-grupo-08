@@ -134,6 +134,7 @@
 </div>
 
 <script src="/js/app.js" th:src="@{/js/app.js}"></script>
+<script src="/js/dialogo.js" th:src="@{/js/dialogo.js}"></script>
 <script>
   function togglePassword() {
     var input = document.getElementById('password');
@@ -178,7 +179,7 @@
               }
             })
             .catch(function(err) {
-              alert('No se pudo iniciar sesión con Google. ' + err.message);
+              DonaTrackDialogo.avisar('No se pudo iniciar sesión con Google. ' + err.message, { titulo: 'No se pudo iniciar sesión', icono: '⚠️' });
             });
   }
 </script>

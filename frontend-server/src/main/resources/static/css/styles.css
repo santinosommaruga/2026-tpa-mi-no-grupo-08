@@ -1850,3 +1850,13 @@ fieldset {
     gap: 4px;
   }
 }
+
+.dlg-fondo { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: var(--space-4, 16px); background: rgba(20, 16, 12, 0.6); }
+.dlg-caja { width: min(440px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-lg, 16px); box-shadow: 0 20px 50px rgba(0, 0, 0, .35); padding: var(--space-6, 24px); }
+.dlg-icono { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; font-size: 1.35rem; border-radius: var(--radius-md, 12px); background: var(--color-primary-soft); margin-bottom: var(--space-3, 12px); }
+.dlg-icono.dlg-icono-peligro { background: var(--color-danger-bg); }
+.dlg-titulo { margin: 0 0 var(--space-2, 8px); font-size: var(--text-lg, 1.125rem); color: var(--color-text); }
+.dlg-texto { margin: 0; color: var(--color-text-2); line-height: 1.5; white-space: pre-line; }
+.dlg-acciones { display: flex; justify-content: flex-end; gap: var(--space-3, 12px); margin-top: var(--space-5, 20px); flex-wrap: wrap; }
+.dlg-acciones .btn.dlg-peligro { background: var(--color-danger); border-color: var(--color-danger); color: #fff; }
+.dlg-acciones .btn.dlg-peligro:hover { background: #991b1b; border-color: #991b1b; color: #fff; }

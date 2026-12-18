@@ -41,7 +41,7 @@
                 <button class="btn btn-outline btn-block" type="button" data-modal-open="#modal-editar-camion"
                         th:attr="data-fill-id=${c.id},data-fill-titulo=${c.patente},data-fill-patente=${c.patente},data-fill-carga=${c.capacidadCarga},data-fill-volumen=${c.capacidadVolumen},data-fill-altura=${c.altura},data-fill-chofer=${c.idChofer} ?: ''">✏️ Editar datos</button>
                 <form th:action="@{/admin/camiones/{id}/eliminar(id=${c.id})}" method="post"
-                      th:attr="data-confirmar=|¿Eliminar el camión ${c.patente} de la flota?|" onsubmit="return confirm(this.dataset.confirmar)">
+                      th:attr="data-confirmar=|¿Eliminar el camión ${c.patente} de la flota?|" data-confirmar-titulo="Eliminar camión" data-confirmar-boton="Sí, eliminar" data-peligro>
                   <button class="btn btn-ghost btn-sm btn-block" type="submit" th:disabled="${item.ocupado}"
                           th:title="${item.ocupado} ? 'No se puede eliminar: tiene una ruta planificada o en curso' : 'Eliminar de la flota'">🗑 Eliminar</button>
                 </form>
@@ -102,7 +102,7 @@
                 <td><span class="badge badge-fallida" th:text="${entrega.reportadaPorTexto()}">Chofer</span></td>
                 <td>
                   <form th:action="@{/admin/entregas/{id}/vuelta-deposito(id=${entrega.id})}" method="post"
-                        th:attr="data-confirmar=|¿Confirmás que la donación de ${entrega.codigo} ya está en el depósito?|" onsubmit="return confirm(this.dataset.confirmar)">
+                        th:attr="data-confirmar=|¿Confirmás que la donación de ${entrega.codigo} ya está en el depósito?|" data-confirmar-titulo="Volvió al depósito" data-confirmar-boton="Sí, ya está en el depósito">
                     <button class="btn btn-outline btn-sm" type="submit"><span aria-hidden="true">🏠</span> Volvió al depósito</button>
                   </form>
                 </td>
