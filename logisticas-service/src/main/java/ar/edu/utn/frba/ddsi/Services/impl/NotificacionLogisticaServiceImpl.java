@@ -61,7 +61,14 @@ public class NotificacionLogisticaServiceImpl implements NotificacionLogisticaSe
         + ". Hora: " + fecha.format(HORA)
         + ". Comprobante de entrega N°: " + entrega.getCodigo();
 
-    notificarInvolucrados(entrega, mensaje);
+    // La entidad recibe el comprobante; al donante, además, se le agradece
+    if (entrega.getEntidadBeneficiaria() != null) {
+      notificarContactoPreferido(entrega.getEntidadBeneficiaria().getContactos(), mensaje);
+    }
+    if (entrega.getDonacion() != null && entrega.getDonacion().getDonante() != null) {
+      notificarContactoPreferido(entrega.getDonacion().getDonante().getContactos(),
+          mensaje + ". ¡Gracias por tu donación! Gracias a vos, esta entrega ya llegó a quienes más la necesitan.");
+    }
   }
 
   @Override
