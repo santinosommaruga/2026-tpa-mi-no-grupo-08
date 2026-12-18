@@ -20,6 +20,7 @@ import java.util.UUID;
 public class FotoStorageService {
     public static final String URL_BASE = "/fotos/";
     public static final long TAMANIO_MAXIMO = 5L * 1024 * 1024; // 5 MB por imagen
+    public static final int MAXIMO_FOTOS = 5;
     private static final Map<String, String> EXTENSIONES = Map.of("image/jpeg", ".jpg", "image/png", ".png");
 
     private final Path carpeta;
@@ -55,6 +56,9 @@ public class FotoStorageService {
 
     private void validar(List<MultipartFile> archivos) {
         ValidationException errores = new ValidationException("Errores en las fotos");
+        if (archivos.size() > MAXIMO_FOTOS) {
+            errores.addFieldError("fotos", "Podés adjuntar hasta " + MAXIMO_FOTOS + " imágenes por entrega");
+        }
         for (MultipartFile archivo : archivos) {
             if (!EXTENSIONES.containsKey(archivo.getContentType())) {
                 errores.addFieldError("fotos", "\"" + archivo.getOriginalFilename() + "\" no es una imagen JPG o PNG");

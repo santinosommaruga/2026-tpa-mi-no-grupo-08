@@ -351,6 +351,10 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
             actualizarCoberturaDeNecesidad(donacionSegmentada);
         }
 
+        if (proximoEstado == TipoEstadoDonacion.ENTREGA_FALLIDA && estadoAnterior != TipoEstadoDonacion.ENTREGA_FALLIDA) {
+            liberarNecesidadDeEntregaFallida(donacionSegmentada);
+        }
+
         return new CambioEstadoDonacionSegmentadaResponse(
             nuevoEstado.getId(),
             donacionSegmentada.getId(),
@@ -406,6 +410,10 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
 
         if (proximoEstado == TipoEstadoDonacion.ENTREGADA) {
             actualizarCoberturaDeNecesidad(donacionSegmentada);
+        }
+
+        if (proximoEstado == TipoEstadoDonacion.ENTREGA_FALLIDA) {
+            liberarNecesidadDeEntregaFallida(donacionSegmentada);
         }
 
         return new CambioEstadoEntregaDonacionSegmentadaResponse(
@@ -776,6 +784,27 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
             necesidadRepository.save(necesidad);
         } catch (Exception e) {
             System.err.println("No se pudo actualizar cobertura de necesidad para donación "
+                + donacionSegmentada.getId() + ": " + e.getMessage());
+        }
+    }
+
+    // Si la entrega falla, la necesidad deja de figurar como cubierta: vuelve a lo que realmente se entregó
+    private void liberarNecesidadDeEntregaFallida(DonacionSegmentada donacionSegmentada) {
+        try {
+            PropuestaAsignacion propuesta = propuestaAsignacionRepository.findByDonacionAsignada(donacionSegmentada.getId());
+            if (propuesta == null || propuesta.getNecesidad() == null) return;
+            Necesidad necesidad = propuesta.getNecesidad();
+            necesidad.recalcularEstadoPorCobertura();
+            necesidad.agregarEstado(new EstadoNecesidad(
+                null,
+                necesidad.getId(),
+                LocalDateTime.now(),
+                necesidad.getTipoEstadoNecesidad(),
+                "La entrega de la donación #" + donacionSegmentada.getId() + " falló: la cobertura vuelve a lo realmente entregado"
+            ));
+            necesidadRepository.save(necesidad);
+        } catch (Exception e) {
+            System.err.println("No se pudo liberar la necesidad de la donación "
                 + donacionSegmentada.getId() + ": " + e.getMessage());
         }
     }

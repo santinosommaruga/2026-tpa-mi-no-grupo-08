@@ -84,6 +84,18 @@ public class Necesidad {
         }
     }
 
+    // Vuelve al estado que corresponde según lo realmente entregado (por ejemplo, si una entrega falla)
+    public void recalcularEstadoPorCobertura() {
+        double cubierta = this.cantidadCubierta == null ? 0.0 : this.cantidadCubierta;
+        if (cubierta >= this.cantidad) {
+            this.tipoEstadoNecesidad = TipoEstadoNecesidad.CUBIERTA;
+        } else if (cubierta > 0) {
+            this.tipoEstadoNecesidad = TipoEstadoNecesidad.PARCIALMENTE_CUBIERTA;
+        } else {
+            this.tipoEstadoNecesidad = TipoEstadoNecesidad.NO_CUBIERTA;
+        }
+    }
+
     // Cuánto falta para cubrir la cantidad pedida (nunca negativo)
     public double cantidadRestante() {
         double cubierta = this.cantidadCubierta == null ? 0.0 : this.cantidadCubierta;
