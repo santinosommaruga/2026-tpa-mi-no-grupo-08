@@ -39,7 +39,7 @@
     <!-- Mapa público: se completa con las entregas reales (/mapa-donaciones/datos) -->
     <div class="map-layout">
       <div class="card" style="overflow:hidden">
-        <div id="mapa-publico" style="height:560px;border-radius:var(--radius-lg)" role="group" aria-label="Mapa de donaciones entregadas"></div>
+        <div id="mapa-publico" style="height:560px;border-radius:var(--radius-lg);isolation:isolate" role="group" aria-label="Mapa de donaciones entregadas"></div>
       </div>
 
       <!-- Panel lateral: entregas recientes -->
@@ -174,7 +174,7 @@
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'notif';
-        btn.setAttribute('style', 'width:100%;text-align:left;cursor:pointer;font:inherit');
+        btn.setAttribute('style', 'width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit');
         var body = el('span');
         body.className = 'n-body';
         var fila = el('span', null, 'display:flex;justify-content:space-between;gap:8px;align-items:baseline');
