@@ -10,6 +10,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import ar.edu.utn.frba.ddsi.frontendserver.services.EntregasPublicasService;
 
 import java.util.List;
 
@@ -24,9 +25,11 @@ public class LandingController {
     private static final Logger log = LoggerFactory.getLogger(LandingController.class);
 
     private final WebApiCallerService webApiCallerService;
+    private final EntregasPublicasService entregasPublicasService;
 
-    public LandingController(WebApiCallerService webApiCallerService) {
+    public LandingController(WebApiCallerService webApiCallerService, EntregasPublicasService entregasPublicasService) {
         this.webApiCallerService = webApiCallerService;
+        this.entregasPublicasService = entregasPublicasService;
     }
 
     @GetMapping({"/", "/index"})
@@ -39,7 +42,7 @@ public class LandingController {
             Long entidadesBeneficiarias = webApiCallerService.get("/metricas/entidades-count", Long.class);
             Long donantesActivos = webApiCallerService.get("/metricas/donantes-activos-count", Long.class);
             Long donacionesEsteMes = webApiCallerService.get("/metricas/donaciones-mes-actual", Long.class);
-            List<DonacionDestacadaDTO> donacionesDestacadas = webApiCallerService.getList("/metricas/donaciones-destacadas", DonacionDestacadaDTO.class);
+            List<DonacionDestacadaDTO> donacionesDestacadas = entregasPublicasService.destacadasConFotoDeEntrega();
 
             model.addAttribute("donacionesEntregadasCount", donacionesEntregadas != null ? donacionesEntregadas : 0L);
             model.addAttribute("entidadesCount", entidadesBeneficiarias != null ? entidadesBeneficiarias : 0L);
@@ -75,7 +78,7 @@ public class LandingController {
         model.addAttribute("logueado", isUserAuthenticated(authentication, session));
         List<DonacionDestacadaDTO> destacadas;
         try {
-            destacadas = webApiCallerService.getList("/metricas/donaciones-destacadas", DonacionDestacadaDTO.class);
+            destacadas = entregasPublicasService.destacadasConFotoDeEntrega();
         } catch (Exception e) {
             log.warn("No se pudieron actualizar las donaciones destacadas: {}", e.getMessage());
             destacadas = null;

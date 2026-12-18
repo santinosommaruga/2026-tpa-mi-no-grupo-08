@@ -8,6 +8,8 @@ import ar.edu.utn.frba.ddsi.Services.EntregaService;
 import ar.edu.utn.frba.ddsi.models.entities.Entrega.Entrega;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import ar.edu.utn.frba.ddsi.DTOs.EntregaPublicaDTO;
+import ar.edu.utn.frba.ddsi.models.entities.Entrega.EstadoEntrega;
 
 import java.util.List;
 
@@ -23,6 +25,22 @@ public class EntregaController {
     @GetMapping("")
     public List<EntregaDTO> obtenerEntregas(){
         return entregaService.obtenerEntregas().stream().map(this::toDTO).toList();
+    }
+
+    // Entregas ya concretadas, para el mapa público de la landing (sin datos del donante)
+    @GetMapping("/publicas")
+    public List<EntregaPublicaDTO> entregasPublicas(){
+        return entregaService.obtenerEntregas().stream()
+            .filter(e -> e.getEstadoEntrega() == EstadoEntrega.ENTREGADA)
+            .filter(e -> e.getDonacion() != null && e.getDonacion().getId() != null && e.getEntidadBeneficiaria() != null)
+            .map(e -> new EntregaPublicaDTO(
+                e.getDonacion().getId(),
+                e.getFechaEntrega(),
+                e.getEntidadBeneficiaria().getDireccion(),
+                e.getEntidadBeneficiaria().getLatitud(),
+                e.getEntidadBeneficiaria().getLongitud(),
+                e.getFotos()))
+            .toList();
     }
 
     @GetMapping("/{id}")

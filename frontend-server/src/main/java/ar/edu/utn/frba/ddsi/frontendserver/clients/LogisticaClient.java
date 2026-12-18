@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.RutaDTO;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.EntregaPublicaDTO;
 
 import java.util.List;
 import java.util.Map;
@@ -45,6 +46,12 @@ public class LogisticaClient extends ApiClient {
     public List<EntregaDTO> listarEntregas() {
         return llamar(() -> http.get().uri(BASE + "/entregas").retrieve()
                 .body(new ParameterizedTypeReference<List<EntregaDTO>>() {}));
+    }
+
+    // Entregas concretadas que se pueden mostrar sin iniciar sesión (mapa público)
+    public List<EntregaPublicaDTO> entregasPublicas() {
+        return llamar(() -> http.get().uri(BASE + "/entregas/publicas").retrieve()
+            .body(new ParameterizedTypeReference<List<EntregaPublicaDTO>>() {}));
     }
 
     public EntregaDTO obtenerEntrega(String id) {

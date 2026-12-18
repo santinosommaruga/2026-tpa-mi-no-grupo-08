@@ -43,7 +43,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/", "/index", "/index.html",
-                                "/mapa-donaciones.html", "/mapa-donaciones",
+                            "/mapa-donaciones.html", "/mapa-donaciones", "/mapa-donaciones/datos",
                                 "/registro.html", "/registro", "/registro/**", "/templates/registro.html",
                                 "/registro-google.html", "/registro-google", "/templates/registro-google.html",
                                 "/legal.html", "/legal", "/privacidad", "/terminos",

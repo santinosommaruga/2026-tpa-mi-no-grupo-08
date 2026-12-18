@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.PropuestaAsignacion;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.PropuestaAsignacionRepository;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.LocalDate;
 import java.util.Comparator;
@@ -108,7 +109,9 @@ public class MetricsController {
      * ordenadas por cantidad de item donación.
      */
     @GetMapping("/donaciones-destacadas")
-    public List<DonacionDestacadaDTO> getDonacionesDestacadas() {
+    public List<DonacionDestacadaDTO> getDonacionesDestacadas(@RequestParam(name = "limite", defaultValue = "10") int limite) {
+        // La landing usa las 10 de siempre; el mapa público pide más (máximo 100)
+        int tope = Math.max(1, Math.min(limite, 100));
         try {
             LocalDate hoy = LocalDate.now();
             LocalDate inicioUltimoMes = hoy.minusDays(30);
@@ -116,11 +119,11 @@ public class MetricsController {
             // 1. Buscar donaciones segmentadas entregadas en el último mes
             // MySQL devuelve como máximo 10, ya ordenadas: no se cargan todas las entregadas en memoria
             List<DonacionSegmentada> entregadas = donacionSegmentadaRepository.findDestacadas(
-                    TipoEstadoDonacion.ENTREGADA, inicioUltimoMes, 10);
+                TipoEstadoDonacion.ENTREGADA, inicioUltimoMes, tope);
 
             // Si no hay en los últimos 30 días (por ejemplo en ambiente local de pruebas), buscar todas las entregadas
             if (entregadas == null || entregadas.isEmpty()) {
-                entregadas = donacionSegmentadaRepository.findDestacadas(TipoEstadoDonacion.ENTREGADA, null, 10);
+                entregadas = donacionSegmentadaRepository.findDestacadas(TipoEstadoDonacion.ENTREGADA, null, tope);
             }
 
             if (entregadas == null || entregadas.isEmpty()) {
@@ -129,11 +132,11 @@ public class MetricsController {
 
             // 2. Mapear a DTO con los campos solicitados del dominio, ordenar por cantidad descendente y limitar a 10
             return entregadas.stream()
-                    .map(this::toDestacadaDTO)
-                    .sorted(Comparator.comparing(DonacionDestacadaDTO::cantidad, Comparator.nullsLast(Comparator.reverseOrder()))
-                            .thenComparing(DonacionDestacadaDTO::fechaDonacion, Comparator.nullsLast(Comparator.reverseOrder())))
-                    .limit(10)
-                    .toList();
+                .map(this::toDestacadaDTO)
+                .sorted(Comparator.comparing(DonacionDestacadaDTO::cantidad, Comparator.nullsLast(Comparator.reverseOrder()))
+                    .thenComparing(DonacionDestacadaDTO::fechaDonacion, Comparator.nullsLast(Comparator.reverseOrder())))
+                .limit(tope)
+                .toList();
 
         } catch (Exception e) {
             log.error("Error obteniendo donaciones destacadas del último mes: {}", e.getMessage());

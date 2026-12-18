@@ -230,6 +230,8 @@ services:
       - logisticas-service
       - incentivos-service
       - mosquitto
+    volumes:
+      - fotos-entregas:/app/fotos-entregas
     restart: on-failure
 
   otel-collector:
@@ -294,3 +296,4 @@ volumes:
   grafana-data:
   loki-data:
   tempo-data:
+  fotos-entregas:
