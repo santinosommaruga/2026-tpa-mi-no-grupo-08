@@ -34,6 +34,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -399,9 +400,19 @@ public class EntidadController {
         if (idEntidad == null) return "entidad/notificaciones";
         try {
             EntidadBeneficiariaDTO entidad = donacionesService.entidad(idEntidad);
-            if (entidad != null && entidad.representantes() != null && !entidad.representantes().isEmpty()) {
-                String mail = entidad.representantes().get(0).mail();
-                model.addAttribute("notificaciones", notificacionesService.notificacionesDelUsuario(mail));
+            if (entidad != null) {
+                // Logística le avisa a la entidad por UNO de sus contactos (el preferido de cualquier representante,
+                // o el teléfono de la entidad): se buscan los avisos de todos para que ninguno quede afuera
+                List<String> contactos = new ArrayList<>();
+                contactos.add(entidad.telefono());
+                if (entidad.representantes() != null) {
+                    entidad.representantes().stream().filter(Objects::nonNull).forEach(r -> {
+                        contactos.add(r.mail());
+                        contactos.add(r.telefono());
+                        contactos.add(r.whatsapp());
+                    });
+                }
+                model.addAttribute("notificaciones", notificacionesService.notificacionesDe(contactos));
             }
         } catch (ApiException | ServicioNoDisponibleException e) {
             model.addAttribute("errorServicio", e.getMessage());
