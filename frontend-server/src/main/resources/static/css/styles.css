@@ -1764,13 +1764,13 @@ fieldset {
   border: 1px solid rgba(2, 132, 199, 0.25);
 }
 
-.banner-info a {
+.banner-info a:not(.btn) {
   color: var(--color-info-text);
   font-weight: var(--weight-bold);
   text-decoration: underline;
 }
 
-.banner-info a:hover {
+.banner-info a:not(.btn):hover {
   color: var(--color-primary-strong);
 }
 

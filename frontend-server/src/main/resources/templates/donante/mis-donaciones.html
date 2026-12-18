@@ -140,6 +140,15 @@
             <div class="kv"><dt>Fecha de donación</dt><dd th:text="${d.fechaRegistro != null} ? ${#temporals.format(d.fechaRegistro, 'dd/MM/yyyy')} : '—'">—</dd></div>
             <div class="kv"><dt>Bienes</dt><dd th:text="${#numbers.formatDecimal(d.cantidad, 1, 0)} + ' · ' + ${d.bienes()}">—</dd></div>
           </dl>
+          <div th:if="${d.itemsADonar != null}" style="display:flex;gap:var(--space-3);flex-wrap:wrap;margin-top:var(--space-3)">
+            <th:block th:each="it : ${d.itemsADonar}">
+              <a th:if="${it.path_foto != null and !#strings.isEmpty(it.path_foto)}"
+                 th:href="@{${it.path_foto}}" target="_blank" rel="noopener" title="Ver la foto completa">
+                <img th:src="@{${it.path_foto}}" th:alt="'Foto de ' + ${it.descripcionBien}"
+                     style="width:96px;height:96px;object-fit:cover;border-radius:var(--radius-md);border:1px solid var(--color-border)">
+              </a>
+            </th:block>
+          </div>
           <h3 style="font-size:var(--text-base);margin-top:var(--space-4)">Historial de estados</h3>
           <p th:if="${#lists.isEmpty(d.estados())}" class="text-small text-muted">Sin cambios de estado registrados.</p>
           <ol th:unless="${#lists.isEmpty(d.estados())}" class="text-small" style="margin:0;padding-left:var(--space-5)">
