@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.frontendserver.dto.logistica;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -53,12 +54,38 @@ public record HojaDeRutaDTO(
         return "EN_CURSO".equals(estado);
     }
 
+    // Mientras la ruta no salió, los horarios se muestran como si saliera ahora: el planificador los calcula
+    // desde el inicio de la jornada (09:00) y, al tocar "Iniciar", logística los corre a la hora real de salida
     public String horaInicio() {
-        return horaLocal(horaInicioEstimada);
+        return horaLocal(horaInicioEstimada, corrimiento());
     }
 
     public String horaFin() {
-        return horaLocal(horaFinEstimada);
+        return horaLocal(horaFinEstimada, corrimiento());
+    }
+
+    public String horaLlegada(ParadaDTO parada) {
+        return horaLocal(parada.horaLlegadaEstimada(), corrimiento());
+    }
+
+    private Duration corrimiento() {
+        Instant inicio = instante(horaInicioEstimada);
+        if (!planificada() || inicio == null) return Duration.ZERO;
+        return Duration.between(inicio, Instant.now());
+    }
+
+    private static String horaLocal(String instante, Duration corrimiento) {
+        Instant hora = instante(instante);
+        return hora == null ? horaLocal(instante) : HORA.format(hora.plus(corrimiento).atZone(ZONA));
+    }
+
+    private static Instant instante(String texto) {
+        if (texto == null || texto.isBlank()) return null;
+        try {
+            return Instant.parse(texto);
+        } catch (DateTimeParseException e) {
+            return null;
+        }
     }
 
     static String horaLocal(String instante) {

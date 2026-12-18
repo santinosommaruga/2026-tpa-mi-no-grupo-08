@@ -97,6 +97,7 @@ public class RutaServiceImpl implements RutaService {
     public void iniciarRuta(String id) {
         Ruta ruta = rutaRepository.findById(id);
         ruta.iniciar();
+        ruta.setFecha(LocalDate.now(zona));   // sale hoy, aunque la hayan planificado para otro día
         rutaRepository.save(ruta);
         entregaRepository.findByRutaId(id).forEach(entrega -> {
             entrega.iniciarTraslado();
