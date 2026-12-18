@@ -65,6 +65,16 @@ public class Necesidad {
         this.tipoEstadoNecesidad = TipoEstadoNecesidad.CUBIERTA;
     }
 
+    // Al asignarle una donación: queda cubierta solo si lo asignado alcanza lo que falta.
+    // Si no, queda parcialmente cubierta y sigue activa para recibir otras donaciones.
+    // La cantidad cubierta recién se suma cuando la donación se entrega (actualizarCobertura)
+    public void registrarAsignacion(Double cantidadAsignada) {
+        double asignada = cantidadAsignada == null ? 0.0 : cantidadAsignada;
+        this.tipoEstadoNecesidad = asignada >= this.cantidadRestante()
+                ? TipoEstadoNecesidad.CUBIERTA
+                : TipoEstadoNecesidad.PARCIALMENTE_CUBIERTA;
+    }
+
     public void actualizarCobertura(Double cantidadEntregada) {
         this.cantidadCubierta = (this.cantidadCubierta == null ? 0.0 : this.cantidadCubierta) + cantidadEntregada;
         if (this.cantidadCubierta >= this.cantidad) {

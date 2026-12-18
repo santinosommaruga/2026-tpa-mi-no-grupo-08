@@ -596,7 +596,8 @@ public class DonacionSegmentadaServiceImpl implements DonacionSegmentadaService 
         asignacion.marcarComoAsignada();
         asignacion.marcarComoNoVigente();
         donacion.marcarComoAsignada();
-        necesidad.marcarComoCubierta();
+        // Cubierta solo si la donación alcanza lo que falta; si es parcial sigue activa para otras donaciones
+        necesidad.registrarAsignacion(donacion.getCantidad());
 
         propuestaAsignacionRepository.save(asignacion);
         donacionSegmentadaRepository.save(donacion);

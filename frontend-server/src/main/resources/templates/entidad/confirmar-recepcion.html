@@ -68,15 +68,25 @@
 <!-- Modal para confirmar, porque no se puede deshacer -->
 <div class="modal-backdrop" id="modal-confirmar" th:if="${entrega != null and entrega.estado == 'EN_TRASLADO'}">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mc-title" aria-describedby="mc-desc">
-    <span class="modal-ico ok" aria-hidden="true">✔️</span>
-    <h2 id="mc-title">Confirmar</h2>
-    <p id="mc-desc" class="text-small text-muted">Si confirmás que la recibieron, la donación pasa a <strong>Entregada</strong> y se notifica a la persona donante.
-      Si informás que no llegó, la administración revisa el caso.</p>
+    <!--/* El texto depende de la opción elegida en el formulario: lo resuelve el CSS de abajo con :has() */-->
+    <span class="modal-ico ok si-recibida" aria-hidden="true">✔️</span>
+    <span class="modal-ico warn no-recibida" aria-hidden="true">⚠️</span>
+    <h2 id="mc-title"><span class="si-recibida">Confirmar recepción</span><span class="no-recibida">Informar que no llegó</span></h2>
+    <p id="mc-desc" class="text-small text-muted">
+      <span class="si-recibida">La donación pasa a <strong>Entregada</strong> y se notifica a la persona donante.</span>
+      <span class="no-recibida">La entrega pasa a <strong>Entrega fallida</strong>: se avisa a la persona donante y a la administración, y la donación vuelve al depósito para replanificarse.</span>
+    </p>
     <div class="modal-actions">
       <button class="btn btn-outline" type="button" data-modal-close>Cancelar</button>
       <!--/* form="form-recepcion": el modal está fuera del <form> pero envía ese formulario */-->
-      <button class="btn btn-success" type="submit" form="form-recepcion" data-autofocus>Sí, enviar</button>
+      <button class="btn btn-success si-recibida" type="submit" form="form-recepcion" data-autofocus>Sí, la recibimos</button>
+      <button class="btn btn-danger no-recibida" type="submit" form="form-recepcion">Sí, no llegó</button>
     </div>
+    <style>
+      /* Solo se oculta: cada elemento conserva su display propio (el ícono es inline-flex, los botones también) */
+      body:not(:has(#form-recepcion input[value="NO_RECIBIDA"]:checked)) #modal-confirmar .no-recibida { display: none; }
+      body:has(#form-recepcion input[value="NO_RECIBIDA"]:checked) #modal-confirmar .si-recibida { display: none; }
+    </style>
   </div>
 </div>
 </th:block>

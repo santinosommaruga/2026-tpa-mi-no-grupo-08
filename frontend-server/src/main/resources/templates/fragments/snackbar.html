@@ -2,81 +2,171 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<!-- Componente Reutilizable de Snackbar / Toast para mensajes de éxito, error, advertencia o información -->
-<div th:fragment="snackbar" id="snackbar-container" aria-live="polite" aria-atomic="true"
-     style="position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none;">
+<!--/*
+  Avisos (toasts) del panel: éxito, error, advertencia o información.
+  - Los mensajes flash del servidor (atributos "mensaje" y "tipoMensaje") se muestran solos al cargar la página.
+  - Desde JavaScript: window.mostrarSnackbar('texto', 'success' | 'error' | 'danger' | 'warning' | 'info').
+  Se apilan arriba a la derecha (abajo en el celular), se cierran solos y se pueden cerrar con la ✕.
+  Usa los tokens de color, así que se adaptan al modo oscuro.
+*/-->
+<div th:fragment="snackbar" id="snackbar-container" class="toasts" aria-live="polite" aria-atomic="false">
 
-    <div id="snackbar" class="snackbar" style="display: none; min-width: 280px; max-width: 450px; padding: 12px 18px; border-radius: var(--radius-md, 8px); box-shadow: 0 4px 14px rgba(0,0,0,0.18); font-size: var(--text-sm, 14px); font-weight: 500; align-items: center; justify-content: space-between; gap: 12px; pointer-events: auto; transition: all 0.3s ease; text-align: center;">
-        <span id="snackbar-icon" style="font-size: 18px;" aria-hidden="true">ℹ️</span>
-        <span id="snackbar-message" style="flex: 1;"></span>
-        <button type="button" onclick="ocultarSnackbar()" style="background: transparent; border: none; font-size: 16px; cursor: pointer; opacity: 0.7; padding: 0 4px; color: inherit;" aria-label="Cerrar notificación">✕</button>
-    </div>
-
-    <!-- Compatibilidad con mensajes Flash de Spring MVC / Thymeleaf -->
-    <div th:if="${mensaje}" th:class="'snackbar-flash snackbar-' + (${tipoMensaje} ?: 'info')"
-         style="min-width: 280px; max-width: 450px; padding: 12px 18px; border-radius: var(--radius-md, 8px); box-shadow: 0 4px 14px rgba(0,0,0,0.18); font-size: var(--text-sm, 14px); font-weight: 500; display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: auto; text-align: center;">
-    <span th:switch="${tipoMensaje}">
-      <span th:case="'success'" aria-hidden="true">✅</span>
-      <span th:case="'danger'" aria-hidden="true">⚠️</span>
-      <span th:case="'error'" aria-hidden="true">❌</span>
-      <span th:case="'warning'" aria-hidden="true">⚠️</span>
-      <span th:case="*" aria-hidden="true">ℹ️</span>
-    </span>
-        <span th:text="${mensaje}" style="flex: 1;">Mensaje del sistema</span>
-        <button type="button" onclick="this.parentElement.remove()" style="background: transparent; border: none; font-size: 16px; cursor: pointer; opacity: 0.7; padding: 0 4px; color: inherit;" aria-label="Cerrar notificación">✕</button>
-    </div>
+    <!-- Mensaje flash de Spring MVC: lo levanta el script de abajo y lo muestra como cualquier otro aviso -->
+    <template id="toast-flash" th:if="${mensaje}" th:attr="data-tipo=${tipoMensaje} ?: 'info'" th:text="${mensaje}">Mensaje del sistema</template>
 
     <style>
-        .snackbar-success { background-color: var(--color-success-bg, #dcfce7); color: var(--color-success-text, #15803d); border: 1px solid var(--color-success, #22c55e); }
-        .snackbar-error, .snackbar-danger { background-color: var(--color-danger-bg, #fee2e2); color: var(--color-danger-text, #b91c1c); border: 1px solid var(--color-danger, #ef4444); }
-        .snackbar-warning { background-color: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
-        .snackbar-info { background-color: #e0f2fe; color: #0369a1; border: 1px solid #0284c7; }
+        .toasts {
+            position: fixed;
+            top: calc(var(--topbar-h, 64px) + var(--space-4, 16px));
+            right: var(--space-5, 20px);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3, 12px);
+            width: min(400px, calc(100vw - 2 * var(--space-5, 20px)));
+            pointer-events: none;
+        }
+        .toast {
+            --toast-color: var(--color-info, #0284c7);
+            --toast-bg: var(--color-info-bg, #e0f2fe);
+            --toast-fg: var(--color-info-text, #0369a1);
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-3, 12px);
+            padding: var(--space-4, 16px) var(--space-4, 16px) calc(var(--space-4, 16px) + 3px);
+            background: var(--color-surface, #fff);
+            color: var(--color-text, #111);
+            border: var(--border-w, 1px) solid var(--color-border, #e5e7eb);
+            border-left: 4px solid var(--toast-color);
+            border-radius: var(--radius-lg, 12px);
+            box-shadow: var(--shadow-lg, 0 10px 30px rgba(0, 0, 0, .15));
+            overflow: hidden;
+            pointer-events: auto;
+            animation: toast-entrar .28s var(--ease, ease-out) both;
+        }
+        .toast.saliendo { animation: toast-salir .22s ease-in both; }
+        .toast-success { --toast-color: var(--color-success, #16a34a); --toast-bg: var(--color-success-bg, #dcfce7); --toast-fg: var(--color-success-text, #15803d); }
+        .toast-error   { --toast-color: var(--color-danger, #dc2626);  --toast-bg: var(--color-danger-bg, #fee2e2);  --toast-fg: var(--color-danger-text, #b91c1c); }
+        .toast-warning { --toast-color: var(--color-warning, #f59e0b); --toast-bg: var(--color-warning-bg, #fef3c7); --toast-fg: var(--color-warning-text, #92400e); }
+
+        .toast-ico {
+            flex: none;
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 28px; height: 28px;
+            border-radius: var(--radius-full, 999px);
+            background: var(--toast-bg);
+            color: var(--toast-fg);
+            font-size: 15px; font-weight: var(--weight-bold, 700); line-height: 1;
+        }
+        .toast-cuerpo { flex: 1; min-width: 0; }
+        .toast-titulo { display: block; font-size: var(--text-sm, 14px); font-weight: var(--weight-bold, 700); color: var(--color-text, #111); }
+        .toast-msg { display: block; margin-top: 2px; font-size: var(--text-sm, 14px); color: var(--color-text-2, #374151); line-height: 1.45; overflow-wrap: anywhere; }
+        .toast-cerrar {
+            flex: none;
+            width: 28px; height: 28px; margin: -4px -6px 0 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: transparent; border: 0; border-radius: var(--radius-sm, 6px);
+            color: var(--color-text-3, #6b7280); font-size: 16px; cursor: pointer;
+        }
+        .toast-cerrar:hover { background: var(--color-surface-2, #f3f4f6); color: var(--color-text, #111); }
+        .toast-cerrar:focus-visible { outline: none; box-shadow: var(--focus-ring, 0 0 0 3px rgba(59, 130, 246, .5)); }
+        /* Barra que muestra cuánto falta para que se cierre; se pausa con el mouse encima */
+        .toast-tiempo {
+            position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+            background: var(--toast-color); opacity: .55;
+            transform-origin: left;
+            animation: toast-tiempo linear forwards;
+        }
+        .toast:hover .toast-tiempo { animation-play-state: paused; }
+
+        @keyframes toast-entrar { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+        @keyframes toast-salir  { to { opacity: 0; transform: translateX(24px); } }
+        @keyframes toast-tiempo { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+        @media (max-width: 640px) {
+            .toasts { top: auto; bottom: var(--space-4, 16px); right: 50%; transform: translateX(50%); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .toast, .toast.saliendo { animation-duration: .01s; }
+        }
     </style>
 
     <script>
-        var snackbarTimeout;
-        window.mostrarSnackbar = function(mensaje, tipo) {
-            var snackbar = document.getElementById('snackbar');
-            var msgSpan = document.getElementById('snackbar-message');
-            var iconSpan = document.getElementById('snackbar-icon');
-            if (!snackbar || !msgSpan) return;
+        (function () {
+            var TIPOS = {
+                success: { clase: 'toast-success', icono: '✓', titulo: 'Listo', ms: 5000 },
+                error:   { clase: 'toast-error',   icono: '!', titulo: 'No se pudo completar', ms: 8000 },
+                warning: { clase: 'toast-warning', icono: '!', titulo: 'Atención', ms: 7000 },
+                info:    { clase: 'toast-info',    icono: 'i', titulo: 'Aviso', ms: 6000 }
+            };
+            TIPOS.danger = TIPOS.error;
 
-            var claseTipo = 'snackbar-info';
-            var icono = 'ℹ️';
-
-            if (tipo === 'success') {
-                claseTipo = 'snackbar-success';
-                icono = '✅';
-            } else if (tipo === 'error' || tipo === 'danger') {
-                claseTipo = 'snackbar-error';
-                icono = '❌';
-            } else if (tipo === 'warning') {
-                claseTipo = 'snackbar-warning';
-                icono = '⚠️';
+            function cerrar(toast) {
+                if (!toast || toast.classList.contains('saliendo')) return;
+                toast.classList.add('saliendo');
+                setTimeout(function () { toast.remove(); }, 220);
             }
 
-            snackbar.className = 'snackbar ' + claseTipo;
-            if (iconSpan) iconSpan.textContent = icono;
-            msgSpan.textContent = mensaje;
+            window.mostrarSnackbar = function (mensaje, tipo) {
+                var contenedor = document.getElementById('snackbar-container');
+                if (!contenedor || !mensaje) return;
+                var t = TIPOS[tipo] || TIPOS.info;
 
-            snackbar.style.display = 'flex';
-            snackbar.style.opacity = '1';
+                var toast = document.createElement('div');
+                toast.className = 'toast ' + t.clase;
+                // Los errores interrumpen al lector de pantalla; el resto se anuncia sin cortar
+                toast.setAttribute('role', t === TIPOS.error ? 'alert' : 'status');
 
-            if (snackbarTimeout) clearTimeout(snackbarTimeout);
-            snackbarTimeout = setTimeout(function() {
-                ocultarSnackbar();
-            }, 5000);
-        };
+                var ico = document.createElement('span');
+                ico.className = 'toast-ico';
+                ico.setAttribute('aria-hidden', 'true');
+                ico.textContent = t.icono;
 
-        window.ocultarSnackbar = function() {
-            var snackbar = document.getElementById('snackbar');
-            if (snackbar) {
-                snackbar.style.opacity = '0';
-                setTimeout(function() {
-                    snackbar.style.display = 'none';
-                }, 300);
+                var cuerpo = document.createElement('div');
+                cuerpo.className = 'toast-cuerpo';
+                var titulo = document.createElement('strong');
+                titulo.className = 'toast-titulo';
+                titulo.textContent = t.titulo;
+                var msg = document.createElement('span');
+                msg.className = 'toast-msg';
+                msg.textContent = mensaje;   // textContent: el mensaje nunca se interpreta como HTML
+                cuerpo.append(titulo, msg);
+
+                var boton = document.createElement('button');
+                boton.type = 'button';
+                boton.className = 'toast-cerrar';
+                boton.setAttribute('aria-label', 'Cerrar aviso');
+                boton.textContent = '✕';
+                boton.addEventListener('click', function () { cerrar(toast); });
+
+                var tiempo = document.createElement('span');
+                tiempo.className = 'toast-tiempo';
+                tiempo.style.animationDuration = t.ms + 'ms';
+                // Se cierra cuando la barra termina (así respeta la pausa al pasar el mouse)
+                tiempo.addEventListener('animationend', function () { cerrar(toast); });
+
+                toast.append(ico, cuerpo, boton, tiempo);
+                contenedor.appendChild(toast);
+
+                // Como mucho 4 avisos a la vez: se va el más viejo
+                var abiertos = contenedor.querySelectorAll('.toast:not(.saliendo)');
+                if (abiertos.length > 4) cerrar(abiertos[0]);
+            };
+
+            // Compatibilidad: antes había un único aviso y se cerraba con esta función
+            window.ocultarSnackbar = function () {
+                document.querySelectorAll('#snackbar-container .toast').forEach(cerrar);
+            };
+
+            function mostrarFlash() {
+                var flash = document.getElementById('toast-flash');
+                // El texto de un <template> queda en su .content, no en el elemento
+                if (flash) window.mostrarSnackbar(flash.content.textContent.trim(), flash.dataset.tipo);
             }
-        };
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mostrarFlash);
+            else mostrarFlash();
+        })();
     </script>
 </div>
 

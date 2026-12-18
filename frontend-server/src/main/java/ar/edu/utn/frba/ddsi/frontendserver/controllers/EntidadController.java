@@ -376,7 +376,8 @@ public class EntidadController {
 
     private String vistaRecepcion(Model model, String idEntrega, Long idEntidad, RedirectAttributes redirectAttributes) {
         model.addAttribute("titulo", "Confirmación de Recepción");
-        model.addAttribute("paginaActiva", "confirmar-recepcion");
+        // Se llega desde "Donaciones asignadas": queda marcada esa sección del menú
+        model.addAttribute("paginaActiva", "donaciones-asignadas");
         if (idEntidad == null) return "entidad/confirmar-recepcion";
         try {
             model.addAttribute("entrega", recepcionService.entregaDeLaEntidad(idEntrega, idEntidad));
