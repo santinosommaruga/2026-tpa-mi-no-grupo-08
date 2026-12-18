@@ -55,22 +55,21 @@ public class NotificacionLogisticaServiceImpl implements NotificacionLogisticaSe
   @Override
   public void notificarEntregaExitosa(Entrega entrega) {
     LocalDateTime fecha = entrega.getFechaEntrega() != null ? entrega.getFechaEntrega() : LocalDateTime.now();
-    String mensaje = "La donación fue entregada exitosamente. "
-        + "Camión: " + (entrega.getPatenteCamion() != null ? entrega.getPatenteCamion() : "-")
-        + ". Fecha: " + fecha.format(FECHA)
-        + ". Hora: " + fecha.format(HORA)
-        + ". Comprobante de entrega N°: " + entrega.getCodigo();
+    String comprobante = "La donación fue entregada exitosamente.\n\n"
+        + "Camión: " + (entrega.getPatenteCamion() != null ? entrega.getPatenteCamion() : "-") + "\n"
+        + "Fecha: " + fecha.format(FECHA) + "\n"
+        + "Hora: " + fecha.format(HORA) + "\n"
+        + "Comprobante de entrega N°: " + entrega.getCodigo();
 
     // La entidad recibe el comprobante; al donante, además, se le agradece
     if (entrega.getEntidadBeneficiaria() != null) {
-      notificarContactoPreferido(entrega.getEntidadBeneficiaria().getContactos(), mensaje);
+      notificarContactoPreferido(entrega.getEntidadBeneficiaria().getContactos(), comprobante);
     }
     if (entrega.getDonacion() != null && entrega.getDonacion().getDonante() != null) {
       notificarContactoPreferido(entrega.getDonacion().getDonante().getContactos(),
-          mensaje + ". ¡Gracias por tu donación! Gracias a vos, esta entrega ya llegó a quienes más la necesitan.");
+          comprobante + "\n\n¡Gracias por tu donación! Gracias a vos, esta entrega ya llegó a quienes más la necesitan.");
     }
   }
-
   @Override
   public void notificarEntregaFallida(Entrega entrega, String motivo) {
     String reportadaPor = entrega.getNoEntregaReportadaPor() == ReportanteNoEntrega.CHOFER ? "el chofer en el destino" : "la entidad beneficiaria";
