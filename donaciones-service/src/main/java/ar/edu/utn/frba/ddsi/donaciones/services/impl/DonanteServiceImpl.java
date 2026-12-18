@@ -73,6 +73,8 @@ public class DonanteServiceImpl implements DonanteService {
     private final ExecutorService queueExecutor = Executors.newSingleThreadExecutor();
     // Flujo 1: usuario y mail con credenciales para cada donante nuevo de la carga masiva
     private final CredencialesDonanteService credencialesDonanteService;
+    // A quien se le crea usuario también entra al programa de incentivos
+    private final AltaIncentivosService altaIncentivosService;
 
     private final NotificacionPublisher notificacionPublisher;
 
@@ -145,7 +147,17 @@ public class DonanteServiceImpl implements DonanteService {
         donante.setRepresentantes(representantes);
         donante = donanteRepository.save(donante);
 
+        // Registro público y alta del admin: a los dos se les crea usuario, así que entran al programa de incentivos
+        altaIncentivosService.darDeAlta(donante);
+
         return toResponse(donante);
+    }
+
+    // Importación: solo los donantes a los que se les creó usuario (los que tienen mail) entran a incentivos
+    private void crearUsuarioYDarDeAlta(Donante donante) {
+        if (credencialesDonanteService.crearUsuarioYEnviarCredenciales(donante)) {
+            altaIncentivosService.darDeAlta(donante);
+        }
     }
 
     @Override
@@ -272,10 +284,10 @@ public class DonanteServiceImpl implements DonanteService {
                             }
                             donanteRepository.save(existente);
                         } else {
-                            credencialesDonanteService.crearUsuarioYEnviarCredenciales(donanteRepository.save(nuevo));
+                            crearUsuarioYDarDeAlta(donanteRepository.save(nuevo));
                         }
                     } else {
-                        credencialesDonanteService.crearUsuarioYEnviarCredenciales(donanteRepository.save(nuevo));
+                        crearUsuarioYDarDeAlta(donanteRepository.save(nuevo));
                     }
                 }
 

@@ -104,6 +104,7 @@ services:
       NOTIFICACIONES_URL: http://donatrack-notificaciones:8085
       # Flujo 1: crea el usuario de cada donante importado y el link del mail de bienvenida apunta al front
       AUTENTICACION_SERVICE_URL: http://donatrack-autenticacion:8082
+      INCENTIVOS_SERVICE_URL: http://donatrack-incentivos:8084
       DONATRACK_FRONT_URL: ${DONATRACK_FRONT_URL:-http://localhost:8081}
       MANAGEMENT__ENDPOINTS__WEB__EXPOSURE__INCLUDE: "health,info,metrics,prometheus"
       MANAGEMENT__ENDPOINT__PROMETHEUS__ENABLED: "true"
