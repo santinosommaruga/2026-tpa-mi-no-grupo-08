@@ -37,9 +37,8 @@
                 <div><dt>Duración estimada</dt><dd th:text="${hoja.duracionTotalMins != null} ? ${hoja.duracionTotalMins} + ' min' : '-'">45 min</dd></div>
             </dl>
 
-            <form th:if="${hoja.planificada()}" th:action="@{/chofer/ruta/iniciar}" method="post"
-                  onsubmit="return confirm('¿Iniciar el recorrido? Las entregas pasan a En traslado y se avisa a las entidades y a los donantes.')">
-                <button class="btn btn-primary btn-block" type="submit"><span aria-hidden="true">▶</span> Iniciar recorrido</button>
+            <form th:if="${hoja.planificada()}" id="form-iniciar" th:action="@{/chofer/ruta/iniciar}" method="post">
+                <button class="btn btn-primary btn-block" type="button" data-modal-open="#modal-iniciar"><span aria-hidden="true">▶</span> Iniciar recorrido</button>
             </form>
             <th:block th:if="${hoja.enCurso()}">
                 <p id="estado-gps" class="banner banner-info" role="status" style="margin:0">🛰️ Recorrido en curso. Activando el GPS…</p>
@@ -114,6 +113,26 @@
                         <button class="btn btn-danger" type="submit">Registrar entrega fallida</button>
                     </div>
                 </form>
+            </div>
+        </div>
+
+        <div th:if="${hoja.planificada()}" class="modal-backdrop" id="modal-iniciar">
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mi-title" aria-describedby="mi-desc">
+                <span class="modal-ico ok" aria-hidden="true">🚚</span>
+                <h2 id="mi-title">¿Arrancás el recorrido?</h2>
+                <p id="mi-desc" class="text-small text-muted">
+                    Las entregas pasan a <strong>En traslado</strong> y se avisa a las entidades y a los donantes que el camión salió.
+                    Mientras dure el recorrido, dejá esta página abierta y permití la ubicación: así siguen el camión en el mapa.
+                </p>
+                <dl class="kv-box">
+                    <div class="kv"><dt>Camión</dt><dd th:text="${hoja.patenteCamion}">AB123CD</dd></div>
+                    <div class="kv"><dt>Paradas</dt><dd th:text="${#lists.size(hoja.paradas)}">3</dd></div>
+                    <div class="kv"><dt>Horario estimado</dt><dd th:text="${hoja.horaInicio()} + ' a ' + ${hoja.horaFin()}">09:00 a 09:45</dd></div>
+                </dl>
+                <div class="modal-actions">
+                    <button class="btn btn-outline" type="button" data-modal-close>Cancelar</button>
+                    <button class="btn btn-primary" type="submit" form="form-iniciar" data-autofocus><span aria-hidden="true">▶</span> Sí, iniciar</button>
+                </div>
             </div>
         </div>
     </th:block>
