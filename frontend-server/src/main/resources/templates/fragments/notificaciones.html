@@ -7,13 +7,13 @@
     </p>
     <div class="notif-list" id="lista-notifs" th:unless="${items == null or #lists.isEmpty(items)}">
         <article class="notif" th:each="n : ${items}"
-                 th:attr="data-cat=${n.tipo == 'DONACION_RECIBIDA' ? 'donaciones' : (n.tipo == 'MISION_COMPLETADA' ? 'misiones' : 'otras')}">
+                 th:attr="data-cat=${n.categoria()}">
       <span class="n-ico" aria-hidden="true" th:switch="${n.tipo}">
         <th:block th:case="'BIENVENIDA'">👋</th:block>
         <th:block th:case="'DONACION_RECIBIDA'">📬</th:block>
         <th:block th:case="'MISION_COMPLETADA'">⭐</th:block>
         <th:block th:case="'RECORDATORIO'">⏰</th:block>
-        <th:block th:case="*">🔔</th:block>
+        <th:block th:case="*" th:text="${n.categoria() == 'misiones' ? '⭐' : (n.categoria() == 'donaciones' ? '📦' : '🔔')}">🔔</th:block>
       </span>
             <div class="n-body">
                 <p class="n-title" th:text="${n.mensaje}">Tu donación fue asignada a una entidad.</p>

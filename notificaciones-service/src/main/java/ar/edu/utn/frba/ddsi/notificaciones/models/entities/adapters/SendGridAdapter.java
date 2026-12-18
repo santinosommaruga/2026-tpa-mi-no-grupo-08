@@ -16,6 +16,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.util.HtmlUtils;
 
 import java.io.IOException;
+import java.text.Normalizer;
+import java.util.Locale;
 
 @Component
 public class SendGridAdapter implements NotificacionAdapter {
@@ -34,7 +36,7 @@ public class SendGridAdapter implements NotificacionAdapter {
     // Va en dos versiones: texto plano (para los programas que no muestran HTML) y HTML.
     // SendGrid pide que la de texto plano vaya primero.
     Content texto = new Content("text/plain", notificacion.getMensaje());
-    Mail mail = new Mail(from, asunto(notificacion.getTipo()), to, texto);
+    Mail mail = new Mail(from, asunto(notificacion), to, texto);
     mail.addContent(new Content("text/html", html(notificacion.getMensaje())));
 
     // Sin seguimiento de clics: SendGrid no reemplaza los links por los suyos y llegan tal cual
@@ -64,15 +66,34 @@ public class SendGridAdapter implements NotificacionAdapter {
     }
   }
 
-  private String asunto(TipoNotificacion tipo) {
-    if (tipo == null) return "Novedades de DonaTrack";
-    return switch (tipo) {
-      case BIENVENIDA -> "Te damos la bienvenida a DonaTrack";
-      case DONACION_RECIBIDA -> "Tu donación fue recibida";
-      case MISION_COMPLETADA -> "¡Completaste una misión en DonaTrack!";
-      case RECORDATORIO -> "Recordatorio de DonaTrack";
-      case GENERICO -> "Novedades de DonaTrack";
-    };
+  // Cada aviso con su propio asunto. Logística, incentivos y las credenciales mandan casi todo como
+  // GENERICO: si todos salieran como "Novedades de DonaTrack", Gmail los junta en una sola conversación
+  // y los filtros los tratan como un envío masivo. Para esos, el asunto sale de qué dice el mensaje
+  private String asunto(Notificacion notificacion) {
+    TipoNotificacion tipo = notificacion.getTipo();
+    if (tipo != null && tipo != TipoNotificacion.GENERICO) {
+      return switch (tipo) {
+        case BIENVENIDA -> "Te damos la bienvenida a DonaTrack";
+        case DONACION_RECIBIDA -> "Tu donación fue recibida";
+        case MISION_COMPLETADA -> "¡Completaste una misión en DonaTrack!";
+        case RECORDATORIO -> "Recordatorio de DonaTrack";
+        case GENERICO -> "Novedades de DonaTrack";
+      };
+    }
+    String texto = sinTildes(notificacion.getMensaje());
+    if (texto.contains("no pudo concretarse")) return "Una entrega no pudo concretarse";
+    if (texto.contains("entregada exitosamente")) return "Tu donación fue entregada";
+    if (texto.contains("en camino")) return "Tu donación está en camino";
+    if (texto.contains("subiste de categoria")) return "¡Subiste de categoría en DonaTrack!";
+    if (texto.contains("mision")) return "¡Completaste una misión en DonaTrack!";
+    if (texto.contains("contrasena") || texto.contains("bienvenida")) return "Tu cuenta en DonaTrack";
+    if (texto.contains("asignad")) return "Novedades de tu donación";
+    return "Novedades de DonaTrack";
+  }
+
+  private static String sinTildes(String texto) {
+    if (texto == null) return "";
+    return Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
   }
 
   // Arma el HTML a partir del texto: escapa los caracteres especiales (para que nadie pueda meter
