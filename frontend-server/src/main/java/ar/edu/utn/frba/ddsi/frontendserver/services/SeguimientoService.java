@@ -1,14 +1,19 @@
 package ar.edu.utn.frba.ddsi.frontendserver.services;
 
 import ar.edu.utn.frba.ddsi.frontendserver.clients.LogisticaClient;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.CamionDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.EntregaDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.HojaDeRutaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.RutaDTO;
 import ar.edu.utn.frba.ddsi.frontendserver.dto.logistica.SeguimientoDTO;
+import ar.edu.utn.frba.ddsi.frontendserver.exceptions.ApiException;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -40,9 +45,34 @@ public class SeguimientoService {
 
         Map<String, RutaDTO> rutasPorId = logisticaClient.listarRutas().stream()
                 .collect(Collectors.toMap(RutaDTO::id, Function.identity(), (a, b) -> a));
+        Set<String> patentes = entregas.stream()
+                .map(e -> rutasPorId.get(e.rutaId()))
+                .filter(Objects::nonNull)
+                .map(RutaDTO::patenteCamion)
+                .collect(Collectors.toSet());
+        Map<String, HojaDeRutaDTO> hojas = hojasDeRuta(patentes);
         return entregas.stream()
                 .filter(e -> rutasPorId.containsKey(e.rutaId()))
-                .map(e -> new SeguimientoDTO(e, rutasPorId.get(e.rutaId())))
+                .map(e -> {
+                    HojaDeRutaDTO hoja = hojas.get(e.rutaId());
+                    return new SeguimientoDTO(e, rutasPorId.get(e.rutaId()),
+                            hoja == null || hoja.paradas() == null ? List.of() : hoja.paradas(),
+                            hoja == null ? null : hoja.posicionDeposito());
+                })
                 .toList();
+    }
+
+    private Map<String, HojaDeRutaDTO> hojasDeRuta(Set<String> patentes) {
+        Map<String, HojaDeRutaDTO> hojas = new HashMap<>();
+        for (CamionDTO camion : logisticaClient.listarCamiones()) {
+            if (camion.idChofer() == null || !patentes.contains(camion.patente())) continue;
+            try {
+                HojaDeRutaDTO hoja = logisticaClient.hojaDeRuta(camion.idChofer());
+                if (hoja != null) hojas.put(hoja.idRuta(), hoja);
+            } catch (ApiException e) {
+                if (e.getStatus() != 404) throw e;
+            }
+        }
+        return hojas;
     }
 }

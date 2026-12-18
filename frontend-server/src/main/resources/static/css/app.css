@@ -927,6 +927,9 @@ fieldset legend { font-size: var(--text-sm); font-weight: var(--weight-medium); 
 .map-zoom button:hover { color: var(--color-primary); border-color: var(--color-primary); }
 
 /* Layout mapa + panel lateral */
+.pin-mapa { box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #fff; color: #44403c; border: 2px solid #a8a29e; font-weight: 700; font-size: 13px; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+.pin-mapa.pin-propia { background: var(--color-primary); border-color: #fff; color: #fff; }
+.pin-mapa.pin-deposito { border-color: #57534e; font-size: 15px; }
 .map-layout { display: grid; grid-template-columns: 1fr 360px; gap: var(--space-4); align-items: start; }
 .map-side { display: flex; flex-direction: column; gap: var(--space-3); max-height: 640px; overflow: auto; }
 

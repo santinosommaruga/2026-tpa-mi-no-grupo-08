@@ -25,7 +25,7 @@
               <p th:if="${#lists.isEmpty(seguimientos)}" class="text-muted" th:text="${textoVacio}">No hay entregas en camino.</p>
 
               <article class="card truck-card" th:each="s : ${seguimientos}" th:with="r=${s.ruta}, e=${s.entrega}"
-                       th:attr="data-ruta-id=${r.id},data-patente=${r.patenteCamion},data-lat=${r.posicionActual?.latitud},data-lng=${r.posicionActual?.longitud}">
+                       th:attr="data-ruta-id=${r.id},data-patente=${r.patenteCamion},data-lat=${r.posicionActual?.latitud},data-lng=${r.posicionActual?.longitud},data-dep-lat=${s.deposito?.latitud},data-dep-lng=${s.deposito?.longitud}">
                 <div class="t-head"><span class="t-ico" aria-hidden="true">🚚</span> Camión <span th:text="${r.patenteCamion}">ABC-123</span>
                   <span style="margin-left:auto"><th:block th:replace="~{fragments/ui :: estadoEntrega(${e})}">En traslado</th:block></span></div>
                 <dl>
@@ -35,7 +35,11 @@
                     <dd data-coordenadas th:text="${r.posicionActual != null} ? ${#numbers.formatDecimal(r.posicionActual.latitud, 1, 5, 'POINT')} + ', ' + ${#numbers.formatDecimal(r.posicionActual.longitud, 1, 5, 'POINT')} : 'Sin datos del GPS todavía'">-34.60370, -58.38160</dd></div>
                   <div><dt>Última actualización</dt>
                     <dd data-ultima th:text="${r.ultimaActualizacion != null} ? ${#temporals.format(r.ultimaActualizacion, 'dd/MM HH:mm')} : 'Sin datos del GPS todavía'">hace 2 minutos</dd></div>
+                  <div th:if="${s.paradaPropia() != null}"><dt>Tu parada</dt>
+                    <dd th:text="${s.paradaPropia().numero} + ' de ' + ${#lists.size(s.paradas)} + ' · llegada estimada ' + ${s.paradaPropia().hora()}">2 de 3 · llegada estimada 10:50</dd></div>
                 </dl>
+                <span hidden data-parada th:each="p : ${s.paradas}"
+                      th:attr="data-numero=${p.numero},data-lat=${p.latitud},data-lng=${p.longitud},data-propia=${s.esPropia(p)},data-codigo=(${s.esPropia(p)} ? ${p.codigoEntrega} : null),data-direccion=(${s.esPropia(p)} ? ${p.direccion} : null),data-hora=(${s.esPropia(p)} ? ${p.hora()} : null)"></span>
                 <button class="btn btn-outline btn-sm" type="button" data-ver-en-mapa th:disabled="${r.posicionActual == null}">Ver en el mapa</button>
               </article>
 
