@@ -51,13 +51,22 @@ public class SeguimientoService {
                 .map(RutaDTO::patenteCamion)
                 .collect(Collectors.toSet());
         Map<String, HojaDeRutaDTO> hojas = hojasDeRuta(patentes);
-        return entregas.stream()
+        Map<String, List<EntregaDTO>> entregasPorRuta = entregas.stream()
                 .filter(e -> rutasPorId.containsKey(e.rutaId()))
-                .map(e -> {
-                    HojaDeRutaDTO hoja = hojas.get(e.rutaId());
-                    return new SeguimientoDTO(e, rutasPorId.get(e.rutaId()),
-                            hoja == null || hoja.paradas() == null ? List.of() : hoja.paradas(),
-                            hoja == null ? null : hoja.posicionDeposito());
+                .collect(Collectors.groupingBy(EntregaDTO::rutaId, java.util.LinkedHashMap::new, Collectors.toList()));
+        return entregasPorRuta.entrySet().stream()
+                .map(grupo -> {
+                    HojaDeRutaDTO hoja = hojas.get(grupo.getKey());
+                    List<HojaDeRutaDTO.ParadaDTO> paradas = hoja == null || hoja.paradas() == null ? List.of() : hoja.paradas();
+                    SeguimientoDTO seguimiento = new SeguimientoDTO(grupo.getValue(), rutasPorId.get(grupo.getKey()),
+                            paradas, hoja == null ? null : hoja.posicionDeposito());
+                    List<EntregaDTO> ordenadas = grupo.getValue().stream()
+                            .sorted(java.util.Comparator.comparing(e -> {
+                                HojaDeRutaDTO.ParadaDTO parada = seguimiento.paradaDe(e);
+                                return parada == null || parada.numero() == null ? Integer.MAX_VALUE : parada.numero();
+                            }))
+                            .toList();
+                    return new SeguimientoDTO(ordenadas, seguimiento.ruta(), paradas, seguimiento.deposito());
                 })
                 .toList();
     }

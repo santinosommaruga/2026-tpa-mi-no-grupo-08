@@ -24,19 +24,21 @@
             <div style="display:grid;gap:var(--space-3)">
               <p th:if="${#lists.isEmpty(seguimientos)}" class="text-muted" th:text="${textoVacio}">No hay entregas en camino.</p>
 
-              <article class="card truck-card" th:each="s : ${seguimientos}" th:with="r=${s.ruta}, e=${s.entrega}"
+              <article class="card truck-card" th:each="s : ${seguimientos}" th:with="r=${s.ruta}"
                        th:attr="data-ruta-id=${r.id},data-patente=${r.patenteCamion},data-lat=${r.posicionActual?.latitud},data-lng=${r.posicionActual?.longitud},data-dep-lat=${s.deposito?.latitud},data-dep-lng=${s.deposito?.longitud}">
                 <div class="t-head"><span class="t-ico" aria-hidden="true">🚚</span> Camión <span th:text="${r.patenteCamion}">ABC-123</span>
-                  <span style="margin-left:auto"><th:block th:replace="~{fragments/ui :: estadoEntrega(${e})}">En traslado</th:block></span></div>
+                  <span style="margin-left:auto"><th:block th:replace="~{fragments/ui :: estadoEntrega(${s.entregas[0]})}">En traslado</th:block></span></div>
                 <dl>
+                  <th:block th:each="e : ${s.entregas}" th:with="pe=${s.paradaDe(e)}">
                   <div><dt>Entrega</dt><dd th:text="${e.codigo} + ' · donación #' + ${e.idDonacion}">ENT-1 · donación #8</dd></div>
                   <div th:if="${tipo == 'donante'}"><dt>Destino</dt><dd th:text="'Entidad #' + ${e.idEntidadBeneficiaria}">Entidad #3</dd></div>
+                  <div th:if="${pe != null}"><dt>Tu parada</dt>
+                    <dd th:text="${pe.numero} + ' de ' + ${#lists.size(s.paradas)} + ' · llegada estimada ' + ${pe.hora()}">2 de 3 · llegada estimada 10:50</dd></div>
+                  </th:block>
                   <div><dt>Ubicación actual</dt>
                     <dd data-coordenadas th:text="${r.posicionActual != null} ? ${#numbers.formatDecimal(r.posicionActual.latitud, 1, 5, 'POINT')} + ', ' + ${#numbers.formatDecimal(r.posicionActual.longitud, 1, 5, 'POINT')} : 'Sin datos del GPS todavía'">-34.60370, -58.38160</dd></div>
                   <div><dt>Última actualización</dt>
                     <dd data-ultima th:text="${r.ultimaActualizacion != null} ? ${#temporals.format(r.ultimaActualizacion, 'dd/MM HH:mm')} : 'Sin datos del GPS todavía'">hace 2 minutos</dd></div>
-                  <div th:if="${s.paradaPropia() != null}"><dt>Tu parada</dt>
-                    <dd th:text="${s.paradaPropia().numero} + ' de ' + ${#lists.size(s.paradas)} + ' · llegada estimada ' + ${s.paradaPropia().hora()}">2 de 3 · llegada estimada 10:50</dd></div>
                 </dl>
                 <span hidden data-parada th:each="p : ${s.paradas}"
                       th:attr="data-numero=${p.numero},data-lat=${p.latitud},data-lng=${p.longitud},data-propia=${s.esPropia(p)},data-codigo=(${s.esPropia(p)} ? ${p.codigoEntrega} : null),data-direccion=(${s.esPropia(p)} ? ${p.direccion} : null),data-hora=(${s.esPropia(p)} ? ${p.hora()} : null)"></span>
