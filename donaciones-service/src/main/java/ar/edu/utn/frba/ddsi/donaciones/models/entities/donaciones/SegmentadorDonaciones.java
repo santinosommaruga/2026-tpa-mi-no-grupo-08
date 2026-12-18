@@ -29,6 +29,7 @@ public class SegmentadorDonaciones {
         DonacionSegmentada existente = existenteOpt.get();
         existente.agregarCantidad(item.getCantidad());
         existente.agregarItemDonacion(item);
+        existente.sumarBulto(item);
 
       } else {
         // No existe: creamos nueva DonacionSegmentada
@@ -40,6 +41,7 @@ public class SegmentadorDonaciones {
             item.getCantidad()
         );
         nueva.agregarItemDonacion(item);
+        nueva.sumarBulto(item);
         donacionesSegmentadas.add(nueva);
       }
     }

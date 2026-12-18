@@ -102,4 +102,32 @@ public class DonacionSegmentada {
     this.cantidad += cantidad;
   }
 
+  public void sumarBulto(ItemDonacion item) {
+    if (item.getPeso() != null) {
+      this.peso = (this.peso == null ? 0 : this.peso) + item.getPeso();
+    }
+    Dimensiones bulto = item.getDimensiones();
+    if (bulto == null) return;
+    if (this.dimensiones == null) {
+      this.dimensiones = new Dimensiones(bulto.getAlto(), bulto.getAncho(), bulto.getProfundidad());
+      return;
+    }
+    this.dimensiones = new Dimensiones(
+        sumar(this.dimensiones.getAlto(), bulto.getAlto()),
+        mayor(this.dimensiones.getAncho(), bulto.getAncho()),
+        mayor(this.dimensiones.getProfundidad(), bulto.getProfundidad()));
+  }
+
+  private static Double sumar(Double a, Double b) {
+    if (a == null) return b;
+    if (b == null) return a;
+    return a + b;
+  }
+
+  private static Double mayor(Double a, Double b) {
+    if (a == null) return b;
+    if (b == null) return a;
+    return Math.max(a, b);
+  }
+
 }

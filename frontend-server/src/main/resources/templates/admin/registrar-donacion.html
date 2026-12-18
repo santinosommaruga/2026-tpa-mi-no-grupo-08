@@ -429,7 +429,7 @@
               input.value = input.value.replace('.', ',');
             });
             function isAmountInput(element) {
-              return element instanceof HTMLInputElement && element.name.endsWith('.cantidad');
+              return element instanceof HTMLInputElement && (element.name.endsWith('.cantidad') || element.hasAttribute('data-medida'));
             }
             function sanitizeAmount(input) {
               var cleaned = input.value.replace(/[^0-9,]/g, '');
@@ -452,7 +452,7 @@
               if (isAmountInput(event.target)) sanitizeAmount(event.target);
             });
             donationForm.addEventListener('submit', function (event) {
-              var amountInputs = donationForm.querySelectorAll('[name$=".cantidad"]');
+              var amountInputs = donationForm.querySelectorAll('[name$=".cantidad"], [data-medida]');
               var invalidAmount = Array.prototype.find.call(amountInputs, function (input) {
                 var value = input.value.replace(',', '.');
                 return input.value !== '' && (!/^[0-9]+(?:,[0-9]+)?$/.test(input.value) || !Number.isFinite(Number(value)) || Number(value) <= 0);
@@ -553,6 +553,23 @@
               <div class="field">
                 <label for="b1-cant">Cantidad <span class="req" aria-hidden="true">*</span></label>
                 <input class="input" id="b1-cant" type="number" min="0.1" step="0.1" th:field="*{bienes[0].cantidad}">
+              </div>
+              <div class="field">
+                <label for="b1-peso">Peso total (kg) <span class="req" aria-hidden="true">*</span></label>
+                <input class="input" id="b1-peso" type="number" min="0.01" step="0.01" required data-medida th:field="*{bienes[0].peso}" placeholder="Ej: 12,5">
+              </div>
+              <div class="field">
+                <label for="b1-alto">Alto del bulto (m) <span class="req" aria-hidden="true">*</span></label>
+                <input class="input" id="b1-alto" type="number" min="0.01" step="0.01" required data-medida th:field="*{bienes[0].alto}" placeholder="Ej: 0,5">
+              </div>
+              <div class="field">
+                <label for="b1-ancho">Ancho del bulto (m) <span class="req" aria-hidden="true">*</span></label>
+                <input class="input" id="b1-ancho" type="number" min="0.01" step="0.01" required data-medida th:field="*{bienes[0].ancho}" placeholder="Ej: 0,4">
+              </div>
+              <div class="field">
+                <label for="b1-prof">Profundidad del bulto (m) <span class="req" aria-hidden="true">*</span></label>
+                <input class="input" id="b1-prof" type="number" min="0.01" step="0.01" required data-medida th:field="*{bienes[0].profundidad}" placeholder="Ej: 0,3">
+                <small class="hint">Logística usa el peso y las medidas para saber en qué camión entra.</small>
               </div>
               <div class="field">
                 <label for="b1-foto">Imagen del bien <span class="text-muted">(opcional)</span></label>
@@ -721,6 +738,7 @@
       });
       bloque.querySelector('[name$=".modoBien"]').value = 'NUEVO';
       bloque.querySelector('[name$=".cantidad"]').value = '1';
+      bloque.querySelectorAll('[data-medida]').forEach(function (campo) { campo.value = ''; });
 
       bloque.querySelectorAll('[id]').forEach(function (elemento) {
         elemento.id = elemento.id.replace(/^b1-/, 'b' + (index + 1) + '-');

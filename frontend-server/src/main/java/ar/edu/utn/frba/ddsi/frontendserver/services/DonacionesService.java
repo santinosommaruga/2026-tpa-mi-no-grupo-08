@@ -159,7 +159,11 @@ public class DonacionesService {
           "cantidad", bienForm.getCantidad() != null ? bienForm.getCantidad() : 1.0,
           "usado", Boolean.TRUE.equals(bienForm.getUsado()),
           "fechaVencimiento", fechaVto != null ? fechaVto.toString() : "",
-          "path_foto", pathFoto
+          "path_foto", pathFoto,
+          "peso", bienForm.getPeso(),
+          "alto", bienForm.getAlto(),
+          "ancho", bienForm.getAncho(),
+          "profundidad", bienForm.getProfundidad()
       ));
     }
 
@@ -181,6 +185,10 @@ public class DonacionesService {
       if (bienForm == null) {
         throw new ValidationException("Revisá los bienes cargados en la donación.");
       }
+      if (!positivo(bienForm.getPeso()) || !positivo(bienForm.getAlto())
+          || !positivo(bienForm.getAncho()) || !positivo(bienForm.getProfundidad())) {
+        throw new ValidationException("Completá el peso y las medidas del bulto de cada bien.");
+      }
       if ("EXISTENTE".equals(bienForm.getModoBien())) {
         if (bienForm.getIdBien() == null) {
           throw new ValidationException("Seleccioná un bien existente o elegí crear uno nuevo.");
@@ -199,6 +207,10 @@ public class DonacionesService {
         throw new ValidationException("Elegí si querés reutilizar un bien existente o crear uno nuevo.");
       }
     }
+  }
+
+  private static boolean positivo(Double valor) {
+    return valor != null && valor > 0;
   }
 
   // ---- Categorías y Subcategorías ----

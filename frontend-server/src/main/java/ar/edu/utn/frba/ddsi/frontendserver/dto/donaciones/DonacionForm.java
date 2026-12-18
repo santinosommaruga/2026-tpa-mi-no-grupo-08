@@ -30,6 +30,10 @@ public class DonacionForm {
     private Boolean usado = false;
     private String fechaVencimiento;
     private MultipartFile foto;
+    private Double peso;
+    private Double alto;
+    private Double ancho;
+    private Double profundidad;
 
     public String getModoBien() { return modoBien; }
     public void setModoBien(String modoBien) { this.modoBien = modoBien; }
@@ -57,5 +61,17 @@ public class DonacionForm {
 
     public MultipartFile getFoto() { return foto; }
     public void setFoto(MultipartFile foto) { this.foto = foto; }
+
+    public Double getPeso() { return peso; }
+    public void setPeso(Double peso) { this.peso = peso; }
+
+    public Double getAlto() { return alto; }
+    public void setAlto(Double alto) { this.alto = alto; }
+
+    public Double getAncho() { return ancho; }
+    public void setAncho(Double ancho) { this.ancho = ancho; }
+
+    public Double getProfundidad() { return profundidad; }
+    public void setProfundidad(Double profundidad) { this.profundidad = profundidad; }
   }
 }

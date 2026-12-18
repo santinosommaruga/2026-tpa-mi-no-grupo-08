@@ -35,6 +35,15 @@ public class ItemDonacion {
 
     private String path_foto;
 
+    private Double peso;
+
+    @Embedded
+    private Dimensiones dimensiones;
+
+    public ItemDonacion(Long id, Bien bien, Double cantidad, Boolean usado, LocalDate fechaVencimiento, String path_foto) {
+        this(id, bien, cantidad, usado, fechaVencimiento, path_foto, null, null);
+    }
+
     public Boolean esCompatibleCon(ItemDonacion otro){
         if (otro == null || otro.getBien() == null || this.bien == null) {
             return false;

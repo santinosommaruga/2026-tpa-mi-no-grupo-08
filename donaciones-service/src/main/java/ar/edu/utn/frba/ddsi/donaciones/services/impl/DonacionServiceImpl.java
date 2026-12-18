@@ -89,6 +89,10 @@ public class DonacionServiceImpl implements DonacionService {
             throw new BusinessException("La donacion debe tener una descripcion");
         if (request.itemsADonar() == null || request.itemsADonar().isEmpty())
             throw new BusinessException("La donacion debe contener al menos un ItemDonacion");
+        boolean faltanMedidas = request.itemsADonar().stream()
+            .anyMatch(item -> item != null && item.idItemDonacion() == null && !item.tieneBultoCompleto());
+        if (faltanMedidas)
+            throw new BusinessException("Cada bien tiene que tener el peso y las medidas del bulto (alto, ancho y profundidad) mayores a cero");
     }
 
     @Override

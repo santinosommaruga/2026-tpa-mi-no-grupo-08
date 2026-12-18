@@ -7,6 +7,7 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bien.TipoBienEnum;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Dimensiones;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.ItemDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.ItemDonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.BienService;
@@ -50,6 +51,10 @@ class ItemDonacionServiceImpl implements ItemDonacionService {
         if (request.usado() != null) item.setUsado(request.usado());
         if (request.fechaVencimiento() != null) item.setFechaVencimiento(request.fechaVencimiento());
         if (request.path_foto() != null) item.setPath_foto(request.path_foto());
+        if (request.peso() != null) item.setPeso(request.peso());
+        if (request.alto() != null && request.ancho() != null && request.profundidad() != null) {
+            item.setDimensiones(new Dimensiones(request.alto(), request.ancho(), request.profundidad()));
+        }
 
         item = itemDonacionRepository.save(item);
         return toResponse(item);
@@ -97,6 +102,10 @@ class ItemDonacionServiceImpl implements ItemDonacionService {
                 request.fechaVencimiento(),
                 request.path_foto()
         );
+        nuevoItem.setPeso(request.peso());
+        if (request.alto() != null || request.ancho() != null || request.profundidad() != null) {
+            nuevoItem.setDimensiones(new Dimensiones(request.alto(), request.ancho(), request.profundidad()));
+        }
         return itemDonacionRepository.save(nuevoItem);
     }
 
