@@ -52,30 +52,36 @@ public class EntregasPublicasService {
     return resultado;
   }
 
-  // Mapa público: una fila por donación entregada; tiene marcador si logística conoce la entrega
+  // Mapa público: una fila por cada entrega concretada en logística (siempre tiene marcador).
+  // El detalle de la donación sale de donaciones cuando lo tiene; si no, se muestra un texto genérico.
   public List<EntregaMapaDTO> entregasParaMapa() {
-    List<DonacionDestacadaDTO> entregadas = destacadas(LIMITE_MAPA);
-    Map<Long, EntregaPublicaDTO> entregas = entregasPorDonacion();
+    List<EntregaPublicaDTO> entregas = new ArrayList<>(entregasPorDonacion().values());
+    entregas.sort(Comparator.comparing(EntregaPublicaDTO::fechaEntrega,
+        Comparator.nullsLast(Comparator.reverseOrder())));
+
+    Map<Long, DonacionDestacadaDTO> detalle = new HashMap<>();
+    for (DonacionDestacadaDTO d : destacadas(LIMITE_MAPA)) {
+      detalle.put(d.idDonacionSegmentada(), d);
+    }
+
     List<EntregaMapaDTO> resultado = new ArrayList<>();
-    for (DonacionDestacadaDTO d : entregadas) {
-      EntregaPublicaDTO e = entregas.get(d.idDonacionSegmentada());
-      String fecha = e != null && e.fechaEntrega() != null
-          ? e.fechaEntrega().format(FECHA)
-          : (d.fechaDonacion() != null ? d.fechaDonacion().format(FECHA) : "");
-      List<String> fotos = e != null && e.fotos() != null ? e.fotos() : List.of();
-      if (fotos.isEmpty() && d.pathFoto() != null && !d.pathFoto().isBlank()) {
+    for (EntregaPublicaDTO e : entregas) {
+      DonacionDestacadaDTO d = detalle.get(e.idDonacion());
+      List<String> fotos = e.fotos() != null ? e.fotos() : List.of();
+      if (fotos.isEmpty() && d != null && d.pathFoto() != null && !d.pathFoto().isBlank()) {
         fotos = List.of(d.pathFoto());
       }
+      String descripcion = d != null && d.descripcionBien() != null ? d.descripcionBien() : "Donación N° " + e.idDonacion();
+      String entidad = d != null && d.entidadBeneficiaria() != null ? d.entidadBeneficiaria() : "Entidad beneficiaria";
       resultado.add(new EntregaMapaDTO(
-          d.idDonacionSegmentada(), d.descripcionBien(), d.categoria(), d.cantidad(), d.unidad(),
-          d.entidadBeneficiaria(), fecha,
-          e == null ? null : e.direccion(),
-          e == null ? null : e.latitud(),
-          e == null ? null : e.longitud(),
-          fotos));
+          e.idDonacion(), descripcion,
+          d != null ? d.categoria() : null,
+          d != null ? d.cantidad() : null,
+          d != null ? d.unidad() : null,
+          entidad,
+          e.fechaEntrega() != null ? e.fechaEntrega().format(FECHA) : "",
+          e.direccion(), e.latitud(), e.longitud(), fotos));
     }
-    // Primero las que tienen marcador en el mapa; entre ellas queda el orden que devuelve donaciones
-    resultado.sort(Comparator.comparing((EntregaMapaDTO m) -> m.latitud() == null));
     return resultado;
   }
 
